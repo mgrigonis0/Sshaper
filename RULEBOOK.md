@@ -1,7 +1,203 @@
 # Max for Live Rulebook
 
-Top-level rules for every new Max for Live device in any new repo. A device repo copies the sections it needs into
-its own `CONVENTIONS.md` and keeps them in sync with this file. Sections are added as they are agreed.
+Top-level rules for every Max for Live device in every repo (gathered 2026-11-30 from Speaker, Tshaper, Rshaper,
+Lifegiver-audio / Fshaper and wanderer-synth). A device repo starts from `templates/CLAUDE.md`, keeps its own
+`CONVENTIONS.md` for device-specific rules, and sends any rule that applies to every device back here. "Lifegiver 15e",
+"Fshaper 25b" etc. name the build where a rule was learned; the evidence is in that repo's code, docs and history.
+
+Contents: Working with the user · Quality and process · The user's commands · Docs and handoff · Git ·
+Target and delivery · Naming and isolation · C++ engines and threads · Saving in the Live set · UI building ·
+Max JS rules · Patching · gen~ rules
+
+## Working with the user
+
+- **Roles:** the user is the idea manager (what it's for, how it should feel, what sounds right, yes / no). Claude does
+  the technical heavy lifting: research, measurement, processing design, how controls behave, the build. Bring one
+  concrete recommendation with a one-line reason, not open questions; ask the user only about intent, feel and taste.
+- The user wants to understand but can't take in large amounts at once: a short plain-language digest per decision
+  (what it does, why, what you'd hear), small examples; the full detail goes in the repo docs; explain more when asked.
+- Short replies, short bullets. Answer the user's questions before doing anything else.
+- One decision at a time; settle each step fully before the next: don't rush ahead.
+- Discuss and propose first; build only after an explicit "go".
+- **Approval per stage, not per step:** the user agrees a stage's plan and pass criteria once; Claude then runs the
+  stage's steps without a "go" each, and stops only for listening checks, taste decisions, or a failed criterion that
+  needs a design choice.
+- Nothing semi-decided is sacred: redesign whenever it gives a better result, and say so.
+- **The aim outranks the plan:** where data shows a planned part or criterion holding the aim back, say so and
+  recommend the change.
+- The user decides when to move to a new chat: don't suggest it; keep the handoff current so a move is possible any time.
+
+## Quality and process
+
+- The UI comes first: a mockup approved before any final build (details under "UI building").
+- Every processing method earns its place with a measured improvement in an offline test.
+- Simulate and test offline first; ask for a Live test only when nothing else can tell, and keep the request minimal
+  (a numbered list of what to check, in `INSTALL.md`).
+- **Regression gate:** every device has an offline test suite / gate; run it after every change to the sound or the
+  model, and fix any failure before asking the user to listen.
+- **Ears before numbers:** after any audible change, render a short before / after and compare it (spectrogram)
+  with a real reference before calling anything "in range". A number passing never counts if the sound got worse.
+  The user's ear decides what is kept; automatic scores only rank versions.
+- **Tests judge the work, they are not the goal.** A user complaint is evidence that a mechanism is wrong or missing:
+  find it and fix it so the fix holds everywhere, not only on the named case. Tuning settings until a test passes is
+  not a step.
+- **A meter must show the problem first:** a number steers nothing until it shows the user's complaint.
+- **Find the cause before tuning.** Long runs only once a cause is known. Short loops: no more than ~1-2 hours of work
+  before the user hears a result.
+- **One question per batch:** before a batch of renders / experiments, write the question and one numeric prediction
+  with its reason; after it, the reading in a few lines. A batch that cannot name its question is not run.
+- **Every new number declared at birth**, in its code comment and the commit message: measured (from what), published
+  (cited), or hand-picked (one line on why). More than three hand-picked numbers in one slice: stop and report.
+- **Two-patch limit:** if a second fix to the same problem gives no improvement the user can hear, stop, revert to
+  the last version the user approved, and go back to data and first principles.
+- **Tunnel-vision check** before proposing a step or starting any run over an hour, answered in writing:
+  1. Am I searching settings of one existing part, or asking what the whole device is missing or doing wrong?
+  2. Where could this sound / behaviour come from? What have I ruled out by measurement, and what not looked at?
+  3. What would a complete, quality version look like (literature, working products), and is this step moving there?
+  4. Does the step improve the whole device, or only the case in hand?
+  5. Has the user heard a difference from the last two steps on this problem? If not, run Routine 2.
+- **Check working systems and the literature before inventing:** find how published designs / products do it and say
+  why ours differs.
+- **Validate a probe before trusting it:** a measuring tool is used only after it gives the right answer on a known
+  case; a probe never overrides the user's ear.
+- **Check a change where it can be heard alone:** coupled parts are judged as one subsystem with the rest held fixed;
+  full-device renders at the end of an iteration.
+- **Restrictive licences** (GPL, non-commercial, no redistribution): read, run and cite as references outside the
+  repo; never copy their code or files into a device. Raw data never in git.
+
+## The user's commands
+
+- **"Routine 1"** (audit the work against the plan). Stop building, then:
+  1. Re-read the plan as agreed (stages, principle, parts, pass criteria) and the outcome the user asked for, in
+     their words.
+  2. Check progress from the code and measurements, not the handoff, docs or memory: every planned part and pass
+     criterion is "built and passing", "built and failing", "partial" or "not built".
+  3. Report, one line per item: **Skipped** (incl. anything quietly deferred), **Compromised** (approximations,
+     shortcuts, hand-picked settings), **Unverified / possibly hallucinated** (numbers, sources, claims not read or
+     measured), **Mistakes** (bugs, wrong measures, stale calibrations, misleading summaries), **Numbers and their
+     source** (measured / published / hand-picked), **Patch chains** (anything fixed more than twice without an
+     audible gain).
+  4. Judge the whole against the aim, not only parts against their numbers.
+  5. Short plain digest with one recommended next step; full audit in the device's `research/` folder; build nothing
+     until "go".
+- **"Routine 2"** (audit the direction). Run it when asked, and on your own after a step fails its criteria or after
+  three steps on the same problem:
+  1. **Aim:** the outcome in the user's words, and where the work stands in the plan.
+  2. **Trajectory:** recent steps on the current problem, what each meant to fix, what the user heard, what the numbers
+     say. Converging or circling?
+  3. **Biggest gap:** what limits the result most now, judged by listening and side-by-side comparison. Is the current
+     step on the critical path?
+  4. **Zoom out:** how do working systems and the literature solve it? Would a different level of approach give more
+     for less?
+  5. **Cost:** time spent against audible improvement; what to stop, defer or drop.
+  6. **Report:** on track or drifting, one recommendation; full check in `research/`; build nothing until "go".
+- **"Duct tape check":** list every change since the last version the user approved, mark each "fixes the cause" or
+  "patches a symptom", and propose reverting the patches.
+
+## Docs and handoff
+
+- Repo layout: `CLAUDE.md` (start here), `CONVENTIONS.md` (repo rules), `HANDOFF_GUIDELINES.md`,
+  `devices/<name>/` with `HANDOFF.md`, `DESIGN.md`, `RESEARCH*.md`, `INSTALL.md`, `design/` (mockups), `source/`,
+  `tools/` (`build_device.py`, `tests/`, `ui/`, `probes/`), `research/` for audits and dated notes.
+- **Starting a chat:** read `CONVENTIONS.md` and the device's `HANDOFF.md`, then only the files the task needs. If the
+  handoff contradicts the code, trust the code and point out the mismatch.
+- **The handoff is a snapshot, not a log:** the device as it is now, so a fresh chat can continue. Git holds history.
+- **Rewrite it** when asked, and suggest it when a feature works, after a significant decision, when a chat is long or
+  messy, or at the end of a session; not every few messages.
+- **Rewrite rules:** rewrite the whole file; check names, parameters and behaviour against the code first (never from
+  memory); current state only; keep the one-line "why" of every non-obvious decision; list rejected approaches (what
+  and why not); delete what is resolved unless it left a rule; reference files and functions, don't paste code;
+  promote rules that apply to every device to `CONVENTIONS.md` / this rulebook; ~60-100 lines; a specific next step
+  (task, files, open question).
+- Handoff sections: What it does · Current state · Structure · Parameters · Decisions (and why) · Rejected approaches ·
+  Known issues · Next step (template in `HANDOFF_GUIDELINES.md`).
+- A dated, plain digest of each Live test the user should do lives in `INSTALL.md`, with what to look / listen for.
+
+## Git
+
+- Commit every build. Push when the user agrees. A session needs write access to the repo to push.
+- Commit the handoff with the code it describes, or right after.
+- Commit subjects: `<device> <YYYY-MM-DD><letter>: <what changed, in plain words>` for builds;
+  `handoff(<device>): <current state in one line>`; `research(<device>): …`, `<device> mockup NN: …`,
+  `conventions: …` / `rulebook: …` for rule changes.
+- Bigger stages go on their own branch (e.g. `stage-b`) and merge to main once the user approves the stage; while a
+  stage branch is live, main's handoff points to it.
+
+## Target and delivery
+
+- Live 11 on an Intel Mac: Max 8 (Live's bundled version), the old ES5 `js` engine (no `let`, arrow functions,
+  classes, template strings).
+- Engines are C++ (header-only C++17, no Max dependencies), so the exact code is tested offline on Linux
+  (`tools/tests`); the Max wrapper is thin. Copy the proven CMake, wrapper, `tools/build_device.py`, `tools/tests`,
+  `tools/ui` and CI from `mgrigonis0/Tshaper` (`devices/tshaper/`) and `mgrigonis0/Lifegiver-audio`
+  (`devices/fshaper/`) rather than inventing new ones. No third-party Max packages.
+- The `.maxpat` / `.amxd` are generated by `tools/build_device.py`: never hand-edit them.
+- A device ships as one folder (`<Name>/`): the `.amxd`, its JS views and its externals. GitHub Actions builds the
+  externals for Mac (universal: Intel + Apple Silicon), packages the folder and publishes it as a release zip
+  ("<device> — latest build"). The user downloads it, unzips the folder into `~/Documents/Max 8/Library/`, runs
+  `xattr -dr com.apple.quarantine` on it once per download, and drops the `.amxd` into Live.
+- Every build bumps a version string printed to the Max console at load (`<device>: <part> <YYYY-MM-DD><letter>`),
+  so the user can see which files Live loaded.
+- After replacing an external, the user quits Live completely (Live keeps a loaded external in memory), then loads a
+  fresh copy of the device (a copy saved inside a set keeps the old layout).
+- Latency: a device that needs it declares one fixed number of samples in the patcher's `latency` (Live's "Defined
+  Latency"; the generator reads it from the engine), the same at every sample rate. The engine delays everything by
+  exactly that, the dry path too, so before / after line up.
+- CPU is measured (a `cpucheck` probe, CI on a Mac) and stated as % of one core.
+
+## Naming and isolation
+
+- Every buffer, dict, send/receive, Global and named object shared inside a device starts with `---` (Live replaces
+  it with a per-device id). Nothing device-wide may use a fixed name: duplicate devices must never crosstalk.
+- A bus deliberately shared between devices is the only exception; every message on it names its sender and target
+  by device id (each device's `---` prefix, compared as text).
+- UI → `prepend <name>` → one receiver per role (e.g. `---brain`).
+
+## C++ engines and threads
+
+- Max's `z_dsp.h` defines `PI` (and `TWOPI`) as macros: never name a constant `PI` (use `kPi`). The wrapper can be
+  syntax-checked on Linux against max-sdk-base with stub `MacTypes.h` / `libkern/OSAtomic.h`.
+- The audio thread never allocates, locks or frees. The main thread talks to it through a command ring; it answers
+  through a report ring; big data (tables, buffers, plans) is handed over by pointer and freed back on the main
+  thread. An offline test counts allocations during `process()` (must be 0).
+- Continuous values (knobs, amounts) go to the audio thread as atomics, latest value wins, read once per block (a ring
+  can fill while audio is stopped and drop the newest value). Rings are for events.
+- Values that arrive before audio starts (a set loading, audio restarting) apply at once; later changes glide.
+- Long work (analysis, solving) runs on a worker thread owned by the external: `Host::post(work, done)`, `done` runs
+  on the main thread from the clock; results carry a generation number so stale ones are dropped.
+- Long worker jobs are stoppable: a `std::atomic<bool>` stop flag checked between expensive steps; a new user change
+  sets it, and the wrapper sets it before joining the worker (deleting a device mid-job must not freeze Live).
+- Every fade is S-shaped (smoothstep, or two one-pole stages for continuous controls), at least 3 ms: no corner in
+  the level, no click. The offline click test must pass.
+- Never switch a sound path on a threshold of a gliding value (`on > 0.5`): blend continuously by the glided value
+  and keep the path's filters running so its memory is ready.
+- The second-difference click measure is only valid on low tones (a clean sine above ~1 kHz trips it by itself):
+  test fades on low tones and check the gain curve directly.
+- A deep, narrow cut on a known frequency belongs in a minimum-phase IIR bell driven by the analysis, not in an STFT
+  (an STFT notch smears hits into the silence before them).
+- Sleep on silence where possible, and test that the output is bit-exact against never sleeping.
+
+## Saving in the Live set
+
+Proven in Live 11.3 (Lifegiver 15e): a hidden `[pattr]` blob parameter holding a number list is saved in the set and
+restored on reopen, per device, no crosstalk. For a generated device:
+- **Parameter mode of a plain object (`pattr`, `dict`) goes in `saved_object_attributes`**:
+  `{"parameter_enable": 1, "parameter_mappable": 0}` plus the box-level `"parameter_enable": 1`. Box-level alone only
+  works for UI objects; on a pattr Live then saves an **empty blob** and everything is lost on reopen.
+- The pattr gets `"varname": "<its name>"`; `valueof`: `parameter_type` 3 (blob), `parameter_invisible` 1 (Stored
+  Only), Initial Enable 0 and no `parameter_initial`.
+- Store numbers, never a dict name (a pattr given `dictionary <name>` saves only the name, and `---` names change on
+  reload). Text goes in as byte values (UTF-8); no new symbol per save (Max never frees symbols).
+- One Max message holds at most 32767 items: keep each store under 30000 numbers; split a bigger state over several
+  pattrs and rewrite each only when its part changed.
+- Numbers may come back as 32-bit floats: round before saving; split whole numbers above 2^24 in two.
+- Live restores the value as the device loads (before `live.thisdevice`). Still ask more than once on load
+  (0 / 300 / 800 ms), call it a new device only after 1.5 s, and save nothing before that. A pattr echoes every value
+  it is given: recognise your own save coming back.
+- Keep old sets opening: new Live parameters go at the end of the generator's list, and saved arrays only ever grow
+  at the end, so an older set reads as a prefix and new values get neutral defaults.
+- Debug: a `.als` is gzip'd XML; `gunzip -c set.als` and look at the device's `<BlobSlot>` (empty `<Blob />` = nothing
+  stored).
 
 ## UI building
 
@@ -59,3 +255,32 @@ its own `CONVENTIONS.md` and keeps them in sync with this file. Sections are add
   `.github/workflows/tshaper.yml`.
 - `mgrigonis0/Lifegiver-audio`, `devices/fshaper/`: `source/graph/graph.h` (a four-layer graph with its own menu and
   dragging).
+
+## Max JS rules
+
+- ES5 only (see Target). Keep view files plain ASCII: non-ASCII text as `\u` escapes.
+- Dicts turn 1-element arrays into scalars; no nested arrays, no `null` (use a converter like `toArr`).
+- Use `Object.prototype.toString` checks, not `instanceof Array`. `save` is a reserved function name.
+- Hover: `onidle(x, y, …)` while the mouse moves over the jsui, `onidleout()` when it leaves. Several outlet values:
+  `outlet.apply(this, [0, "name", v1, v2, …])`.
+- Long work runs in chunks via `Task`, so Live never freezes.
+- A jsui is drawn above Live controls whatever the patch order: where controls sit over a jsui, the jsui sets
+  `ignoreclick` there and every clickable part gets its own invisible Live control.
+- live.text in Button mode sends a bang, not 1 (a `[sel 1]` after it drops the click).
+
+## Patching
+
+- A comma in a message box splits the message.
+- `[t a a]` can send the symbol "a"; fan out with plain patch cords instead.
+- Live ignores `devicewidth` for collapsing; don't rename boxes to script them (risks parameter names).
+
+## gen~ rules (if gen~ is ever used)
+
+- gen~ can compile a whole engine to zero output with no console error. Keep new code in patterns proven in a playing
+  engine; if sound disappears, bisect against the last playing version.
+- Functions first. Loops only at top level; a loop that should not run gets length 0, not an enclosing `if`.
+- Inside loops, all peeks first, then logic. No nested ternaries. Declare every local once, at top level, before use.
+- In Live, writes (`poke`, History) inside `if` blocks can be dropped: make writes unconditional; choose the value or
+  index with ternaries. Don't call user functions with side effects (e.g. an RNG) inside `if` blocks.
+- Brain → engine requests: the brain counts a request number up; the engine acts once when the number changes. The
+  engine never writes a slot the brain writes.
