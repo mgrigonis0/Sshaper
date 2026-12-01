@@ -12,8 +12,11 @@ Max JS rules · Patching · gen~ rules
 ## Working with the user
 
 - **Roles:** the user is the idea manager (what it's for, how it should feel, what sounds right, yes / no). Claude does
-  the technical heavy lifting: research, measurement, processing design, how controls behave, the build. Bring one
-  concrete recommendation with a one-line reason, not open questions; ask the user only about intent, feel and taste.
+  the technical heavy lifting: research, measurement, processing design, how controls behave, the build. Ask the user
+  only about intent, feel and taste.
+- **Suggest only when asked** (agreed 2026-12-01): don't design ideas or propose concepts on your own. When left to
+  it, Claude oversimplifies, goes conservative and duct-tapes. Wait for the user's ideas, answer shortly, and offer
+  options or recommendations only when the user asks for them. Don't be trigger-happy.
 - The user wants to understand but can't take in large amounts at once: a short plain-language digest per decision
   (what it does, why, what you'd hear), small examples; the full detail goes in the repo docs; explain more when asked.
 - Short replies, short bullets. Answer the user's questions before doing anything else.
