@@ -1,7 +1,7 @@
 # Max for Live Rulebook
 
 Top-level rules for every Max for Live device in every repo (gathered 2026-11-30 from Speaker, Tshaper, Rshaper,
-Lifegiver-audio / Fshaper and wanderer-synth). A device repo starts from `templates/CLAUDE.md`, keeps its own
+Lifegiver-audio / Fshaper and wanderer-synth; displays updated 2026-12-02 from the Cshaper display test). A device repo starts from `templates/CLAUDE.md`, keeps its own
 `CONVENTIONS.md` for device-specific rules, and sends any rule that applies to every device back here. "Lifegiver 15e",
 "Fshaper 25b" etc. name the build where a rule was learned; the evidence is in that repo's code, docs and history.
 
@@ -209,6 +209,15 @@ restored on reopen, per device, no crosstalk. For a generated device:
 - Why (Tshaper 25a, Fshaper 24e-25c, proven in Live: a paint went from 20-30 ms to ~1 ms): stacked devices lagged
   the UI because a jsui redrew the whole panel (~15 texts) 33 times a second. C++ alone barely helps: Max's text and
   alpha fills are the cost. **Stored layers** are what fixes it.
+- **Order of what matters** (measured, 2026-12-02): how pictures are delivered (newest-wins, never queued) > how the
+  display draws (stored layers, incremental scrolling) > the language. A queued pipeline is what made displays run
+  seconds behind and keep moving after the transport stopped; no drawing speed fixes that.
+- **Why C++ and not JS for moving parts** (Cshaper display test in Live, 2026-12-02, four copies of one 214 x 89
+  scrolling strip, mean paint): C++ today 1.45 ms / JS today 2.68 ms (JS +85 %); C++ incremental 0.90 ms / JS
+  incremental 1.21 ms (JS +35 %). JS also shares one engine and its memory clean-up pauses across every jsui in Live
+  (worst JS paint 7 ms against 3.6 ms for C++), which grows with the instance count. Well-written JS (incremental)
+  beat today's C++, so the drawing method comes first; C++ is still the rule because the engines are compiled anyway
+  and C++ displays are faster, steadier and tested offline.
 
 ### How a moving display is built
 - **Plain C++ drawing code** (`source/<display>/<display>.h`, header-only, no Max dependencies) draws through a small
@@ -216,8 +225,18 @@ restored on reopen, per device, no crosstalk. For a generated device:
   in offline tests it is a recorder. The display is therefore tested on Linux and in CI, like the engine.
 - **Layers:**
   - back (background, panel, well, grid): drawn once and stored as a box layer; rebuilt only when it really changes;
-  - picture (the live part): batched into a few shapes, **one fill or stroke per colour, not one per column**;
-  - top (readout, menus): as little text as possible (one readout text).
+  - picture (the live part):
+    - **a display that scrolls** (strips, waveforms, history) uses **incremental scrolling**: the picture is kept in
+      its own offscreen image at 2x (Retina; `jgraphics_image_surface_create`), and each paint copies it shifted
+      left by the columns that arrived since the last paint, draws **only those new columns** on the right, then
+      draws the image into the box at 1x. Live, 2026-12-02: C++ 1.45 -> 0.90 ms per paint, JS 2.68 -> 1.21 ms. If
+      the main thread skipped paints, the next paint draws more new columns (all of them once a whole width
+      arrived); nothing queues. A new image per scroll is fine; keep the new columns' edge joined to the last drawn
+      column (remember its end points);
+    - **a display that redraws in place** (spectra, curves, meters): batched into a few shapes, **one fill or stroke
+      per colour, not one per column**;
+  - top (readout, menus): as little text as possible (one readout text), a stored layer rebuilt only when its text
+    changes.
 - **Feeding it from the audio side:** the engine writes frames into a ring; a ~40 ms clock only **sets a qelem**,
   which drains the ring and sends the newest picture when the main thread is free. A busy thread skips pictures,
   never queues them (a queue makes the picture lag more and more).
@@ -225,6 +244,8 @@ restored on reopen, per device, no crosstalk. For a generated device:
   below -60 dBFS ignored), so a stopped track settles within one screen and then costs nothing.
 - Measure the display's signal where the user hears it (the output), so the picture moves with the sound.
 - At most ~25 pictures a second; at most ~24 frames per message.
+- Live repainted a device display about 20 times a second in the display test even with the main thread mostly idle:
+  don't design a display that needs more than ~20 to read well.
 
 ### Layout of the boxes
 - The jsui and the C++ box **never overlap**: each owns its own rectangle (e.g. panel 0..84, strip below), and
@@ -255,6 +276,11 @@ restored on reopen, per device, no crosstalk. For a generated device:
   `.github/workflows/tshaper.yml`.
 - `mgrigonis0/Lifegiver-audio`, `devices/fshaper/`: `source/graph/graph.h` (a four-layer graph with its own menu and
   dragging).
+- **Incremental scrolling:** `mgrigonis0/Cshaper`, `labs/displaytest/`: `source/dtest/dtest.h` (`Strip::columns`,
+  the new columns only), `source/projects/dtest.strip/dtest.strip.cpp` (mode 1: the 2x picture image shifted and
+  patched each paint), `DisplayTest/dtest.js` (the same in jsui), `tools/render.cpp` (offline: incremental against a
+  full redraw). The device that times all four ways in Live is the `displaytest-latest` release; `labs/displaylab/`
+  holds the offline benchmark and the main-thread simulation behind "order of what matters".
 
 ## Max JS rules
 
@@ -264,6 +290,10 @@ restored on reopen, per device, no crosstalk. For a generated device:
 - Hover: `onidle(x, y, …)` while the mouse moves over the jsui, `onidleout()` when it leaves. Several outlet values:
   `outlet.apply(this, [0, "name", v1, v2, …])`.
 - Long work runs in chunks via `Task`, so Live never freezes.
+- Offscreen drawing: `new MGraphics(w, h)` (no `init()`), `new Image(mg)`, `img.freepeer()` when replaced; draw it
+  with `mgraphics.image_surface_draw(img)` under `scale(0.5, 0.5)` for a 2x image. To draw part of an image shifted,
+  use `set_source_surface(img, dx, dy)` + `rectangle` + `fill`: `image_surface_draw(img, sourceRect)` drew nothing in
+  Live (Cshaper display test, 2026-12-02).
 - A jsui is drawn above Live controls whatever the patch order: where controls sit over a jsui, the jsui sets
   `ignoreclick` there and every clickable part gets its own invisible Live control.
 - live.text in Button mode sends a bang, not 1 (a `[sel 1]` after it drops the click).
