@@ -31,11 +31,12 @@ enum Arc { ADD = 0, ARC2 = 1, PRUNE = 2 };   // ARC2: blend (sound), change (mov
 
 // HAND-PICKED deal sizes (RULES.md only says "a random number of elements"): enough room to go from a touch to a
 // big change in one pull, without one add drowning the sound
-constexpr int ADD_LO = 3, ADD_HI = 24;           // new rolls on the sound circle's add arc
-constexpr int BLEND_LO = 6, BLEND_HI = 40;       // rolls of the timbre the blend arc rolls
+constexpr int ADD_LO = 15, ADD_HI = 60;          // agreed (user 12-03, round 2): new rolls on the sound add arc (was 3-24)
+constexpr int BLEND_LO = 60, BLEND_HI = 160;     // HAND-PICKED (12-03, round 2: "10 % of the complexity I expect" at 6-40):
+                                                 // ~55-125 blocks once the slots fill (measured: 110 rolls -> 95 blocks)
 constexpr int START_LO = 3, START_HI = 8;        // agreed (12-03): the start is a simple rolled timbre with few elements
 constexpr int MADD_LO = 2, MADD_HI = 12;         // movement add: joins / new groups
-constexpr double NEW_GROUP_ODDS = 0.25;          // a movement add is a new group (else a block joins one)
+constexpr double NEW_GROUP_ODDS = 0.5;           // agreed (12-03, round 2): half of the movement adds start a new group
 constexpr double COMMIT_MIN = 0.02;              // a release under 2 % strength changes nothing: no commit
 
 struct MoveAdd {   // one movement "add" element: a block joins a group, or a new group with a few members
@@ -43,7 +44,7 @@ struct MoveAdd {   // one movement "add" element: a block joins a group, or a ne
     Group g;                                    // the new group (newGroup), else g.id = the group joined
     std::vector<std::pair<uint32_t, double>> members;   // (block id, strength)
 };
-struct Change { uint32_t group; double range, turn; };
+struct Change { uint32_t group; double cents, db, turn; };
 
 class Brain {
 public:
@@ -118,6 +119,7 @@ public:
         havePlan_ = false;
         if (!commit) return false;
         commits_.push_back(materialise(plan_, t_, base_, target_));
+        before_.clear();
         cursor_ = count() - 1;
         deal();
         return true;
@@ -125,6 +127,12 @@ public:
     void cancel() { holding_ = false; havePlan_ = false; }
 
     bool undo() {
+        if (count() == 1 && !before_.empty()) {   // undo a reroll: the old line comes back
+            commits_.swap(before_); before_.clear();
+            cursor_ = std::min(beforeCursor_, (double)count() - 1);
+            deal();
+            return true;
+        }
         if (count() <= 1) return false;
         commits_.pop_back();
         cursor_ = std::min(cursor_, (double)count() - 1);
@@ -132,10 +140,32 @@ public:
         return true;
     }
 
+    // the Reroll button (user, 12-03): a new seed, no commit. The line starts over from it; an Undo straight after
+    // brings the line from before back (the user's choice, 12-03: "fresh line from a new seed")
+    void reroll() {
+        cancel();
+        if (count() > 1) { before_ = commits_; beforeCursor_ = cursor_; }
+        commits_.assign(1, rollTimbre(r_, ids_, r_.irange(START_LO, START_HI)));
+        cursor_ = 0;
+        deal();
+    }
+    bool canUndo() const { return count() > 1 || !before_.empty(); }
+    // one circle dealt again (its re-deal button); the other keeps its deal
+    void redeal(int circle) {
+        cancel();
+        base_ = at(cursor_);
+        dealtAt_ = cursor_;
+        if (circle == SOUND) dealSound(); else dealMove();
+    }
+
     // ---- the deal (after every commit and undo, and when a hold starts somewhere new)
     void deal() {
         base_ = at(cursor_);
         dealtAt_ = cursor_;
+        dealSound();
+        dealMove();
+    }
+    void dealSound() {
         // sound prune: the blocks that are there (not the fundamental), shuffled, a random number of them
         prune_.clear();
         for (size_t i = 1; i < base_.blocks.size(); i++) prune_.push_back(base_.blocks[i].id);
@@ -144,7 +174,7 @@ public:
         // sound add: new rolls, each seeing the ones before it
         {
             Timbre t = base_;
-            Roller ro(t, r_, ids_);
+            Roller ro(t, r_, ids_, false);
             const int m = r_.irange(ADD_LO, ADD_HI);
             for (int i = 0, tries = 0; i < m && tries < m * 3; tries++) if (ro.roll()) i++;
             add_.assign(t.blocks.begin() + base_.blocks.size(), t.blocks.end());
@@ -152,6 +182,8 @@ public:
         }
         // sound blend: a newly rolled timbre, its rolls in order
         blend_ = rollTimbre(r_, ids_, r_.irange(BLEND_LO, BLEND_HI));
+    }
+    void dealMove() {
         // movement prune: memberships
         mprune_.clear();
         for (const Block& b : base_.blocks) for (const Member& m : b.mem) mprune_.push_back({b.id, m.group});
@@ -166,13 +198,12 @@ public:
                 MoveAdd a;
                 if (groups == 0 || (groups < MAX_GROUPS && r_.uni() < NEW_GROUP_ODDS)) {
                     a.newGroup = true;
-                    a.g = Roller::rollGroup(r_, ids_.take());
+                    a.g = Roller::rollBoth(r_, ids_.take());
                     const int nm = r_.irange(1, std::max(1, std::min(4, (int)base_.blocks.size())));
                     for (int j = 0; j < nm; j++) a.members.push_back({base_.blocks[r_.irange(0, (int)base_.blocks.size() - 1)].id, r_.range(MEMBER_LO, MEMBER_HI)});
                     groups++;
                 } else {
                     a.g = base_.groups.empty() ? madd_[r_.irange(0, (int)madd_.size() - 1)].g : base_.groups[r_.irange(0, (int)base_.groups.size() - 1)];
-                    if (!base_.groups.empty() && r_.uni() < 0.5) {}   // (either kind of group: existing or new)
                     a.members.push_back({base_.blocks[r_.irange(0, (int)base_.blocks.size() - 1)].id, r_.range(MEMBER_LO, MEMBER_HI)});
                 }
                 madd_.push_back(a);
@@ -182,7 +213,7 @@ public:
         change_.clear();
         for (const Group& g : base_.groups) {
             const Group n = Roller::rollGroup(r_, g.id);
-            change_.push_back({g.id, g.kind == PITCH ? r_.range(PITCH_LO, PITCH_HI) : r_.range(AMP_LO, AMP_HI), n.turn});
+            change_.push_back({g.id, g.cents > 0 ? r_.range(PITCH_LO, PITCH_HI) : 0.0, g.db > 0 ? r_.range(AMP_LO, AMP_HI) : 0.0, n.turn});
         }
         shuffle(change_);
         if (!change_.empty()) change_.resize(r_.irange(1, (int)change_.size()));
@@ -196,7 +227,8 @@ public:
 private:
     Rng r_;
     Ids ids_;
-    std::vector<Timbre> commits_;
+    std::vector<Timbre> commits_, before_;   // before_: the line a reroll replaced (until the next commit)
+    double beforeCursor_ = 0;
     double cursor_ = 0, dealtAt_ = -1, fadeLen_ = 0.4;   // agreed: "Inharmonic fade length" default 40 %
     Timbre base_, target_;
     Plan plan_;
@@ -236,15 +268,15 @@ private:
                 const MoveAdd& a = madd_[i];
                 if (a.newGroup && !t.group(a.g.id)) t.groups.push_back(a.g);
                 if (!t.group(a.g.id)) continue;
+                // agreed (12-03, round 2): a block is not kept by its old group: it is taken out and follows this one
                 for (const auto& mb : a.members) for (Block& b : t.blocks) if (b.id == mb.first) {
-                    bool had = false;
-                    for (Member& m : b.mem) if (m.group == a.g.id) { m.strength = std::max(m.strength, mb.second); had = true; }
-                    if (!had) b.mem.push_back({a.g.id, mb.second});
+                    b.mem.clear();
+                    b.mem.push_back({a.g.id, mb.second});
                 }
             }
         } else {   // change
             for (int i = 0; i < k && i < (int)change_.size(); i++)
-                for (Group& g : t.groups) if (g.id == change_[i].group) { g.range = change_[i].range; g.turn = change_[i].turn; }
+                for (Group& g : t.groups) if (g.id == change_[i].group) { g.cents = change_[i].cents; g.db = change_[i].db; g.turn = change_[i].turn; }
         }
         return t;
     }

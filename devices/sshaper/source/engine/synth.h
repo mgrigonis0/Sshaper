@@ -90,7 +90,10 @@ public:
     Ring<Ev, 512> events;
     Ring<Cmd, 64> cmds, trash;
     std::atomic<float> cursor{0}, previewT{0}, bpm{120};
-    std::atomic<int> cursorJumps{0};   // counted up when the cursor moves by a commit or an undo: no glide then
+    std::atomic<int> cursorJumps{0};
+    // TONE (agreed 12-03, mockup v05): the harmonic layer's and the noise layer's level, and a tilt across the
+    // harmonics (dB per octave above the fundamental); the fundamental itself is never moved
+    std::atomic<float> harmDb{0}, noiseDb{0}, tiltDb{0};   // counted up when the cursor moves by a commit or an undo: no glide then
     std::atomic<float> voicePos[VOICES];
     std::atomic<int> voiceOn[VOICES];
 
@@ -246,7 +249,7 @@ private:
 
     // a plan at t -> the voice's oscillators' targets (with the movement)
     void target(Voice& v, const Plan& p, float t, double dt) {
-        float mov[PG];
+        float movC[PG], movD[PG];
         const int G = (int)p.g.size();
         for (int i = 0; i < G; i++) {
             const PGroup& g = p.g[i];
@@ -257,22 +260,28 @@ private:
                 else j = -1;
             }
             const float turn = g.turnA * std::pow(g.turnB / g.turnA, t);
-            const float range = g.rangeA + (g.rangeB - g.rangeA) * t;
-            if (j >= 0) { v.gu[j] += dt / std::max(0.01f, turn); mov[i] = curveAt(g.seed, v.gu[j]) * range; }
-            else mov[i] = 0;
+            const float rc = g.centsA + (g.centsB - g.centsA) * t, rd = g.dbA + (g.dbB - g.dbA) * t;
+            if (j >= 0) {
+                v.gu[j] += dt / std::max(0.01f, turn);
+                movC[i] = curveAt(g.seed, v.gu[j]) * rc;
+                movD[i] = curveAt(g.seed * 2246822519u + 1, v.gu[j]) * rd;   // its own curve: pitch and level move apart
+            } else movC[i] = movD[i] = 0;
         }
         for (int i = 0; i < v.ns; i++) v.sseen[i] = false;
         for (int i = 0; i < v.nn; i++) v.nseen[i] = false;
         const double noteHz = 440.0 * std::pow(2.0, (v.note - 69) / 12.0);
         float fundAmp = 0;
+        const float harmDb = this->harmDb.load(), noiseDb = this->noiseDb.load(), tiltDb = this->tiltDb.load();
         for (const Entry& en : p.e) {
             const float gain = entryGain(en, t);
             float cents = en.centsA + (en.centsB - en.centsA) * t;
             float db = en.dbA + (en.dbB - en.dbA) * t;
+            if (en.layer == NOISE) db += noiseDb;
+            else if (en.layer == HARM && en.key != 1) db += harmDb + tiltDb * std::log2(std::max(1.f, en.ratio));
             for (int i = 0; i < G; i++) {
                 const float m = en.mA[i] + (en.mB[i] - en.mA[i]) * t;
                 if (m <= 0) continue;
-                if (p.g[i].kind == PITCH) cents += mov[i] * m; else db += mov[i] * m;
+                cents += movC[i] * m; db += movD[i] * m;
             }
             const float amp = gain * std::pow(10.f, db / 20.f);
             const double hz = noteHz * en.ratio * std::pow(2.0, cents / 1200.0);

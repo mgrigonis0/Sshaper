@@ -5,11 +5,13 @@
 //   Three arcs, clockwise from the top: add (+), then blend (two rings, sound) or change (a wave, movement), then
 //   prune (-). Each arc widens from its left end to its right end (seen from the centre): a few elements .. a lot.
 //   Press anywhere in the well and drag: the angle picks the arc and how far along it (K of the deal's M elements),
-//   the distance from the centre is the strength. Letting go commits (the engine decides; nothing if ~0 %).
-//   Header: the counts at rest ("23 blocks"), the pull while held ("+9 · 60 %").
+//   the distance from the centre's safe ring outward is the strength. Letting go commits; letting go inside the safe
+//   ring (agreed 12-03, mockup v05) commits nothing. The round arrow in the well's top-right corner deals this circle
+//   again.
+//   Header: the counts at rest ("23 blocks"), the pull while held ("+9 · 60 %"), "safe" inside the safe ring.
 //
 // in:  deal <m0> <m1> <m2> (the deal's sizes, arcs 0..2), info <text...> (the header at rest)
-// out: Sink::pull(arc, along, strength), Sink::release()
+// out: Sink::pull(arc, along, strength), Sink::release(), Sink::redeal()
 #pragma once
 #include "draw.h"
 
@@ -22,6 +24,7 @@ struct CircleSink {
     virtual ~CircleSink() {}
     virtual void pull(int arc, double along, double strength) = 0;
     virtual void release() = 0;
+    virtual void redeal() = 0;
 };
 
 class CircleView {
@@ -31,11 +34,13 @@ public:
     static constexpr double S = PW - 16, WX = PX + 8, WY = 27;          // the square well
     static constexpr double CX = WX + S / 2, CY = WY + S / 2, R = S / 2 - 11;
     static constexpr double HALF = 54;                                  // each arc spans 108 degrees, 12 apart
+    static constexpr double SAFE = 0.15 * R;                            // agreed (12-03): the safe ring, 15 % of the radius
+    static constexpr double RDX = WX + S - 10, RDY = WY + 10, RDR = 8;  // the re-deal button: centre, click radius
 
     int kind = 0;                 // 0 sound, 1 movement
     int m[3] = {0, 0, 0};
     std::string info;
-    bool held = false;
+    bool held = false, safe = false;
     int arc = 0;
     double along = 0, strength = 0;
     unsigned backVersion = 1;     // the stored back layer is out of date when this moves
@@ -48,6 +53,7 @@ public:
     // the mouse: true when the view must repaint
     bool mouseDown(double x, double y) {
         if (x < WX || x > WX + S || y < WY || y > WY + S) return false;
+        if (std::hypot(x - RDX, y - RDY) <= RDR) { if (sink_) sink_->redeal(); return false; }
         held = true;
         return track(x, y);
     }
@@ -65,6 +71,7 @@ public:
 
     std::string header() const {
         if (!held) return info;
+        if (safe) return "safe";
         const char* signs[2][3] = {{"+", "blend ", MINUS}, {"+", "change ", MINUS}};
         return std::string(signs[kind][arc]) + std::to_string(kFor(along, m[arc])) + MIDDOT + pct(strength);
     }
@@ -85,7 +92,9 @@ private:
             if (std::fabs(dd) < bestD) { bestD = std::fabs(dd); best = a; along = std::min(1.0, std::max(0.0, (dd + HALF) / (2 * HALF))); }
         }
         arc = best;
-        strength = std::min(1.0, std::sqrt(dx * dx + dy * dy) / R);
+        const double d = std::sqrt(dx * dx + dy * dy);
+        safe = d < SAFE;
+        strength = safe ? 0 : std::min(1.0, (d - SAFE) / (R - SAFE));
         if (sink_) sink_->pull(arc, along, strength);
         return true;
     }
@@ -141,6 +150,22 @@ private:
             d_.line(x0, y0, x1, y1, C::divider, 0.8);
             band(mid - HALF, mid + HALF, 1, C::track);
         }
+        // the re-deal button: a round arrow, clockwise from 40 to 300 degrees, its head a triangle on the arc's end
+        // pointing along it
+        const double RA = 4.2, A0 = 40, A1 = 300;
+        d_.col(C::label); d_.P->lineWidth(1.3); d_.P->newPath();
+        for (int i = 0; i <= 28; i++) {
+            const double a = (A0 + (A1 - A0) * i / 28) * kPi / 180, x = RDX + RA * std::cos(a), y = RDY + RA * std::sin(a);
+            if (i == 0) d_.P->moveTo(x, y); else d_.P->lineTo(x, y);
+        }
+        d_.P->stroke();
+        const double ae = A1 * kPi / 180, ex = RDX + RA * std::cos(ae), ey = RDY + RA * std::sin(ae);
+        const double tx = -std::sin(ae), ty = std::cos(ae), nx = std::cos(ae), ny = std::sin(ae);   // along, outward
+        d_.P->newPath();
+        d_.P->moveTo(ex + tx * 2.6, ey + ty * 2.6);
+        d_.P->lineTo(ex - tx * 1.4 + nx * 2.6, ey - ty * 1.4 + ny * 2.6);
+        d_.P->lineTo(ex - tx * 1.4 - nx * 2.6, ey - ty * 1.4 - ny * 2.6);
+        d_.P->closePath(); d_.P->fill();
     }
 
     void top() {
@@ -148,20 +173,24 @@ private:
         d_.text(header(), PX + PW - 8, PY + 15, 7.5, C::text, MONOF, 2);
         for (int a = 0; a < 3; a++) {
             const bool on = held && a == arc;
-            if (on && along > 0.002) band(midOf(a) - HALF, midOf(a) + HALF, along, C::accent);
+            if (on && !safe && along > 0.002) band(midOf(a) - HALF, midOf(a) + HALF, along, C::accent);
             double x, y; pt(R * 0.55, midOf(a), x, y);
             sign(a, x, y, on ? C::text : C::label);
         }
-        if (held) {
-            double px, py; pt(R * strength, midOf(arc) - HALF + 2 * HALF * along, px, py);
+        d_.disc(CX, CY, SAFE, C::panel);
+        d_.ring(CX, CY, SAFE, held && safe ? C::accent : C::track, 0.9);
+        if (held && safe) {
+            d_.disc(CX, CY, SAFE, C::accent, 0.18);
+            d_.disc(CX, CY, 3.4, C::text);
+        } else if (held) {
+            double px, py; pt(SAFE + (R - SAFE) * strength, midOf(arc) - HALF + 2 * HALF * along, px, py);
             d_.P->dash(2, 1.5); d_.line(CX, CY, px, py, C::accent, 1); d_.P->dash(0, 0);
             d_.disc(px, py, 9, C::accent, 0.14);
             d_.disc(px, py, 4.2, C::text);
             d_.ring(px, py, 4.2, C::accent, 1.4);
             d_.disc(CX, CY, 2, C::label);
         } else {
-            d_.disc(CX, CY, 9, C::accent, 0.14);
-            d_.disc(CX, CY, 3.4, C::label);
+            d_.disc(CX, CY, 2.4, C::label);
         }
     }
 };

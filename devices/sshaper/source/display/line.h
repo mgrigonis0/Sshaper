@@ -153,13 +153,42 @@ private:
         for (int i = 0; i < n; i++) { const double dd = std::fabs(xOf(i) - x); if (dd < bd) { bd = dd; best = i; } }
         return best;
     }
+public:   // (the tests read where the tags are)
     static double tagW(const char* t) { return std::strlen(t) * 4.3 + 7; }
+    static constexpr double LEVEL_DY = 11;   // HAND-PICKED: a tag box is 10 px tall, 1 px apart
+    static constexpr int LEVELS = 3;         // HAND-PICKED: three rows fit between the line and the status text
+    // each road leg's (or short road's) row: the lowest row where its tag and its span clear every earlier one's, so a
+    // leg going back over another (e.g. 2 -> 9 -> 5) is drawn higher instead of on top of it (user, 12-03)
+    std::vector<int> rows() const {
+        std::vector<int> row;
+        std::vector<double> lo, hi;
+        const int count = mode == 1 ? (int)legs.size() : (mode == 2 ? (int)steps.size() : 0);
+        for (int i = 0; i < count; i++) {
+            double a, b; const char* t;
+            if (mode == 1) { a = xOf(marks[i]); b = xOf(marks[i + 1]); t = TIME_T[legs[i]]; }
+            else if (steps[i].b >= 0) { a = xOf(steps[i].a); b = xOf(steps[i].b); t = TIME_T[steps[i].t]; }
+            else { row.push_back(0); lo.push_back(1e9); hi.push_back(-1e9); continue; }
+            const double w = tagW(t) / 2 + 2, q = (a + b) / 2;
+            // a leg's arc meets its neighbours at the markers: only spans that overlap by more than a point clash
+            const double l = std::min(std::min(a, b) + 1, q - w), h = std::max(std::max(a, b) - 1, q + w);
+            int r = 0;
+            for (; r < LEVELS - 1; r++) {
+                bool clash = false;
+                for (int j = 0; j < i; j++) if (row[j] == r && l < hi[j] && h > lo[j]) { clash = true; break; }
+                if (!clash) break;
+            }
+            row.push_back(r); lo.push_back(l); hi.push_back(h);
+        }
+        return row;
+    }
     // a tag's centre: road legs over the arc, short-road steps over their line
     bool tagPos(int i, double& tx, double& ty) const {
-        if (mode == 1 && i < (int)legs.size()) { tx = (xOf(marks[i]) + xOf(marks[i + 1])) / 2; ty = LY - 19.5; return true; }
-        if (mode == 2 && i < (int)steps.size() && steps[i].b >= 0) { tx = (xOf(steps[i].a) + xOf(steps[i].b)) / 2; ty = LY - 21; return true; }
+        const std::vector<int> row = rows();
+        if (mode == 1 && i < (int)legs.size()) { tx = (xOf(marks[i]) + xOf(marks[i + 1])) / 2; ty = LY - 19.5 - LEVEL_DY * row[i]; return true; }
+        if (mode == 2 && i < (int)steps.size() && steps[i].b >= 0) { tx = (xOf(steps[i].a) + xOf(steps[i].b)) / 2; ty = LY - 21 - LEVEL_DY * row[i]; return true; }
         return false;
     }
+private:
     int tagAt(double x, double y) const {
         const int count = mode == 1 ? (int)legs.size() : (mode == 2 ? (int)steps.size() : 0);
         for (int i = 0; i < count; i++) {
@@ -207,28 +236,31 @@ private:
         std::string status;
         if (mode == 0) status = "drag along the line";
         else if (mode == 1) {
+            const std::vector<int> row = rows();
             for (size_t i = 0; i + 1 < marks.size(); i++) {
                 const double a = xOf(marks[i]), b = xOf(marks[i + 1]), q = (a + b) / 2;
-                // a quadratic arc as a cubic: control points 2/3 of the way to the peak
-                const double py = LY - 5, qy = LY - 34;
+                // a quadratic arc as a cubic: control points 2/3 of the way to the peak; the tag sits on the peak
+                const double py = LY - 5, tagY = LY - 19.5 - LEVEL_DY * row[i], qy = 2 * tagY - py;
                 d_.col(C::accent); d_.P->lineWidth(1); d_.P->newPath(); d_.P->moveTo(a, py);
                 d_.P->curveTo(a + (q - a) * 2 / 3, py + (qy - py) * 2 / 3, b + (q - b) * 2 / 3, py + (qy - py) * 2 / 3, b, py);
                 d_.P->stroke();
-                tag(q, LY - 19.5, TIME_T[legs[i]]);
+                tag(q, tagY, TIME_T[legs[i]]);
             }
             for (int m : marks) marker(xOf(m), nullptr);
             status = marks.size() < 2 ? "click commits to make a road" : std::to_string(marks.size()) + " markers";
         } else {
+            const std::vector<int> row = rows();
             for (size_t k = 0; k < steps.size(); k++) {
                 const Step& s = steps[k];
                 const std::string num = std::to_string(k + 1);
                 if (s.b < 0) { marker(xOf(s.a), num.c_str()); continue; }
-                const double a = xOf(s.a), b = xOf(s.b), dir = b > a ? 1 : -1;
-                d_.line(a, LY - 12, b, LY - 12, C::accent, 1.4);
-                d_.line(b - 3 * dir, LY - 14.5, b, LY - 12, C::accent, 1); d_.line(b - 3 * dir, LY - 9.5, b, LY - 12, C::accent, 1);
-                tag((a + b) / 2, LY - 21, TIME_T[s.t]);
+                const double a = xOf(s.a), b = xOf(s.b), dir = b > a ? 1 : -1, up = LEVEL_DY * row[k], y = LY - 12 - up;
+                if (up > 0) { d_.line(a, LY - 5, a, y, C::accent, 0.8); d_.line(b, LY - 5, b, y, C::accent, 0.8); }
+                d_.line(a, y, b, y, C::accent, 1.4);
+                d_.line(b - 3 * dir, y - 2.5, b, y, C::accent, 1); d_.line(b - 3 * dir, y + 2.5, b, y, C::accent, 1);
+                tag((a + b) / 2, LY - 21 - up, TIME_T[s.t]);
                 marker(a, nullptr); marker(b, nullptr);
-                d_.text(num, a, LY - 25, 6.5, C::text, SANS, 1);
+                d_.text(num, a - 6 * dir, y - 2, 6.5, C::text, SANS, 1);
             }
             status = steps.empty() ? "click a commit for a step, drag for a short road" : std::to_string(steps.size()) + " steps";
         }

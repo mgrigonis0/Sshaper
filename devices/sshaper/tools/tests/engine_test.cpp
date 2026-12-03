@@ -156,7 +156,7 @@ static void testCircles() {
         b.pull(MOVE, ARC2, 1.0, 1.0); b.release();
         const Timbre m1 = b.commit(b.count() - 1);
         int changed = 0;
-        for (const Group& g : m1.groups) { const Group* o = m0.group(g.id); if (o && std::fabs(o->range - g.range) > 1e-6) changed++; }
+        for (const Group& g : m1.groups) { const Group* o = m0.group(g.id); if (o && std::fabs(o->cents - g.cents) + std::fabs(o->db - g.db) > 1e-6) changed++; }
         CHECK(changed >= 1, "change gives groups a new range");
     }
     // undo removes the last point
@@ -169,6 +169,85 @@ static void testCircles() {
     b.setCursor(0.5);
     b.pull(SOUND, ADD, 0.5, 1); b.release();
     CHECK(b.count() == 4 && b.cursor() == 3, "a commit from an earlier place goes at the end");
+}
+
+// ------------------------------------------------------------------------------------------------ round 2 (12-03)
+static void testRound2() {
+    // sound add: 15-60 new blocks a deal (about 35), blend: a far bigger timbre than before
+    double adds = 0, blends = 0; int deals = 0;
+    for (uint64_t seed = 1; seed <= 40; seed++) { Brain b(seed); adds += b.dealSize(SOUND, ADD); blends += b.dealSize(SOUND, ARC2); deals++; }
+    adds /= deals; blends /= deals;
+    std::printf("  deals: sound add %.1f blocks on average, blend timbre %.1f blocks\n", adds, blends);
+    CHECK(adds > 25 && adds < 45, "sound add about 35 a deal (%.1f)", adds);
+    CHECK(blends > 50, "the blend timbre is far bigger than the old 6-40 rolls (%.1f)", blends);
+    // movement add: new groups move pitch and amplitude both; a block taken into a group leaves its old one
+    {
+        Brain b(3);
+        for (int k = 0; k < 3; k++) { b.pull(SOUND, ADD, 1, 1); b.release(); }
+        int both = 0, newer = 0, multi = 0;
+        for (int k = 0; k < 6; k++) {
+            const Timbre t0 = b.commit(b.count() - 1);
+            b.pull(MOVE, ADD, 1, 1); b.release();
+            const Timbre t1 = b.commit(b.count() - 1);
+            for (const Group& g : t1.groups) if (!t0.group(g.id)) { newer++; if (g.cents >= PITCH_LO && g.db >= AMP_LO) both++; }
+            for (const Block& x : t1.blocks) if (x.mem.size() > 1) {
+                // more than one group only where both memberships carried over untouched from before
+                const Block* o = t0.find(x.id);
+                if (!o || o->mem.size() < x.mem.size()) multi++;
+            }
+        }
+        CHECK(newer > 0 && both == newer, "every new movement group moves pitch and amplitude (%d of %d)", both, newer);
+        CHECK(multi == 0, "a block taken into a group is not kept by its old one (%d)", multi);
+    }
+    // reroll: a new start sound at the end of the line, undo takes it back; re-deal touches one circle
+    {
+        Brain b(9);
+        b.pull(SOUND, ADD, 1, 1); b.release();
+        const int n = b.count(), was = b.commit(n - 1).count();
+        b.reroll();
+        CHECK(b.count() == 1 && b.cursor() == 0 && b.commit(0).count() <= START_HI + 1, "reroll: a new seed, the line starts over, no commit");
+        CHECK(b.undo() && b.count() == n && b.commit(n - 1).count() == was, "undo straight after brings the old line back");
+        b.reroll(); b.reroll();
+        CHECK(b.count() == 1, "rerolling a lone seed swaps it");
+        const int m0 = b.dealSize(MOVE, ADD), m1 = b.dealSize(MOVE, ARC2), m2 = b.dealSize(MOVE, PRUNE);
+        const int nr = b.count();
+        int soundChanged = 0;
+        for (int k = 0; k < 5; k++) { const int s0 = b.dealSize(SOUND, ADD); b.redeal(SOUND); if (b.dealSize(SOUND, ADD) != s0) soundChanged++; }
+        CHECK(soundChanged > 0, "re-deal deals the sound circle again");
+        CHECK(b.dealSize(MOVE, ADD) == m0 && b.dealSize(MOVE, ARC2) == m1 && b.dealSize(MOVE, PRUNE) == m2, "and leaves the movement circle's deal");
+        CHECK(b.count() == nr, "re-deal commits nothing");
+    }
+}
+
+// ------------------------------------------------------------------------------------------------ the TONE dials
+static void testTone() {
+    // each layer's power against the fundamental's, in a sounding voice (the level keeper scales them all together)
+    struct Pw { double harm, top, noise; };
+    auto power = [](double harm, double noise, double tilt) {
+        Run run(21);
+        Controller& c = run.c;
+        for (int k = 0; k < 3; k++) { c.pull(SOUND, ADD, 1, 1); c.release(); }
+        c.setTone(harm, noise, tilt);
+        c.engine.noteOn(45, 100);
+        run.play(0.3);
+        const Voice& v = c.engine.voice(0);
+        const Timbre t = c.brain.at(c.brain.cursor());
+        double f = 0, h = 0, hi = 0, n = 0;
+        for (int i = 0; i < v.ns; i++) {
+            const Block* b = t.find(v.skey[i]);
+            const double p = (double)v.sampT[i] * v.sampT[i];
+            if (v.skey[i] == 1) f = p;
+            else if (b && b->layer == HARM) { h += p; if (b->slot >= 8) hi += p; }
+        }
+        for (int i = 0; i < v.nn; i++) n += (double)v.nampT[i] * v.nampT[i];
+        return Pw{10 * std::log10(h / f), 10 * std::log10(hi / f), 10 * std::log10(n / f)};
+    };
+    const Pw p0 = power(0, 0, 0), ph = power(-12, 0, 0), pt = power(0, 0, -3), pn = power(0, -12, 0);
+    std::printf("  tone (dB against the fundamental): harmonics %.1f -> %.1f at -12 dB; slots 8+ %.1f -> %.1f at -3 dB/oct;"
+                " noise %.1f -> %.1f at -12 dB\n", p0.harm, ph.harm, p0.top, pt.top, p0.noise, pn.noise);
+    CHECK(std::fabs((p0.harm - ph.harm) - 12) < 0.5, "harmonics -12 dB moves the harmonic layer 12 dB");
+    CHECK(p0.top - pt.top >= 9 - 0.5, "tilt -3 dB/oct takes slots 8 and up 9 dB or more down");
+    CHECK(std::fabs((p0.noise - pn.noise) - 12) < 0.5, "noise -12 dB moves the noise layer 12 dB");
 }
 
 // ------------------------------------------------------------------------------------------------ the sound
@@ -290,6 +369,8 @@ int main(int argc, char** argv) {
     testModel();
     testPlans();
     testCircles();
+    testRound2();
+    testTone();
     testSound();
     testCpu();
     if (argc > 1) render(argv[1]);

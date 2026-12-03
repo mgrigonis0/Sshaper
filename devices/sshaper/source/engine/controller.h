@@ -45,6 +45,20 @@ public:
         engine.cursorJumps++;
         return true;
     }
+    // the Reroll button: a new simple start sound, committed at the end of the line
+    void reroll() {
+        brain.reroll();
+        engine.send(SET_LINE, brain.makeLine().release());
+        engine.cursor = (float)brain.cursor();
+        engine.cursorJumps++;
+        engine.send(SET_PREVIEW, nullptr);
+    }
+    // a circle's re-deal button (nothing is committed; a hold in progress is dropped)
+    void redeal(int circle) { brain.redeal(circle); engine.send(SET_PREVIEW, nullptr); }
+    // the TONE dials (agreed 12-03, mockup v05)
+    void setTone(double harmDb, double noiseDb, double tiltDbOct) {
+        engine.harmDb = (float)harmDb; engine.noiseDb = (float)noiseDb; engine.tiltDb = (float)tiltDbOct;
+    }
     void setCursor(double p) { brain.setCursor(p); engine.cursor = (float)brain.cursor(); }
     void setFadeLen(double share) {
         if (std::fabs(share - brain.fadeLen()) < 1e-9) return;

@@ -6,7 +6,9 @@
 //   note <pitch> <velocity>       MIDI (velocity 0 = off)
 //   tempo <bpm>                   Live's tempo (roads and short roads are tempo-synced)
 //   mode <0|1|2>, order <0|1|2>, fade <0..100>    the Live parameters
-//   undo                          the Undo button
+//   undo, reroll                  the Undo and Reroll buttons
+//   redeal <circle>               a circle's re-deal button (sshaper.circle)
+//   harm <dB>, noise <dB>, tilt <dB/oct>          the TONE dials
 //   pull <circle> <arc> <along> <strength>, release <circle>    from the circles (sshaper.circle)
 //   cursor <p>, road <i t i t ... i>, seq <a b t  a b t ...>      from the line (sshaper.line); t: time index 0..5
 // Outlets: 0 left audio, 1 right audio, 2 the sound circle, 3 the movement circle, 4 the line, 5 the panel view
@@ -43,6 +45,7 @@ struct t_shaper {
     float lastHeads[VOICES];
     int lastOn[VOICES];
     int lastDeal[2][3];
+    double tone[3];        // harm dB, noise dB, tilt dB/oct
 };
 
 static t_class* s_class = nullptr;
@@ -101,6 +104,16 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         c.setFadeLen(std::max(0.0, std::min(100.0, f(0))) / 100.0);
     } else if (!std::strcmp(n, "undo")) {
         if (c.undo()) sendInfo(x);
+    } else if (!std::strcmp(n, "reroll")) {
+        c.reroll();
+        sendInfo(x);
+    } else if (!std::strcmp(n, "redeal")) {
+        c.redeal((int)f(0) == 0 ? SOUND : MOVE);
+        sendInfo(x);
+    } else if (!std::strcmp(n, "harm") || !std::strcmp(n, "noise") || !std::strcmp(n, "tilt")) {
+        const int w = n[0] == 'h' ? 0 : (n[0] == 'n' ? 1 : 2);
+        x->tone[w] = f(0);
+        c.setTone(x->tone[0], x->tone[1], x->tone[2]);
     } else if (!std::strcmp(n, "pull")) {
         c.pull((int)f(0), (int)f(1), f(2), f(3));
         const int k = (int)f(0) == 0 ? 0 : 1;
@@ -176,6 +189,7 @@ static void* sh_new(t_symbol*, long argc, t_atom* argv) {
     x->play = new PlayData();
     for (int i = 0; i < VOICES; i++) { x->lastHeads[i] = -1; x->lastOn[i] = 0; }
     for (int k = 0; k < 2; k++) for (int i = 0; i < 3; i++) x->lastDeal[k][i] = -1;
+    for (int i = 0; i < 3; i++) x->tone[i] = 0;
     x->q = qelem_new(x, (method)sh_q);
     x->clock = clock_new(x, (method)sh_tick);
     clock_fdelay(x->clock, 50.);

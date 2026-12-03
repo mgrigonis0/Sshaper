@@ -35,8 +35,7 @@ struct Entry {
 
 struct PGroup {
     uint32_t id = 0;
-    uint8_t kind = PITCH;
-    float rangeA = 0, rangeB = 0, turnA = 0.2f, turnB = 0.2f;
+    float centsA = 0, centsB = 0, dbA = 0, dbB = 0, turnA = 0.2f, turnB = 0.2f;   // movement ranges, +-
     uint32_t seed = 1;
 };
 
@@ -80,12 +79,13 @@ inline Plan buildPlan(const Timbre& A, const Timbre& B, PlanKind kind, double fa
     // groups: the union by id
     auto addGroup = [&](const Group& g, bool inA) {
         for (PGroup& q : p.g) if (q.id == g.id) {
-            if (inA) { q.rangeA = (float)g.range; q.turnA = (float)g.turn; } else { q.rangeB = (float)g.range; q.turnB = (float)g.turn; }
+            if (inA) { q.centsA = (float)g.cents; q.dbA = (float)g.db; q.turnA = (float)g.turn; }
+            else { q.centsB = (float)g.cents; q.dbB = (float)g.db; q.turnB = (float)g.turn; }
             return;
         }
         if ((int)p.g.size() >= PG) return;
-        PGroup q; q.id = g.id; q.kind = g.kind; q.seed = g.seed;
-        q.rangeA = q.rangeB = (float)g.range; q.turnA = q.turnB = (float)g.turn;
+        PGroup q; q.id = g.id; q.seed = g.seed;
+        q.centsA = q.centsB = (float)g.cents; q.dbA = q.dbB = (float)g.db; q.turnA = q.turnB = (float)g.turn;
         p.g.push_back(q);
     };
     for (const Group& g : A.groups) addGroup(g, true);
@@ -178,8 +178,9 @@ inline Timbre materialise(const Plan& p, double t, const Timbre& A, const Timbre
         if (!groupUsed[i]) continue;
         const PGroup& q = p.g[i];
         Group g;
-        g.id = q.id; g.kind = (GroupKind)q.kind; g.seed = q.seed;
-        g.range = lerpf(q.rangeA, q.rangeB, tf);
+        g.id = q.id; g.seed = q.seed;
+        g.cents = lerpf(q.centsA, q.centsB, tf);
+        g.db = lerpf(q.dbA, q.dbB, tf);
         g.turn = q.turnA * std::pow(q.turnB / q.turnA, tf);
         out.groups.push_back(g);
     }

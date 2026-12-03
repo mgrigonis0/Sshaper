@@ -1,7 +1,7 @@
 // sshaper.circle: a shaping circle as a Max UI object (source/display/circle.h draws it and reads the mouse; this is
 // only the Max side). Attribute "kind": 0 sound, 1 movement.
 //   in:  deal <m0> <m1> <m2>, info <text>
-//   out: pull <circle> <arc> <along> <strength>, release <circle>  (to sshaper~)
+//   out: pull <circle> <arc> <along> <strength>, release <circle>, redeal <circle>  (to sshaper~)
 // The back (panel, well, ring) is a stored box layer, rebuilt only when it changes; each paint draws the top (the lit
 // arc, the puck, the header) live. A circle repaints only while it is dragged or when its counts change.
 #include "ext.h"
@@ -26,6 +26,7 @@ struct OutSink : shd::CircleSink {
         outlet_anything(out, gensym("pull"), 4, a);
     }
     void release() override { t_atom a; atom_setlong(&a, kind); outlet_anything(out, gensym("release"), 1, &a); }
+    void redeal() override { t_atom a; atom_setlong(&a, kind); outlet_anything(out, gensym("redeal"), 1, &a); }
 };
 
 struct t_shcircle {

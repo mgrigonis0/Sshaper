@@ -32,7 +32,6 @@ inline double hash01(uint32_t a, uint32_t b) {   // a fixed number in [0, 1) for
 
 // ------------------------------------------------------------------------------------------------ the data
 enum Layer : uint8_t { HARM = 0, INH = 1, NOISE = 2 };
-enum GroupKind : uint8_t { PITCH = 0, AMP = 1 };
 
 struct Member { uint32_t group; double strength; };   // a block follows a group by this much (0..1)
 
@@ -50,8 +49,8 @@ struct Block {
 
 struct Group {
     uint32_t id = 0;
-    GroupKind kind = PITCH;
-    double range = 20;     // cents (pitch) or dB (amplitude), +-
+    double cents = 20;     // pitch movement, +- cents (0: none)
+    double db = 0;         // amplitude movement, +- dB (0: none)
     double turn = 0.2;     // seconds between changes of direction
     uint32_t seed = 1;     // its own fixed random curve
 };
@@ -79,7 +78,7 @@ constexpr double NOISE_TOP_DB = -12, NOISE_SPAN_DB = 60;   // agreed-as-placehol
 constexpr double TENSION_GAIN = 10, TENSION_EASE = 0.05;   // placeholder: +10 x added power, -0.05 a roll
 constexpr double FLOOR_TOP = 2, FLOOR_S = 0.3;             // placeholder: floor = 2 (1 - e^(-S/0.3))
 constexpr double LAYER_ODDS[3] = {0.35, 0.45, 0.20};       // HAND-PICKED: the test counts' middles (27 : 60 : 20)
-constexpr double PITCH_LO = 15, PITCH_HI = 40;   // agreed: pitch groups +-15..40 cents
+constexpr double PITCH_LO = 20, PITCH_HI = 100;  // agreed (user 12-03, round 2): pitch +-20..100 cents (was 15..40: unheard)
 constexpr double AMP_LO = 3, AMP_HI = 12;        // agreed: amplitude groups +-3..12 dB
 constexpr double TURN_LO = 0.05, TURN_HI = 0.4;  // agreed: direction changes every 0.05-0.4 s
 constexpr int GROUPS_LO = 1, GROUPS_HI = 7;      // agreed: 1-7 groups
@@ -101,10 +100,12 @@ inline Block fundamental() { Block b; b.id = 1; b.layer = HARM; b.slot = 1; b.ra
 // tension, levels rolled as a depth below the layer's ceiling with odds ~ depth^(1+T).
 class Roller {
 public:
-    Roller(Timbre& t, Rng& r, Ids& ids) : t_(t), r_(r), ids_(ids) {
+    // tension = false (agreed 12-03 for the sound circle's add): every roll's level is rolled fresh in the layer's
+    // range, no roll is pushed quieter by the ones before it
+    Roller(Timbre& t, Rng& r, Ids& ids, bool tension = true) : t_(t), r_(r), ids_(ids), tension_(tension) {
         for (int l = 0; l < 3; l++) { S_[l] = 0; }
         for (size_t i = 1; i < t.blocks.size(); i++) S_[t.blocks[i].layer] += std::pow(10.0, t.blocks[i].db / 10);
-        for (int l = 0; l < 3; l++) T_[l] = floorOf(S_[l]);
+        for (int l = 0; l < 3; l++) T_[l] = tension_ ? floorOf(S_[l]) : 0;
         if (t_.s <= 0) t_.s = rollS();
     }
 
@@ -119,7 +120,7 @@ public:
         joinMaybe(b);
         const double p = std::pow(10.0, b.db / 10);
         S_[layer] += p;
-        T_[layer] = std::max(floorOf(S_[layer]), T_[layer] + TENSION_GAIN * p - TENSION_EASE);
+        if (tension_) T_[layer] = std::max(floorOf(S_[layer]), T_[layer] + TENSION_GAIN * p - TENSION_EASE);
         t_.blocks.push_back(b);
         return true;
     }
@@ -134,10 +135,17 @@ public:
     static Group rollGroup(Rng& r, uint32_t id) {
         Group g;
         g.id = id;
-        g.kind = r.uni() < 0.5 ? PITCH : AMP;   // placeholder: pitch vs amplitude 50/50
-        g.range = g.kind == PITCH ? r.range(PITCH_LO, PITCH_HI) : r.range(AMP_LO, AMP_HI);
+        if (r.uni() < 0.5) g.cents = r.range(PITCH_LO, PITCH_HI), g.db = 0;   // placeholder: pitch or amplitude 50/50
+        else g.cents = 0, g.db = r.range(AMP_LO, AMP_HI);
         g.turn = r.logRange(TURN_LO, TURN_HI);
         g.seed = (uint32_t)(r.next() >> 32) | 1u;
+        return g;
+    }
+    // a group that moves both pitch and amplitude (agreed 12-03: the movement circle's + makes these)
+    static Group rollBoth(Rng& r, uint32_t id) {
+        Group g = rollGroup(r, id);
+        g.cents = r.range(PITCH_LO, PITCH_HI);
+        g.db = r.range(AMP_LO, AMP_HI);
         return g;
     }
 
@@ -145,6 +153,7 @@ private:
     Timbre& t_;
     Rng& r_;
     Ids& ids_;
+    bool tension_;
     double S_[3], T_[3];
 
     static double floorOf(double S) { return FLOOR_TOP * (1 - std::exp(-S / FLOOR_S)); }

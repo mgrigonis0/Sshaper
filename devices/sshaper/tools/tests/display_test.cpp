@@ -56,7 +56,8 @@ struct SvgPainter : Painter {
 };
 
 struct CS : CircleSink {
-    int arc = -1, releases = 0; double along = -1, strength = -1;
+    int arc = -1, releases = 0, redeals = 0; double along = -1, strength = -1;
+    void redeal() override { redeals++; }
     void pull(int a, double al, double s) override { arc = a; along = al; strength = s; }
     void release() override { releases++; }
 };
@@ -86,7 +87,12 @@ int main(int argc, char** argv) {
     c.mouseDown(CX, CY - R);   // straight up: add, the middle, full strength
     CHECK(cs.arc == 0 && std::fabs(cs.along - 0.5) < 1e-6 && std::fabs(cs.strength - 1) < 1e-6, "up: add, middle, full (%d %.2f %.2f)", cs.arc, cs.along, cs.strength);
     c.mouseDrag(CX + R * 0.5 * std::cos(-90.0 / 180 * kPi - 54.0 / 180 * kPi), CY + R * 0.5 * std::sin(-90.0 / 180 * kPi - 54.0 / 180 * kPi));
-    CHECK(cs.arc == 0 && cs.along < 1e-6 && std::fabs(cs.strength - 0.5) < 1e-6, "add's left end at half strength (%.3f %.3f)", cs.along, cs.strength);
+    const double half = (0.5 * R - CircleView::SAFE) / (R - CircleView::SAFE);   // strength counts from the safe ring
+    CHECK(cs.arc == 0 && cs.along < 1e-6 && std::fabs(cs.strength - half) < 1e-6, "add's left end at half the radius (%.3f %.3f)", cs.along, cs.strength);
+    c.mouseDrag(CX + CircleView::SAFE * 0.8, CY);
+    CHECK(c.safe && cs.strength == 0 && c.header() == "safe", "inside the safe ring: strength 0, header \"safe\" (%.3f %s)", cs.strength, c.header().c_str());
+    c.mouseDrag(CX + CircleView::SAFE * 1.2, CY);
+    CHECK(!c.safe && cs.strength > 0 && cs.strength < 0.05, "just outside it: a little strength (%.3f)", cs.strength);
     c.mouseDrag(CX + R * std::cos(30.0 / 180 * kPi), CY + R * std::sin(30.0 / 180 * kPi));
     CHECK(cs.arc == 1, "lower right: blend (%d)", cs.arc);
     c.mouseDrag(CX + R * std::cos(150.0 / 180 * kPi), CY + R * std::sin(150.0 / 180 * kPi));
@@ -94,6 +100,8 @@ int main(int argc, char** argv) {
     c.mouseUp();
     CHECK(cs.releases == 1 && !c.held, "release");
     CHECK(!c.mouseDown(2, 2), "outside the well: nothing");
+    c.mouseDown(CircleView::RDX, CircleView::RDY);
+    CHECK(cs.redeals == 1 && !c.held, "the round arrow deals again, no hold (%d)", cs.redeals);
 
     // ---- the line: cursor, road markers and their times, sequence steps
     LS ls;
@@ -122,6 +130,23 @@ int main(int argc, char** argv) {
     CHECK(ls.steps.size() == 3 && ls.marks.size() == 2, "undo past a step or marker trims it (%d steps, %d marks)", (int)ls.steps.size(), (int)ls.marks.size());
     l.setLine(12, 11);
     l.mouseDown(l.xOf(9), LineView::LY); l.mouseUp();
+    // a road that goes back over itself (user, 12-03: 2 -> 9 -> 5 put the tags on top of each other)
+    {
+        LS s2; LineView r(&s2);
+        r.setLine(12, 11); r.setMode(1);
+        r.marks = {1, 8, 4, 10}; r.legs = {4, 3, 5};
+        double x[3], y[3], w[3];
+        for (int i = 0; i < 3; i++) { r.tagPos(i, x[i], y[i]); w[i] = LineView::tagW(TIME_T[r.legs[i]]); }
+        bool apart = true;
+        for (int i = 0; i < 3; i++) for (int j = 0; j < i; j++)
+            if (std::fabs(x[i] - x[j]) < (w[i] + w[j]) / 2 && std::fabs(y[i] - y[j]) < 10) apart = false;
+        CHECK(apart, "backward legs: no tag on top of another (y %.1f %.1f %.1f)", y[0], y[1], y[2]);
+        double tx2, ty2; r.tagPos(1, tx2, ty2);
+        r.mouseDown(tx2, ty2 - 1); r.mouseUp();
+        CHECK(s2.legs.size() == 3 && s2.legs[1] == 4, "the raised tag is the one clicked (%d)", s2.legs.size() == 3 ? s2.legs[1] : -1);
+        SvgPainter pr; r.paint(pr);
+        save(dir + "/display_road_back.svg", "<g>" + pr.o.str() + "</g>", 352, 114);
+    }
 
     // ---- drawings for the comparison with the mockup (the device: sound | memory | movement)
     for (int mode = 0; mode < 3; mode++) {
