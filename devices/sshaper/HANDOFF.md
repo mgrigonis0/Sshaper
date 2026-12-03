@@ -1,6 +1,6 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-03 (build 2026-12-03a)_
+_Last updated: 2026-12-03 (build 2026-12-03c)_
 
 ## What it does
 A Max for Live instrument that builds timbres sine by sine (harmonic, inharmonic and noise layers plus movement
@@ -8,10 +8,13 @@ groups) and shapes them with two circles; every kept change is a point on a memo
 (drag, road, sequence). The design is in the project's `shaper/timbre-test/RULES.md` (agreed decisions).
 
 ## Current state
-- Build **2026-12-03a** on branch `claude/project-thread-n4v31z`: engine, displays, view and generator done; offline
-  tests pass. Not yet built on a Mac by CI or tried in Live.
-- Offline: 8 voices x 95 blocks = 12.5 % of one core (2.1 GHz container); click probe 2.3 through a blend commit
-  (clean low sine ~2; a 1 % step > 12).
+- Build **2026-12-03c** on branch `claude/project-thread-n4v31z` (round 2 after the user's first Live test of 03b,
+  "came out conservative"): sound add 15-60 rolls without tension, blend 60-160 rolls (~90 blocks), movement +
+  groups move pitch (20-100 cents) and level at once and steal blocks from their old groups, half of + items start
+  new groups, safe centre (15 % of the radius), re-deal per circle, Reroll (fresh line from a new seed; Undo right
+  after brings the old line back), TONE panel (Harmonics, Noise, Tilt), backward road / short-road tags stacked in
+  rows. Mockup v05.
+- Offline: worst case 8 voices x 278 blocks = ~43 % of one core (container); click probe 1.7 through a commit.
 - Render for listening: project files `shaper/prototype/engine-demo-01.wav`.
 
 ## Structure
@@ -23,12 +26,12 @@ groups) and shapes them with two circles; every kept change is a point on a memo
 - `source/projects/`: `sshaper_tilde` (engine wrapper), `sshaper.circle`, `sshaper.line` (jbox UI objects),
   `maxpainter.h`.
 - `Sshaper/sshaper.view.js` (jsui: MEMORY's lower part), `tools/build_device.py` (never hand-edit the `.amxd`),
-  `tools/tests/engine_test.cpp`, `tools/tests/display_test.cpp`, `tools/ui/check_view.js`, CI
-  `.github/workflows/sshaper.yml`, mockups in `design/` (v04 approved).
+  `Sshaper/sshaper.tone.js` (jsui: the TONE panel), `tools/tests/engine_test.cpp`, `tools/tests/display_test.cpp`,
+  `tools/ui/check_view.js`, CI `.github/workflows/sshaper.yml`, mockups in `design/` (v04 approved, v05 for round 2).
 
 ## Parameters (Live)
 Mode (Drag/Road/Seq, hidden: the line's tabs), Order (Up/Down/Random, hidden: the view's tabs), Inharm Fade (0-100 %,
-40). New ones only at the end.
+40), Harmonics (-24..+12 dB, 0), Noise (-24..+12 dB, 0), Tilt (-6..+6 dB/oct, 0). New ones only at the end.
 
 ## Decisions (and why)
 - Plans are compiled on the main thread and handed over by pointer; the audio thread only evaluates them (no
@@ -43,5 +46,5 @@ Mode (Drag/Road/Seq, hidden: the line's tabs), Order (Up/Down/Random, hidden: th
 - A chord in Seq mode is one step only if its notes arrive within 15 ms.
 
 ## Next step
-CI build on a Mac, then the Live test in `INSTALL.md`; after that, saving the line in the set (pattr blob, RULEBOOK
+The user's Live test of 2026-12-03c (`INSTALL.md`); after that, saving the line in the set (pattr blob, RULEBOOK
 "Saving in the Live set").

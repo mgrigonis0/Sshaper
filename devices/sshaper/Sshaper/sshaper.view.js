@@ -1,17 +1,17 @@
 // sshaper.view.js - the MEMORY panel's lower part (jsui in the background layer; Max 8 / ES5: no let, const, arrows,
-// classes or template strings; plain ASCII). Carbon v2, Sshaper's accent; drawn after mockup v04. The box is
+// classes or template strings; plain ASCII). Carbon v2, Sshaper's accent; drawn after mockup v05. The box is
 // 352 x 55 at the device's (155, 114), under the line display (sshaper.line), never overlapping it:
 //   ---------------------------------------------------------------
-//   (FADE dial) INHARM FADE   ORDER                       [ Undo ]
-//               40 %          [Up][Down][Rnd]          removes commit 12
+//   (FADE dial) INHARM FADE   ORDER              [Reroll] [ Undo ]
+//               40 %          [Up][Down][Rnd]   new seed  removes commit 12
 // Live's own dial sits on top of the fade cell; this view draws the panel, the divider, the labels, the value, the
-// hints, the Order tabs and the Undo button (Tshaper's pattern: a hidden Live parameter behind each drawn button).
+// hints, the Order tabs and the Reroll and Undo buttons (Tshaper's pattern: a hidden Live parameter behind each drawn button).
 // It repaints only when one of its values changes.
 //
-// in:  fade <0..100>, mode <0|1|2>, order <0|1|2>, count <n commits>
-// out: "p order <0|1|2>" (to the hidden Order parameter, which echoes back), "undo"
+// in:  fade <0..100>, mode <0|1|2>, order <0|1|2>, count <n commits>, back <0|1> (an Undo brings back a rerolled line)
+// out: "p order <0|1|2>" (to the hidden Order parameter, which echoes back), "undo", "reroll"
 // Max calls a function named like an incoming message instead of anything(): none here is named fade, mode, order
-// or count.
+// count or back.
 
 inlets = 1;
 outlets = 1;
@@ -31,10 +31,11 @@ var W = 352, H = 55;
 var PANEL_BOTTOM = 51;              // the panel ends at the device's y 165
 var FADE_X = 30, FADE_Y = 27;       // the fade dial's centre
 var ORDER_X = 128, ORDER_Y = 22;    // the Order tabs' top-left (98 x 13)
-var UNDO_X = 280, UNDO_Y = 22;      // the Undo button's top-left (64 x 13)
+var REROLL_X = 232, REROLL_Y = 22;  // the Reroll button's top-left (50 x 13)
+var UNDO_X = 290, UNDO_Y = 22;      // the Undo button's top-left (54 x 13)
 
-var P = { fade: 40, mode: 0, order: 0, count: 1 };
-var ORDER_T = ["Up", "Down", "Rnd"], TAB_W = 30, TAB_DX = 34, TAB_H = 13, UNDO_W = 64;
+var P = { fade: 40, mode: 0, order: 0, count: 1, back: 0 };
+var ORDER_T = ["Up", "Down", "Rnd"], TAB_W = 30, TAB_DX = 34, TAB_H = 13, UNDO_W = 54, REROLL_W = 50;
 
 function col(c, a) { mgraphics.set_source_rgba(c[0], c[1], c[2], a === undefined ? 1 : a); }
 function rect(x, y, w, h, c) { col(c); mgraphics.rectangle(x, y, w, h); mgraphics.fill(); }
@@ -69,9 +70,13 @@ function paint() {
         else { frame(x, ORDER_Y, TAB_W, TAB_H, on ? (live ? C.accent : C.dim) : (live ? C.track : C.divider)); text(ORDER_T[i], x + TAB_W / 2, ORDER_Y + 9.3, 7.5, live ? C.label : C.dim, 0, 1); }
     }
     if (!live) text("sequence only", ORDER_X, ORDER_Y + 23, 6.5, C.dim, 0, 0);
-    frame(UNDO_X, UNDO_Y, UNDO_W, TAB_H, P.count > 1 ? C.track : C.divider);
-    text("Undo", UNDO_X + UNDO_W / 2, UNDO_Y + 9.3, 7.5, P.count > 1 ? C.label : C.dim, 0, 1);
-    text(P.count > 1 ? "removes commit " + P.count : "nothing to undo", UNDO_X + 32, UNDO_Y + 23, 6.5, C.dim, 0, 1);
+    frame(REROLL_X, REROLL_Y, REROLL_W, TAB_H, C.track);
+    text("Reroll", REROLL_X + REROLL_W / 2, REROLL_Y + 9.3, 7.5, C.label, 0, 1);
+    text("new seed", REROLL_X + REROLL_W / 2, REROLL_Y + 23, 6.5, C.dim, 0, 1);
+    var can = P.count > 1 || P.back > 0;
+    frame(UNDO_X, UNDO_Y, UNDO_W, TAB_H, can ? C.track : C.divider);
+    text("Undo", UNDO_X + UNDO_W / 2, UNDO_Y + 9.3, 7.5, can ? C.label : C.dim, 0, 1);
+    text(P.count > 1 ? "removes commit " + P.count : (P.back > 0 ? "brings the line back" : "nothing to undo"), UNDO_X + UNDO_W / 2, UNDO_Y + 23, 6.5, C.dim, 0, 1);
 }
 
 function anything() {
@@ -86,5 +91,6 @@ function inRect(x, y, r) { return x >= r[0] && x < r[0] + r[2] && y >= r[1] && y
 
 function onclick(x, y, but, cmd, shift, capslock, option, ctrl) {
     for (var i = 0; i < 3; i++) if (inRect(x, y, [ORDER_X + i * TAB_DX - 2, ORDER_Y - 3, TAB_W + 4, TAB_H + 6])) { outlet(0, "p", "order", i); return; }
-    if (inRect(x, y, [UNDO_X - 2, UNDO_Y - 3, UNDO_W + 4, TAB_H + 6])) outlet(0, "undo");
+    if (inRect(x, y, [UNDO_X - 2, UNDO_Y - 3, UNDO_W + 4, TAB_H + 6])) { outlet(0, "undo"); return; }
+    if (inRect(x, y, [REROLL_X - 2, REROLL_Y - 3, REROLL_W + 4, TAB_H + 6])) outlet(0, "reroll");
 }

@@ -12,8 +12,10 @@ Displays: sshaper.circle kind 0 (SOUND, left), sshaper.line (MEMORY's upper part
           (outlets 2, 3, 4). The line's tabs send "p mode <m>" to the hidden Mode parameter.
 View:     a jsui in the background layer (Sshaper/sshaper.view.js): MEMORY's lower part (the fade cell's labels, the
           Order tabs and Undo, drawn; "p order <i>" to the hidden Order parameter, "undo" to sshaper~). No box overlaps
-          another (checked below); together they draw design/mockup_v04 (662 x 169).
-Knobs:    Live's own dial for Inharmonic fade (visible, 24 x 24, Carbon). Mode and Order are hidden Live parameters.
+          another (checked below). A second jsui (Sshaper/sshaper.tone.js) draws the TONE panel on the right.
+          Together they draw design/mockup_v05 (758 x 169).
+Knobs:    Live's own dials (visible, 24 x 24, Carbon) for Inharmonic fade and the TONE dials Harmonics, Noise and Tilt.
+          Mode and Order are hidden Live parameters. Reroll and Undo are drawn buttons in the view (to sshaper~).
 Load:     live.thisdevice -> the parameters re-output, "hello" to sshaper~ (the displays get the line and the
           counts), the version printed, the tempo followed.
 Saving:   the Live parameters only (2026-12-03a: the memory line is not saved in the set yet).
@@ -76,13 +78,15 @@ def c255(r, g, b, a=1.0):
     return [r / 255, g / 255, b / 255, a]
 
 
-# --------------------------------------------------------------------------------------------- the layout (mockup v04)
-DEVICE_W, DEV_H = 662, 169
+# --------------------------------------------------------------------------------------------- the layout (mockup v05)
+DEVICE_W, DEV_H = 758, 169
 SOUND_R = (0, 0, 155, 169)          # sshaper.circle kind 0 (its panel at 4, 4, 147 x 161)
 LINE_R = (155, 0, 352, 114)         # sshaper.line (MEMORY's upper part)
 VIEW_R = (155, 114, 352, 55)        # the jsui (MEMORY's lower part)
 MOVE_R = (507, 0, 155, 169)         # sshaper.circle kind 1
+TONE_R = (662, 0, 96, 169)          # the TONE jsui (its panel at 662, 4, 92 x 161)
 FADE_C = (155 + 30, 114 + 27)       # the fade dial's centre (sshaper.view.js FADE_X, FADE_Y)
+TONE_X, TONE_Y0, TONE_DY = 20, 50, 42   # the TONE dials' centres in the TONE box (sshaper.tone.js DIAL_X, DIAL_Y0, DIAL_DY)
 DIAL = 24
 
 # --------------------------------------------------------------------------------------------- core
@@ -125,6 +129,8 @@ mov = box("sshaper.circle", (900, 300, 155, 169), ins=1, outs=1, pres=MOVE_R, ki
 lin = box("sshaper.line", (500, 520, 352, 114), ins=1, outs=1, pres=LINE_R, annotation=INFO, annotation_name="Sshaper")
 view = box("jsui", (500, 660, 352, 55), ins=1, outs=1, pres=VIEW_R, filename="sshaper.view.js", parameter_enable=0,
            border=0, annotation=INFO, annotation_name="Sshaper", background=1)
+tone = box("jsui", (900, 660, 96, 169), ins=1, outs=0, pres=TONE_R, filename="sshaper.tone.js", parameter_enable=0,
+           border=0, annotation=INFO, annotation_name="Sshaper", background=1)
 wire(eng, 2, snd, 0); wire(eng, 3, mov, 0); wire(eng, 4, lin, 0); wire(eng, 5, view, 0)
 wire(snd, 0, eng, 0); wire(mov, 0, eng, 0)
 
@@ -142,6 +148,11 @@ PARAMS = [
     ("order", "Order", "Order", 2, 0, 2, 0, 0, 1.0, ["Up", "Down", "Random"]),
     # agreed (12-03): "Inharmonic fade length", 0-100 %, default 40 %, 0 % allowed on purpose
     ("fade", "Inharm Fade", "Inh Fade", 0, 0, 100, 40, 5, 1.0, None),
+    # TONE (user, 12-03, mockup v05; ranges HAND-PICKED, shown on the mockup): the harmonic layer's and the noise
+    # layer's level, and a tilt across the harmonics; the fundamental is never moved
+    ("harm", "Harmonics", "Harmonics", 0, -24, 12, 0, 4, 1.0, None),
+    ("noise", "Noise", "Noise", 0, -24, 12, 0, 4, 1.0, None),
+    ("tilt", "Tilt", "Tilt", 0, -6, 6, 0, 1, 1.0, None),
 ]
 NAMES = [p[0] for p in PARAMS]
 proute_l = obj("route " + " ".join(NAMES), (500, 690, 200, 22), ins=2, outs=len(NAMES) + 1)
@@ -150,10 +161,15 @@ wire(lroute, 0, proute_l, 0); wire(vroute, 0, proute_v, 0)
 
 PANEL, TRACK, NEEDLE = c255(0x1f, 0x1f, 0x20), c255(0x4b, 0x4c, 0x4e), c255(0xef, 0xee, 0xef)
 ACCENT = (0x46, 0x9b, 0xc5)   # sky blue (the user, 2026-12-03; RULEBOOK "Look")
-KNOBS = {"fade": dict(pres=(FADE_C[0] - DIAL / 2, FADE_C[1] - DIAL / 2, DIAL, DIAL), showname=0, shownumber=0,
-                      panelcolor=PANEL, dialcolor=TRACK, activefgdialcolor=TRACK, activedialcolor=c255(*ACCENT),
-                      needlecolor=NEEDLE, activeneedlecolor=NEEDLE, focusbordercolor=c255(0, 0, 0, 0))}
-TARGETS = {"mode": [eng, lin, view], "order": [eng, view], "fade": [eng, view]}
+LOOK = dict(showname=0, shownumber=0, panelcolor=PANEL, dialcolor=TRACK, activefgdialcolor=TRACK,
+            activedialcolor=c255(*ACCENT), needlecolor=NEEDLE, activeneedlecolor=NEEDLE, focusbordercolor=c255(0, 0, 0, 0))
+def at(cx, cy):
+    return (cx - DIAL / 2, cy - DIAL / 2, DIAL, DIAL)
+KNOBS = {"fade": dict(pres=at(*FADE_C), **LOOK)}
+for k, name in enumerate(("harm", "noise", "tilt")):
+    KNOBS[name] = dict(pres=at(TONE_R[0] + TONE_X, TONE_R[1] + TONE_Y0 + k * TONE_DY), **LOOK)
+TARGETS = {"mode": [eng, lin, view], "order": [eng, view], "fade": [eng, view], "harm": [eng, tone], "noise": [eng, tone],
+           "tilt": [eng, tone]}
 dials = []
 for i, (name, longn, short, ptype, lo, hi, init, ustyle, expo, enum) in enumerate(PARAMS):
     px, py = 40 + i * 100, 800
@@ -184,6 +200,7 @@ patcher = {
         "digest": "", "tags": "", "style": "", "subpatcher_template": "",
         "boxes": boxes, "lines": lines,
         "dependency_cache": [{"name": "sshaper.view.js", "bootpath": ".", "patcherrelativepath": ".", "type": "TEXT", "implicit": 1},
+                             {"name": "sshaper.tone.js", "bootpath": ".", "patcherrelativepath": ".", "type": "TEXT", "implicit": 1},
                              {"name": "sshaper~.mxo", "type": "iLaX"}, {"name": "sshaper.circle.mxo", "type": "iLaX"},
                              {"name": "sshaper.line.mxo", "type": "iLaX"}],
         "latency": 0, "is_mpe": 0, "minimum_live_version": "", "minimum_max_version": "",
@@ -235,11 +252,11 @@ def check():
     assert len(longnames) == len(set(longnames)) == len(PARAMS), f"Live parameter names: {longnames}"
     assert patcher["patcher"]["project"]["amxdtype"] == int.from_bytes(b"iiii", "big")
     # the displays and the view: never overlapping, together the whole device
-    regions = [byid[x]["presentation_rect"] for x in (snd, lin, view, mov)]
-    for i in range(4):
-        for j in range(i + 1, 4):
+    regions = [byid[x]["presentation_rect"] for x in (snd, lin, view, mov, tone)]
+    for i in range(len(regions)):
+        for j in range(i + 1, len(regions)):
             assert not overlap(regions[i], regions[j]), ("boxes overlap", regions[i], regions[j])
-    assert sum(r[2] * r[3] for r in regions) == DEVICE_W * DEV_H, "the four boxes do not cover the device"
+    assert sum(r[2] * r[3] for r in regions) == DEVICE_W * DEV_H, "the five boxes do not cover the device"
     # the code agrees with the layout
     js = (OUT / "sshaper.view.js").read_text()
     for k, v in (("FADE_X", FADE_C[0] - VIEW_R[0]), ("FADE_Y", FADE_C[1] - VIEW_R[1])):
@@ -247,6 +264,12 @@ def check():
         assert m and abs(float(m.group(1)) - v) < 1e-9, f"the view's {k} differs from the generator's ({v})"
     wh = re.search(r"var W = (\d+), H = (\d+);", js)
     assert (int(wh.group(1)), int(wh.group(2))) == (VIEW_R[2], VIEW_R[3]), "the view's W, H differ"
+    tj = (OUT / "sshaper.tone.js").read_text()
+    wh = re.search(r"var W = (\d+), H = (\d+);", tj)
+    assert (int(wh.group(1)), int(wh.group(2))) == (TONE_R[2], TONE_R[3]), "the TONE view's W, H differ"
+    for k, v in (("DIAL_X", TONE_X), ("DIAL_Y0", TONE_Y0), ("DIAL_DY", TONE_DY)):
+        m = re.search(rf"\b{k} = ([\d.]+)", tj)
+        assert m and abs(float(m.group(1)) - v) < 1e-9, f"the TONE view's {k} differs from the generator's ({v})"
     ln = (ROOT / "source/display/line.h").read_text()
     assert re.search(r"W = 352, H = 114", ln), "line.h's box differs from LINE_R"
     ci = (ROOT / "source/display/circle.h").read_text()

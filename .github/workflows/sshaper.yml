@@ -25,7 +25,9 @@ jobs:
       - name: Generate the device (checks wiring, layout, parameter names, the boxes never overlapping)
         run: python3 devices/sshaper/tools/build_device.py
       - name: The view (ES5, plain ASCII, paints every state, clicks)
-        run: node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.view.js
+        run: |
+          node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.view.js
+          node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.tone.js
 
   mac:
     runs-on: macos-15

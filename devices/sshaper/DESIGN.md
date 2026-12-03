@@ -1,4 +1,4 @@
-# Sshaper — design (copied from the project's shaper/timbre-test/RULES.md on 2026-12-03; RULES.md stays the source)
+# Sshaper — design (copied from the project's shaper/timbre-test/RULES.md on 2026-12-03, round 2; RULES.md stays the source)
 
 # Timbre building blocks: rules as of 2026-12-02 (test note now A2, 110 Hz)
 
@@ -115,7 +115,22 @@ Listening-test page: `index.html` here (artifact "Five random timbres"). **Agree
 - Note: the block counts in the sections above (9-45 harmonic, 30-90 inharmonic, 9-30 noise) were hand-picked for
   testing, not real ranges.
 
+### Round 2 (agreed 12-03, after the first Live test: "came out conservative")
+- Sound add: the far end adds a lot more (15 to 60 new blocks a deal, about 35-40 on average). Loudness ranges stay
+  as they are; the "each roll quieter than the last" (tension) step is removed for add: every added block's level is
+  rolled fresh in its layer's range.
+- Blend: the rolled timbre is much more complex at the far end (60 to 160 rolls, about 90 blocks once the slots fill;
+  hand-picked).
+- Movement add: every new group moves both pitch and amplitude; pitch movement is +-20 to 100 cents (was 15-40);
+  about half the + items start new groups; a block picked into a group is taken out of its old group (not protected).
+- Safe centre on both circles: a visible ring of 15 % of the radius; letting go inside it commits nothing. Strength
+  counts from the ring's edge outward.
+- Buttons: a re-deal on each circle (deals that circle again, no commit); Reroll = a new seed without a commit: the
+  line starts over from the new seed (an Undo straight after brings the old line back).
+- TONE knobs: harmonic layer volume, noise volume, harmonic tilt (the fundamental is never moved).
+- Road: legs that go back over each other get their time tags stacked, never on top of each other.
+
 ### Later (not in the first prototype)
-ADSR envelope; simple filter and filter envelope; harmonic tilt; movement depth; amplitude movement depth; noise
-layer level; inharmonic layer level; a user control for how complex the starting roll is.
+ADSR envelope; simple filter and filter envelope; movement depth; amplitude movement depth; inharmonic layer level;
+a user control for how complex the starting roll is.
 Extra lines: a 2nd and maybe a 3rd memory line, each built separately, combined into a 2D or 3D map to play on.

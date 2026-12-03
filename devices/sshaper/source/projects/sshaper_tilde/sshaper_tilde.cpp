@@ -65,6 +65,8 @@ static void sendInfo(t_shaper* x) {
     outlet_anything(x->out[2], gensym("line"), 2, l);
     t_atom v; atom_setlong(&v, c.brain.count());
     outlet_anything(x->out[3], gensym("count"), 1, &v);
+    atom_setlong(&v, c.brain.canUndo() && c.brain.count() == 1 ? 1 : 0);
+    outlet_anything(x->out[3], gensym("back"), 1, &v);
 }
 
 static void sendPlay(t_shaper* x) { x->c->setPlay(*x->play); }
