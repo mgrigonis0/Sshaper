@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Shaper mockup v01</title>
+<style>
+ body{margin:0;background:#19181a}
+ svg{display:block}
+ .t{font-family:Inter,Arial;font-weight:700;font-size:7.5px;letter-spacing:1.2px;fill:#efeeef}
+ .h{font-family:'DejaVu Sans Mono',Menlo,monospace;font-size:7.5px;fill:#efeeef}
+ .l{font-family:Inter,Arial;font-weight:600;font-size:6.8px;letter-spacing:.25px;fill:#b7b7b8}
+ .v{font-family:'DejaVu Sans Mono',Menlo,monospace;font-size:7.5px;fill:#efeeef}
+ .s{font-family:'DejaVu Sans Mono',Menlo,monospace;font-size:6.5px;fill:#b7b7b8}
+ .n{font-family:Inter,Arial;font-weight:500;font-size:6.5px;fill:#b7b7b8}
+ .d{font-family:Inter,Arial;font-weight:500;font-size:6.5px;fill:#5e5f60}
+ .b{font-family:Inter,Arial;font-weight:600;font-size:7.5px}
+</style></head><body>
+<svg id="dev" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+// Shaper mockup v01. Carbon v2 theme (Rshaper THEME.md). Accent #c07fd4 (orchid, 5.7:1 on panel): new hue, proposed.
+const C={bg:'#19181a',panel:'#1f1f20',well:'#100f11',grid:'#1c1c1d',track:'#4b4c4e',div:'#2e2e30',text:'#efeeef',
+ label:'#b7b7b8',dim:'#5e5f60',second:'#cdcdcf',acc:'#c07fd4'};
+const mode=(location.hash||'#road').slice(1);
+const W=720,H=169, svg=document.getElementById('dev');
+svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+let out=`<rect width="${W}" height="${H}" fill="${C.bg}"/>`;
+const add=s=>out+=s;
+const rad=a=>a*Math.PI/180, P=(cx,cy,r,a)=>[cx+r*Math.cos(rad(a)),cy+r*Math.sin(rad(a))];
+function panel(x,w,title,info){add(`<rect x="${x}" y="4" width="${w}" height="161" rx="1" fill="${C.panel}"/>
+ <rect x="${x+8}" y="11" width="2" height="10" fill="${C.acc}"/>`);
+ add(`<text class="t" x="${x+14}" y="19">${title}</text>`);
+ if(info)add(`<text class="h" x="${x+w-8}" y="19" text-anchor="end">${info}</text>`);}
+function arcPath(cx,cy,r,a0,a1){const [x0,y0]=P(cx,cy,r,a0),[x1,y1]=P(cx,cy,r,a1);
+ return `M${x0},${y0} A${r},${r} 0 ${a1-a0>180?1:0} 1 ${x1},${y1}`;}
+// a wedge band whose thickness grows from the arc's left end (few) to its right end (a lot), seen from the centre
+function band(cx,cy,r,a0,a1,lit){let pts=[],pts2=[];const N=40;
+ for(let i=0;i<=N;i++){const a=a0+(a1-a0)*i/N, t=0.8+4.2*i/N;pts.push(P(cx,cy,r+t/2,a));pts2.push(P(cx,cy,r-t/2,a));}
+ const d='M'+pts.map(p=>p.join(',')).join(' L')+' L'+pts2.reverse().map(p=>p.join(',')).join(' L')+'Z';
+ add(`<path d="${d}" fill="${lit?C.acc:C.track}" opacity="${lit?1:1}"/>`);}
+function circle(x,w,arcs,pull){ // pull: {arc, along 0..1, strength 0..1}
+ const cx=x+w/2, cy=96, R=48;
+ add(`<circle cx="${cx}" cy="${cy}" r="${R+10}" fill="${C.well}"/>`);
+ add(`<circle cx="${cx}" cy="${cy}" r="${R*0.5}" fill="none" stroke="${C.grid}" stroke-width="0.6"/>`);
+ add(`<circle cx="${cx}" cy="${cy}" r="${R*0.75}" fill="none" stroke="${C.grid}" stroke-width="0.6" stroke-dasharray="1.5 2"/>`);
+ arcs.forEach((name,i)=>{const mid=-90+i*120, a0=mid-54, a1=mid+54;
+  add(`<line x1="${P(cx,cy,R*0.18,mid-60)[0]}" y1="${P(cx,cy,R*0.18,mid-60)[1]}" x2="${P(cx,cy,R+9,mid-60)[0]}" y2="${P(cx,cy,R+9,mid-60)[1]}" stroke="${C.div}" stroke-width="0.8"/>`);
+  band(cx,cy,R,a0,a1,false);
+  if(pull&&pull.arc==i){band(cx,cy,R,a0,a0+(a1-a0)*pull.along,true);}
+  // label outside the arc's middle
+  const [lx,ly]=P(cx,cy,R+0,mid); const off=i==0?-8:9;
+  const [tx,ty]=P(cx,cy,R+(i==0?0:0),mid);
+  let ax=tx, ay=ty+(i==0?-1:0);
+  add(`<text class="l" x="${i==0?cx:(i==1?cx+R*0.62:cx-R*0.62)}" y="${i==0?cy-R*0.3:cy+R*0.4}" text-anchor="middle" fill="${pull&&pull.arc==i?C.text:C.label}">${name}</text>`);
+  // few / a lot hints at the arc ends, inside the ring
+  const [fx,fy]=P(cx,cy,R-9,a0+8),[mx,my]=P(cx,cy,R-9,a1-8);
+  add(`<text class="d" x="${fx}" y="${fy+2}" text-anchor="middle">few</text><text class="d" x="${mx}" y="${my+2}" text-anchor="middle">lot</text>`);
+ });
+ if(pull){const a=(-90+pull.arc*120-54)+108*pull.along, r=R*pull.strength; const [px,py]=P(cx,cy,r,a);
+  add(`<line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="${C.acc}" stroke-width="1" stroke-dasharray="2 1.5"/>`);
+  add(`<circle cx="${px}" cy="${py}" r="9" fill="${C.acc}" opacity="0.14"/><circle cx="${px}" cy="${py}" r="4.2" fill="${C.text}" stroke="${C.acc}" stroke-width="1.4"/>`);
+  add(`<circle cx="${cx}" cy="${cy}" r="2" fill="${C.label}"/>`);}
+ else add(`<circle cx="${cx}" cy="${cy}" r="9" fill="${C.acc}" opacity="0.14"/><circle cx="${cx}" cy="${cy}" r="3.4" fill="${C.label}"/>`);
+}
+// SOUND circle: dragging toward ADD, 9 of 22 rolled elements, strength 60 %
+panel(4,176,'SOUND','ADD 9 · 60 %');
+circle(4,176,['ADD','BLEND','PRUNE'],{arc:0,along:0.28,strength:0.72});
+add(`<text class="s" x="12" y="160">23 blocks</text>`);
+// MOVEMENT circle at rest
+panel(184,176,'MOVEMENT','');
+circle(184,176,['ADD','CHANGE','PRUNE'],null);
+add(`<text class="s" x="192" y="160">3 groups</text>`);
+// MEMORY panel
+const mx=364, mw=352; panel(mx,mw,'MEMORY','12 commits');
+// mode tabs
+const tabs=['Drag','Road','Seq']; let bx=mx+90;
+tabs.forEach(t=>{const on=t.toLowerCase()==mode; add(`<rect x="${bx}" y="9" width="32" height="13" rx="1" fill="${on?C.acc:'none'}" stroke="${on?C.acc:C.track}"/>
+ <text class="b" x="${bx+16}" y="18.3" text-anchor="middle" fill="${on?C.bg:C.label}">${t}</text>`);bx+=36;});
+// well with the line
+const wx=mx+8, wy=27, ww=mw-16, wh=86; add(`<rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" rx="1" fill="${C.well}"/>`);
+const N=12, ly=wy+56, x0=wx+16, x1=wx+ww-16, cxOf=i=>x0+(x1-x0)*(i-1)/(N-1);
+for(let i=1;i<=N;i++)add(`<line x1="${cxOf(i)}" y1="${wy+6}" x2="${cxOf(i)}" y2="${wy+wh-6}" stroke="${C.grid}" stroke-width="0.6"/>`);
+add(`<line x1="${x0}" y1="${ly}" x2="${x1}" y2="${ly}" stroke="${C.second}" stroke-width="1.1"/>`);
+for(let i=1;i<=N;i++){add(`<circle cx="${cxOf(i)}" cy="${ly}" r="2.2" fill="${C.label}"/><text class="n" x="${cxOf(i)}" y="${ly+13}" text-anchor="middle">${i}</text>`);}
+// latest commit = where shaping happens
+add(`<text class="d" x="${x1}" y="${ly+22}" text-anchor="middle">latest</text>`);
+function tag(x,y,txt,lit){const w=txt.length*4.3+7; add(`<rect x="${x-w/2}" y="${y-6.5}" width="${w}" height="10" rx="1" fill="${C.well}" stroke="${lit?C.acc:C.track}" stroke-width="0.9"/><text class="s" x="${x}" y="${y+1}" text-anchor="middle" fill="${lit?C.text:C.label}">${txt}</text>`);}
+function marker(i,lbl){const x=cxOf(i);add(`<circle cx="${x}" cy="${ly}" r="5" fill="none" stroke="${C.acc}" stroke-width="1.4"/>`);
+ if(lbl)add(`<text class="n" x="${x}" y="${ly-9}" text-anchor="middle" fill="${C.text}">${lbl}</text>`);}
+let head;
+if(mode=='road'){
+ const m=[2,5,9,11], times=['1 bar','1/2','2 bars'];
+ for(let k=0;k<m.length-1;k++){const a=cxOf(m[k]),b=cxOf(m[k+1]);
+  add(`<path d="M${a},${ly-5} Q${(a+b)/2},${ly-34} ${b},${ly-5}" fill="none" stroke="${C.acc}" stroke-width="1"/>`);
+  tag((a+b)/2,ly-19.5,times[k],k==1);}
+ m.forEach(i=>marker(i));
+ head=cxOf(5)+(cxOf(9)-cxOf(5))*0.35;
+ add(`<text class="s" x="${wx+6}" y="${wy+10}">held note: 5 → 9, 35 %</text>`);
+}else if(mode=='seq'){
+ // steps: 1 = point at 3, 2 = short road 6->8, 3 = point at 10, 4 = point at 4
+ const steps=[[3],[6,8],[10],[4]];
+ steps.forEach((s,k)=>{ if(s.length==2){const a=cxOf(s[0]),b=cxOf(s[1]);
+   add(`<line x1="${a}" y1="${ly-12}" x2="${b}" y2="${ly-12}" stroke="${C.acc}" stroke-width="1.4"/><path d="M${b-3},${ly-14.5} L${b},${ly-12} L${b-3},${ly-9.5}" fill="none" stroke="${C.acc}"/>`);
+   tag(a+(b-a)/2,ly-21,'1/4',false); marker(s[0]); marker(s[1]);
+   add(`<text class="n" x="${a}" y="${ly-25}" text-anchor="middle" fill="${C.text}">${k+1}</text>`);}
+  else {marker(s[0],String(k+1));}});
+ head=cxOf(6)+(cxOf(8)-cxOf(6))*0.5;
+ add(`<text class="s" x="${wx+6}" y="${wy+10}">playing step 2 of 4</text>`);
+}else{ head=cxOf(7)+18; add(`<text class="s" x="${wx+6}" y="${wy+10}">drag along the line</text>`);}
+add(`<line x1="${head}" y1="${wy+14}" x2="${head}" y2="${wy+wh-4}" stroke="${C.text}" stroke-width="1.2"/><circle cx="${head}" cy="${ly}" r="7" fill="${C.acc}" opacity="0.18"/><circle cx="${head}" cy="${ly}" r="3" fill="${C.text}"/>`);
+// bottom row: FADE dial | ORDER (Up Down Rnd) | Undo
+const rowY=117;
+add(`<line x1="${mx+8}" y1="${rowY}" x2="${mx+mw-8}" y2="${rowY}" stroke="${C.div}" stroke-width="0.8"/>`);
+function dial(cx,cy,frac){const r=9.5,a0=135,a1=405,av=a0+(a1-a0)*frac;
+ add(`<path d="${arcPath(cx,cy,r,a0,a1)}" fill="none" stroke="${C.track}" stroke-width="2.8"/>`);
+ add(`<path d="${arcPath(cx,cy,r,a0,av)}" fill="none" stroke="${C.acc}" stroke-width="2.8"/>`);
+ const [px,py]=P(cx,cy,r*0.25,av),[qx,qy]=P(cx,cy,r*0.95,av);
+ add(`<line x1="${px}" y1="${py}" x2="${qx}" y2="${qy}" stroke="${C.text}" stroke-width="1.5"/>`);}
+// dial with its name and value beside it (layout rule 3)
+dial(mx+30,rowY+24,0.4);
+add(`<text class="l" x="${mx+46}" y="${rowY+21}">INHARM FADE</text><text class="v" x="${mx+46}" y="${rowY+32}">40 %</text>`);
+// order
+const ox=mx+128; add(`<text class="l" x="${ox}" y="${rowY+14}">ORDER</text>`);
+let obx=ox; ['Up','Down','Rnd'].forEach((t,k)=>{const on=k==0, dimd=mode!='seq';
+ add(`<rect x="${obx}" y="${rowY+19}" width="30" height="13" rx="1" fill="${on&&!dimd?C.acc:'none'}" stroke="${on?(dimd?C.dim:C.acc):C.track}"/><text class="b" x="${obx+15}" y="${rowY+28.3}" text-anchor="middle" fill="${on&&!dimd?C.bg:(dimd?C.dim:C.label)}">${t}</text>`);obx+=34;});
+if(mode!='seq')add(`<text class="d" x="${ox}" y="${rowY+42}">sequence only</text>`);
+// undo
+const ux=mx+mw-8-64; add(`<rect x="${ux}" y="${rowY+19}" width="64" height="13" rx="1" fill="none" stroke="${C.track}"/><text class="b" x="${ux+32}" y="${rowY+28.3}" text-anchor="middle" fill="${C.label}">Undo</text>`);
+add(`<text class="d" x="${ux+32}" y="${rowY+42}" text-anchor="middle">removes commit 12</text>`);
+svg.innerHTML=out;
+</script></body></html>
