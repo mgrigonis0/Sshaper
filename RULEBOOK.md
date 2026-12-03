@@ -265,6 +265,23 @@ restored on reopen, per device, no crosstalk. For a generated device:
 ### Look
 - Every device uses the shared "Carbon" theme (`mgrigonis0/Rshaper` `THEME.md`), one accent colour per device.
   Copy the colour table and gradient code from an existing device rather than re-deriving it.
+- **Accents already taken** (measured from the user's Live screenshots, 2026-12-03; a new device must pick a hue
+  clearly apart from all of these, and the user confirms it on a mockup):
+
+  | Device | Hex | Hue |
+  |---|---|---|
+  | Speaker | `#d8c6a8` | sand (pale, low saturation) |
+  | Tshaper | `#e7ab5b` | amber |
+  | Cshaper | `#9dbb53` | olive lime |
+  | Lifegiver | `#7cc870` | green (from `THEME.md`, not in the screenshots) |
+  | Rshaper | `#5baea4` | teal |
+  | Blue (~210°) | | reserved by the user for a functional device |
+  | Wanderer | `#9586d0` | violet (an orchid `#c07fd4` read as taken too) |
+  | Fshaper | `#de718b` | raspberry rose |
+  | Pshaper | `#d64552` | red |
+  | MultiFX | | not recorded yet |
+
+  `THEME.md` in Rshaper lists fewer devices: this table is the current list.
 
 ### Process
 - The UI comes first: a mockup approved by the user before any final build.
