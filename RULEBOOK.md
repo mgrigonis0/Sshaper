@@ -70,6 +70,17 @@ Max JS rules · Patching · gen~ rules
   non-commercial, research-only or share-alike terms is not used for this, even only "as a yardstick". If such data
   seems crucial, stop and ask the user first, saying why and what the safe alternative would cost. Record every
   dataset and its licence where the device documents its sources.
+- **Random search, fixed measurements** (user, 2026-12-03; proven on Speaker d74): a search over settings does not only
+  walk downhill from today's setting, which keeps it in today's valley and makes it over-cautious. It uses
+  1. random restarts: several chains, one from today's setting, the others from random points in the allowed ranges;
+  2. random jumps: each step changes one to three numbers at once, by a random amount;
+  3. annealing: early on, a worse step is sometimes kept (chance exp(-loss increase / temperature), the temperature
+     falling to near 0 by the last step).
+  The randomness goes into the search only, never into the measurements, the data or the scores. Every random winner
+  is re-checked before it is reported: rendered again under changed conditions (other notes, lengths, lines), on
+  held-out data the search never saw, with the device's broad meters (e.g. a speech recogniser), and by the user's ear.
+  Seeds are fixed and written down, so a search can be repeated. (d74: the chain from today's setting stayed stuck for
+  all its steps; two of three random restarts found a setting 30x better that held on held-out singers.)
 
 ## The user's commands
 
