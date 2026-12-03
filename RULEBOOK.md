@@ -64,6 +64,12 @@ Max JS rules · Patching · gen~ rules
   full-device renders at the end of an iteration.
 - **Restrictive licences** (GPL, non-commercial, no redistribution): read, run and cite as references outside the
   repo; never copy their code or files into a device. Raw data never in git.
+- **Commercially safe data only** (user, 2026-12-03): anything that tunes, trains, fits or calibrates a device (audio
+  corpora, measurements, presets, models) comes from sources whose licence allows commercial use (CC0, CC BY,
+  public domain, the user's own or paid-for recordings with written permission); a credit line is fine. Data under
+  non-commercial, research-only or share-alike terms is not used for this, even only "as a yardstick". If such data
+  seems crucial, stop and ask the user first, saying why and what the safe alternative would cost. Record every
+  dataset and its licence where the device documents its sources.
 
 ## The user's commands
 
