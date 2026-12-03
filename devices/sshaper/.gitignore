@@ -3,3 +3,4 @@ externals/
 max-sdk-base/
 dist/
 *.zip
+display_mode*.svg
