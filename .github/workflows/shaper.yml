@@ -18,7 +18,7 @@ jobs:
         run: |
           g++ -std=c++17 -O2 -Wall -Wextra -o engine_test devices/shaper/tools/tests/engine_test.cpp
           ./engine_test
-      - name: Display tests (the circles and the line: drawing and the mouse)
+      - name: Display tests (the circles and the line, drawing and the mouse)
         run: |
           g++ -std=c++17 -O2 -Wall -Wextra -o display_test devices/shaper/tools/tests/display_test.cpp
           ./display_test /tmp
