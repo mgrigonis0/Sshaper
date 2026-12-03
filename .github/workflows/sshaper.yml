@@ -1,0 +1,85 @@
+name: sshaper
+
+on:
+  push:
+    branches: [main, claude/project-thread-n4v31z]
+    paths: ["devices/sshaper/**", ".github/workflows/sshaper.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Engine tests (the regression gate)
+        run: |
+          g++ -std=c++17 -O2 -Wall -Wextra -o engine_test devices/sshaper/tools/tests/engine_test.cpp
+          ./engine_test
+      - name: Display tests (the circles and the line, drawing and the mouse)
+        run: |
+          g++ -std=c++17 -O2 -Wall -Wextra -o display_test devices/sshaper/tools/tests/display_test.cpp
+          ./display_test /tmp
+      - name: Generate the device (checks wiring, layout, parameter names, the boxes never overlapping)
+        run: python3 devices/sshaper/tools/build_device.py
+      - name: The view (ES5, plain ASCII, paints every state, clicks)
+        run: node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.view.js
+
+  mac:
+    runs-on: macos-15
+    needs: offline
+    defaults:
+      run:
+        working-directory: devices/sshaper
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get max-sdk-base
+        run: |
+          git clone https://github.com/Cycling74/max-sdk-base max-sdk-base
+          git -C max-sdk-base checkout c03a292
+
+      - name: "Configure (universal: Intel + Apple Silicon)"
+        run: >
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64"
+          -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Check the externals
+        run: |
+          ls -la externals
+          for x in "sshaper~" "sshaper.circle" "sshaper.line"; do
+            file "externals/$x.mxo/Contents/MacOS/$x"
+            lipo -archs "externals/$x.mxo/Contents/MacOS/$x" | grep -q x86_64
+            lipo -archs "externals/$x.mxo/Contents/MacOS/$x" | grep -q arm64
+          done
+
+      - name: Package
+        run: |
+          python3 tools/build_device.py
+          mkdir -p dist/Sshaper
+          cp -R "externals/sshaper~.mxo" "externals/sshaper.circle.mxo" "externals/sshaper.line.mxo" dist/Sshaper/
+          cp Sshaper/Sshaper.amxd Sshaper/*.js dist/Sshaper/
+          cp INSTALL.md dist/Sshaper/
+          cd dist && ditto -c -k --sequesterRsrc --keepParent Sshaper ../sshaper-mac.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sshaper-mac
+          path: devices/sshaper/sshaper-mac.zip
+
+      - name: Publish as the "sshaper-latest" download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: sshaper-latest
+          name: Sshaper — latest build
+          prerelease: true
+          files: devices/sshaper/sshaper-mac.zip
+          body: |
+            Automatic build from ${{ github.sha }}.
+            Download sshaper-mac.zip, unzip it, and follow INSTALL.md inside.

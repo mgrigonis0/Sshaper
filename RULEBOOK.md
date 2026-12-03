@@ -275,8 +275,8 @@ restored on reopen, per device, no crosstalk. For a generated device:
   | Cshaper | `#9dbb53` | olive lime |
   | Lifegiver | `#7cc870` | green (from `THEME.md`, not in the screenshots) |
   | Rshaper | `#5baea4` | teal |
-  | Shaper | `#469bc5` | sky blue, hue 200° (chosen by the user 2026-12-03; 5.3:1 on the panel) |
-  | Blue (~210°+) | | reserved by the user for a functional device (keep it clear of Shaper's 200°) |
+  | Sshaper | `#469bc5` | sky blue, hue 200° (chosen by the user 2026-12-03; 5.3:1 on the panel) |
+  | Blue (~210°+) | | reserved by the user for a functional device (keep it clear of Sshaper's 200°) |
   | Wanderer | `#9586d0` | violet (an orchid `#c07fd4` read as taken too) |
   | Fshaper | `#de718b` | raspberry rose |
   | Pshaper | `#d64552` | red |
