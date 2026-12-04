@@ -2,13 +2,13 @@
 // template strings; plain ASCII). Carbon v2, Sshaper's accent; drawn after mockup v05. The box is 96 x 169 at the
 // device's (662, 0); the panel is (0, 4, 92, 161) in it, 4 px from the MOVEMENT panel like the others:
 //   | TONE
-//   (dial) HARMONICS     Live's own dials sit on top of the three dial cells; this view draws the panel, the title,
+//   (dial) INHARMONIC    Live's own dials sit on top of the three dial cells; this view draws the panel, the title,
 //          0.0 dB        the names and the values beside each dial (THEME layout rule 3). It repaints only when a
 //   (dial) NOISE         value changes.
 //   (dial) TILT
 //
-// in:  harm <dB>, noise <dB>, tilt <dB/oct>
-// Max calls a function named like an incoming message instead of anything(): none here is named harm, noise or tilt.
+// in:  inh <dB>, noise <dB>, tilt <dB/oct>
+// Max calls a function named like an incoming message instead of anything(): none here is named inh, noise or tilt.
 
 inlets = 1;
 outlets = 0;
@@ -26,8 +26,8 @@ var C = {
 var W = 96, H = 169;
 var DIAL_X = 20, DIAL_Y0 = 50, DIAL_DY = 42;   // the dials' centres: (DIAL_X, DIAL_Y0 + k * DIAL_DY)
 
-var P = { harm: 0, noise: 0, tilt: 0 };
-var ROWS = [["HARMONICS", "harm", " dB"], ["NOISE", "noise", " dB"], ["TILT", "tilt", " dB/oct"]];
+var P = { inh: 0, noise: 0, tilt: 0 };
+var ROWS = [["INHARMONIC", "inh", " dB"], ["NOISE", "noise", " dB"], ["TILT", "tilt", " dB/oct"]];
 
 function col(c, a) { mgraphics.set_source_rgba(c[0], c[1], c[2], a === undefined ? 1 : a); }
 function rect(x, y, w, h, c) { col(c); mgraphics.rectangle(x, y, w, h); mgraphics.fill(); }

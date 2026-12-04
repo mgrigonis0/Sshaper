@@ -133,15 +133,15 @@ static void testCircles() {
     CHECK(b.release(), "a release commits");
     CHECK(b.count() == n0 + 1 && b.cursor() == n0, "a commit goes at the end and the cursor follows");
     CHECK(b.commit(n0).count() > blocks0, "add adds (%d -> %d)", blocks0, b.commit(n0).count());
-    // prune a few at half strength: the pruned blocks are 6 dB down
+    // prune one at half strength: squared (round 3) = a quarter of the way, so the pruned block is 2.5 dB down
     const Timbre before = b.commit(b.count() - 1);
     b.pull(SOUND, PRUNE, 0.01, 0.5);
     CHECK(b.pullK() == 1, "the left end takes one");
     b.release();
     const Timbre after = b.commit(b.count() - 1);
     int down6 = 0;
-    for (const Block& x : before.blocks) { const Block* y = after.find(x.id); if (y && std::fabs((x.db - y->db) - 6.02) < 0.05) down6++; }
-    CHECK(down6 == 1 && after.count() == before.count(), "half-strength prune: one block 6 dB down (%d)", down6);
+    for (const Block& x : before.blocks) { const Block* y = after.find(x.id); if (y && std::fabs((x.db - y->db) - 2.499) < 0.05) down6++; }
+    CHECK(down6 == 1 && after.count() == before.count(), "half-strength prune: one block 2.5 dB down (%d)", down6);
     // a release without strength does not commit
     const int n1 = b.count();
     b.pull(SOUND, ADD, 0.5, 0.0);
@@ -222,30 +222,33 @@ static void testRound2() {
 // ------------------------------------------------------------------------------------------------ the TONE dials
 static void testTone() {
     // each layer's power against the fundamental's, in a sounding voice (the level keeper scales them all together)
-    struct Pw { double harm, top, noise; };
-    auto power = [](double harm, double noise, double tilt) {
+    struct Pw { double inh, top, noise; };
+    auto power = [](double inh, double noise, double tilt) {
         Run run(21);
         Controller& c = run.c;
         for (int k = 0; k < 3; k++) { c.pull(SOUND, ADD, 1, 1); c.release(); }
-        c.setTone(harm, noise, tilt);
+        c.setTone(inh, noise, tilt);
         c.engine.noteOn(45, 100);
         run.play(0.3);
         const Voice& v = c.engine.voice(0);
         const Timbre t = c.brain.at(c.brain.cursor());
-        double f = 0, h = 0, hi = 0, n = 0;
+        double f = 0, h = 0, hi = 0, n = 0, in = 0;
         for (int i = 0; i < v.ns; i++) {
             const Block* b = t.find(v.skey[i]);
             const double p = (double)v.sampT[i] * v.sampT[i];
             if (v.skey[i] == 1) f = p;
             else if (b && b->layer == HARM) { h += p; if (b->slot >= 8) hi += p; }
+            else if (b && b->layer == INH) in += p;
         }
         for (int i = 0; i < v.nn; i++) n += (double)v.nampT[i] * v.nampT[i];
-        return Pw{10 * std::log10(h / f), 10 * std::log10(hi / f), 10 * std::log10(n / f)};
+        (void)h;
+        return Pw{10 * std::log10(in / f), 10 * std::log10(hi / f), 10 * std::log10(n / f)};
     };
     const Pw p0 = power(0, 0, 0), ph = power(-12, 0, 0), pt = power(0, 0, -3), pn = power(0, -12, 0);
-    std::printf("  tone (dB against the fundamental): harmonics %.1f -> %.1f at -12 dB; slots 8+ %.1f -> %.1f at -3 dB/oct;"
-                " noise %.1f -> %.1f at -12 dB\n", p0.harm, ph.harm, p0.top, pt.top, p0.noise, pn.noise);
-    CHECK(std::fabs((p0.harm - ph.harm) - 12) < 0.5, "harmonics -12 dB moves the harmonic layer 12 dB");
+    std::printf("  tone (dB against the fundamental): inharmonic %.1f -> %.1f at -12 dB; slots 8+ %.1f -> %.1f at -3 dB/oct;"
+                " noise %.1f -> %.1f at -12 dB\n", p0.inh, ph.inh, p0.top, pt.top, p0.noise, pn.noise);
+    CHECK(std::fabs((p0.inh - ph.inh) - 12) < 0.5, "inharmonic -12 dB moves the inharmonic layer 12 dB");
+    CHECK(std::fabs(p0.top - ph.top) < 0.05, "and leaves the harmonics");
     CHECK(p0.top - pt.top >= 9 - 0.5, "tilt -3 dB/oct takes slots 8 and up 9 dB or more down");
     CHECK(std::fabs((p0.noise - pn.noise) - 12) < 0.5, "noise -12 dB moves the noise layer 12 dB");
 }

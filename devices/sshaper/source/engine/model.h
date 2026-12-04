@@ -66,7 +66,8 @@ struct Timbre {
 
 // ------------------------------------------------------------------------------------------------ the rules' numbers
 constexpr double REF_HZ = 110;              // RULES.md: the test note A2; guards in Hz are judged at this note
-constexpr int HARM_SLOT_MAX = 16;           // placeholder: slots 2-16
+constexpr int HARM_SLOT_MAX = 128;          // agreed (12-03, round 3): slots up to 128 (was 16: nothing above 523 Hz on C1),
+                                            // picked evenly per octave; slots above hearing are skipped when played
 constexpr double OFFSET_CENTS = 20;         // agreed: +-20 cents
 constexpr double BEAT_HZ = 6;               // agreed: sines in one slot at most 6 Hz apart
 constexpr double HARM_SPAN_DB = 60;         // placeholder: harmonic levels 0 to -60 dB
@@ -156,6 +157,11 @@ private:
     bool tension_;
     double S_[3], T_[3];
 
+    // a slot from lo..hi with every octave equally likely (agreed 12-03, round 3: highs don't take over)
+    int slotPick(int lo, int hi) {
+        const double a = std::log2((double)lo), b = std::log2((double)hi + 1);
+        return std::max(lo, std::min(hi, (int)std::floor(std::pow(2.0, a + (b - a) * r_.uni()))));
+    }
     static double floorOf(double S) { return FLOOR_TOP * (1 - std::exp(-S / FLOOR_S)); }
     double rollS() { return r_.uni() < 0.2 ? r_.range(0.7, 0.9) : r_.range(1.1, 2.2); }   // placeholder ranges;
     // HAND-PICKED 0.2: the two ranges in proportion to their widths (0.2 : 1.1)
@@ -179,7 +185,7 @@ private:
     }
     bool harm(Block& b) {
         b.layer = HARM;
-        b.slot = r_.irange(2, HARM_SLOT_MAX);
+        b.slot = slotPick(2, HARM_SLOT_MAX);
         b.ratio = b.slot;
         if (!offset(HARM, b.slot, b.ratio, b.cents)) return false;
         b.db = std::min(-DOMINANCE_DB, -depth(HARM, HARM_SPAN_DB));
@@ -206,7 +212,7 @@ private:
     }
     bool noise(Block& b) {
         b.layer = NOISE;
-        b.slot = r_.irange(1, HARM_SLOT_MAX);   // agreed: centred on harmonic slots 1-16
+        b.slot = slotPick(1, HARM_SLOT_MAX);   // agreed: centred on harmonic slots (1-128 from round 3, evenly per octave)
         b.ratio = b.slot;
         if (!offset(NOISE, b.slot, b.ratio, b.cents)) return false;
         b.width = r_.range(WIDTH_LO, 1.0);

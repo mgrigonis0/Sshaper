@@ -81,7 +81,7 @@ struct Voice {
     bool nseen[MAXN];
     // movement: each group's place on its curve
     uint32_t gid[PG]; double gu[PG]; int ng = 0;
-    float norm = 1;
+    float norm = 1, normPrev = 1;   // normPrev: where the last stretch ended (the gain ramps from there)
     uint32_t noise = 12345;
 };
 
@@ -91,9 +91,10 @@ public:
     Ring<Cmd, 64> cmds, trash;
     std::atomic<float> cursor{0}, previewT{0}, bpm{120};
     std::atomic<int> cursorJumps{0};
-    // TONE (agreed 12-03, mockup v05): the harmonic layer's and the noise layer's level, and a tilt across the
-    // harmonics (dB per octave above the fundamental); the fundamental itself is never moved
-    std::atomic<float> harmDb{0}, noiseDb{0}, tiltDb{0};   // counted up when the cursor moves by a commit or an undo: no glide then
+    // TONE (agreed 12-03, mockup v05; round 3: the first dial is the inharmonic layer's level, not the harmonics'):
+    // the inharmonic and the noise layer's level, and a tilt across the harmonics (dB per octave above the
+    // fundamental); the fundamental itself is never moved
+    std::atomic<float> inhDb{0}, noiseDb{0}, tiltDb{0};   // counted up when the cursor moves by a commit or an undo: no glide then
     std::atomic<float> voicePos[VOICES];
     std::atomic<int> voiceOn[VOICES];
 
@@ -271,13 +272,14 @@ private:
         for (int i = 0; i < v.nn; i++) v.nseen[i] = false;
         const double noteHz = 440.0 * std::pow(2.0, (v.note - 69) / 12.0);
         float fundAmp = 0;
-        const float harmDb = this->harmDb.load(), noiseDb = this->noiseDb.load(), tiltDb = this->tiltDb.load();
+        const float inhDb = this->inhDb.load(), noiseDb = this->noiseDb.load(), tiltDb = this->tiltDb.load();
         for (const Entry& en : p.e) {
             const float gain = entryGain(en, t);
             float cents = en.centsA + (en.centsB - en.centsA) * t;
             float db = en.dbA + (en.dbB - en.dbA) * t;
             if (en.layer == NOISE) db += noiseDb;
-            else if (en.layer == HARM && en.key != 1) db += harmDb + tiltDb * std::log2(std::max(1.f, en.ratio));
+            else if (en.layer == INH) db += inhDb;
+            else if (en.key != 1) db += tiltDb * std::log2(std::max(1.f, en.ratio));
             for (int i = 0; i < G; i++) {
                 const float m = en.mA[i] + (en.mB[i] - en.mA[i]) * t;
                 if (m <= 0) continue;
@@ -375,7 +377,11 @@ private:
         for (int i = 0; i < v.ns; i++) { const float to = v.samp[i] + (v.sampT[i] - v.samp[i]) * k; da[i] = (to - v.samp[i]) / m; }
         for (int i = 0; i < v.nn; i++) { const float to = v.namp[i] + (v.nampT[i] - v.namp[i]) * k; dn[i] = (to - v.namp[i]) / m; }
         const double envStep = 1.0 / (ATTACK_S * sr_), relStep = 1.0 / (RELEASE_S * sr_);
-        const float level = (float)VOICE_LEVEL * v.vel * v.norm;
+        // the level keeper's gain glides per sample across the block (a step every 32 samples made faint tones at
+        // multiples of 44.1 kHz / 32 = 1378 Hz: the user's 03c recording; offline 26 dB lower once ramped)
+        const float level0 = (float)VOICE_LEVEL * v.vel * v.normPrev, level1 = (float)VOICE_LEVEL * v.vel * v.norm;
+        const float dl = (level1 - level0) / m;
+        float level = level0;
         for (int j = 0; j < m; j++) {
             float s = 0;
             for (int i = 0; i < v.ns; i++) {
@@ -407,7 +413,9 @@ private:
             if (v.held) v.env = std::min(1.0, v.env + envStep); else v.env = std::max(0.0, v.env - relStep);
             const float e = (float)(v.env * v.env * (3 - 2 * v.env));
             out[j] += s * e * level;
+            level += dl;
         }
+        v.normPrev = v.norm;
         for (int i = 0; i < v.ns; i++) {   // keep each rotation on the unit circle
             const float g = 1.5f - 0.5f * (v.sre[i] * v.sre[i] + v.sim[i] * v.sim[i]);
             v.sre[i] *= g; v.sim[i] *= g;

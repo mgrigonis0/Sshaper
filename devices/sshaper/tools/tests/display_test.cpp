@@ -116,8 +116,19 @@ int main(int argc, char** argv) {
     for (int i : {1, 4, 8, 10}) { l.mouseDown(l.xOf(i), LineView::LY); l.mouseUp(); }
     CHECK(ls.marks.size() == 4 && ls.legs.size() == 3 && ls.legs[0] == LineView::ROAD_DEFAULT, "road: 4 markers, 3 legs");
     const double tx = (l.xOf(4) + l.xOf(8)) / 2;
-    l.mouseDown(tx, LineView::LY - 20); l.mouseUp();
-    CHECK(ls.legs[1] == 5, "a tag steps its time (%d)", ls.legs[1]);
+    {   // press a tag: the list opens; a release on the same spot changes nothing; drag to "2 bars" and let go
+        double px, py; l.tagPos(1, px, py);
+        l.mouseDown(tx, py); l.mouseUp();
+        CHECK(ls.legs[1] == LineView::ROAD_DEFAULT, "a click on a tag without moving changes nothing (%d)", ls.legs[1]);
+        l.mouseDown(tx, py);
+        double lx = 0, ly = 0; CHECK(l.popItem(5, lx, ly), "the list is open");
+        l.mouseDrag(lx, ly);
+        { SvgPainter pp; l.paint(pp); save(dir + "/display_popup.svg", "<g>" + pp.o.str() + "</g>", 352, 114); }
+        l.mouseUp();
+        CHECK(ls.legs[1] == 5, "let go on 2 bars: the leg is 2 bars (%d)", ls.legs[1]);
+        l.mouseDown(tx, py); l.mouseDrag(tx + 120, py); l.mouseUp();
+        CHECK(ls.legs[1] == 5, "let go outside the list: no change (%d)", ls.legs[1]);
+    }
     l.mouseDown(l.xOf(10), LineView::LY); l.mouseUp();
     CHECK(ls.marks.size() == 3 && ls.legs.size() == 2, "a marker clicked again goes");
     l.setMode(2);
@@ -126,6 +137,10 @@ int main(int argc, char** argv) {
     l.mouseDown(l.xOf(9), LineView::LY); l.mouseUp();
     l.mouseDown(l.xOf(3), LineView::LY); l.mouseUp();
     CHECK(ls.steps.size() == 4 && ls.steps[1].a == 5 && ls.steps[1].b == 7 && ls.steps[0].b < 0, "seq: a point, a short road, two points");
+    l.mouseDown(l.xOf(6), LineView::LY - 12); l.mouseUp();
+    CHECK(ls.steps.size() == 3 && ls.steps[1].b < 0, "a click on a short road's line takes it out (%d steps)", (int)ls.steps.size());
+    l.mouseDown(l.xOf(5), LineView::LY); l.mouseDrag(l.xOf(7), LineView::LY); l.mouseUp();
+    { Step s7 = ls.steps.back(); ls.steps.pop_back(); ls.steps.insert(ls.steps.begin() + 1, s7); l.steps = ls.steps; }
     l.setLine(8, 7);
     CHECK(ls.steps.size() == 3 && ls.marks.size() == 2, "undo past a step or marker trims it (%d steps, %d marks)", (int)ls.steps.size(), (int)ls.marks.size());
     l.setLine(12, 11);
@@ -141,9 +156,9 @@ int main(int argc, char** argv) {
         for (int i = 0; i < 3; i++) for (int j = 0; j < i; j++)
             if (std::fabs(x[i] - x[j]) < (w[i] + w[j]) / 2 && std::fabs(y[i] - y[j]) < 10) apart = false;
         CHECK(apart, "backward legs: no tag on top of another (y %.1f %.1f %.1f)", y[0], y[1], y[2]);
-        double tx2, ty2; r.tagPos(1, tx2, ty2);
-        r.mouseDown(tx2, ty2 - 1); r.mouseUp();
-        CHECK(s2.legs.size() == 3 && s2.legs[1] == 4, "the raised tag is the one clicked (%d)", s2.legs.size() == 3 ? s2.legs[1] : -1);
+        double tx2, ty2, lx = 0, ly = 0; r.tagPos(1, tx2, ty2);
+        r.mouseDown(tx2, ty2 - 1); r.popItem(4, lx, ly); r.mouseDrag(lx, ly); r.mouseUp();
+        CHECK(s2.legs.size() == 3 && s2.legs[1] == 4, "the raised tag is the one pressed (%d)", s2.legs.size() == 3 ? s2.legs[1] : -1);
         SvgPainter pr; r.paint(pr);
         save(dir + "/display_road_back.svg", "<g>" + pr.o.str() + "</g>", 352, 114);
     }

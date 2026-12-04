@@ -56,8 +56,8 @@ public:
     // a circle's re-deal button (nothing is committed; a hold in progress is dropped)
     void redeal(int circle) { brain.redeal(circle); engine.send(SET_PREVIEW, nullptr); }
     // the TONE dials (agreed 12-03, mockup v05)
-    void setTone(double harmDb, double noiseDb, double tiltDbOct) {
-        engine.harmDb = (float)harmDb; engine.noiseDb = (float)noiseDb; engine.tiltDb = (float)tiltDbOct;
+    void setTone(double inhDb, double noiseDb, double tiltDbOct) {
+        engine.inhDb = (float)inhDb; engine.noiseDb = (float)noiseDb; engine.tiltDb = (float)tiltDbOct;
     }
     void setCursor(double p) { brain.setCursor(p); engine.cursor = (float)brain.cursor(); }
     void setFadeLen(double share) {

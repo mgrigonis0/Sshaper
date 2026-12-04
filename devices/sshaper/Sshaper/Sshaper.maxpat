@@ -257,7 +257,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "patch 2026-12-03c"
+					"text": "patch 2026-12-03d"
 				}
 			},
 			{
@@ -525,7 +525,7 @@
 						"",
 						""
 					],
-					"text": "route mode order fade harm noise tilt"
+					"text": "route mode order fade inh noise tilt"
 				}
 			},
 			{
@@ -549,7 +549,7 @@
 						"",
 						""
 					],
-					"text": "route mode order fade harm noise tilt"
+					"text": "route mode order fade inh noise tilt"
 				}
 			},
 			{
@@ -792,12 +792,12 @@
 						24.0,
 						24.0
 					],
-					"varname": "Harmonics",
+					"varname": "Inharmonic",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Harmonics",
-							"parameter_shortname": "Harmonics",
+							"parameter_longname": "Inharmonic",
+							"parameter_shortname": "Inharmonic",
 							"parameter_type": 0,
 							"parameter_mmin": -24,
 							"parameter_mmax": 12,
@@ -869,7 +869,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend harm"
+					"text": "prepend inh"
 				}
 			},
 			{

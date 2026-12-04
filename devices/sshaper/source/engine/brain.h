@@ -97,7 +97,7 @@ public:
             if (dealtAt_ != cursor_) { base_ = b; deal(); } else base_ = b;
             holding_ = true;
         }
-        t_ = strength;
+        t_ = strength * strength;   // agreed (12-03, round 3): squared, so a small pull is near silent (10 % -> -40 dB)
         const int k = kFor(along, dealSize(circle, arc));
         if (havePlan_ && circle == pc_ && arc == pa_ && k == pk_) return false;
         pc_ = circle; pa_ = arc; pk_ = k;

@@ -138,7 +138,7 @@ add(`<rect x="${ux}" y="${rowY+19}" width="54" height="13" rx="1" fill="none" st
 add(`<text class="d" x="${ux+27}" y="${rowY+42}" text-anchor="middle">removes commit 12</text>`);
 // TONE: three dials, each with its name and value beside it
 const tx=662; panel(tx,92,'TONE','');
-[['HARMONICS','0.0 dB',0.667],['NOISE','-6.0 dB',0.5],['TILT','-1.5 dB/oct',0.375]].forEach(([n,v,f],k)=>{
+[['INHARMONIC','0.0 dB',0.667],['NOISE','-6.0 dB',0.5],['TILT','-1.5 dB/oct',0.375]].forEach(([n,v,f],k)=>{
  const cy=50+k*42; dial(tx+20,cy,f);
  add(`<text class="l" x="${tx+36}" y="${cy-3}">${n}</text><text class="v" x="${tx+36}" y="${cy+8}">${v}</text>`);});
 svg.innerHTML=out;

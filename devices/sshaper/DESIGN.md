@@ -1,4 +1,4 @@
-# Sshaper — design (copied from the project's shaper/timbre-test/RULES.md on 2026-12-03, round 2; RULES.md stays the source)
+# Sshaper — design (copied from the project's shaper/timbre-test/RULES.md on 2026-12-04, round 3; RULES.md stays the source)
 
 # Timbre building blocks: rules as of 2026-12-02 (test note now A2, 110 Hz)
 
@@ -130,7 +130,18 @@ Listening-test page: `index.html` here (artifact "Five random timbres"). **Agree
 - TONE knobs: harmonic layer volume, noise volume, harmonic tilt (the fundamental is never moved).
 - Road: legs that go back over each other get their time tags stacked, never on top of each other.
 
+### Round 3 (agreed 12-03, after the Live test of 03c)
+- The first TONE dial is the inharmonic layer's level (not the harmonics'); Tilt stays on the harmonics.
+- Strength is squared before it is applied (10 % of the way out -> -40 dB, 50 % -> -12 dB, full stays full), on
+  every arc of both circles.
+- Seq: clicking a short road's line takes it out.
+- Harmonic and noise slots go up to 128 (was 16), picked evenly per octave; slots above hearing are skipped when
+  played.
+- Road and short-road times: press and hold a tag, a list of times opens, let go on the one you want.
+- Movement keeps growing with use: room for many more groups, and once crowded, + widens existing groups bit by bit
+  (details pending the user's OK on the explanation).
+
 ### Later (not in the first prototype)
-ADSR envelope; simple filter and filter envelope; movement depth; amplitude movement depth; inharmonic layer level;
-a user control for how complex the starting roll is.
+ADSR envelope; simple filter and filter envelope; movement depth; amplitude movement depth; a user control for how
+complex the starting roll is; an EQ that follows pitch (user, 12-03).
 Extra lines: a 2nd and maybe a 3rd memory line, each built separately, combined into a 2D or 3D map to play on.

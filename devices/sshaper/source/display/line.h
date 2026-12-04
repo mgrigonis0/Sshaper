@@ -76,11 +76,17 @@ public:
         press_ = -1; hover_ = -1;
         if (mode == 0) { dragging_ = true; cur = pOf(x); if (sink_) sink_->cursor(cur); return true; }
         const int tag = tagAt(x, y);
-        if (tag >= 0) {
-            if (mode == 1) { legs[tag] = (legs[tag] + 1) % 6; if (sink_) sink_->road(marks, legs); }
-            else { steps[tag].t = (steps[tag].t + 1) % 6; if (sink_) sink_->seq(steps); }
-            backVersion++;
+        if (tag >= 0) {   // press and hold a tag: the list of times opens; let go on the one you want (user, 12-03)
+            double tx, ty; tagPos(tag, tx, ty);
+            pop_ = tag;
+            popSel_ = popCur_ = mode == 1 ? legs[tag] : steps[tag].t;
+            popX_ = std::max(WX + 2, std::min(WX + WW - 2 - POP_W, tx - POP_W / 2));
+            popY_ = std::max(WY + 2, std::min(WY + WH - 2 - 6 * POP_ROW, ty - 1.5 - POP_ROW * (popCur_ + 0.5)));
             return true;
+        }
+        if (mode == 2) {   // a click on a short road's line takes it out (user, 12-03)
+            const int k = lineAt(x, y);
+            if (k >= 0) { steps.erase(steps.begin() + k); if (sink_) sink_->seq(steps); backVersion++; return true; }
         }
         const int d = dotAt(x);
         if (d < 0) return false;
@@ -102,13 +108,28 @@ public:
         return true;
     }
     bool mouseDrag(double x, double y) {
-        (void)y;
+        if (pop_ >= 0) {
+            int s = -1;
+            if (x >= popX_ && x <= popX_ + POP_W && y >= popY_ && y < popY_ + 6 * POP_ROW) s = (int)((y - popY_) / POP_ROW);
+            if (s != popSel_) { popSel_ = s; return true; }
+            return false;
+        }
         if (mode == 0 && dragging_) { cur = pOf(x); if (sink_) sink_->cursor(cur); return true; }
         if (mode == 2 && press_ >= 0) { const int h = dotAt(x); if (h != hover_) { hover_ = h; return true; } }
         return false;
     }
     bool mouseUp() {
         dragging_ = false;
+        if (pop_ >= 0) {   // let go on an item: that time; let go outside the list: no change
+            const int t = pop_, s = popSel_;
+            pop_ = -1;
+            if (s >= 0 && s != popCur_) {
+                if (mode == 1 && t < (int)legs.size()) { legs[t] = s; if (sink_) sink_->road(marks, legs); }
+                else if (mode == 2 && t < (int)steps.size()) { steps[t].t = s; if (sink_) sink_->seq(steps); }
+                backVersion++;
+            }
+            return true;
+        }
         if (mode != 2 || press_ < 0) return false;
         const int a = press_, b = hover_;
         press_ = -1; hover_ = -1;
@@ -137,6 +158,22 @@ private:
     Draw d_;
     bool dragging_ = false;
     int press_ = -1, hover_ = -1;
+    // the open list of times: the tag it belongs to (-1: closed), the item under the mouse (-1: none), the tag's time
+    int pop_ = -1, popSel_ = -1, popCur_ = -1;
+    double popX_ = 0, popY_ = 0;
+    static constexpr double POP_W = 40, POP_ROW = 11;   // HAND-PICKED: the tags' 10 px boxes, 1 px apart
+
+    // the short road (seq) whose line is under the mouse, -1: none
+    int lineAt(double x, double y) const {
+        const std::vector<int> row = rows();
+        for (int k = (int)steps.size() - 1; k >= 0; k--) {
+            const Step& s = steps[k];
+            if (s.b < 0) continue;
+            const double a = xOf(s.a), b = xOf(s.b), yl = LY - 12 - LEVEL_DY * row[k];
+            if (x > std::min(a, b) + 5 && x < std::max(a, b) - 5 && std::fabs(y - yl) <= 3.5) return k;
+        }
+        return -1;
+    }
 
     bool trim(int count) {
         bool changed = false;
@@ -180,6 +217,12 @@ public:   // (the tests read where the tags are)
             row.push_back(r); lo.push_back(l); hi.push_back(h);
         }
         return row;
+    }
+    // the open list's item i: its centre (false: no list open)
+    bool popItem(int i, double& x, double& y) const {
+        if (pop_ < 0) return false;
+        x = popX_ + POP_W / 2; y = popY_ + (i + 0.5) * POP_ROW;
+        return true;
     }
     // a tag's centre: road legs over the arc, short-road steps over their line
     bool tagPos(int i, double& tx, double& ty) const {
@@ -262,7 +305,7 @@ private:
                 marker(a, nullptr); marker(b, nullptr);
                 d_.text(num, a - 6 * dir, y - 2, 6.5, C::text, SANS, 1);
             }
-            status = steps.empty() ? "click a commit for a step, drag for a short road" : std::to_string(steps.size()) + " steps";
+            status = steps.empty() ? "click a commit for a step, drag for a short road" : std::to_string(steps.size()) + " steps (click one to take it out)";
         }
         d_.text(status, WX + 6, WY + 10, 6.5, C::label, MONOF, 0);
     }
@@ -277,6 +320,15 @@ private:
             d_.line(x, WY + 14, x, WY + WH - 4, C::text, 1.2);
             d_.disc(x, LY, 7, C::accent, 0.18);
             d_.disc(x, LY, 3, C::text);
+        }
+        if (pop_ >= 0) {   // the list of times, over everything
+            d_.box(popX_ - 1, popY_ - 1, POP_W + 2, 6 * POP_ROW + 2, 1, C::panel);
+            d_.frame(popX_ - 1, popY_ - 1, POP_W + 2, 6 * POP_ROW + 2, 1, C::track, 1, 0.9);
+            for (int i = 0; i < 6; i++) {
+                const double y = popY_ + i * POP_ROW;
+                if (i == popSel_) d_.box(popX_, y, POP_W, POP_ROW, 1, C::accent);
+                d_.text(TIME_T[i], popX_ + POP_W / 2, y + 7.8, 6.5, i == popSel_ ? C::bg : (i == popCur_ ? C::text : C::label), MONOF, 1);
+            }
         }
     }
 };

@@ -1,6 +1,6 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-03 (build 2026-12-03c)_
+_Last updated: 2026-12-04 (build 2026-12-03d)_
 
 ## What it does
 A Max for Live instrument that builds timbres sine by sine (harmonic, inharmonic and noise layers plus movement
@@ -14,7 +14,11 @@ groups) and shapes them with two circles; every kept change is a point on a memo
   new groups, safe centre (15 % of the radius), re-deal per circle, Reroll (fresh line from a new seed; Undo right
   after brings the old line back), TONE panel (Harmonics, Noise, Tilt), backward road / short-road tags stacked in
   rows. Mockup v05.
-- Offline: worst case 8 voices x 278 blocks = ~43 % of one core (container); click probe 1.7 through a commit.
+- Build **2026-12-03d** (round 3, after the user's 03c test): level keeper ramped per sample (the 1378 Hz whine),
+  Inharmonic dial replaces Harmonics, strength squared, Seq lines removable by a click, harmonic and noise slots up
+  to 128 evenly per octave, press-and-hold list for road / short-road times. Pending: movement crowding (48 groups,
+  + widens groups by crowding; explanation sent 12-04, waiting for the user's OK).
+- Offline: worst case 8 voices x 326 blocks = ~52 % of one core (container); click probe 1.65 through a commit.
 - Render for listening: project files `shaper/prototype/engine-demo-01.wav`.
 
 ## Structure
@@ -31,7 +35,7 @@ groups) and shapes them with two circles; every kept change is a point on a memo
 
 ## Parameters (Live)
 Mode (Drag/Road/Seq, hidden: the line's tabs), Order (Up/Down/Random, hidden: the view's tabs), Inharm Fade (0-100 %,
-40), Harmonics (-24..+12 dB, 0), Noise (-24..+12 dB, 0), Tilt (-6..+6 dB/oct, 0). New ones only at the end.
+40), Inharmonic (-24..+12 dB, 0), Noise (-24..+12 dB, 0), Tilt (-6..+6 dB/oct, 0). New ones only at the end.
 
 ## Decisions (and why)
 - Plans are compiled on the main thread and handed over by pointer; the audio thread only evaluates them (no

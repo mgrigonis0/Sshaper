@@ -148,9 +148,9 @@ PARAMS = [
     ("order", "Order", "Order", 2, 0, 2, 0, 0, 1.0, ["Up", "Down", "Random"]),
     # agreed (12-03): "Inharmonic fade length", 0-100 %, default 40 %, 0 % allowed on purpose
     ("fade", "Inharm Fade", "Inh Fade", 0, 0, 100, 40, 5, 1.0, None),
-    # TONE (user, 12-03, mockup v05; ranges HAND-PICKED, shown on the mockup): the harmonic layer's and the noise
-    # layer's level, and a tilt across the harmonics; the fundamental is never moved
-    ("harm", "Harmonics", "Harmonics", 0, -24, 12, 0, 4, 1.0, None),
+    # TONE (user, 12-03, mockup v05; ranges HAND-PICKED, shown on the mockup): the inharmonic layer's (round 3: not
+    # the harmonics') and the noise layer's level, and a tilt across the harmonics; the fundamental is never moved
+    ("inh", "Inharmonic", "Inharmonic", 0, -24, 12, 0, 4, 1.0, None),
     ("noise", "Noise", "Noise", 0, -24, 12, 0, 4, 1.0, None),
     ("tilt", "Tilt", "Tilt", 0, -6, 6, 0, 1, 1.0, None),
 ]
@@ -166,9 +166,9 @@ LOOK = dict(showname=0, shownumber=0, panelcolor=PANEL, dialcolor=TRACK, activef
 def at(cx, cy):
     return (cx - DIAL / 2, cy - DIAL / 2, DIAL, DIAL)
 KNOBS = {"fade": dict(pres=at(*FADE_C), **LOOK)}
-for k, name in enumerate(("harm", "noise", "tilt")):
+for k, name in enumerate(("inh", "noise", "tilt")):
     KNOBS[name] = dict(pres=at(TONE_R[0] + TONE_X, TONE_R[1] + TONE_Y0 + k * TONE_DY), **LOOK)
-TARGETS = {"mode": [eng, lin, view], "order": [eng, view], "fade": [eng, view], "harm": [eng, tone], "noise": [eng, tone],
+TARGETS = {"mode": [eng, lin, view], "order": [eng, view], "fade": [eng, view], "inh": [eng, tone], "noise": [eng, tone],
            "tilt": [eng, tone]}
 dials = []
 for i, (name, longn, short, ptype, lo, hi, init, ustyle, expo, enum) in enumerate(PARAMS):

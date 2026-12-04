@@ -8,7 +8,7 @@
 //   mode <0|1|2>, order <0|1|2>, fade <0..100>    the Live parameters
 //   undo, reroll                  the Undo and Reroll buttons
 //   redeal <circle>               a circle's re-deal button (sshaper.circle)
-//   harm <dB>, noise <dB>, tilt <dB/oct>          the TONE dials
+//   inh <dB>, noise <dB>, tilt <dB/oct>           the TONE dials
 //   pull <circle> <arc> <along> <strength>, release <circle>    from the circles (sshaper.circle)
 //   cursor <p>, road <i t i t ... i>, seq <a b t  a b t ...>      from the line (sshaper.line); t: time index 0..5
 // Outlets: 0 left audio, 1 right audio, 2 the sound circle, 3 the movement circle, 4 the line, 5 the panel view
@@ -45,7 +45,7 @@ struct t_shaper {
     float lastHeads[VOICES];
     int lastOn[VOICES];
     int lastDeal[2][3];
-    double tone[3];        // harm dB, noise dB, tilt dB/oct
+    double tone[3];        // inharmonic dB, noise dB, tilt dB/oct
 };
 
 static t_class* s_class = nullptr;
@@ -112,8 +112,8 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     } else if (!std::strcmp(n, "redeal")) {
         c.redeal((int)f(0) == 0 ? SOUND : MOVE);
         sendInfo(x);
-    } else if (!std::strcmp(n, "harm") || !std::strcmp(n, "noise") || !std::strcmp(n, "tilt")) {
-        const int w = n[0] == 'h' ? 0 : (n[0] == 'n' ? 1 : 2);
+    } else if (!std::strcmp(n, "inh") || !std::strcmp(n, "noise") || !std::strcmp(n, "tilt")) {
+        const int w = n[0] == 'i' ? 0 : (n[0] == 'n' ? 1 : 2);
         x->tone[w] = f(0);
         c.setTone(x->tone[0], x->tone[1], x->tone[2]);
     } else if (!std::strcmp(n, "pull")) {

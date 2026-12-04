@@ -27,7 +27,7 @@ const banned = [[/\blet\s/, "let"], [/\bconst\s/, "const"], [/=>/, "arrow functi
 const found = banned.filter(b => b[0].test(code)).map(b => b[1]);
 expect(found.length === 0, "ES5 only (no " + (found.join(", ") || "later syntax") + ")");
 expect(!/[^\x00-\x7f]/.test(src), "plain ASCII");
-for (const name of isTone ? ["harm", "noise", "tilt"] : ["fade", "mode", "order", "count", "back"]) expect(!new RegExp("function\\s+" + name + "\\s*\\(").test(code), `no function named ${name} (Max would call it instead of anything)`);
+for (const name of isTone ? ["inh", "noise", "tilt"] : ["fade", "mode", "order", "count", "back"]) expect(!new RegExp("function\\s+" + name + "\\s*\\(").test(code), `no function named ${name} (Max would call it instead of anything)`);
 
 const ops = [], sent = [];
 const mg = { relative_coords: 0, autofill: 0 };
@@ -41,7 +41,7 @@ expect(typeof ctx.paint === "function", "loads and has paint()");
 if (isTone) {
     let painted = 0;
     for (const v of [-24, 0, 12]) {
-        for (const k of ["harm", "noise", "tilt"]) { ctx.messagename = k; ctx.anything(k === "tilt" ? v / 4 : v); }
+        for (const k of ["inh", "noise", "tilt"]) { ctx.messagename = k; ctx.anything(k === "tilt" ? v / 4 : v); }
         ops.length = 0; ctx.paint();
         const shown = ops.filter(o => o[0] === "show_text").length;
         if (shown > 10) painted++;
