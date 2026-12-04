@@ -139,6 +139,11 @@ int main(int argc, char** argv) {
     CHECK(ls.steps.size() == 4 && ls.steps[1].a == 5 && ls.steps[1].b == 7 && ls.steps[0].b < 0, "seq: a point, a short road, two points");
     l.mouseDown(l.xOf(6), LineView::LY - 12); l.mouseUp();
     CHECK(ls.steps.size() == 3 && ls.steps[1].b < 0, "a click on a short road's line takes it out (%d steps)", (int)ls.steps.size());
+    {   // forgiving drawing (12-04): a press and a release a few px off the commits still draw 5 -> 7
+        LS s3; LineView q(&s3); q.setLine(12, 11); q.setMode(2);
+        q.mouseDown(q.xOf(5) + 11, LineView::LY + 14); q.mouseDrag(q.xOf(7) - 12, LineView::LY - 30); q.mouseUp();
+        CHECK(s3.steps.size() == 1 && s3.steps[0].a == 5 && s3.steps[0].b == 7, "a sloppy drag still draws 5 -> 7");
+    }
     l.mouseDown(l.xOf(5), LineView::LY); l.mouseDrag(l.xOf(7), LineView::LY); l.mouseUp();
     { Step s7 = ls.steps.back(); ls.steps.pop_back(); ls.steps.insert(ls.steps.begin() + 1, s7); l.steps = ls.steps; }
     l.setLine(8, 7);

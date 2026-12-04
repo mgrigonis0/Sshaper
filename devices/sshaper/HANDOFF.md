@@ -1,6 +1,6 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-04 (build 2026-12-04b)_
+_Last updated: 2026-12-04 (build 2026-12-04c)_
 
 ## What it does
 A Max for Live instrument that builds timbres sine by sine (harmonic, inharmonic and noise layers plus movement
@@ -21,6 +21,9 @@ groups) and shapes them with two circles; every kept change is a point on a memo
   +-600 cents, +-24 dB, 0.02 s); plan entries hold their groups sparsely (up to 4 a block) so 48 groups stay cheap.
 - Build **2026-12-04b**: the fundamental ducks under a rich sound (from -20 dB, 1 per 2, at most 12 dB, 50 ms); the
   dominance cap stays against its undimmed level. Movement is on hold ("the weak point now", user 12-04).
+- Build **2026-12-04c**: forgiving Seq drawing (snap to the nearest commit within the line's band).
+- Proposed 12-04 (Claude Doc "Sshaper: movement on its own line"): movement as its own memory line, groups by region,
+  slow tempo-synced swells; waiting for the user's OK on the numbers, then mockup v06.
 - Offline: worst case 8 voices x 326 blocks = ~52 % of one core (container); click probe 1.65 through a commit.
 - Render for listening: project files `shaper/prototype/engine-demo-01.wav`.
 

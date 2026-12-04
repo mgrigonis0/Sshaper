@@ -88,7 +88,10 @@ public:
             const int k = lineAt(x, y);
             if (k >= 0) { steps.erase(steps.begin() + k); if (sink_) sink_->seq(steps); backVersion++; return true; }
         }
-        const int d = dotAt(x);
+        // Seq (user, 12-04: drawing failed when a press or a release missed a commit by a few px): a press anywhere in
+        // the line's band (the dots and their numbers) picks the nearest commit, and a drag anywhere follows the
+        // nearest; the rest of the well stays empty space (a double-click there clears)
+        const int d = mode == 2 ? (std::fabs(y - LY) <= SEQ_BAND ? nearest(x) : -1) : dotAt(x);
         if (d < 0) return false;
         if (mode == 1) {
             auto it = std::find(marks.begin(), marks.end(), d);
@@ -115,7 +118,7 @@ public:
             return false;
         }
         if (mode == 0 && dragging_) { cur = pOf(x); if (sink_) sink_->cursor(cur); return true; }
-        if (mode == 2 && press_ >= 0) { const int h = dotAt(x); if (h != hover_) { hover_ = h; return true; } }
+        if (mode == 2 && press_ >= 0) { const int h = nearest(x); if (h != hover_) { hover_ = h; return true; } }
         return false;
     }
     bool mouseUp() {
@@ -143,7 +146,8 @@ public:
         return true;
     }
     bool doubleClick(double x, double y) {
-        if (x < WX || x > WX + WW || y < WY || y > WY + WH || dotAt(x) >= 0 || tagAt(x, y) >= 0) return false;
+        if (x < WX || x > WX + WW || y < WY || y > WY + WH || tagAt(x, y) >= 0) return false;
+        if (mode == 2 ? std::fabs(y - LY) <= SEQ_BAND : dotAt(x) >= 0) return false;
         if (mode == 1 && !marks.empty()) { marks.clear(); legs.clear(); if (sink_) sink_->road(marks, legs); backVersion++; return true; }
         if (mode == 2 && !steps.empty()) { steps.clear(); if (sink_) sink_->seq(steps); backVersion++; return true; }
         return false;
@@ -185,6 +189,8 @@ private:
         steps.erase(std::remove_if(steps.begin(), steps.end(), [&](const Step& s) { return s.a >= count || s.b >= count; }), steps.end());
         return changed || steps.size() != before;
     }
+    static constexpr double SEQ_BAND = 18;   // HAND-PICKED: from the short roads' line (LY - 12) to below the numbers
+    int nearest(double x) const { return (int)std::lround(pOf(x)); }
     int dotAt(double x) const {
         int best = -1; double bd = 7;   // HAND-PICKED: 7 px either side picks a commit
         for (int i = 0; i < n; i++) { const double dd = std::fabs(xOf(i) - x); if (dd < bd) { bd = dd; best = i; } }
