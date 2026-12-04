@@ -1,5 +1,6 @@
-// Sshaper: the sound model (RULES.md "Every block" .. "Groups"): a timbre is a list of blocks (harmonic sines,
-// inharmonic sines, noise bands) plus movement groups, and the rolls that build it. Main thread only (allocates).
+// Sshaper: the sound model (RULES.md "Every block"): a timbre is a list of blocks (harmonic sines, inharmonic sines,
+// noise bands), and the rolls that build it; movement is a separate state (each tone's own wobble, keyed by block id)
+// that lives on its own memory line (agreed 12-04, build 05a). Main thread only (allocates).
 //
 // Numbers: every rule is from shaper/timbre-test/RULES.md. "Agreed" ones are marked so; the rest are RULES.md's
 // placeholders (hand-picked for the listening tests) or new hand-picked ones marked HAND-PICKED with a one-line why.
@@ -33,8 +34,6 @@ inline double hash01(uint32_t a, uint32_t b) {   // a fixed number in [0, 1) for
 // ------------------------------------------------------------------------------------------------ the data
 enum Layer : uint8_t { HARM = 0, INH = 1, NOISE = 2 };
 
-struct Member { uint32_t group; double strength; };   // a block follows a group by this much (0..1)
-
 struct Block {
     uint32_t id = 0;
     Layer layer = HARM;
@@ -43,24 +42,36 @@ struct Block {
     double cents = 0;      // offset
     double db = 0;         // level; the fundamental is 0 dB
     double width = 0;      // noise only: the share (0..1) of the width guard at the band's centre
-    std::vector<Member> mem;
-    double strengthIn(uint32_t g) const { for (const Member& m : mem) if (m.group == g) return m.strength; return 0; }
 };
 
-struct Group {
-    uint32_t id = 0;
-    double cents = 20;     // pitch movement, +- cents (0: none)
-    double db = 0;         // amplitude movement, +- dB (0: none)
+// one tone's wobble (agreed 12-04: movement without groups): its pitch and level move on their own smooth random
+// curves, turning every `turn` seconds, with a slow swell of the depth over `swell` bars
+struct Wob {
+    uint32_t id = 0;       // the block it moves
+    double cents = 0;      // pitch, +- cents (0: still)
+    double db = 0;         // level, +- dB (0: still)
     double turn = 0.2;     // seconds between changes of direction
-    uint32_t seed = 1;     // its own fixed random curve
+    uint32_t seed = 1;     // its own fixed random curves
+    double swell = 1;      // bars per swell of the depth (1/2 .. 4)
+    bool moving() const { return cents > 1e-6 || db > 1e-6; }
+};
+struct MoveState {         // the movement of every tone, sorted by id; a tone not listed is still
+    std::vector<Wob> w;
+    const Wob* find(uint32_t id) const {
+        auto it = std::lower_bound(w.begin(), w.end(), id, [](const Wob& a, uint32_t k) { return a.id < k; });
+        return it != w.end() && it->id == id ? &*it : nullptr;
+    }
+    Wob& at(uint32_t id) {   // (adds a still one)
+        auto it = std::lower_bound(w.begin(), w.end(), id, [](const Wob& a, uint32_t k) { return a.id < k; });
+        if (it != w.end() && it->id == id) return *it;
+        Wob x; x.id = id; return *w.insert(it, x);
+    }
 };
 
 struct Timbre {
     std::vector<Block> blocks;   // blocks[0] is the fundamental, always
-    std::vector<Group> groups;
     double s = 0;                // the inharmonic exponent new inharmonic rolls use (0 = not rolled yet)
     const Block* find(uint32_t id) const { for (const Block& b : blocks) if (b.id == id) return &b; return nullptr; }
-    const Group* group(uint32_t id) const { for (const Group& g : groups) if (g.id == id) return &g; return nullptr; }
     int count() const { return (int)blocks.size(); }
 };
 
@@ -80,18 +91,11 @@ constexpr double TENSION_GAIN = 10, TENSION_EASE = 0.05;   // placeholder: +10 x
 constexpr double FLOOR_TOP = 2, FLOOR_S = 0.3;             // placeholder: floor = 2 (1 - e^(-S/0.3))
 constexpr double LAYER_ODDS[3] = {0.35, 0.45, 0.20};       // HAND-PICKED: the test counts' middles (27 : 60 : 20)
 constexpr double PITCH_LO = 20, PITCH_HI = 100;  // agreed (user 12-03, round 2): pitch +-20..100 cents (was 15..40: unheard)
-constexpr double AMP_LO = 3, AMP_HI = 12;        // agreed: amplitude groups +-3..12 dB
+constexpr double AMP_LO = 3, AMP_HI = 12;        // agreed: amplitude +-3..12 dB
 constexpr double TURN_LO = 0.05, TURN_HI = 0.4;  // agreed: direction changes every 0.05-0.4 s
-constexpr int GROUPS_LO = 1, GROUPS_HI = 7;      // agreed: 1-7 groups
-constexpr double UNGROUPED = 0.5;                // placeholder: a block is ungrouped with chance 1/2
-constexpr double MEMBER_LO = 0.3, MEMBER_HI = 1; // placeholder (road demo): member strength 0.3-1
 constexpr double WIDTH_LO = 0.15;                // HAND-PICKED: noise widths 15-100 % of the guard (no hairline bands)
-constexpr int MAX_GROUPS = 48;                   // agreed (12-04, round 3): room for 48 groups (was 12: movement stopped growing)
-// movement crowding (agreed 12-04): crowding = groups / MAX_GROUPS. A movement + item starts a new group with chance
-// NEW_GROUP_ODDS x (1 - crowding); a block it pulls into an existing group widens that group: ranges x (1 + 0.3 x
-// crowding), turns x (1 - 0.2 x crowding), up to the ceilings
-constexpr double WIDEN_RANGE = 0.3, WIDEN_TURN = 0.2;          // agreed (12-04)
-constexpr double PITCH_CEIL = 600, AMP_CEIL = 24, TURN_FLOOR = 0.02;   // agreed (12-04): +-600 cents, +-24 dB, 0.02 s
+constexpr double PITCH_CEIL = 600, AMP_CEIL = 24;   // agreed (12-04): a wobble grows up to +-600 cents, +-24 dB
+constexpr double SWELLS[4] = {0.5, 1, 2, 4};     // agreed (12-04, "to try"): slow swells of 1/2 .. 4 bars
 
 inline double noiseMaxWidth(double centreHz) { return std::min(25 + 0.108 * centreHz, 1000.0); }   // agreed guard
 inline double maxGapCents(double slotHz) { return std::min(2 * OFFSET_CENTS, 1731.0 * BEAT_HZ / slotHz); }   // agreed
@@ -123,7 +127,6 @@ public:
         bool ok = layer == HARM ? harm(b) : (layer == INH ? inh(b) : noise(b));
         if (!ok) return false;
         b.id = ids_.take();
-        joinMaybe(b);
         const double p = std::pow(10.0, b.db / 10);
         S_[layer] += p;
         if (tension_) T_[layer] = std::max(floorOf(S_[layer]), T_[layer] + TENSION_GAIN * p - TENSION_EASE);
@@ -131,28 +134,16 @@ public:
         return true;
     }
 
-    // a new block joins one random group by chance (RULES.md: ungrouped with chance 1/2)
-    void joinMaybe(Block& b) {
-        if (t_.groups.empty() || r_.uni() < UNGROUPED) return;
-        const Group& g = t_.groups[r_.irange(0, (int)t_.groups.size() - 1)];
-        b.mem.push_back({g.id, r_.range(MEMBER_LO, MEMBER_HI)});
-    }
-
-    static Group rollGroup(Rng& r, uint32_t id) {
-        Group g;
-        g.id = id;
-        if (r.uni() < 0.5) g.cents = r.range(PITCH_LO, PITCH_HI), g.db = 0;   // placeholder: pitch or amplitude 50/50
-        else g.cents = 0, g.db = r.range(AMP_LO, AMP_HI);
-        g.turn = r.logRange(TURN_LO, TURN_HI);
-        g.seed = (uint32_t)(r.next() >> 32) | 1u;
-        return g;
-    }
-    // a group that moves both pitch and amplitude (agreed 12-03: the movement circle's + makes these)
-    static Group rollBoth(Rng& r, uint32_t id) {
-        Group g = rollGroup(r, id);
-        g.cents = r.range(PITCH_LO, PITCH_HI);
-        g.db = r.range(AMP_LO, AMP_HI);
-        return g;
+    // a rolled wobble (agreed 12-04): pitch +-20..100 cents and level +-3..12 dB together, its own speed and swell
+    static Wob rollWob(Rng& r, uint32_t id) {
+        Wob w;
+        w.id = id;
+        w.cents = r.range(PITCH_LO, PITCH_HI);
+        w.db = r.range(AMP_LO, AMP_HI);
+        w.turn = r.logRange(TURN_LO, TURN_HI);
+        w.seed = (uint32_t)(r.next() >> 32) | 1u;
+        w.swell = SWELLS[r.irange(0, 3)];
+        return w;
     }
 
 private:
@@ -226,14 +217,12 @@ private:
     }
 };
 
-// a fresh timbre: the fundamental, 1-7 groups, then `rolls` rolls in order (blocks keep their roll order)
+// a fresh timbre: the fundamental, then `rolls` rolls in order (blocks keep their roll order). It starts still: the
+// movement line starts empty (agreed 12-04: every tone's wobble starts still)
 inline Timbre rollTimbre(Rng& r, Ids& ids, int rolls) {
     Timbre t;
     t.blocks.push_back(fundamental());
-    const int ng = r.irange(GROUPS_LO, GROUPS_HI);
-    for (int i = 0; i < ng; i++) t.groups.push_back(Roller::rollGroup(r, ids.take()));
     Roller ro(t, r, ids);
-    ro.joinMaybe(t.blocks[0]);   // any block, the fundamental included, may join a group
     for (int i = 0; i < rolls; i++) ro.roll();
     return t;
 }

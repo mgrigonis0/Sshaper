@@ -4,10 +4,11 @@
 //           noise blocks are paired within a slot by their order in cents and glide; the rest fade, amplitude
 //           linear in t; left-over inharmonic sines fade equal-power (cos / sin), each over its own share of the
 //           way ("Inharmonic fade length"), starting at a fixed random point.
-//   LINEAR  the circles' prune and add (and the movement circle): every block that is in only one side fades,
-//           amplitude linear in t (the strength), the rest glide.
-// Groups: a group in both glides its range (linear) and turn time (on a log scale); a member's strength glides
-// from its strength at A to the one at B (0 where it does not follow), so blocks ease in and out of groups.
+//   LINEAR  the sound circle's prune and add: every block that is in only one side fades, amplitude linear in t (the
+//           strength), the rest glide.
+// A move plan is the same for movement (build 05a: movement has its own memory line): every tone's wobble glides
+// from A to B (depths linear, turns on a log scale); a tone that starts or stops wobbling keeps its speed and swell
+// and only its depth glides from or to still.
 #pragma once
 #include "model.h"
 
@@ -18,10 +19,6 @@
 
 namespace sh {
 
-constexpr int PG = MAX_GROUPS * 2;   // groups a plan can hold (A's and B's together)
-constexpr int EM = 4;                // HAND-PICKED: groups one block follows at most in a plan (a block follows one group
-                                     // in a timbre; a partial commit can leave it between two; the weakest go beyond 4)
-
 enum EntryKind : uint8_t { BOTH = 0, A_LIN, B_LIN, A_EP, B_EP };
 enum PlanKind : uint8_t { ROAD = 0, LINEAR = 1 };
 
@@ -29,28 +26,15 @@ struct Entry {
     uint8_t layer = HARM, kind = BOTH;
     uint32_t key = 0;               // the sounding block's identity for the oscillators (A's id where A has it)
     uint32_t idA = 0, idB = 0;
-    float ratio = 1;
+    float ratio = 1, lr = 0;        // the ratio and its log2 (the octaves above the note)
     float centsA = 0, centsB = 0, dbA = 0, dbB = 0, wA = 0, wB = 0;
     float u0 = 0, len = 0;          // equal-power fades: where on the way this block's fade starts, and its share
-    // the groups this block follows, sparse (round 3: up to 48 groups a timbre; a dense list per block was too slow
-    // to read on the audio thread): plan group index, strength at A, strength at B
-    uint8_t nm = 0;
-    uint8_t gi[EM];
-    float mA[EM], mB[EM];
-};
-
-struct PGroup {
-    uint32_t id = 0;
-    float centsA = 0, centsB = 0, dbA = 0, dbB = 0, turnA = 0.2f, turnB = 0.2f;   // movement ranges, +-
-    uint32_t seed = 1;
 };
 
 struct Plan {
     std::vector<Entry> e;
-    std::vector<PGroup> g;
     double sA = 0, sB = 0;          // the timbres' inharmonic exponents (for a commit made from the plan)
 };
-
 
 inline float lerpf(float a, float b, float t) { return a + (b - a) * t; }
 
@@ -75,44 +59,6 @@ inline float entryGain(const Entry& en, float t) {
 inline Plan buildPlan(const Timbre& A, const Timbre& B, PlanKind kind, double fadeLen, uint32_t seed) {
     Plan p;
     p.sA = A.s; p.sB = B.s;
-    // groups: the union by id
-    auto addGroup = [&](const Group& g, bool inA) {
-        for (PGroup& q : p.g) if (q.id == g.id) {
-            if (inA) { q.centsA = (float)g.cents; q.dbA = (float)g.db; q.turnA = (float)g.turn; }
-            else { q.centsB = (float)g.cents; q.dbB = (float)g.db; q.turnB = (float)g.turn; }
-            return;
-        }
-        if ((int)p.g.size() >= PG) return;
-        PGroup q; q.id = g.id; q.seed = g.seed;
-        q.centsA = q.centsB = (float)g.cents; q.dbA = q.dbB = (float)g.db; q.turnA = q.turnB = (float)g.turn;
-        p.g.push_back(q);
-    };
-    for (const Group& g : A.groups) addGroup(g, true);
-    for (const Group& g : B.groups) addGroup(g, false);
-    auto gi = [&](uint32_t id) { for (size_t i = 0; i < p.g.size(); i++) if (p.g[i].id == id) return (int)i; return -1; };
-    // the union of A's and B's memberships, strongest first when there are more than EM
-    auto fillMem = [&](Entry& en, const Block* a, const Block* b) {
-        struct M { int g; float a, b; };
-        std::vector<M> ms;
-        auto put = [&](const Block* x, bool isA) {
-            if (!x) return;
-            for (const Member& mm : x->mem) {
-                const int i = gi(mm.group);
-                if (i < 0) continue;
-                size_t j = 0;
-                while (j < ms.size() && ms[j].g != i) j++;
-                if (j == ms.size()) ms.push_back({i, 0, 0});
-                (isA ? ms[j].a : ms[j].b) = (float)mm.strength;
-            }
-        };
-        put(a, true); put(b, false);
-        if ((int)ms.size() > EM) {
-            std::sort(ms.begin(), ms.end(), [](const M& x, const M& y) { return std::max(x.a, x.b) > std::max(y.a, y.b); });
-            ms.resize(EM);
-        }
-        en.nm = (uint8_t)ms.size();
-        for (size_t j = 0; j < ms.size(); j++) { en.gi[j] = (uint8_t)ms[j].g; en.mA[j] = ms[j].a; en.mB[j] = ms[j].b; }
-    };
     auto make = [&](const Block* a, const Block* b, uint8_t k) {
         Entry en;
         const Block* any = a ? a : b;
@@ -120,12 +66,10 @@ inline Plan buildPlan(const Timbre& A, const Timbre& B, PlanKind kind, double fa
         en.idA = a ? a->id : 0; en.idB = b ? b->id : 0;
         en.key = a ? a->id : b->id;
         en.ratio = (float)any->ratio;
+        en.lr = (float)std::log2(std::max(1e-6, any->ratio));
         en.centsA = (float)(a ? a->cents : b->cents); en.centsB = (float)(b ? b->cents : a->cents);
         en.dbA = (float)(a ? a->db : b->db); en.dbB = (float)(b ? b->db : a->db);
         en.wA = (float)(a ? a->width : b->width); en.wB = (float)(b ? b->width : a->width);
-        fillMem(en, a, b);
-        if (k == A_LIN || k == A_EP) for (int i = 0; i < en.nm; i++) en.mB[i] = en.mA[i];   // a fading block keeps its groups
-        if (k == B_LIN || k == B_EP) for (int i = 0; i < en.nm; i++) en.mA[i] = en.mB[i];
         if (k == A_EP || k == B_EP) {
             en.len = (float)fadeLen;
             en.u0 = (float)(hash01(en.key, seed) * (1 - fadeLen));
@@ -145,7 +89,7 @@ inline Plan buildPlan(const Timbre& A, const Timbre& B, PlanKind kind, double fa
     for (size_t j = 0; j < B.blocks.size(); j++) if (!usedB[j]) leftB.push_back(&B.blocks[j]);
     if (kind == ROAD) {
         // harmonic and noise: paired within a slot by their order in cents
-        for (int layer : {(int)HARM, (int)NOISE}) for (int slot = 1; slot <= 64; slot++) {
+        for (int layer : {(int)HARM, (int)NOISE}) for (int slot = 1; slot <= HARM_SLOT_MAX; slot++) {
             std::vector<const Block*> a, b;
             for (const Block* x : leftA) if (x->layer == layer && x->slot == slot) a.push_back(x);
             for (const Block* x : leftB) if (x->layer == layer && x->slot == slot) b.push_back(x);
@@ -165,13 +109,12 @@ inline Plan buildPlan(const Timbre& A, const Timbre& B, PlanKind kind, double fa
     return p;
 }
 
-// the timbre heard at t, made permanent (a commit). Blocks faded to (almost) nothing are dropped, as are groups no
-// block follows any more. A block keeps A's id where it has one, so the oscillators carry on across the commit.
+// the timbre heard at t, made permanent (a commit). Blocks faded to (almost) nothing are dropped. A block keeps A's
+// id where it has one, so the oscillators (and its wobble) carry on across the commit.
 inline Timbre materialise(const Plan& p, double t, const Timbre& A, const Timbre& B) {
     Timbre out;
     out.s = t < 0.5 ? (A.s > 0 ? A.s : B.s) : (B.s > 0 ? B.s : A.s);
     const float tf = (float)t;
-    std::vector<char> groupUsed(p.g.size(), 0);
     for (const Entry& en : p.e) {
         const float gain = entryGain(en, tf);
         if (gain < 1e-3f) continue;   // HAND-PICKED: -60 dB of fade = gone
@@ -180,26 +123,65 @@ inline Timbre materialise(const Plan& p, double t, const Timbre& A, const Timbre
         const Block* src = en.idA ? A.find(en.idA) : B.find(en.idB);
         b.layer = (Layer)en.layer;
         b.slot = src ? src->slot : 1;
-        b.ratio = en.ratio;
+        b.ratio = src ? src->ratio : en.ratio;
         b.cents = lerpf(en.centsA, en.centsB, tf);
         b.db = lerpf(en.dbA, en.dbB, tf) + 20 * std::log10(gain);
         b.width = lerpf(en.wA, en.wB, tf);
-        for (int j = 0; j < en.nm; j++) {
-            const float m = lerpf(en.mA[j], en.mB[j], tf);
-            if (m >= 0.02f) { b.mem.push_back({p.g[en.gi[j]].id, m}); groupUsed[en.gi[j]] = 1; }   // HAND-PICKED: under 2 % = not following
-        }
         if (b.id == 1) out.blocks.insert(out.blocks.begin(), b); else out.blocks.push_back(b);
     }
     if (out.blocks.empty() || out.blocks[0].id != 1) out.blocks.insert(out.blocks.begin(), fundamental());
-    for (size_t i = 0; i < p.g.size(); i++) {
-        if (!groupUsed[i]) continue;
-        const PGroup& q = p.g[i];
-        Group g;
-        g.id = q.id; g.seed = q.seed;
-        g.cents = lerpf(q.centsA, q.centsB, tf);
-        g.db = lerpf(q.dbA, q.dbB, tf);
-        g.turn = q.turnA * std::pow(q.turnB / q.turnA, tf);
-        out.groups.push_back(g);
+    return out;
+}
+
+// ------------------------------------------------------------------------------------------------ movement
+struct MEntry {
+    uint32_t id = 0, seed = 1;
+    float cA = 0, cB = 0, dA = 0, dB = 0, tA = 0.2f, tB = 0.2f, swell = 1;
+};
+struct MovePlan { std::vector<MEntry> e; };   // sorted by id
+
+// (two different curves for one tone: keep A's; a wave keeps the seed, so this is rare)
+inline uint32_t t0Seed(const Wob* a, const Wob*) { return a->seed; }
+
+inline MovePlan buildMovePlan(const MoveState& A, const MoveState& B) {
+    MovePlan p;
+    size_t i = 0, j = 0;
+    while (i < A.w.size() || j < B.w.size()) {
+        const Wob* a = i < A.w.size() ? &A.w[i] : nullptr;
+        const Wob* b = j < B.w.size() ? &B.w[j] : nullptr;
+        if (a && b && a->id != b->id) { if (a->id < b->id) b = nullptr; else a = nullptr; }
+        MEntry m;
+        const Wob* any = a ? a : b;
+        // a tone that starts (stops) wobbling has the speed and the curve of its moving side: only its depth glides
+        const Wob* look = (a && a->moving()) || !b ? a : b;
+        m.id = any->id; m.seed = look->seed; m.swell = (float)look->swell;
+        m.cA = a ? (float)a->cents : 0; m.dA = a ? (float)a->db : 0;
+        m.cB = b ? (float)b->cents : 0; m.dB = b ? (float)b->db : 0;
+        m.tA = (float)((a && a->moving()) ? a->turn : look->turn);
+        m.tB = (float)((b && b->moving()) ? b->turn : look->turn);
+        if (a && b && a->moving() && b->moving() && a->seed != b->seed) m.seed = t0Seed(a, b);
+        p.e.push_back(m);
+        if (a) i++;
+        if (b) j++;
+    }
+    return p;
+}
+inline const MEntry* findMove(const MovePlan& p, uint32_t id) {
+    size_t lo = 0, hi = p.e.size();
+    while (lo < hi) { const size_t m = (lo + hi) / 2; if (p.e[m].id < id) lo = m + 1; else hi = m; }
+    return lo < p.e.size() && p.e[lo].id == id ? &p.e[lo] : nullptr;
+}
+
+inline MoveState materialiseMove(const MovePlan& p, double t) {
+    MoveState out;
+    const float tf = (float)t;
+    for (const MEntry& m : p.e) {
+        Wob w;
+        w.id = m.id; w.seed = m.seed; w.swell = m.swell;
+        w.cents = lerpf(m.cA, m.cB, tf); w.db = lerpf(m.dA, m.dB, tf);
+        w.turn = m.tA * std::pow(m.tB / m.tA, tf);
+        if (w.cents < 0.05 && w.db < 0.01) continue;   // HAND-PICKED: under 0.05 cents and 0.01 dB = still
+        out.w.push_back(w);
     }
     return out;
 }

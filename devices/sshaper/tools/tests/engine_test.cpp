@@ -1,6 +1,7 @@
 // Sshaper: offline engine tests (the regression gate: run after every change to the sound or the model).
 //   g++ -std=c++17 -O2 -Wall -Wextra -o engine_test devices/sshaper/tools/tests/engine_test.cpp && ./engine_test
 #include "../../source/engine/controller.h"
+#include "../../source/engine/state.h"
 
 #pragma GCC diagnostic ignored "-Wmismatched-new-delete"
 
@@ -78,6 +79,28 @@ static void writeWav(const char* path, const std::vector<float>& x) {
     std::fclose(f);
 }
 
+// layer powers in a sounding voice, against the fundamental's (dB), by what the block is
+struct Pw { double inh, harmLo, harmHi, harm8, noise; };
+static Pw layerPowers(Controller& c, const Voice& v) {
+    const Timbre t = c.brain.at(c.brain.cursor());
+    double f = 0, lo = 0, hi = 0, h8 = 0, n = 0, in = 0;
+    for (int i = 0; i < v.ns; i++) {
+        const Block* b = t.find(v.skey[i]);
+        const double p = (double)v.sampT[i] * v.sampT[i];
+        if (v.skey[i] == 1) f = p / std::pow(10.0, v.duck / 10.0);   // (the fundamental's undimmed level: ducking aside)
+        else if (b && b->layer == HARM) { if (b->slot <= 16) lo += p; if (b->slot >= 64) hi += p; if (b->slot >= 8) h8 += p; }
+        else if (b && b->layer == INH) in += p;
+    }
+    for (int i = 0; i < v.nn; i++) n += (double)v.nampT[i] * v.nampT[i];
+    auto db = [&](double x) { return 10 * std::log10(std::max(x, 1e-30) / f); };
+    return Pw{db(in), db(lo), db(hi), db(h8), db(n)};
+}
+// a rich sound with blocks in every octave (seeded, repeatable)
+static void rich(Controller& c) {
+    for (int k = 0; k < 4; k++) { c.pull(SOUND, ADD, 1, 1); c.release(); }
+    c.pull(SOUND, ARC2, 1, 0.9); c.release();
+}
+
 // ------------------------------------------------------------------------------------------------ the model
 static void testModel() {
     for (uint64_t seed = 1; seed <= 40; seed++) {
@@ -85,13 +108,12 @@ static void testModel() {
         const Timbre& t = b.commit(0);
         CHECK(t.blocks[0].id == 1 && t.blocks[0].db == 0, "the fundamental leads (seed %llu)", (unsigned long long)seed);
         CHECK(t.count() >= 1 && t.count() <= 1 + START_HI, "a simple start: %d blocks", t.count());
-        CHECK(!t.groups.empty() && (int)t.groups.size() <= GROUPS_HI, "1-7 groups: %d", (int)t.groups.size());
+        CHECK(b.mcount() == 1 && b.move(0).w.empty(), "movement starts still (agreed 12-04)");
         for (size_t i = 1; i < t.blocks.size(); i++) {
             const Block& x = t.blocks[i];
             if (x.layer != NOISE) CHECK(x.db <= -DOMINANCE_DB + 1e-9, "a sine at %.1f dB reaches the fundamental", x.db);
             CHECK(std::fabs(x.cents) <= OFFSET_CENTS, "offset %.0f", x.cents);
         }
-        // beat guard and same-cent rule over a big timbre
         Rng r(seed); Ids ids;
         Timbre big = rollTimbre(r, ids, 200);
         for (const Block& x : big.blocks) for (const Block& y : big.blocks) {
@@ -111,59 +133,80 @@ static void testPlans() {
     auto power = [](const Timbre& t) { double s = 0; for (const Block& x : t.blocks) s += std::pow(10.0, x.db / 10); return s; };
     CHECK(std::fabs(power(a) - power(A)) < 1e-3 * power(A), "a road at 0 is A (power %.4f vs %.4f)", power(a), power(A));
     CHECK(std::fabs(power(b) - power(B)) < 1e-3 * power(B), "a road at 1 is B (power %.4f vs %.4f)", power(b), power(B));
-    // equal power: an A-only and a B-only inharmonic sine with the same start add up to 1 at every point
     Entry ea; ea.kind = A_EP; ea.u0 = 0.2f; ea.len = 0.4f;
     Entry eb = ea; eb.kind = B_EP;
     for (float t = 0; t <= 1; t += 0.05f) {
         const float ga = entryGain(ea, t), gb = entryGain(eb, t);
         CHECK(std::fabs(ga * ga + gb * gb - 1) < 1e-5, "equal power at %.2f", t);
     }
-    // 0 % fade length is allowed (a switch)
     ea.len = 0; CHECK(entryGain(ea, 0.19f) == 1 && entryGain(ea, 0.21f) < 1e-6f, "0 %% fade switches at its point");
+    // move plans: a tone that starts wobbling keeps its speed; depths glide linearly; materialise at 0 / 1 is A / B
+    MoveState MA, MB;
+    Wob w = Roller::rollWob(r, 5); MB.w.push_back(w);
+    Wob w2 = Roller::rollWob(r, 9); MA.w.push_back(w2); Wob w3 = w2; w3.turn = w2.turn * 2; MB.w.push_back(w3);
+    std::sort(MB.w.begin(), MB.w.end(), [](const Wob& x, const Wob& y) { return x.id < y.id; });
+    const MovePlan mp = buildMovePlan(MA, MB);
+    const MEntry* m5 = findMove(mp, 5);
+    CHECK(m5 && m5->cA == 0 && std::fabs(m5->cB - w.cents) < 1e-3 && m5->tA == m5->tB, "a new wobble: only its depth glides");
+    const MoveState half = materialiseMove(mp, 0.5);
+    const Wob* h5 = half.find(5); const Wob* h9 = half.find(9);
+    CHECK(h5 && std::fabs(h5->cents - w.cents / 2) < 1e-3, "half way: half the depth");
+    CHECK(h9 && std::fabs(h9->turn - w2.turn * std::sqrt(2.0)) < 1e-4, "turns glide on a log scale");
+    CHECK(materialiseMove(mp, 0).find(5) == nullptr, "at 0 the new one is still (dropped)");
 }
 
-// ------------------------------------------------------------------------------------------------ circles, commits, undo
+// ------------------------------------------------------------------------------------------------ circles, two lines, undo
 static void testCircles() {
     Brain b(11);
-    const int n0 = b.count();
     const int blocks0 = b.commit(0).count();
-    // add, all the way, full strength
     b.pull(SOUND, ADD, 1.0, 1.0);
     CHECK(b.pullK() == b.dealSize(SOUND, ADD), "the right end takes them all");
     CHECK(b.release(), "a release commits");
-    CHECK(b.count() == n0 + 1 && b.cursor() == n0, "a commit goes at the end and the cursor follows");
-    CHECK(b.commit(n0).count() > blocks0, "add adds (%d -> %d)", blocks0, b.commit(n0).count());
-    // prune one at half strength: squared (round 3) = a quarter of the way, so the pruned block is 2.5 dB down
+    CHECK(b.count() == 2 && b.cursor() == 1 && b.mcount() == 1, "a sound commit goes on the timbre line only");
+    CHECK(b.commit(1).count() > blocks0, "add adds (%d -> %d)", blocks0, b.commit(1).count());
+    // prune one at half strength: squared = a quarter of the way, so the pruned block is 2.5 dB down
     const Timbre before = b.commit(b.count() - 1);
     b.pull(SOUND, PRUNE, 0.01, 0.5);
     CHECK(b.pullK() == 1, "the left end takes one");
     b.release();
     const Timbre after = b.commit(b.count() - 1);
-    int down6 = 0;
-    for (const Block& x : before.blocks) { const Block* y = after.find(x.id); if (y && std::fabs((x.db - y->db) - 2.499) < 0.05) down6++; }
-    CHECK(down6 == 1 && after.count() == before.count(), "half-strength prune: one block 2.5 dB down (%d)", down6);
-    // a release without strength does not commit
+    int down = 0;
+    for (const Block& x : before.blocks) { const Block* y = after.find(x.id); if (y && std::fabs((x.db - y->db) - 2.499) < 0.05) down++; }
+    CHECK(down == 1 && after.count() == before.count(), "half-strength prune: one block 2.5 dB down (%d)", down);
     const int n1 = b.count();
     b.pull(SOUND, ADD, 0.5, 0.0);
     CHECK(!b.release() && b.count() == n1, "no strength, no commit");
-    // blend all the way: the commit is the rolled timbre
-    b.pull(SOUND, ARC2, 1.0, 1.0);
-    b.release();
-    CHECK(b.commit(b.count() - 1).blocks[0].id == 1, "the fundamental stays first");
-    // movement change at full strength: the groups' ranges are new
-    const Timbre m0 = b.commit(b.count() - 1);
-    if (!m0.groups.empty()) {
-        b.pull(MOVE, ARC2, 1.0, 1.0); b.release();
-        const Timbre m1 = b.commit(b.count() - 1);
-        int changed = 0;
-        for (const Group& g : m1.groups) { const Group* o = m0.group(g.id); if (o && std::fabs(o->cents - g.cents) + std::fabs(o->db - g.db) > 1e-6) changed++; }
-        CHECK(changed >= 1, "change gives groups a new range");
-    }
-    // undo removes the last point
-    const int n2 = b.count();
-    CHECK(b.undo() && b.count() == n2 - 1, "undo removes the last point");
+    // movement: + on every tone at full strength goes on the movement line
+    const int tones = b.commit(b.count() - 1).count();
+    CHECK(b.dealSize(MOVE, ADD) == tones, "movement + deals every tone (%d of %d)", b.dealSize(MOVE, ADD), tones);
+    CHECK(b.dealSize(MOVE, ARC2) == 0 && b.dealSize(MOVE, PRUNE) == 0, "nothing wobbles yet: nothing to change or calm");
+    b.pull(MOVE, ADD, 1, 1); b.release();
+    CHECK(b.mcount() == 2 && b.count() == n1, "a movement commit goes on the movement line only");
+    int moving = 0;
+    for (const Wob& w : b.move(1).w) if (w.cents >= PITCH_LO - 1e-6 && w.db >= AMP_LO - 1e-6) moving++;
+    CHECK(moving == tones, "every tone wobbles in pitch and level (%d of %d)", moving, tones);
+    CHECK(b.movingAt(b.cursor(), b.mcursor()) == tones, "the header count");
+    // + again: on top, up to the ceilings
+    for (int k = 0; k < 12; k++) { b.pull(MOVE, ADD, 1, 1); b.release(); }
+    double mc = 0, md = 0;
+    for (const Wob& w : b.move(b.mcount() - 1).w) { mc = std::max(mc, w.cents); md = std::max(md, w.db); }
+    CHECK(mc > 300 && mc <= PITCH_CEIL + 1e-9 && md <= AMP_CEIL + 1e-9, "wobbles grow on top, up to the ceilings (%.0f cents, %.1f dB)", mc, md);
+    // the wave: a new speed for the picks, depths kept
+    const MoveState m0 = b.move(b.mcount() - 1);
+    b.pull(MOVE, ARC2, 1, 1); b.release();
+    int newSpeed = 0, sameDepth = 0;
+    for (const Wob& w : b.move(b.mcount() - 1).w) { const Wob* o = m0.find(w.id); if (o && std::fabs(o->turn - w.turn) > 1e-9) newSpeed++; if (o && std::fabs(o->cents - w.cents) < 1e-6) sameDepth++; }
+    CHECK(newSpeed > tones / 2 && sameDepth == tones, "the wave: new speeds (%d), the same depths (%d)", newSpeed, sameDepth);
+    // - at full strength: still
+    b.pull(MOVE, PRUNE, 1, 1); b.release();
+    CHECK(b.movingAt(b.cursor(), b.mcursor()) == 0, "full calm: every tone still (%d)", b.movingAt(b.cursor(), b.mcursor()));
+    // undo goes back through both lines in commit order
+    const int t0 = b.count(), mm0 = b.mcount();
+    CHECK(b.undo() && b.mcount() == mm0 - 1 && b.count() == t0, "undo takes the last commit (a movement one) back");
+    b.pull(SOUND, ADD, 1, 1); b.release();
+    CHECK(b.undo() && b.count() == t0, "then the sound one");
     while (b.undo()) {}
-    CHECK(b.count() == 1, "undo stops at the first commit");
+    CHECK(b.count() == 1 && b.mcount() == 1, "undo stops at the first commits");
     // a commit made from an earlier place goes at the end
     b.pull(SOUND, ADD, 1, 1); b.release(); b.pull(SOUND, ADD, 1, 1); b.release();
     b.setCursor(0.5);
@@ -171,95 +214,72 @@ static void testCircles() {
     CHECK(b.count() == 4 && b.cursor() == 3, "a commit from an earlier place goes at the end");
 }
 
-// ------------------------------------------------------------------------------------------------ round 2 (12-03)
-static void testRound2() {
-    // sound add: 15-60 new blocks a deal (about 35), blend: a far bigger timbre than before
+// ------------------------------------------------------------------------------------------------ deals, reroll, re-deal
+static void testDeals() {
     double adds = 0, blends = 0; int deals = 0;
     for (uint64_t seed = 1; seed <= 40; seed++) { Brain b(seed); adds += b.dealSize(SOUND, ADD); blends += b.dealSize(SOUND, ARC2); deals++; }
     adds /= deals; blends /= deals;
     std::printf("  deals: sound add %.1f blocks on average, blend timbre %.1f blocks\n", adds, blends);
     CHECK(adds > 25 && adds < 45, "sound add about 35 a deal (%.1f)", adds);
     CHECK(blends > 50, "the blend timbre is far bigger than the old 6-40 rolls (%.1f)", blends);
-    // movement add: new groups move pitch and amplitude both; a block taken into a group leaves its old one
-    {
-        Brain b(3);
-        for (int k = 0; k < 3; k++) { b.pull(SOUND, ADD, 1, 1); b.release(); }
-        int both = 0, newer = 0, multi = 0;
-        for (int k = 0; k < 6; k++) {
-            const Timbre t0 = b.commit(b.count() - 1);
-            b.pull(MOVE, ADD, 1, 1); b.release();
-            const Timbre t1 = b.commit(b.count() - 1);
-            for (const Group& g : t1.groups) if (!t0.group(g.id)) { newer++; if (g.cents >= PITCH_LO && g.db >= AMP_LO) both++; }
-            for (const Block& x : t1.blocks) if (x.mem.size() > 1) {
-                // more than one group only where both memberships carried over untouched from before
-                const Block* o = t0.find(x.id);
-                if (!o || o->mem.size() < x.mem.size()) multi++;
-            }
-        }
-        CHECK(newer > 0 && both == newer, "every new movement group moves pitch and amplitude (%d of %d)", both, newer);
-        CHECK(multi == 0, "a block taken into a group is not kept by its old one (%d)", multi);
-    }
-    // reroll: a new start sound at the end of the line, undo takes it back; re-deal touches one circle
-    {
-        Brain b(9);
-        b.pull(SOUND, ADD, 1, 1); b.release();
-        const int n = b.count(), was = b.commit(n - 1).count();
-        b.reroll();
-        CHECK(b.count() == 1 && b.cursor() == 0 && b.commit(0).count() <= START_HI + 1, "reroll: a new seed, the line starts over, no commit");
-        CHECK(b.undo() && b.count() == n && b.commit(n - 1).count() == was, "undo straight after brings the old line back");
-        b.reroll(); b.reroll();
-        CHECK(b.count() == 1, "rerolling a lone seed swaps it");
-        const int m0 = b.dealSize(MOVE, ADD), m1 = b.dealSize(MOVE, ARC2), m2 = b.dealSize(MOVE, PRUNE);
-        const int nr = b.count();
-        int soundChanged = 0;
-        for (int k = 0; k < 5; k++) { const int s0 = b.dealSize(SOUND, ADD); b.redeal(SOUND); if (b.dealSize(SOUND, ADD) != s0) soundChanged++; }
-        CHECK(soundChanged > 0, "re-deal deals the sound circle again");
-        CHECK(b.dealSize(MOVE, ADD) == m0 && b.dealSize(MOVE, ARC2) == m1 && b.dealSize(MOVE, PRUNE) == m2, "and leaves the movement circle's deal");
-        CHECK(b.count() == nr, "re-deal commits nothing");
-    }
+    Brain b(9);
+    b.pull(SOUND, ADD, 1, 1); b.release(); b.pull(MOVE, ADD, 1, 1); b.release();
+    const int n = b.count(), was = b.commit(n - 1).count();
+    b.reroll();
+    CHECK(b.count() == 1 && b.mcount() == 1 && b.cursor() == 0 && b.commit(0).count() <= START_HI + 1, "reroll: both lines start over, no commit");
+    CHECK(b.undo() && b.count() == n && b.mcount() == 2 && b.commit(n - 1).count() == was, "undo straight after brings the old lines back");
+    b.reroll(); b.reroll();
+    CHECK(b.count() == 1, "rerolling a lone seed swaps it");
+    const int m0 = b.dealSize(MOVE, ADD), m1 = b.dealSize(MOVE, ARC2), m2 = b.dealSize(MOVE, PRUNE);
+    int soundChanged = 0;
+    for (int k = 0; k < 5; k++) { const int s0 = b.dealSize(SOUND, ADD); b.redeal(SOUND); if (b.dealSize(SOUND, ADD) != s0) soundChanged++; }
+    CHECK(soundChanged > 0, "re-deal deals the sound circle again");
+    CHECK(b.dealSize(MOVE, ADD) == m0 && b.dealSize(MOVE, ARC2) == m1 && b.dealSize(MOVE, PRUNE) == m2, "and leaves the movement circle's deal");
+    CHECK(b.count() == 1, "re-deal commits nothing");
 }
 
-// ------------------------------------------------------------------------------------------------ movement crowding
-static void testCrowding() {
-    // many full + commits: past 12 groups, then the ranges widen bit by bit, never past the ceilings
-    Brain b(4);
-    for (int k = 0; k < 3; k++) { b.pull(SOUND, ADD, 1, 1); b.release(); }
-    int most = 0; double wide0 = 0, wide1 = 0, maxC = 0, maxD = 0, minT = 1;
-    auto meanRange = [](const Timbre& t) { double s = 0; int n = 0; for (const Group& g : t.groups) if (g.cents > 0) { s += g.cents; n++; } return n ? s / n : 0.0; };
-    for (int k = 0; k < 120; k++) {
-        b.pull(MOVE, ADD, 1, 1); b.release();
-        const Timbre& t = b.commit(b.count() - 1);
-        most = std::max(most, (int)t.groups.size());
-        if (k == 20) wide0 = meanRange(t);
-        if (k == 119) wide1 = meanRange(t);
-        for (const Group& g : t.groups) { maxC = std::max(maxC, g.cents); maxD = std::max(maxD, g.db); minT = std::min(minT, g.turn); }
-    }
-    std::printf("  crowding: up to %d groups; mean pitch range %.0f -> %.0f cents; widest %.0f cents, %.1f dB, fastest turn %.3f s\n",
-                most, wide0, wide1, maxC, maxD, minT);
-    CHECK(most > 12 && most <= MAX_GROUPS, "movement grows past 12 groups, up to 48 (%d)", most);
-    CHECK(wide1 > wide0 * 1.3, "the ranges widen with use (%.0f -> %.0f)", wide0, wide1);
-    CHECK(maxC <= PITCH_CEIL + 1e-3 && maxD <= AMP_CEIL + 1e-4 && minT >= TURN_FLOOR - 1e-6, "never past the ceilings (float rounding aside)");
-    // and it still plays: a chord on the crowded sound, finite, no allocation
+// ------------------------------------------------------------------------------------------------ movement in the sound
+static void testMovement() {
+    // a wobbling sound moves: the sines' frequencies change over time; a still one does not
     Run run(4);
-    for (int k = 0; k < 3; k++) { run.c.pull(SOUND, ADD, 1, 1); run.c.release(); }
-    for (int k = 0; k < 60; k++) { run.c.pull(MOVE, ADD, 1, 1); run.c.release(); }
+    Controller& c = run.c;
+    for (int k = 0; k < 2; k++) { c.pull(SOUND, ADD, 1, 1); c.release(); }
+    c.engine.noteOn(45, 100);
+    run.play(0.3);
+    // each sine's ratio by its key (oscillators may change places when some fade out)
+    auto snap = [&]() { std::vector<float> r(4096, 0.f); const Voice& v = c.engine.voice(0); for (int i = 0; i < v.ns; i++) if (v.skey[i] < 4096) r[v.skey[i]] = v.scur[i]; return r; };
+    const std::vector<float> s0 = snap(); run.play(0.3); const std::vector<float> s1 = snap();
+    double still = 0; for (size_t i = 0; i < s0.size(); i++) if (s0[i] > 0 && s1[i] > 0) still = std::max(still, (double)std::fabs(s1[i] / s0[i] - 1));
+    for (int k = 0; k < 3; k++) { c.pull(MOVE, ADD, 1, 1); c.release(); }
+    run.play(0.3);
+    const std::vector<float> s2 = snap(); run.play(0.25); const std::vector<float> s3 = snap();
+    double moved = 0; for (size_t i = 0; i < s2.size(); i++) if (s2[i] > 0 && s3[i] > 0) moved = std::max(moved, 1200.0 * std::fabs(std::log2((double)s3[i] / s2[i])));
+    std::printf("  movement: still %.4f %% pitch drift; wobbling up to %.0f cents in 0.25 s\n", 100 * still, moved);
+    CHECK(still < 1e-4, "a still sound does not drift");
+    CHECK(moved > 30, "a wobbling sound moves (%.0f cents)", moved);
+    // many + and a chord: clean, no allocation
+    for (int k = 0; k < 20; k++) { c.pull(MOVE, ADD, 1, 1); c.release(); }
     g_allocs = 0;
-    for (int n : {36, 43, 48}) run.c.engine.noteOn(n, 100);
+    for (int n : {36, 43, 48}) c.engine.noteOn(n, 100);
     run.play(1.0);
-    CHECK(finite(run.out) && peakOf(run.out) <= LIMIT + 1e-4, "a crowded sound plays clean (peak %.3f)", peakOf(run.out));
+    CHECK(finite(run.out) && peakOf(run.out) <= LIMIT + 1e-4, "a deep-wobbling chord plays clean (peak %.3f)", peakOf(run.out));
     CHECK(g_allocs == 0, "the audio thread allocated %ld times", g_allocs);
+    // the movement line plays by its own position: Drag at 0 = still, even while the last commit wobbles
+    c.setCursor(MOTION, 0);
+    run.play(0.4);
+    const std::vector<float> s4 = snap(); run.play(0.2); const std::vector<float> s5 = snap();
+    double back = 0; for (size_t i = 0; i < s4.size(); i++) if (s4[i] > 0 && s5[i] > 0) back = std::max(back, (double)std::fabs(s5[i] / s4[i] - 1.f));
+    CHECK(back < 1e-4, "the movement cursor at the first commit: still again (%.5f)", back);
 }
 
 // ------------------------------------------------------------------------------------------------ the fundamental ducks
 static void testDuck() {
-    // a simple start: no ducking; a rich sound: the fundamental is turned down, at most 12 dB
     Run a(2);
     a.c.engine.noteOn(45, 100); a.play(0.3);
     const float d0 = a.c.engine.voice(0).duck;
     Run b(2);
-    for (int k = 0; k < 4; k++) { b.c.pull(SOUND, ADD, 1, 1); b.c.release(); }
-    b.c.pull(SOUND, ARC2, 1, 1); b.c.release();
-    b.c.setTone(12, 12, 0);
+    rich(b.c);
+    b.c.setTone(12, 12, 0, 0);
     b.c.engine.noteOn(45, 100); b.play(0.3);
     const float d1 = b.c.engine.voice(0).duck;
     std::printf("  fundamental ducking: simple start %.1f dB, rich sound %.1f dB\n", d0, d1);
@@ -268,50 +288,178 @@ static void testDuck() {
     CHECK(finite(b.out) && peakOf(b.out) <= LIMIT + 1e-4, "and plays clean");
 }
 
-// ------------------------------------------------------------------------------------------------ the TONE dials
+// ------------------------------------------------------------------------------------------------ TONE, FOLLOW, stretch
 static void testTone() {
-    // each layer's power against the fundamental's, in a sounding voice (the level keeper scales them all together)
-    struct Pw { double inh, top, noise; };
     auto power = [](double inh, double noise, double tilt) {
         Run run(21);
-        Controller& c = run.c;
-        for (int k = 0; k < 3; k++) { c.pull(SOUND, ADD, 1, 1); c.release(); }
-        c.setTone(inh, noise, tilt);
-        c.engine.noteOn(45, 100);
+        rich(run.c);
+        run.c.setTone(inh, noise, tilt, 0);
+        run.c.engine.noteOn(33, 100);
         run.play(0.3);
-        const Voice& v = c.engine.voice(0);
-        const Timbre t = c.brain.at(c.brain.cursor());
-        double f = 0, h = 0, hi = 0, n = 0, in = 0;
-        for (int i = 0; i < v.ns; i++) {
-            const Block* b = t.find(v.skey[i]);
-            const double p = (double)v.sampT[i] * v.sampT[i];
-            if (v.skey[i] == 1) f = p;
-            else if (b && b->layer == HARM) { h += p; if (b->slot >= 8) hi += p; }
-            else if (b && b->layer == INH) in += p;
-        }
-        for (int i = 0; i < v.nn; i++) n += (double)v.nampT[i] * v.nampT[i];
-        (void)h;
-        return Pw{10 * std::log10(in / f), 10 * std::log10(hi / f), 10 * std::log10(n / f)};
+        return layerPowers(run.c, run.c.engine.voice(0));
     };
-    const Pw p0 = power(0, 0, 0), ph = power(-12, 0, 0), pt = power(0, 0, -3), pn = power(0, -12, 0);
-    std::printf("  tone (dB against the fundamental): inharmonic %.1f -> %.1f at -12 dB; slots 8+ %.1f -> %.1f at -3 dB/oct;"
-                " noise %.1f -> %.1f at -12 dB\n", p0.inh, ph.inh, p0.top, pt.top, p0.noise, pn.noise);
+    const Pw p0 = power(0, 0, 0), ph = power(-12, 0, 0), pn = power(0, -12, 0), t3 = power(0, 0, -3), t12 = power(0, 0, -12);
+    std::printf("  tone: inharmonic %.1f -> %.1f at -12 dB; noise %.1f -> %.1f at -12 dB\n", p0.inh, ph.inh, p0.noise, pn.noise);
+    std::printf("  tilt (high end first): harmonics 2-16 %.1f -> %.1f (-3) -> %.1f (-12); 64+ %.1f -> %.1f (-3) -> %.1f (-12) dB\n",
+                p0.harmLo, t3.harmLo, t12.harmLo, p0.harmHi, t3.harmHi, t12.harmHi);
     CHECK(std::fabs((p0.inh - ph.inh) - 12) < 0.5, "inharmonic -12 dB moves the inharmonic layer 12 dB");
-    CHECK(std::fabs(p0.top - ph.top) < 0.05, "and leaves the harmonics");
-    CHECK(p0.top - pt.top >= 9 - 0.5, "tilt -3 dB/oct takes slots 8 and up 9 dB or more down");
+    CHECK(std::fabs(p0.harm8 - ph.harm8) < 0.05, "and leaves the harmonics");
     CHECK(std::fabs((p0.noise - pn.noise) - 12) < 0.5, "noise -12 dB moves the noise layer 12 dB");
+    CHECK(std::fabs(p0.harmLo - t3.harmLo) < 0.05, "tilt -3: harmonics 2-16 untouched (%.2f dB)", p0.harmLo - t3.harmLo);
+    CHECK(p0.harmHi - t3.harmHi > 1.5, "tilt -3: the 64th harmonic and up go down (%.1f dB)", p0.harmHi - t3.harmHi);
+    CHECK(p0.harmLo - t12.harmLo > 12, "tilt -12: down to the low harmonics (%.1f dB)", p0.harmLo - t12.harmLo);
+    CHECK(Engine::tiltPart(1, -12) == -12 && Engine::tiltPart(5, -3) == 0 && Engine::tiltPart(6.25f, -3) == -3, "the corner: 2^7 at 0, comes down as the slope grows");
+
+    // follow: noise at 5 % on a note 2 octaves above the anchor stays near the anchor; harmonics follow fully
+    Run run(31);
+    rich(run.c);
+    run.c.setFollow(0.05, 0.05, 45);
+    run.c.engine.noteOn(69, 100);   // A4, 2 octaves above A2
+    run.play(0.3);
+    const Voice& v = run.c.engine.voice(0);
+    const Timbre t = run.c.brain.at(run.c.brain.cursor());
+    double worstH = 0, worstN = 0;
+    for (int i = 0; i < v.ns; i++) {
+        const Block* b = t.find(v.skey[i]);
+        if (!b) continue;
+        const double want = b->layer == HARM ? b->ratio : b->ratio * std::pow(2.0, -2 * 0.95);
+        const double err = std::fabs(1200 * std::log2(v.scur[i] / want) - b->cents);
+        if (b->layer == HARM) worstH = std::max(worstH, err); else worstN = std::max(worstN, err);
+    }
+    for (int i = 0; i < v.nn; i++) {
+        const Block* b = t.find(v.nkey[i]);
+        if (!b) continue;
+        worstN = std::max(worstN, std::fabs(1200 * std::log2(v.ncur[i] / (b->ratio * std::pow(2.0, -2 * 0.95))) - b->cents));
+    }
+    CHECK(worstH < 1 && worstN < 1, "follow 5 %%: the harmonics on the note, the rest at 5 %% of the way from A2 (%.2f, %.2f cents off)", worstH, worstN);
+
+    // harmonic stretch: +2 semitones at the 8th harmonic
+    Run st(33);
+    rich(st.c);
+    st.c.setTone(0, 0, 0, 2);
+    st.c.engine.noteOn(45, 100);
+    st.play(0.3);
+    const Voice& w = st.c.engine.voice(0);
+    const Timbre ts = st.c.brain.at(st.c.brain.cursor());
+    int checked = 0; double worst = 0;
+    for (int i = 0; i < w.ns; i++) {
+        const Block* b = ts.find(w.skey[i]);
+        if (!b || b->layer != HARM) continue;
+        const double want = std::pow((double)b->slot, 1 + 2.0 / 36);
+        worst = std::max(worst, std::fabs(1200 * std::log2(w.scur[i] / want) - b->cents)); checked++;
+    }
+    CHECK(checked > 5 && worst < 1, "stretch +2: n -> n^(1 + 2/36), the 8th 2 semitones up (%d checked, %.2f cents off)", checked, worst);
+}
+
+// ------------------------------------------------------------------------------------------------ EQ, filter, envelopes
+static void testEq() {
+    auto run = [](const double* eq, double fOct, double res, double fStart, double playS) {
+        Run r(21);
+        rich(r.c);
+        r.c.setEq(eq);
+        r.c.setFilter(fOct, res);
+        r.c.setFilterEnv(fStart, 0.05, 0.05, 0, 0.2);
+        r.c.engine.noteOn(33, 100);
+        r.play(playS);
+        return layerPowers(r.c, r.c.engine.voice(0));
+    };
+    const double flat[8] = {0, 0, 2, 0, 4, 0, 6, 0}, bump[8] = {0, 0, 3.5, 12, 4, 0, 9, 0}, hs[8] = {0, 0, 2, 0, 4, 0, 4, -12};
+    const Pw p0 = run(flat, FILTER_OFF, 0, 0, 0.3), pb = run(bump, FILTER_OFF, 0, 0, 0.3), ph = run(hs, FILTER_OFF, 0, 0, 0.3);
+    const Pw pf = run(flat, 3, 0, 0, 0.3);
+    const Pw early = run(flat, 5, 0, -4, 0.02), late = run(flat, 5, 0, -4, 0.3);
+    std::printf("  EQ: harmonics 8+ %.1f -> %.1f dB (bump +12 at 11x); 64+ %.1f -> %.1f dB (high shelf -12); filter at 8x: 64+ %.1f dB\n",
+                p0.harm8, pb.harm8, p0.harmHi, ph.harmHi, pf.harmHi);
+    std::printf("  filter envelope from 4 octaves under: 64+ %.1f dB at 20 ms, %.1f dB later\n", early.harmHi, late.harmHi);
+    CHECK(pb.harm8 - p0.harm8 > 4, "a +12 dB bump lifts the harmonics there (%.1f dB)", pb.harm8 - p0.harm8);
+    CHECK(p0.harmHi - ph.harmHi > 9, "a -12 dB high shelf takes the top down (%.1f dB)", p0.harmHi - ph.harmHi);
+    CHECK(p0.harmHi - pf.harmHi > 30, "the filter at 3 octaves takes the 64th harmonic and up away (%.1f dB)", p0.harmHi - pf.harmHi);
+    CHECK(late.harmHi - early.harmHi > 12, "the filter envelope opens the top as the note goes on (%.1f dB)", late.harmHi - early.harmHi);
+    CHECK(std::fabs(Engine::filterDb(0, 1) - 12) < 1e-4 && Engine::filterDb(-2, 1) == 0 && std::fabs(Engine::filterDb(1, 0) + 12) < 1e-4, "the filter's shape");
+
+    // AMP: sustain -12 dB holds a quarter of the peak; the release takes its time, then silence
+    Run a(5);
+    a.c.setAmpEnv(0.01, 0.1, -12, 0.3);
+    a.c.engine.noteOn(45, 100);
+    a.play(0.012);
+    const float peak = a.c.engine.voice(0).amp.val;
+    a.play(0.3);
+    const float hold = a.c.engine.voice(0).amp.val;
+    a.c.engine.noteOff(45);
+    a.play(0.15);
+    const bool mid = a.c.engine.voice(0).sounding;
+    a.play(0.25);
+    std::printf("  AMP: peak %.2f, sustain %.3f (-12 dB = 0.251), sounding half-way through the release: %d\n", peak, hold, (int)mid);
+    CHECK(peak > 0.95f && std::fabs(hold - 0.251f) < 0.01f, "attack to 1, decay to the sustain");
+    CHECK(mid && !a.c.engine.voice(0).sounding, "the release ends after its time");
+    CHECK(peakOf(a.out, a.out.size() - 2400) < 1e-5, "silence after it");
+    const double cr = clickRatio(a.out, 0, a.out.size());
+    CHECK(cr < 12, "the envelope clicks (%.1f)", cr);
+}
+
+// ------------------------------------------------------------------------------------------------ saving in the set
+static void testState() {
+    Brain b(77);
+    for (int k = 0; k < 3; k++) { b.pull(SOUND, ADD, 1, 1); b.release(); }
+    for (int k = 0; k < 2; k++) { b.pull(MOVE, ADD, 1, 1); b.release(); }
+    b.pull(SOUND, ARC2, 0.7, 0.8); b.release();
+    b.setCursor(1.5); b.setMCursor(1);
+    LaneMarks L[2];
+    L[0].marks = {0, 3, 1}; L[0].legs = {4, 2}; L[1].steps = {0, -1, 2, 1, 2, 3};
+    std::vector<double> v = encodeState(b, L);
+    for (double& x : v) x = (float)x;   // Live may hand back 32-bit floats
+    const auto chunks = splitState(v, 41);
+    Gather g; std::vector<double> whole; bool got = false;
+    for (int k = (int)chunks.size() - 1; k >= 0; k--) got = g.take(k, chunks[k], whole);
+    CHECK(got && whole == v, "the stores put back together (%d store(s), %d numbers)", (int)chunks.size(), (int)v.size());
+    Brain c(1);
+    LaneMarks M[2];
+    CHECK(decodeState(whole, c, M), "a saved state reads back");
+    bool same = c.count() == b.count() && c.mcount() == b.mcount() && std::fabs(c.cursor() - 1.5) < 1e-6 && c.mcursor() == 1;
+    for (int i = 0; same && i < b.count(); i++) {
+        const Timbre &x = b.commit(i), &y = c.commit(i);
+        same = x.count() == y.count();
+        for (int j = 0; same && j < x.count(); j++)
+            same = x.blocks[j].id == y.blocks[j].id && std::fabs(x.blocks[j].db - y.blocks[j].db) < 1e-4 && std::fabs(x.blocks[j].ratio / y.blocks[j].ratio - 1) < 1e-6;
+    }
+    for (int i = 0; same && i < b.mcount(); i++) {
+        const MoveState &x = b.move(i), &y = c.move(i);
+        same = x.w.size() == y.w.size();
+        for (size_t j = 0; same && j < x.w.size(); j++) same = x.w[j].id == y.w[j].id && x.w[j].seed == (y.w[j].seed) && std::fabs(x.w[j].cents - y.w[j].cents) < 1e-3;
+    }
+    CHECK(same, "the lines, cursors and wobbles come back");
+    CHECK(M[0].marks == L[0].marks && M[0].legs == L[0].legs && M[1].steps == L[1].steps, "the road and steps come back");
+    CHECK(c.history() == b.history() && c.undo() && c.count() == b.count() - 1, "the undo order comes back");
+    // a new commit after a restore never reuses an id
+    c.setCursor(c.count() - 1);
+    c.pull(SOUND, ADD, 1, 1); c.release();
+    uint32_t most = 0; for (int i = 0; i < b.count(); i++) for (const Block& x : b.commit(i).blocks) most = std::max(most, x.id);
+    bool fresh = true; for (const Block& x : c.commit(c.count() - 1).blocks) if (!c.commit(c.count() - 2).find(x.id) && x.id <= most) fresh = false;
+    CHECK(fresh, "new ids after a restore");
+    std::vector<double> bad = v; bad[0] = 1;
+    Brain d(5); const int dn = d.count();
+    CHECK(!decodeState(bad, d, M) && d.count() == dn, "a wrong list changes nothing");
+    // a long line: many stores, still under the limits
+    Brain e(3);
+    for (int k = 0; k < 40; k++) { e.pull(SOUND, ARC2, 1, 1); e.release(); }
+    const std::vector<double> ve = encodeState(e, L);
+    const auto ce = splitState(ve, 1);
+    size_t mostItems = 0; for (const auto& x : ce) mostItems = std::max(mostItems, x.size());
+    std::printf("  saving: %d numbers in %d store(s) for 41 commits of ~100 blocks\n", (int)ve.size(), (int)ce.size());
+    CHECK(!ce.empty() && mostItems <= (size_t)STORE_MAX, "each store under 30000 numbers");
 }
 
 // ------------------------------------------------------------------------------------------------ the sound
 static void testSound() {
-    // a chord through shaping and commits: finite, under full scale, no allocation on the audio thread
     Run run(5);
     Controller& c = run.c;
     for (int k = 0; k < 4; k++) { c.pull(SOUND, ADD, 1, 1); c.release(); }
+    c.pull(MOVE, ADD, 0.6, 0.8); c.release();
     g_allocs = 0;
     c.engine.noteOn(48, 100); c.engine.noteOn(55, 100); c.engine.noteOn(60, 100); c.engine.noteOn(63, 100);
     run.play(1.0);
     for (int i = 0; i <= 20; i++) { c.pull(SOUND, ARC2, 0.5, i / 20.0); run.play(0.05); }
+    c.release();
+    for (int i = 0; i <= 20; i++) { c.pull(MOVE, ADD, 0.5, i / 20.0); run.play(0.05); }
     c.release();
     run.play(0.5);
     c.engine.noteOff(48); c.engine.noteOff(55); c.engine.noteOff(60); c.engine.noteOff(63);
@@ -322,28 +470,28 @@ static void testSound() {
     CHECK(peakOf(run.out, run.out.size() - 2400) < 1e-4, "silence after the release");
     CHECK(g_allocs == 0, "the audio thread allocated %ld times", g_allocs);
     CHECK(c.engine.leaked() == 0, "a plan was not handed back");
-
-    // no sine above the fundamental's undimmed level (the cap); the fundamental itself may be ducked (12-04)
     for (int vi = 0; vi < VOICES; vi++) {
         const Voice& v = c.engine.voice(vi);
         float f = 0; for (int i = 0; i < v.ns; i++) if (v.skey[i] == 1) f = v.sampT[i] / std::pow(10.f, v.duck / 20.f);
         for (int i = 0; i < v.ns; i++) if (v.skey[i] != 1) CHECK(v.sampT[i] <= f * 1.0001f, "a sine above the fundamental's undimmed level");
     }
 
-    // clicks: a low note on and off, a commit while it sounds, a road through the line
+    // clicks: a low note on and off, commits on both lines while it sounds
     Run low(9);
     Controller& d = low.c;
     for (int k = 0; k < 3; k++) { d.pull(SOUND, ADD, 1, 1); d.release(); }
-    d.engine.noteOn(33, 110);   // A1
+    d.engine.noteOn(33, 110);
     low.play(0.6);
     d.pull(SOUND, PRUNE, 1, 1); low.play(0.2); d.release();
     low.play(0.6);
-    for (int i = 0; i <= 10; i++) { d.pull(SOUND, ARC2, 0.6, i / 10.0 * 0.7); low.play(0.05); }   // a blend commit part-way
+    for (int i = 0; i <= 10; i++) { d.pull(SOUND, ARC2, 0.6, i / 10.0 * 0.7); low.play(0.05); }
+    d.release();
+    low.play(0.6);
+    for (int i = 0; i <= 10; i++) { d.pull(MOVE, ADD, 0.3, i / 10.0 * 0.5); low.play(0.05); }
     d.release();
     low.play(0.6);
     d.engine.noteOff(33);
     low.play(0.3);
-    // the probe first: a clean low sine reads low, the same sine with a 1 % step reads high
     {
         std::vector<float> x(48000);
         for (size_t i = 0; i < x.size(); i++) x[i] = 0.3f * (float)std::sin(2 * kPi * 55 * i / SR);
@@ -353,14 +501,14 @@ static void testSound() {
         CHECK(clean < 4 && stepped > 12, "the click probe: clean %.1f, with a step %.1f", clean, stepped);
     }
     const double cr = clickRatio(low.out, 0, low.out.size());
-    CHECK(cr < 12, "a click (second difference %.1f x its 99th percentile)", cr);   // HAND-PICKED: a clean low tone stays under ~4
-    std::printf("  click ratio, low note through a commit: %.2f\n", cr);
+    CHECK(cr < 12, "a click (second difference %.1f x its 99th percentile)", cr);
+    std::printf("  click ratio, low note through commits on both lines: %.2f\n", cr);
 
-    // road: a held note travels from commit 0 to the last over 1 bar at 120 bpm
+    // road on the timbre line: a held note travels from commit 0 to the last over 1 bar at 120 bpm
     Run rd(13);
     Controller& e = rd.c;
     for (int k = 0; k < 3; k++) { e.pull(SOUND, ARC2, 1, 1); e.release(); }
-    PlayData pd; pd.mode = ROADM; pd.nroad = 2; pd.road[0] = 0; pd.road[1] = 3; pd.roadBeats[0] = 4; pd.roadBeats[1] = 4;
+    PlayData pd; LanePlay& lp = pd.lane[TIMBRE]; lp.mode = ROADM; lp.nroad = 2; lp.road[0] = 0; lp.road[1] = 3; lp.roadBeats[0] = 4; lp.roadBeats[1] = 4;
     e.setPlay(pd);
     e.engine.noteOn(45, 100);
     rd.play(1.0);
@@ -370,18 +518,21 @@ static void testSound() {
     CHECK(std::fabs(mid - 1.5f) < 0.05f && std::fabs(end - 3) < 1e-3f, "the road: at 1 s %.2f (1.5), at 2.2 s %.2f (3)", mid, end);
     CHECK(finite(rd.out), "finite road");
 
-    // sequence: each new note one step on; a chord is one step
+    // sequence on both lines: each new note one step on, on each line; a chord is one step
     Run sq(17);
     Controller& s = sq.c;
     for (int k = 0; k < 2; k++) { s.pull(SOUND, ADD, 1, 1); s.release(); }
-    PlayData ps; ps.mode = SEQ; ps.nsteps = 3; ps.steps[0] = {0, -1, 1}; ps.steps[1] = {2, -1, 1}; ps.steps[2] = {1, -1, 1};
+    for (int k = 0; k < 2; k++) { s.pull(MOVE, ADD, 1, 1); s.release(); }
+    PlayData ps;
+    ps.lane[TIMBRE].mode = SEQ; ps.lane[TIMBRE].nsteps = 3; ps.lane[TIMBRE].steps[0] = {0, -1, 1}; ps.lane[TIMBRE].steps[1] = {2, -1, 1}; ps.lane[TIMBRE].steps[2] = {1, -1, 1};
+    ps.lane[MOTION].mode = SEQ; ps.lane[MOTION].nsteps = 2; ps.lane[MOTION].steps[0] = {2, -1, 1}; ps.lane[MOTION].steps[1] = {0, -1, 1};
     s.setPlay(ps);
     s.engine.noteOn(50, 100); s.engine.noteOn(54, 100); sq.play(0.1);
-    CHECK(s.engine.voicePos[0] == 0 && s.engine.voicePos[1] == 0, "chord on step 1");
+    CHECK(s.engine.voicePos[0] == 0 && s.engine.voicePos[1] == 0 && s.engine.voiceMPos[0] == 2 && s.engine.voiceMPos[1] == 2, "chord on step 1 of each line");
     s.engine.noteOff(50); s.engine.noteOff(54); sq.play(0.2);
     s.engine.noteOn(52, 100); sq.play(0.1);
-    float p2 = -1; for (int i = 0; i < VOICES; i++) if (s.engine.voice(i).held) p2 = s.engine.voicePos[i];
-    CHECK(p2 == 2, "the next note on step 2 (%.2f)", p2);
+    float p2 = -1, m2 = -1; for (int i = 0; i < VOICES; i++) if (s.engine.voice(i).held) { p2 = s.engine.voicePos[i]; m2 = s.engine.voiceMPos[i]; }
+    CHECK(p2 == 2 && m2 == 0, "the next note on step 2 of both lines (%.2f, %.2f)", p2, m2);
 }
 
 // ------------------------------------------------------------------------------------------------ CPU
@@ -390,13 +541,16 @@ static void testCpu() {
     Controller& c = run.c;
     for (int k = 0; k < 6; k++) { c.pull(SOUND, ADD, 1, 1); c.release(); }
     c.pull(SOUND, ARC2, 1, 0.5); c.release();
+    for (int k = 0; k < 3; k++) { c.pull(MOVE, ADD, 1, 1); c.release(); }
+    const double eq[8] = {0, 3, 2, 4, 4, -5, 6, -4};
+    c.setEq(eq); c.setFilter(5, 0.3); c.setFilterEnv(-2, 0.01, 0.3, -1, 0.2);
     const int blocks = c.brain.commit(c.brain.count() - 1).count();
     for (int n = 0; n < VOICES; n++) c.engine.noteOn(40 + n * 3, 100);
     run.play(0.2);
     const auto t0 = std::chrono::steady_clock::now();
     run.play(4.0);
     const double s = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
-    std::printf("  CPU: 8 voices, %d blocks each: %.1f %% of one core\n", blocks, 100 * s / 4.0);
+    std::printf("  CPU: 8 voices, %d blocks each, every tone wobbling, EQ and filter on: %.1f %% of one core\n", blocks, 100 * s / 4.0);
 }
 
 // ------------------------------------------------------------------------------------------------ a render to listen to
@@ -407,24 +561,31 @@ static void render(const char* path) {
     chord(true); run.play(1.5);                                                         // the start
     for (int i = 0; i <= 30; i++) { c.pull(SOUND, ADD, 0.6, i / 30.0); run.play(0.05); } c.release(); run.play(1.0);
     for (int i = 0; i <= 30; i++) { c.pull(SOUND, ARC2, 0.4, i / 30.0 * 0.7); run.play(0.05); } c.release(); run.play(1.0);
-    for (int i = 0; i <= 30; i++) { c.pull(MOVE, ARC2, 1.0, i / 30.0); run.play(0.05); } c.release(); run.play(1.5);
+    for (int i = 0; i <= 30; i++) { c.pull(MOVE, ADD, 0.5, i / 30.0 * 0.8); run.play(0.05); } c.release(); run.play(3.0);   // movement
     for (int i = 0; i <= 30; i++) { c.pull(SOUND, PRUNE, 0.5, i / 30.0); run.play(0.05); } c.release(); run.play(1.0);
-    chord(false); run.play(0.5);
-    PlayData pd; pd.mode = ROADM; pd.nroad = 3; pd.road[0] = 0; pd.road[1] = 4; pd.road[2] = 2; pd.roadBeats[0] = 8; pd.roadBeats[1] = 4;
+    c.setTone(0, 0, -4, 0); run.play(1.5);                                              // the new tilt
+    c.setTone(0, 0, -4, 1.5); run.play(1.5);                                            // harmonic stretch
+    const double eq[8] = {0, 2, 2, 6, 4, -6, 6, -3};
+    c.setEq(eq); c.setFilter(4, 0.5); c.setFilterEnv(-3, 0.02, 0.4, -1, 0.3); c.setAmpEnv(0.01, 0.5, -6, 0.4);
+    chord(false); run.play(0.6);
+    for (int k = 0; k < 3; k++) { chord(true); run.play(1.0); chord(false); run.play(0.6); }   // the filter envelope per note
+    PlayData pd; LanePlay& lp = pd.lane[TIMBRE]; lp.mode = ROADM; lp.nroad = 3; lp.road[0] = 0; lp.road[1] = 4; lp.road[2] = 2; lp.roadBeats[0] = 8; lp.roadBeats[1] = 4;
     c.setPlay(pd);
-    chord(true); run.play(7.0); chord(false); run.play(0.6);                             // the road 1 -> 5 -> 3
+    chord(true); run.play(7.0); chord(false); run.play(0.8);                             // the road 1 -> 5 -> 3
     writeWav(path, run.out);
-    std::printf("  wrote %s (%.1f s, %d commits)\n", path, run.out.size() / SR, c.brain.count());
+    std::printf("  wrote %s (%.1f s, %d + %d commits)\n", path, run.out.size() / SR, c.brain.count(), c.brain.mcount());
 }
 
 int main(int argc, char** argv) {
     testModel();
     testPlans();
     testCircles();
-    testRound2();
-    testCrowding();
+    testDeals();
+    testMovement();
     testDuck();
     testTone();
+    testEq();
+    testState();
     testSound();
     testCpu();
     if (argc > 1) render(argv[1]);
