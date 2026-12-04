@@ -7,10 +7,17 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-04d`, `sshaper.circle: 2026-12-04d`, `sshaper.line: 2026-12-04d`,
-`sshaper.eq: 2026-12-04d` and `patch 2026-12-04d`.
+The Max window should print `sshaper~ 2026-12-04e`, `sshaper.circle: 2026-12-04e`, `sshaper.line: 2026-12-04e`,
+`sshaper.eq: 2026-12-04e` and `patch 2026-12-04e`.
 
-## This build (2026-12-04d, mockup v08): what to check
+## This build (2026-12-04e): what to check
+1. Seq: a press anywhere in a lane, top to bottom, picks up the drawing (the nearest commit). Double-click anywhere
+   in the lane (not on a time tag) clears all its steps.
+2. EQ page: the picture is pinned to the note. Play other notes: the curve, the handles and the dots stay put, the
+   Hz labels underneath slide. Every handle is on screen (an open filter sits at the right edge).
+3. Everything from 04d below.
+
+## 2026-12-04d (mockup v08): what to check
 1. Pages: LINES and EQ in the header switch the middle section; the circles stay on both sides.
 2. Two lines: the sound circle adds points to TIMBRE, the movement circle to MOVEMENT. Each line has its own
    Drag / Road / Seq; in Seq a new note steps both lines. Shift (one commit a click) and stretch (1/2 .. 2x).

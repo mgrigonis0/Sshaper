@@ -178,6 +178,20 @@ int main(int argc, char** argv) {
     l.setLine(1, 4, 3);
     CHECK(ls.steps[1].size() == 1 && ls.steps[1][0].a == 1, "undo past a step trims it (%d steps)", (int)ls.steps[1].size());
     l.setLine(1, 7, 6);
+    // 04e (user): the whole lane height picks up a step; a double-click anywhere in the lane clears (no stray step)
+    {
+        const size_t before = ls.steps[1].size();
+        l.mouseDown(l.xOf(1, 5) + 5, LineView::top(1) + LineView::LANE_H - 3); l.mouseUp();
+        CHECK(ls.steps[1].size() == before + 1 && ls.steps[1].back().a == 5, "Seq: a click at the lane's bottom edge adds a step at the nearest commit");
+        l.mouseDown(l.xOf(1, 3) + 5, LineView::top(1) + 4); l.mouseUp();
+        CHECK(ls.steps[1].size() == before + 2 && ls.steps[1].back().a == 3, "Seq: and at its top edge");
+        const double dx = l.xOf(1, 6), dy = LineView::top(1) + 50;   // Max: down, up, down, double-click, up
+        l.mouseDown(dx, dy); l.mouseUp(); l.mouseDown(dx, dy); l.doubleClick(dx, dy); l.mouseUp();
+        CHECK(ls.steps[1].empty(), "a double-click in the lane clears every step, the clicks' own too (%d left)", (int)ls.steps[1].size());
+        l.mouseDown(l.xOf(1, 1), LY1); l.mouseUp();
+        l.mouseDown(l.xOf(1, 2), LY1); l.mouseDrag(l.xOf(1, 5), LY1); l.mouseUp();
+        l.mouseDown(l.xOf(1, 2), LY1); l.mouseUp(); l.mouseDown(l.xOf(1, 2), LY1); l.mouseUp();   // (a point step on and off)
+    }
     // a saved set put back
     {
         LS s4; LineView q(&s4); q.setLine(0, 12, 0); q.setLine(1, 7, 0);
@@ -211,14 +225,24 @@ int main(int argc, char** argv) {
         CHECK(same, "the drawn curve is the engine's");
         // the note's Hz: A2 = 110 Hz sits where 110 Hz is
         CHECK(std::fabs(e.xOfO(0) - e.xOfHz(110)) < 1e-9 && std::fabs(e.oOfX(e.xOfHz(880)) - 3) < 1e-9, "the axis is in Hz around the note");
+        {   // 04e (user): pinned to the note: another note moves the Hz under the curve, never the handles
+            double ax, ay, bx, by; e.handle(3, ax, ay);
+            const double h1k = e.xOfHz(1000);
+            e.setNote(57); e.handle(3, bx, by);
+            CHECK(ax == bx && ay == by && e.xOfHz(1000) < h1k - 10 && std::fabs(e.xOfHz(220) - e.xOfO(0)) < 1e-9,
+                  "a note an octave up: the handles stay, 1 kHz moves left by an octave (%.1f -> %.1f px)", h1k, e.xOfHz(1000));
+            double fx, fy; e.handle(4, fx, fy);
+            CHECK(fx > EqView::GX + 4 && fx < EqView::GX + EqView::GW - 4 && ax < EqView::GX + EqView::GW - 4, "every handle on screen, the open filter at the right edge");
+            e.setNote(45);
+        }
         double hx, hy; e.handle(1, hx, hy);   // bump 1 at 2 octaves, 0 dB
         e.mouseDown(hx, hy); e.mouseDrag(hx + 20, hy - 17); e.mouseUp();
-        CHECK(std::fabs(e.v[EqView::B1G] - 6) < 0.05 && e.v[EqView::B1O] > 2.8 && e.v[EqView::B1O] < 2.95, "drag bump 1: up 6 dB, right ~0.9 oct (%.2f dB, %.2f oct)", e.v[EqView::B1G], e.v[EqView::B1O]);
+        CHECK(std::fabs(e.v[EqView::B1G] - 6) < 0.05 && e.v[EqView::B1O] > 3.0 && e.v[EqView::B1O] < 3.15, "drag bump 1: up 6 dB, right ~1.07 oct (%.2f dB, %.2f oct)", e.v[EqView::B1G], e.v[EqView::B1O]);
         CHECK(es.n > 0 && (es.last == "eq1o" || es.last == "eq1g"), "the parameters go out (%s)", es.last.c_str());
         e.doubleClick(e.xOfO(e.v[EqView::B1O]), EqView::yOfDb(6));
         CHECK(e.v[EqView::B1G] == 0, "double-click: flat again");
         e.handle(4, hx, hy);   // F, open at 10 octaves: drag it down to ~3 octaves and up for resonance
-        e.mouseDown(hx, hy); e.mouseDrag(hx - 7 / (std::log2(1000.0) / (EqView::GW - 12)), hy - 30); e.mouseUp();
+        e.mouseDown(hx, hy); e.mouseDrag(hx - 7 / ((EqView::O_HI - EqView::O_LO) / (EqView::GW - 12)), hy - 30); e.mouseUp();
         CHECK(std::fabs(e.v[EqView::FO] - 3) < 0.05 && std::fabs(e.v[EqView::FR] - 0.5) < 0.01, "drag F: the cutoff 3 octaves up, resonance 50 %% (%.2f, %.2f)", e.v[EqView::FO], e.v[EqView::FR]);
         // envelopes: the AMP's release point dragged right gets longer; the filter's start dragged down goes lower
         double px, py; e.point(1, 4, px, py);

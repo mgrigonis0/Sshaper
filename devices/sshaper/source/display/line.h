@@ -9,9 +9,9 @@
 //         circles shape).
 //   Road: click commits to add markers in order (click a marker again to take it out); the road runs through them;
 //         press and hold a connection's tag: a list of times (1/16 .. 2 bars), let go on one.
-//   Seq:  click near a commit: a step that plays that point; drag from one commit to another: a step that is a short
+//   Seq:  click anywhere in the lane (its whole height): a step that plays the nearest commit; drag from one commit to another: a step that is a short
 //         road (its tag: its time); click a point step again, or a short road's line, to take it out.
-//   Double-click an empty part of a lane: clear its road or steps. Double-click the stretch box: back to 1x.
+//   Double-click a lane: clear its steps (Seq: anywhere but a time tag) or its road (Road: off the dots). Double-click the stretch box: back to 1x.
 //   Live: a vertical line where each sounding note is on each lane; a small triangle at each cursor.
 //
 // in:  line <lane> <n> <cursor>, mode <lane> <0|1|2>, heads <t m  t m ...>, fade <0..100>,
@@ -143,8 +143,9 @@ public:
             const int k = lineAt(l, x, y);
             if (k >= 0) { bake(l); L.steps.erase(L.steps.begin() + k); publish(l); return true; }
         }
-        // Seq (user, 12-04): a press anywhere in the line's band picks the nearest commit, a drag follows the nearest
-        const int d = L.mode == 2 ? (std::fabs(y - LY(l)) <= SEQ_BAND ? nearest(l, x) : -1) : dotAt(l, x);
+        // Seq (user, 12-04, build 04e: the lane's whole height): a press anywhere in the lane picks the nearest commit,
+        // a drag follows the nearest
+        const int d = L.mode == 2 ? nearest(l, x) : dotAt(l, x);
         if (d < 0) return false;
         if (L.mode == 1) {
             bake(l);
@@ -222,9 +223,13 @@ public:
         Lane& L = lane[l];
         if (in(x, y, STRETCH_X, top(l) + SHIFT_Y, STRETCH_W, TAB_H)) { if (L.stretch != 4) { L.stretch = 4; publish(l); } return true; }
         if (x < WX || x > WX + WW || y < WY || y > WY + WH || tagAt(l, x, y) >= 0) return false;
-        if (L.mode == 2 ? std::fabs(y - LY(l)) <= SEQ_BAND : dotAt(l, x) >= 0) return false;
+        if (L.mode == 1 && dotAt(l, x) >= 0) return false;   // (Seq: anywhere in the lane; the first click's step goes too)
         if (L.mode == 1 && !L.marks.empty()) { L.marks.clear(); L.legs.clear(); L.stretch = 4; publish(l); return true; }
-        if (L.mode == 2 && !L.steps.empty()) { L.steps.clear(); L.stretch = 4; publish(l); return true; }
+        if (L.mode == 2 && !L.steps.empty()) {
+            L.steps.clear(); L.stretch = 4; publish(l);
+            press_ = hover_ = act_ = -1;   // (a second press before the double-click must not add a step on release)
+            return true;
+        }
         return false;
     }
 
@@ -291,7 +296,6 @@ private:
     int pop_ = -1, popLane_ = 0, popSel_ = -1, popCur_ = -1;
     double popX_ = 0, popY_ = 0;
     static constexpr double POP_W = 40, POP_ROW = 11;   // HAND-PICKED: the tags' 10 px boxes, 1 px apart
-    static constexpr double SEQ_BAND = 18;              // HAND-PICKED: from the short roads' line (LY - 12) to below the numbers
 
     static bool in(double x, double y, double rx, double ry, double rw, double rh) { return x >= rx - 2 && x < rx + rw + 2 && y >= ry - 3 && y < ry + rh + 3; }
 

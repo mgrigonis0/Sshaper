@@ -1,6 +1,6 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-04 (build 2026-12-04d)_
+_Last updated: 2026-12-04 (build 2026-12-04e)_
 
 ## What it does
 A Max for Live instrument that builds timbres sine by sine (harmonic, inharmonic and noise layers, each tone with its
@@ -29,6 +29,9 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   the EQ curve (L shelf, bumps 1 and 2, H shelf, filter F with resonance; follows the note fully), the FILTER and
   AMP envelopes; two pages in the middle section (820 px wide); the memory lines, cursors, roads and steps saved in
   the Live set (8 pattr stores). Renders: project files `shaper/prototype/before-04c.wav`, `after-04d.wav`.
+- Build **2026-12-04e** (user 12-04, after seeing 04d): Seq picks up the drawing over the lane's whole height and a
+  double-click anywhere in the lane (not a time tag) clears; the EQ display is pinned to the note (-2 .. +10 octaves;
+  only the Hz labels slide).
 - Offline: worst case 8 voices x 326 blocks = ~52 % of one core (container); click probe 1.65 through a commit.
 - Render for listening: project files `shaper/prototype/engine-demo-01.wav`.
 
@@ -68,5 +71,5 @@ Sustain / Release (ms 3..10000; dB). Plus 8 hidden stores State 0..7 (blobs).
 - A chord in Seq mode is one step only if its notes arrive within 15 ms.
 
 ## Next step
-The user's Live test of 2026-12-04d (`INSTALL.md` lists what to check): pages, saving (reopen a set), the new tilt
+The user's Live test of 2026-12-04e (`INSTALL.md` lists what to check): pages, saving (reopen a set), the new tilt
 numbers by ear, the EQ, the envelopes and the movement line.

@@ -2,8 +2,9 @@
 // filter envelope and the volume envelope (AMP). The box is 422 x 142 at the device's (243, 27), right of the FOLLOW
 // view; it is shown on the EQ page only (the LINES page hides it).
 //
-//   The curve is measured from the played note (agreed 12-04: it follows the note fully); the axis shows Hz for the
-//   last note played (A2 until then), so the curve slides along it when another note is played. Handles: L (low
+//   The curve is measured from the played note (agreed 12-04: it follows the note fully). The picture is pinned to the
+//   note (user, 12-04, build 04e): 2 octaves under it .. 10 above, so the curve, the handles and the partials stay put
+//   and only the Hz labels underneath slide when another note is played (A2 until then). Handles: L (low
 //   shelf), 1 and 2 (bumps), H (high shelf): drag sideways = where, up/down = how much; F (the filter's cutoff): sideways
 //   = where, up/down = resonance. Double-click a handle: back to flat (F: open).
 //   FILTER: the cutoff's own envelope per note: start (up/down), attack (sideways) up to the cutoff, decay (sideways)
@@ -49,6 +50,7 @@ public:
     static constexpr double GX = 8, GY = 0, GW = 236, GH = 134;         // the curve's well
     static constexpr double EX = 256, EW = 158, EH = 65, EY0 = 0, EY1 = 69;   // the two envelopes' wells
     static constexpr double DBR = 18, FOFF = 10;                        // the curve's dB range; the filter's "open"
+    static constexpr double O_LO = -2, O_HI = 10;                       // the axis: octaves from the note (the handles' range)
     // the parameters, by name (message names; Live parameter units: octaves from the note, dB, 0..1, ms)
     enum P { LO, LG, B1O, B1G, B2O, B2G, HO, HG, FO, FR, FES, FEA, FED, FEH, FER, AA, AD, AS, AR, NP };
     static const char* name(int i) {
@@ -73,9 +75,9 @@ public:
 
     // ---- where things are
     double noteHz() const { return 440.0 * std::pow(2.0, (note - 69) / 12.0); }
-    double xOfHz(double f) const { return GX + 6 + (GW - 12) * std::log2(std::max(1.0, f) / 20) / std::log2(1000.0); }
-    double xOfO(double o) const { return xOfHz(noteHz() * std::pow(2.0, o)); }
-    double oOfX(double x) const { return std::log2(20 * std::pow(1000.0, (x - GX - 6) / (GW - 12)) / noteHz()); }
+    static double xOfO(double o) { return GX + 6 + (GW - 12) * (o - O_LO) / (O_HI - O_LO); }
+    static double oOfX(double x) { return O_LO + (x - GX - 6) / (GW - 12) * (O_HI - O_LO); }
+    double xOfHz(double f) const { return xOfO(std::log2(std::max(1.0, f) / noteHz())); }
     static double yOfDb(double d) { return GY + GH / 2 - 6 - (GH / 2 - 16) * d / DBR; }
     double curve(double o) const {
         double d = eqCurve(o, v);
@@ -131,7 +133,7 @@ public:
     bool mouseDrag(double x, double y) {
         if (grab_ < 0) return false;
         const double dx = x - gx_, dy = y - gy_;
-        const double opx = std::log2(1000.0) / (GW - 12);   // octaves per pixel
+        const double opx = (O_HI - O_LO) / (GW - 12);   // octaves per pixel
         auto put = [&](int i, double val, double lo, double hi) {
             val = std::max(lo, std::min(hi, val));
             if (std::fabs(val - v[i]) > 1e-9) { v[i] = val; backVersion++; if (sink_) sink_->param(name(i), val); }
@@ -210,13 +212,17 @@ private:
         d_.line(EX - 8, 0, EX - 8, PANEL_H - 5, C::divider, 0.8);  // before the envelopes
         // ---- the curve
         d_.box(GX, GY, GW, GH, 1, C::well);
+        const double xl = GX + 4, xr = GX + GW - 4;   // the Hz grid slides with the note; the curve does not
         for (double f : {20.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0, 20000.0})
-            d_.line(xOfHz(f), GY + 4, xOfHz(f), GY + GH - 14, C::grid, 0.6);
+            if (xOfHz(f) > xl && xOfHz(f) < xr) d_.line(xOfHz(f), GY + 4, xOfHz(f), GY + GH - 14, C::grid, 0.6);
         for (double db : {-12.0, 0.0, 12.0}) d_.line(GX + 4, yOfDb(db), GX + GW - 4, yOfDb(db), db == 0 ? C::divider : C::grid, 0.6);
-        static const double LF[7] = {50, 200, 500, 1000, 2000, 5000, 10000};
-        static const char* LT[7] = {"50", "200", "500", "1k", "2k", "5k", "10k"};
-        const double nx = xOfHz(noteHz());
-        for (int i = 0; i < 7; i++) if (std::fabs(xOfHz(LF[i]) - nx) > 10) d_.text(LT[i], xOfHz(LF[i]), GY + GH - 4, 6.5, C::dim, SANS, 1);
+        static const double LF[9] = {20, 50, 200, 500, 1000, 2000, 5000, 10000, 20000};
+        static const char* LT[9] = {"20", "50", "200", "500", "1k", "2k", "5k", "10k", "20k"};
+        const double nx = xOfO(0);
+        for (int i = 0; i < 9; i++) {
+            const double x = xOfHz(LF[i]);
+            if (std::fabs(x - nx) > 10 && x > xl + 6 && x < xr - 14) d_.text(LT[i], x, GY + GH - 4, 6.5, C::dim, SANS, 1);
+        }
         d_.text("Hz", GX + GW - 4, GY + GH - 4, 6.5, C::dim, SANS, 2);
         // the sound's partials, faintly (their level against the fundamental, -60 .. 0 dB as the lower 60 % of the well)
         for (size_t i = 0; i + 1 < partials.size(); i += 2) {
@@ -244,7 +250,7 @@ private:
             d_.ring(x, y, sel ? 5.2 : 4.4, sel ? C::accent : C::label, 1.2);
             d_.text(HL[h], x, y + 2.3, 6.5, sel ? C::bg : C::label, BOLDF, 1);
         }
-        std::string info = "slides with the played note \xC2\xB7 F up/down = res";
+        std::string info = "pinned to the played note \xC2\xB7 F up/down = res";
         if (grab_ >= 0 && grab_ < 5) {
             static const int O[5] = {LO, B1O, B2O, HO, FO}, G[5] = {LG, B1G, B2G, HG, -1};
             char b[64];
