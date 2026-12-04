@@ -1,4 +1,4 @@
-# Sshaper — design (copied from the project's shaper/timbre-test/RULES.md on 2026-12-04, round 3; RULES.md stays the source)
+# Sshaper — design (copied from the project's shaper/timbre-test/RULES.md on 2026-12-04 for build 04d; RULES.md stays the source)
 
 # Timbre building blocks: rules as of 2026-12-02 (test note now A2, 110 Hz)
 
@@ -151,5 +151,42 @@ Listening-test page: `index.html` here (artifact "Five random timbres"). **Agree
 
 ### Later (not in the first prototype)
 ADSR envelope; simple filter and filter envelope; movement depth; amplitude movement depth; a user control for how
-complex the starting roll is; an EQ that follows pitch (user, 12-03).
+complex the starting roll is; an EQ that follows pitch (user, 12-03); controls for how much the noise layer and the
+inharmonic layer follow the played note (user, 12-04); stretching or compressing the harmonic series selectively
+(changing the ratios as a whole, or a curve for how they are placed; not settled yet; user, 12-04); controls to shift
+the placed sequence and road (markers, steps) left or right along the line, and maybe to stretch or compress them
+(user, 12-04).
+
+### Agreed for the next (bigger) build, not built yet (12-04)
+- Movement without groups: every sine and noise band has its own wobble (pitch, level, its own speed), starting
+  still. Along an arc = how many of the deal's picks (one .. all); strength (squared) = how much: + adds a rolled
+  wobble (pitch +-20..100 cents, level +-3..12 dB) x strength, on top of any wobble already there, up to +-600 cents
+  and +-24 dB; the wave gives picks a new speed; - calms picks (full strength = still). Replaces groups and crowding.
+  The user will ask for a mockup and add controls bit by bit before this build.
+- Scope picked by the user (12-04): the movement line (movement on its own memory line), the line shift and
+  stretch controls for placed Seq and Road, how strongly the inharmonic layer follows the note, how strongly the
+  noise layer follows the note; more may be added from the Later list. No mockup or build until the user asks.
+- Added to the scope (12-04): stretching or compressing the harmonic series as a whole (to test how it feels); the
+  EQ that follows pitch, with the filter and its envelope worked into it.
+- Agreed (12-04): the EQ is a curve that sets each sine's and noise band's volume by its pitch, measured from the
+  played note (follows the note fully for now): low shelf, two bumps, high shelf, plus the filter as one more handle
+  (cutoff + optional resonance bump). The filter envelope moves only the cutoff, per note (start point, attack,
+  decay to a held point, release).
+- Answers (12-04): saving everything in the Live set, yes. Each line (timbre and movement) has its own
+  Drag/Road/Seq mode, and Seq steps both lines. Wobbles get slow swells (1/2 to 4 bars), to try. Shift moves the
+  placed marks by one commit per click; stretch scales around the leftmost mark (1/2 to 2x, snapping). Device width
+  and a volume ADSR: the user will judge them in the mockup. Follow strength for the inharmonic and noise layers runs
+  5 % .. 100 % (never 0); at less than full follow the layer leans toward an anchor note picked with a selector
+  (default A2, 110 Hz). Harmonic stretch: one dial, about +-2 semitones at the 8th harmonic, noise follows (agreed).
+- Layout feedback on mockup v06 (12-04): two pages in one middle section, the circles stay on both sides. Page LINES:
+  the two lines get the full height, TONE sits on the right inside it, Order/Reroll/Undo move to the header, inharm
+  fade sits under the timbre line's controls. Page EQ: the curve, FOLLOW and the envelopes (FILTER, AMP; not
+  "volume") together. Mockup v07 shows this.
+- Tilt (user, 12-04): still too conservative and touches the low end too early; it should take away the high end
+  first and only reach lower partials when turned further. Numbers to be proposed before the build.
+- Mockup v07 change (user, 12-04): ORDER and the status text ("held note ...") swap places in the LINES header.
 Extra lines: a 2nd and maybe a 3rd memory line, each built separately, combined into a 2D or 3D map to play on.
+- Mockup v08 approved and built as 2026-12-04d (user, 12-04: "Ok, build it"). Tilt numbers picked for this build
+  (HAND-PICKED, to try by ear): the dial runs -12 .. +6 dB/oct; the slope starts at a corner that comes down from
+  the 128th harmonic (7 octaves up) toward the fundamental as the dial is turned: at -3 dB/oct only above about the
+  38th harmonic, at -6 above about the 11th, at -12 from the fundamental. Boost the same way up to +6.

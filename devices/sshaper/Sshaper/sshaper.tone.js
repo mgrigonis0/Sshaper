@@ -1,14 +1,15 @@
-// sshaper.tone.js - the TONE panel (jsui in the background layer; Max 8 / ES5: no let, const, arrows, classes or
-// template strings; plain ASCII). Carbon v2, Sshaper's accent; drawn after mockup v05. The box is 96 x 169 at the
-// device's (662, 0); the panel is (0, 4, 92, 161) in it, 4 px from the MOVEMENT panel like the others:
+// sshaper.tone.js - the TONE column on the right of the LINES page (jsui in the background layer; Max 8 / ES5: no let,
+// const, arrows, classes or template strings; plain ASCII). Carbon v2, Sshaper's accent; drawn after mockup v08. The
+// box is 76 x 142 at the device's (589, 27), under the header; the section's panel ends at its y 138:
 //   | TONE
-//   (dial) INHARMONIC    Live's own dials sit on top of the three dial cells; this view draws the panel, the title,
-//          0.0 dB        the names and the values beside each dial (THEME layout rule 3). It repaints only when a
-//   (dial) NOISE         value changes.
-//   (dial) TILT
+//   | (dial) INH        Live's own dials sit on the four dial cells; this view draws the panel, the divider, the title,
+//   |        0.0 dB     the short names and the values beside each dial (THEME layout rule 3). It repaints only when a
+//   | (dial) NOISE      value changes.
+//   | (dial) TILT
+//   | (dial) STRETCH
 //
-// in:  inh <dB>, noise <dB>, tilt <dB/oct>
-// Max calls a function named like an incoming message instead of anything(): none here is named inh, noise or tilt.
+// in:  inh <dB>, noise <dB>, tilt <dB/oct>, stretch <semitones>
+// Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
 inlets = 1;
 outlets = 0;
@@ -18,16 +19,15 @@ mgraphics.autofill = 0;
 
 var FONT = "Ableton Sans Semibold", BOLD = "Ableton Sans Bold", MONO = "Menlo";
 function hex(h) { return [parseInt(h.substr(1, 2), 16) / 255, parseInt(h.substr(3, 2), 16) / 255, parseInt(h.substr(5, 2), 16) / 255]; }
-var C = {
-    bg: hex("#19181a"), panel: hex("#1f1f20"), text: hex("#efeeef"), label: hex("#b7b7b8"), accent: hex("#469bc5")
-};
+var C = { bg: hex("#19181a"), panel: hex("#1f1f20"), divider: hex("#2e2e30"), text: hex("#efeeef"), label: hex("#b7b7b8") };
 
 // layout (1x, this box's own coordinates). tools/build_device.py places the Live dials to match (it checks these).
-var W = 96, H = 169;
-var DIAL_X = 20, DIAL_Y0 = 50, DIAL_DY = 42;   // the dials' centres: (DIAL_X, DIAL_Y0 + k * DIAL_DY)
+var W = 76, H = 142, PANEL_H = 138;
+var DIAL_X = 16, DIAL_Y0 = 29, DIAL_DY = 30;   // the dials' centres: (DIAL_X, DIAL_Y0 + k * DIAL_DY)
+var LABEL_X = 31;
 
-var P = { inh: 0, noise: 0, tilt: 0 };
-var ROWS = [["INHARMONIC", "inh", " dB"], ["NOISE", "noise", " dB"], ["TILT", "tilt", " dB/oct"]];
+var P = { inh: 0, noise: 0, tilt: 0, stretch: 0 };
+var ROWS = [["INH", "inh", " dB", 1], ["NOISE", "noise", " dB", 1], ["TILT", "tilt", "dB/oct", 1], ["STRETCH", "stretch", " st", 2]];
 
 function col(c, a) { mgraphics.set_source_rgba(c[0], c[1], c[2], a === undefined ? 1 : a); }
 function rect(x, y, w, h, c) { col(c); mgraphics.rectangle(x, y, w, h); mgraphics.fill(); }
@@ -40,17 +40,20 @@ function text(s, x, y, size, c, f, sp) {
     if (!(sp > 0)) { mgraphics.move_to(x, y); mgraphics.show_text(s); return; }
     for (var i = 0; i < s.length; i++) { var ch = s.charAt(i); mgraphics.move_to(x, y); mgraphics.show_text(ch); x += tw(ch) + sp; }
 }
-function fmt(v) { var r = Math.round(v * 10) / 10; return (r < 0 ? "-" : "") + Math.abs(r).toFixed(1); }
+function fmt(v, d, sign) {
+    var m = Math.pow(10, d), r = Math.round(v * m) / m;
+    return (r < 0 ? "-" : (sign && r > 0 ? "+" : "")) + Math.abs(r).toFixed(d);
+}
 
 function paint() {
     rect(0, 0, W, H, C.bg);
-    rect(0, 4, 92, 161, C.panel);
-    rect(8, 11, 2, 10, C.accent);
-    text("TONE", 14, 19, 7.5, C.text, 1, 1.2);
-    for (var k = 0; k < 3; k++) {
-        var cy = DIAL_Y0 + k * DIAL_DY;
-        text(ROWS[k][0], DIAL_X + 16, cy - 3, 6.8, C.label, 0, 0.25);
-        text(fmt(P[ROWS[k][1]]) + ROWS[k][2], DIAL_X + 16, cy + 8, 7.5, C.text, 2);
+    rect(0, 0, W, PANEL_H, C.panel);
+    rect(0, 0, 0.8, PANEL_H - 5, C.divider);   // the divider from the lines (mockup v08: x 585 .. 586)
+    text("TONE", 8, 8, 6.8, C.text, 0, 0.25);
+    for (var k = 0; k < 4; k++) {
+        var cy = DIAL_Y0 + k * DIAL_DY, r = ROWS[k];
+        text(r[0], LABEL_X, cy - 3, 6.8, C.label, 0, 0.25);
+        text(fmt(P[r[1]], r[3], k === 3) + r[2], LABEL_X, cy + 8, 6.5, C.text, 2);   // (6.5: "-12.0dB/oct" fits the 76 px column)
     }
 }
 

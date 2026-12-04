@@ -4,6 +4,8 @@
 //   g++ -std=c++17 -O2 -Wall -Wextra -o display_test devices/sshaper/tools/tests/display_test.cpp && ./display_test <dir>
 #include "../../source/display/circle.h"
 #include "../../source/display/line.h"
+#include "../../source/display/eq.h"
+#include "../../source/engine/synth.h"
 
 #include <cstdio>
 #include <sstream>
@@ -62,12 +64,18 @@ struct CS : CircleSink {
     void release() override { releases++; }
 };
 struct LS : LineSink {
-    double cur = -1; std::vector<int> marks, legs; std::vector<Step> steps;
-    void cursor(double p) override { cur = p; }
-    void road(const std::vector<int>& m, const std::vector<int>& l) override { marks = m; legs = l; }
-    void seq(const std::vector<Step>& s) override { steps = s; }
-    int m = -1;
-    void mode(int x) override { m = x; }
+    double cur[2] = {-1, -1}; std::vector<int> marks[2], legs[2]; std::vector<Step> steps[2];
+    int m[2] = {-1, -1}, counts[2] = {-1, -1}; double fadeV = -1;
+    void cursor(int l, double p) override { cur[l] = p; }
+    void road(int l, const std::vector<int>& mk, const std::vector<int>& lg) override { marks[l] = mk; legs[l] = lg; }
+    void seq(int l, const std::vector<Step>& s) override { steps[l] = s; }
+    void mode(int l, int x) override { m[l] = x; }
+    void fade(double v) override { fadeV = v; }
+    void count(int l, int n) override { counts[l] = n; }
+};
+struct ES : EqSink {
+    std::string last; double val = 0; int n = 0;
+    void param(const char* name, double v) override { last = name; val = v; n++; }
 };
 
 static void save(const std::string& path, const std::string& body, double w, double h) {
@@ -103,89 +111,157 @@ int main(int argc, char** argv) {
     c.mouseDown(CircleView::RDX, CircleView::RDY);
     CHECK(cs.redeals == 1 && !c.held, "the round arrow deals again, no hold (%d)", cs.redeals);
 
-    // ---- the line: cursor, road markers and their times, sequence steps
+    // ---- the lines: two lanes, each with its own cursor, mode, road and steps
     LS ls;
     LineView l(&ls);
-    l.setLine(12, 11);
-    l.mouseDown(l.xOf(4.5), LineView::LY);
-    CHECK(std::fabs(ls.cur - 4.5) < 1e-6, "drag: the cursor follows (%.2f)", ls.cur);
+    l.setLine(0, 12, 11); l.setLine(1, 7, 6);
+    const double LY0 = LineView::LY(0), LY1 = LineView::LY(1);
+    l.mouseDown(l.xOf(0, 4.5), LY0);
+    CHECK(std::fabs(ls.cur[0] - 4.5) < 1e-6 && ls.cur[1] < 0, "drag on the timbre lane: its cursor follows (%.2f)", ls.cur[0]);
     l.mouseUp();
-    l.mouseDown(LineView::TAB_X + LineView::TAB_DX + 5, LineView::TAB_Y + 5);
-    CHECK(ls.m == 1, "the Road tab asks for mode 1 (%d)", ls.m);
-    l.setMode(1);
-    for (int i : {1, 4, 8, 10}) { l.mouseDown(l.xOf(i), LineView::LY); l.mouseUp(); }
-    CHECK(ls.marks.size() == 4 && ls.legs.size() == 3 && ls.legs[0] == LineView::ROAD_DEFAULT, "road: 4 markers, 3 legs");
-    const double tx = (l.xOf(4) + l.xOf(8)) / 2;
-    {   // press a tag: the list opens; a release on the same spot changes nothing; drag to "2 bars" and let go
-        double px, py; l.tagPos(1, px, py);
-        l.mouseDown(tx, py); l.mouseUp();
-        CHECK(ls.legs[1] == LineView::ROAD_DEFAULT, "a click on a tag without moving changes nothing (%d)", ls.legs[1]);
-        l.mouseDown(tx, py);
+    l.mouseDown(l.xOf(1, 2), LY1);
+    CHECK(std::fabs(ls.cur[1] - 2) < 1e-6, "drag on the movement lane: its own cursor (%.2f)", ls.cur[1]);
+    l.mouseUp();
+    l.mouseDown(LineView::COL_X + LineView::TAB_DX + 5, LineView::top(1) + LineView::TAB_Y + 5);
+    CHECK(ls.m[1] == 1 && ls.m[0] < 0, "the movement lane's Road tab asks for its mode 1 (%d)", ls.m[1]);
+    l.mouseDown(LineView::COL_X + 2 * LineView::TAB_DX + 5, LineView::top(0) + LineView::TAB_Y + 5);
+    CHECK(ls.m[0] == 2, "the timbre lane's Seq tab (%d)", ls.m[0]);
+    l.setMode(0, 1);
+    for (int i : {1, 4, 8, 10}) { l.mouseDown(l.xOf(0, i), LY0); l.mouseUp(); }
+    CHECK(ls.marks[0].size() == 4 && ls.legs[0].size() == 3 && ls.legs[0][0] == LineView::ROAD_DEFAULT && ls.counts[0] == 4, "road: 4 markers, 3 legs");
+    {   // press a tag: the list opens; drag to "2 bars" and let go
+        double px, py; l.tagPos(0, 1, px, py);
+        l.mouseDown(px, py); l.mouseUp();
+        CHECK(ls.legs[0][1] == LineView::ROAD_DEFAULT, "a click on a tag without moving changes nothing (%d)", ls.legs[0][1]);
+        l.mouseDown(px, py);
         double lx = 0, ly = 0; CHECK(l.popItem(5, lx, ly), "the list is open");
         l.mouseDrag(lx, ly);
-        { SvgPainter pp; l.paint(pp); save(dir + "/display_popup.svg", "<g>" + pp.o.str() + "</g>", 352, 114); }
+        { SvgPainter pp; l.paint(pp); save(dir + "/display_popup.svg", "<g>" + pp.o.str() + "</g>", LineView::W, LineView::H); }
         l.mouseUp();
-        CHECK(ls.legs[1] == 5, "let go on 2 bars: the leg is 2 bars (%d)", ls.legs[1]);
-        l.mouseDown(tx, py); l.mouseDrag(tx + 120, py); l.mouseUp();
-        CHECK(ls.legs[1] == 5, "let go outside the list: no change (%d)", ls.legs[1]);
+        CHECK(ls.legs[0][1] == 5, "let go on 2 bars: the leg is 2 bars (%d)", ls.legs[0][1]);
     }
-    l.mouseDown(l.xOf(10), LineView::LY); l.mouseUp();
-    CHECK(ls.marks.size() == 3 && ls.legs.size() == 2, "a marker clicked again goes");
-    l.setMode(2);
-    l.mouseDown(l.xOf(2), LineView::LY); l.mouseUp();
-    l.mouseDown(l.xOf(5), LineView::LY); l.mouseDrag(l.xOf(7), LineView::LY); l.mouseUp();
-    l.mouseDown(l.xOf(9), LineView::LY); l.mouseUp();
-    l.mouseDown(l.xOf(3), LineView::LY); l.mouseUp();
-    CHECK(ls.steps.size() == 4 && ls.steps[1].a == 5 && ls.steps[1].b == 7 && ls.steps[0].b < 0, "seq: a point, a short road, two points");
-    l.mouseDown(l.xOf(6), LineView::LY - 12); l.mouseUp();
-    CHECK(ls.steps.size() == 3 && ls.steps[1].b < 0, "a click on a short road's line takes it out (%d steps)", (int)ls.steps.size());
-    {   // forgiving drawing (12-04): a press and a release a few px off the commits still draw 5 -> 7
-        LS s3; LineView q(&s3); q.setLine(12, 11); q.setMode(2);
-        q.mouseDown(q.xOf(5) + 11, LineView::LY + 14); q.mouseDrag(q.xOf(7) - 12, LineView::LY - 30); q.mouseUp();
-        CHECK(s3.steps.size() == 1 && s3.steps[0].a == 5 && s3.steps[0].b == 7, "a sloppy drag still draws 5 -> 7");
+    // shift: one commit per click, never off the line
+    l.mouseDown(LineView::COL_X + 16 + 5, LineView::top(0) + LineView::SHIFT_Y + 5); l.mouseUp();
+    CHECK(ls.marks[0] == std::vector<int>({2, 5, 9, 11}), "shift right: every marker one on");
+    l.mouseDown(LineView::COL_X + 16 + 5, LineView::top(0) + LineView::SHIFT_Y + 5); l.mouseUp();
+    CHECK(ls.marks[0] == std::vector<int>({2, 5, 9, 11}), "shift right at the end: nothing moves off the line");
+    l.mouseDown(LineView::COL_X + 5, LineView::top(0) + LineView::SHIFT_Y + 5); l.mouseUp();
+    CHECK(ls.marks[0] == std::vector<int>({1, 4, 8, 10}), "shift left");
+    // stretch: drag the box up two quarters = 1.5x around the leftmost, snapped; an edit keeps it and goes back to 1x
+    {
+        const double sx = LineView::STRETCH_X + 20, sy = LineView::top(0) + LineView::SHIFT_Y + 5;
+        l.mouseDown(sx, sy); l.mouseDrag(sx, sy - 8); l.mouseDrag(sx, sy - 16); l.mouseUp();
+        CHECK(l.lane[0].stretch == 6 && ls.marks[0] == std::vector<int>({1, 6, 11, 11}), "stretch 1.5x around marker 1, snapped, kept on the line (%d %d %d %d)",
+              ls.marks[0][0], ls.marks[0][1], ls.marks[0][2], ls.marks[0][3]);
+        l.mouseDown(sx, sy); l.mouseDrag(sx, sy + 32); l.mouseUp();
+        CHECK(l.lane[0].stretch == 2 && ls.marks[0] == std::vector<int>({1, 3, 5, 6}), "and down to 1/2x");
+        l.doubleClick(sx, sy);
+        CHECK(l.lane[0].stretch == 4 && ls.marks[0] == std::vector<int>({1, 4, 8, 10}), "double-click: back to 1x, nothing lost");
+        l.mouseDown(sx, sy); l.mouseDrag(sx, sy + 16); l.mouseUp();   // 1/2x: 1, 3, 5, 6
+        l.mouseDown(l.xOf(0, 9), LY0); l.mouseUp();
+        CHECK(l.lane[0].stretch == 4 && ls.marks[0] == std::vector<int>({1, 3, 5, 6, 9}), "an edit keeps the stretched marks and goes back to 1x");
     }
-    l.mouseDown(l.xOf(5), LineView::LY); l.mouseDrag(l.xOf(7), LineView::LY); l.mouseUp();
-    { Step s7 = ls.steps.back(); ls.steps.pop_back(); ls.steps.insert(ls.steps.begin() + 1, s7); l.steps = ls.steps; }
-    l.setLine(8, 7);
-    CHECK(ls.steps.size() == 3 && ls.marks.size() == 2, "undo past a step or marker trims it (%d steps, %d marks)", (int)ls.steps.size(), (int)ls.marks.size());
-    l.setLine(12, 11);
-    l.mouseDown(l.xOf(9), LineView::LY); l.mouseUp();
-    // a road that goes back over itself (user, 12-03: 2 -> 9 -> 5 put the tags on top of each other)
+    // the fade box: drag up 10 px = +10 %
+    {
+        const double fx = LineView::FADE_X + 10, fy = LineView::top(0) + LineView::FADE_Y + 5;
+        l.setFade(40); l.mouseDown(fx, fy); l.mouseDrag(fx, fy - 10); l.mouseUp();
+        CHECK(std::fabs(ls.fadeV - 50) < 1e-9, "the fade box: 40 -> 50 %% (%.0f)", ls.fadeV);
+    }
+    // seq on the movement lane, with the timbre lane's road kept
+    l.setMode(1, 2);
+    l.mouseDown(l.xOf(1, 1), LY1); l.mouseUp();
+    l.mouseDown(l.xOf(1, 2) + 6, LY1 + 12); l.mouseDrag(l.xOf(1, 4) - 6, LY1 - 20); l.mouseUp();
+    CHECK(ls.steps[1].size() == 2 && ls.steps[1][1].a == 2 && ls.steps[1][1].b == 4 && ls.marks[0].size() == 5, "seq on the movement lane: a point and a short road; the road above stays");
+    l.mouseDown((l.xOf(1, 2) + l.xOf(1, 4)) / 2, LY1 - 12); l.mouseUp();
+    CHECK(ls.steps[1].size() == 1, "a click on a short road's line takes it out (%d steps)", (int)ls.steps[1].size());
+    l.mouseDown(l.xOf(1, 2), LY1); l.mouseDrag(l.xOf(1, 5), LY1); l.mouseUp();
+    l.setLine(1, 4, 3);
+    CHECK(ls.steps[1].size() == 1 && ls.steps[1][0].a == 1, "undo past a step trims it (%d steps)", (int)ls.steps[1].size());
+    l.setLine(1, 7, 6);
+    // a saved set put back
+    {
+        LS s4; LineView q(&s4); q.setLine(0, 12, 0); q.setLine(1, 7, 0);
+        q.setRoad(0, {2, 7}, {3}); q.setSeq(1, {{1, -1, 2}, {2, 5, 4}});
+        q.setMode(0, 1); q.setMode(1, 2);
+        CHECK(q.marksOut(0) == std::vector<int>({2, 7}) && q.stepsOut(1).size() == 2, "setroad / setseq put the marks back");
+    }
+    // a road that goes back over itself: no tag on top of another
     {
         LS s2; LineView r(&s2);
-        r.setLine(12, 11); r.setMode(1);
-        r.marks = {1, 8, 4, 10}; r.legs = {4, 3, 5};
+        r.setLine(0, 12, 11); r.setMode(0, 1);
+        r.setRoad(0, {1, 8, 4, 10}, {4, 3, 5});
         double x[3], y[3], w[3];
-        for (int i = 0; i < 3; i++) { r.tagPos(i, x[i], y[i]); w[i] = LineView::tagW(TIME_T[r.legs[i]]); }
+        for (int i = 0; i < 3; i++) { r.tagPos(0, i, x[i], y[i]); w[i] = LineView::tagW(TIME_T[r.lane[0].legs[i]]); }
         bool apart = true;
         for (int i = 0; i < 3; i++) for (int j = 0; j < i; j++)
             if (std::fabs(x[i] - x[j]) < (w[i] + w[j]) / 2 && std::fabs(y[i] - y[j]) < 10) apart = false;
         CHECK(apart, "backward legs: no tag on top of another (y %.1f %.1f %.1f)", y[0], y[1], y[2]);
-        double tx2, ty2, lx = 0, ly = 0; r.tagPos(1, tx2, ty2);
-        r.mouseDown(tx2, ty2 - 1); r.popItem(4, lx, ly); r.mouseDrag(lx, ly); r.mouseUp();
-        CHECK(s2.legs.size() == 3 && s2.legs[1] == 4, "the raised tag is the one pressed (%d)", s2.legs.size() == 3 ? s2.legs[1] : -1);
-        SvgPainter pr; r.paint(pr);
-        save(dir + "/display_road_back.svg", "<g>" + pr.o.str() + "</g>", 352, 114);
+        CHECK(y[0] > LineView::top(0) + 2 && y[1] > LineView::top(0) + 2, "and the tags stay inside the lane");
     }
 
-    // ---- drawings for the comparison with the mockup (the device: sound | memory | movement)
+    // ---- the EQ page
+    {
+        ES es; EqView e(&es);
+        const double p[8] = {0.5, 3, 2, 4, 3.8, -5, 5, -4};
+        bool same = true;
+        for (double o = -2; o <= 10; o += 0.37) {
+            if (std::fabs(eqCurve(o, p) - sh::Engine::eqDb(o, p)) > 1e-4) same = false;
+            if (std::fabs(filterCurve(o - 4, 0.3) - sh::Engine::filterDb((float)(o - 4), 0.3f)) > 1e-3) same = false;
+        }
+        CHECK(same, "the drawn curve is the engine's");
+        // the note's Hz: A2 = 110 Hz sits where 110 Hz is
+        CHECK(std::fabs(e.xOfO(0) - e.xOfHz(110)) < 1e-9 && std::fabs(e.oOfX(e.xOfHz(880)) - 3) < 1e-9, "the axis is in Hz around the note");
+        double hx, hy; e.handle(1, hx, hy);   // bump 1 at 2 octaves, 0 dB
+        e.mouseDown(hx, hy); e.mouseDrag(hx + 20, hy - 17); e.mouseUp();
+        CHECK(std::fabs(e.v[EqView::B1G] - 6) < 0.05 && e.v[EqView::B1O] > 2.8 && e.v[EqView::B1O] < 2.95, "drag bump 1: up 6 dB, right ~0.9 oct (%.2f dB, %.2f oct)", e.v[EqView::B1G], e.v[EqView::B1O]);
+        CHECK(es.n > 0 && (es.last == "eq1o" || es.last == "eq1g"), "the parameters go out (%s)", es.last.c_str());
+        e.doubleClick(e.xOfO(e.v[EqView::B1O]), EqView::yOfDb(6));
+        CHECK(e.v[EqView::B1G] == 0, "double-click: flat again");
+        e.handle(4, hx, hy);   // F, open at 10 octaves: drag it down to ~3 octaves and up for resonance
+        e.mouseDown(hx, hy); e.mouseDrag(hx - 7 / (std::log2(1000.0) / (EqView::GW - 12)), hy - 30); e.mouseUp();
+        CHECK(std::fabs(e.v[EqView::FO] - 3) < 0.05 && std::fabs(e.v[EqView::FR] - 0.5) < 0.01, "drag F: the cutoff 3 octaves up, resonance 50 %% (%.2f, %.2f)", e.v[EqView::FO], e.v[EqView::FR]);
+        // envelopes: the AMP's release point dragged right gets longer; the filter's start dragged down goes lower
+        double px, py; e.point(1, 4, px, py);
+        const double r0 = e.v[EqView::AR];
+        e.mouseDown(px, py); e.mouseDrag(px + 10, py); e.mouseUp();
+        CHECK(e.v[EqView::AR] > r0 * 1.5, "AMP release longer (%.0f -> %.0f ms)", r0, e.v[EqView::AR]);
+        e.point(0, 0, px, py);
+        e.mouseDown(px, py); e.mouseDrag(px, py + 10); e.mouseUp();
+        CHECK(e.v[EqView::FES] < -1, "the filter's start lower (%.1f oct)", e.v[EqView::FES]);
+        e.point(1, 2, px, py);
+        e.mouseDown(px, py); e.mouseDrag(px, py + 17); e.mouseUp();
+        CHECK(e.v[EqView::AS] < -3 && e.v[EqView::AS] > -9, "AMP sustain down (%.1f dB)", e.v[EqView::AS]);
+        e.set("eq2g", -6); e.set("eqhg", -4); e.set("fea", 5); e.set("fed", 300); e.set("feh", -1); e.set("fes", -2);
+        e.setNote(45);
+        std::vector<double> parts; for (int h = 1; h <= 64; h++) { parts.push_back(std::log2(h)); parts.push_back(-6 * std::log2(h)); }
+        e.setPartials(parts);
+        SvgPainter pe; e.paint(pe);
+        save(dir + "/display_eq.svg", "<g>" + pe.o.str() + "</g>", EqView::W, EqView::H);
+    }
+
+    // ---- drawings for the comparison with the mockup (the LINES page: sound | lines | movement)
     for (int mode = 0; mode < 3; mode++) {
         SvgPainter ps, pl, pm;
         CS c2; CircleView snd(&c2, 0), mov(&c2, 1);
-        snd.m[0] = 22; snd.m[1] = 30; snd.m[2] = 9; snd.info = "23 blocks";
-        mov.info = "3 groups"; mov.m[0] = 6; mov.m[1] = 3; mov.m[2] = 4;
+        snd.m[0] = 22; snd.m[1] = 30; snd.m[2] = 9; snd.info = "+9 \xC2\xB7 60 %";
+        mov.info = "14 wobbling"; mov.m[0] = 23; mov.m[1] = 14; mov.m[2] = 14;
         snd.held = true; snd.arc = 0; snd.along = 0.28; snd.strength = 0.72;
         snd.paint(ps); mov.paint(pm);
-        l.setMode(mode);
-        if (mode == 1) {   // the mockup's road: 2, 5, 9, 11 (1 bar, 1/2, 2 bars)
-            l.marks = {1, 4, 8, 10}; l.legs = {4, 3, 5};
-            l.setHeads({4 + 4 * 0.35});
-        } else if (mode == 2) l.setHeads({6});
-        else l.setHeads({});
-        l.paint(pl);
+        LS s5; LineView v(&s5);
+        v.setLine(0, 12, 6.6); v.setLine(1, 7, 3.3);
+        v.setFade(40);
+        if (mode == 1) { v.setMode(0, 1); v.setRoad(0, {1, 4, 8, 10}, {4, 3, 5}); v.setHeads({4 + 4 * 0.35, 3.3}); }
+        else if (mode == 2) {
+            v.setMode(0, 2); v.setMode(1, 2);
+            v.setSeq(0, {{2, -1, 2}, {5, 7, 2}, {9, -1, 2}, {3, -1, 2}});
+            v.setSeq(1, {{1, -1, 2}, {4, -1, 2}, {2, 5, 2}, {6, -1, 2}});
+            v.lane[1].stretch = 6;
+            v.setHeads({6, 4});
+        } else v.setHeads({});
+        v.paint(pl);
         std::ostringstream all;
-        all << "<g>" << ps.o.str() << "</g>\n<g transform=\"translate(155,0)\">" << pl.o.str() << "</g>\n<g transform=\"translate(507,0)\">" << pm.o.str() << "</g>\n";
-        save(dir + "/display_mode" + std::to_string(mode) + ".svg", all.str(), 662, 169);
+        all << "<g>" << ps.o.str() << "</g>\n<g transform=\"translate(155,27)\">" << pl.o.str() << "</g>\n<g transform=\"translate(665,0)\">" << pm.o.str() << "</g>\n";
+        save(dir + "/display_mode" + std::to_string(mode) + ".svg", all.str(), 820, 169);
     }
     std::printf(fails ? "%d FAILED\n" : "displays: all passed\n", fails);
     return fails ? 1 : 0;

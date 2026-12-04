@@ -6,7 +6,7 @@
 //           way ("Inharmonic fade length"), starting at a fixed random point.
 //   LINEAR  the sound circle's prune and add: every block that is in only one side fades, amplitude linear in t (the
 //           strength), the rest glide.
-// A move plan is the same for movement (build 05a: movement has its own memory line): every tone's wobble glides
+// A move plan is the same for movement (build 04d: movement has its own memory line): every tone's wobble glides
 // from A to B (depths linear, turns on a log scale); a tone that starts or stops wobbling keeps its speed and swell
 // and only its depth glides from or to still.
 #pragma once

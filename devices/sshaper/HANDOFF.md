@@ -1,11 +1,11 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-04 (build 2026-12-04c)_
+_Last updated: 2026-12-04 (build 2026-12-04d)_
 
 ## What it does
-A Max for Live instrument that builds timbres sine by sine (harmonic, inharmonic and noise layers plus movement
-groups) and shapes them with two circles; every kept change is a point on a memory line that notes play from
-(drag, road, sequence). The design is in the project's `shaper/timbre-test/RULES.md` (agreed decisions).
+A Max for Live instrument that builds timbres sine by sine (harmonic, inharmonic and noise layers, each tone with its
+own wobble) and shapes them with two circles; every kept change is a point on a memory line (TIMBRE for the sound
+circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequence, per line). The design is in the project's `shaper/timbre-test/RULES.md` (agreed decisions).
 
 ## Current state
 - Build **2026-12-03c** on branch `claude/project-thread-n4v31z` (round 2 after the user's first Live test of 03b,
@@ -22,26 +22,37 @@ groups) and shapes them with two circles; every kept change is a point on a memo
 - Build **2026-12-04b**: the fundamental ducks under a rich sound (from -20 dB, 1 per 2, at most 12 dB, 50 ms); the
   dominance cap stays against its undimmed level. Movement is on hold ("the weak point now", user 12-04).
 - Build **2026-12-04c**: forgiving Seq drawing (snap to the nearest commit within the line's band).
-- Proposed 12-04 (Claude Doc "Sshaper: movement on its own line"): movement as its own memory line, groups by region,
-  slow tempo-synced swells; waiting for the user's OK on the numbers, then mockup v06.
+- Build **2026-12-04d** (mockup v08, approved; the big build): movement on its own memory line with a per-tone
+  wobble (no groups) and slow swells (1/2 .. 4 bars); each line has Drag/Road/Seq (Seq steps both), shift (one
+  commit a click) and stretch (1/2 .. 2x around the leftmost mark); TONE: Inh, Noise, the new Tilt (-12..+6 dB/oct,
+  high end first) and Harm Stretch (+-2 st at the 8th harmonic); EQ page: FOLLOW (Inh / Noise 5..100 %, anchor A2),
+  the EQ curve (L shelf, bumps 1 and 2, H shelf, filter F with resonance; follows the note fully), the FILTER and
+  AMP envelopes; two pages in the middle section (820 px wide); the memory lines, cursors, roads and steps saved in
+  the Live set (8 pattr stores). Renders: project files `shaper/prototype/before-04c.wav`, `after-04d.wav`.
 - Offline: worst case 8 voices x 326 blocks = ~52 % of one core (container); click probe 1.65 through a commit.
 - Render for listening: project files `shaper/prototype/engine-demo-01.wav`.
 
 ## Structure
-- `source/engine/`: `model.h` (blocks, groups, rolls with tension), `plan.h` (the way between two timbres: road
-  rules and the circles' linear fades; `materialise` = a commit), `brain.h` (memory line, cursor, deals, pull,
-  release, undo), `synth.h` (8 voices, oscillators keyed by block id, noise bands, movement curves, limiter),
-  `controller.h` (brain + engine; the wrapper and the tests use only this), `ring.h`, `version.h`.
-- `source/display/`: `draw.h` (Painter, Carbon colours, accent `#469bc5`), `circle.h`, `line.h` (drawing + mouse).
-- `source/projects/`: `sshaper_tilde` (engine wrapper), `sshaper.circle`, `sshaper.line` (jbox UI objects),
-  `maxpainter.h`.
-- `Sshaper/sshaper.view.js` (jsui: MEMORY's lower part), `tools/build_device.py` (never hand-edit the `.amxd`),
-  `Sshaper/sshaper.tone.js` (jsui: the TONE panel), `tools/tests/engine_test.cpp`, `tools/tests/display_test.cpp`,
-  `tools/ui/check_view.js`, CI `.github/workflows/sshaper.yml`, mockups in `design/` (v04 approved, v05 for round 2).
+- `source/engine/`: `model.h` (blocks, wobbles, rolls with tension), `plan.h` (the way between two timbres or two
+  movement states; `materialise` = a commit), `brain.h` (the two memory lines, cursors, deals, pull, release, undo),
+  `synth.h` (8 voices, oscillators keyed by block id, noise bands, wobbles, tone / follow / stretch, EQ, filter,
+  envelopes, limiter; one mailbox per command type), `controller.h` (brain + engine; the wrapper and the tests use
+  only this), `state.h` (saving: the list, the split over 8 stores), `version.h`.
+- `source/display/`: `draw.h` (Painter, Carbon colours, accent `#469bc5`), `circle.h`, `line.h` (two lanes),
+  `eq.h` (the EQ page's curve and envelopes; the same formulas as the engine, the display test checks).
+- `source/projects/`: `sshaper_tilde` (engine wrapper, saving), `sshaper.circle`, `sshaper.line`, `sshaper.eq`
+  (jbox UI objects), `maxpainter.h`.
+- `Sshaper/sshaper.header.js` (tabs, Order, status, Reroll, Undo), `sshaper.tone.js` (TONE column),
+  `sshaper.follow.js` (FOLLOW column, anchor note box); `tools/build_device.py` (never hand-edit the `.amxd`; pages
+  by [thispatcher] script show / hide), `tools/tests/engine_test.cpp`, `tools/tests/display_test.cpp`,
+  `tools/ui/check_view.js`, CI `.github/workflows/sshaper.yml`, mockups in `design/` (v08 approved for 04d).
 
 ## Parameters (Live)
-Mode (Drag/Road/Seq, hidden: the line's tabs), Order (Up/Down/Random, hidden: the view's tabs), Inharm Fade (0-100 %,
-40), Inharmonic (-24..+12 dB, 0), Noise (-24..+12 dB, 0), Tilt (-6..+6 dB/oct, 0). New ones only at the end.
+In order (new ones only at the end): Mode, Order, Inharm Fade (0-100 %, 40), Inharmonic, Noise (-24..+12 dB), Tilt
+(-12..+6 dB/oct), Move Mode, Page, Harm Stretch (+-2 st), Inh Follow, Noise Follow (5-100 %, 100), Anchor (MIDI, 45),
+Low Shelf / Low Gain, Bump 1 / Gain, Bump 2 / Gain, High Shelf / Gain (octaves over the note, -2..9; +-18 dB, 0),
+Filter (-1..10 oct, 10 = open), Resonance (0..1), Fenv Start / Attack / Decay / Hold / Release, Amp Attack / Decay /
+Sustain / Release (ms 3..10000; dB). Plus 8 hidden stores State 0..7 (blobs).
 
 ## Decisions (and why)
 - Plans are compiled on the main thread and handed over by pointer; the audio thread only evaluates them (no
@@ -52,9 +63,10 @@ Mode (Drag/Road/Seq, hidden: the line's tabs), Order (Up/Down/Random, hidden: th
 - Hand-picked numbers are marked HAND-PICKED in the code (deal sizes, 8 voices, caps, envelope, level keeper).
 
 ## Known issues
-- The memory line, markers and steps are not saved in the set.
+- Saving in the set is new in 04d and not yet tried in Live (the pattern is Lifegiver 15e's, proven).
+- Page switching by [thispatcher] script show / hide is new here: to be confirmed in Live.
 - A chord in Seq mode is one step only if its notes arrive within 15 ms.
 
 ## Next step
-The user's Live test of 2026-12-03c (`INSTALL.md`); after that, saving the line in the set (pattr blob, RULEBOOK
-"Saving in the Live set").
+The user's Live test of 2026-12-04d (`INSTALL.md` lists what to check): pages, saving (reopen a set), the new tilt
+numbers by ear, the EQ, the envelopes and the movement line.

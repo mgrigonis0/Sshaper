@@ -1,9 +1,11 @@
-// sshaper.line: the memory line as a Max UI object (source/display/line.h draws it and reads the mouse; this is only
-// the Max side).
-//   in:  line <n> <cursor>, mode <0|1|2>, heads <p...>
-//   out: cursor <p>, road <i t i t ... i>, seq <a b t ...>  (to sshaper~; b = -1 for a point), p mode <m> (a tab)
-// The back (panel, well, dots, markers) is a stored box layer, rebuilt only when it changes; each paint draws the
-// cursor and the notes' playheads live (they move at most 25 times a second, only while notes sound).
+// sshaper.line: the two memory lines as a Max UI object (source/display/line.h draws them and reads the mouse; this is
+// only the Max side).
+//   in:  line <lane> <n> <cursor>, mode <m> (timbre lane), mmode <m> (movement lane), fade <0..100>,
+//        heads <t m  t m ...>, setroad <lane> <i t ... i>, setseq <lane> <a b t ...>
+//   out: cursor <lane> <p>, road <lane> <i t i t ... i>, seq <lane> <a b t ...>  (to sshaper~; b = -1 for a point),
+//        p mode|mmode <m>, p fade <v> (to the hidden parameters), hdr tcount|mcount <n> (to the header)
+// The back (panel, wells, dots, markers, the lanes' controls) is a stored box layer, rebuilt only when it changes; each
+// paint draws the cursors and the notes' playheads live (they move at most 25 times a second, only while notes sound).
 #include "ext.h"
 #include "ext_obex.h"
 #include "jpatcher_api.h"
@@ -18,25 +20,32 @@
 
 struct OutSink : shd::LineSink {
     void* out = nullptr;
-    void cursor(double p) override { t_atom a; atom_setfloat(&a, p); outlet_anything(out, gensym("cursor"), 1, &a); }
-    void road(const std::vector<int>& marks, const std::vector<int>& legs) override {
-        std::vector<t_atom> a(marks.size() * 2 + 1);
+    void cursor(int lane, double p) override { t_atom a[2]; atom_setlong(a, lane); atom_setfloat(a + 1, p); outlet_anything(out, gensym("cursor"), 2, a); }
+    void road(int lane, const std::vector<int>& marks, const std::vector<int>& legs) override {
+        std::vector<t_atom> a(marks.size() * 2 + 2);
         long n = 0;
+        atom_setlong(&a[n++], lane);
         for (size_t i = 0; i < marks.size(); i++) {
             atom_setlong(&a[n++], marks[i]);
-            atom_setlong(&a[n++], i < legs.size() ? legs[i] : 0);
+            if (i + 1 < marks.size()) atom_setlong(&a[n++], i < legs.size() ? legs[i] : 0);
         }
         outlet_anything(out, gensym("road"), n, a.data());
     }
-    void seq(const std::vector<shd::Step>& steps) override {
-        std::vector<t_atom> a(steps.size() * 3 + 1);
+    void seq(int lane, const std::vector<shd::Step>& steps) override {
+        std::vector<t_atom> a(steps.size() * 3 + 2);
         long n = 0;
+        atom_setlong(&a[n++], lane);
         for (const shd::Step& s : steps) { atom_setlong(&a[n++], s.a); atom_setlong(&a[n++], s.b); atom_setlong(&a[n++], s.t); }
         outlet_anything(out, gensym("seq"), n, a.data());
     }
-    void mode(int m) override {   // -> [route p] -> the hidden Mode parameter
-        t_atom a[2]; atom_setsym(a, gensym("mode")); atom_setlong(a + 1, m);
+    void mode(int lane, int m) override {   // -> [route p] -> the hidden Mode / Move Mode parameter
+        t_atom a[2]; atom_setsym(a, gensym(lane ? "mmode" : "mode")); atom_setlong(a + 1, m);
         outlet_anything(out, gensym("p"), 2, a);
+    }
+    void fade(double v) override { t_atom a[2]; atom_setsym(a, gensym("fade")); atom_setfloat(a + 1, v); outlet_anything(out, gensym("p"), 2, a); }
+    void count(int lane, int n) override {   // -> [route hdr] -> the header's status
+        t_atom a[2]; atom_setsym(a, gensym(lane ? "mcount" : "tcount")); atom_setlong(a + 1, n);
+        outlet_anything(out, gensym("hdr"), 2, a);
     }
 };
 
@@ -70,12 +79,23 @@ static void shl_mousedoubleclick(t_shline* x, t_object*, t_pt pt, long) { redraw
 
 static void shl_anything(t_shline* x, t_symbol* s, long argc, t_atom* argv) {
     const char* m = s->s_name;
-    if (!std::strcmp(m, "line") && argc >= 2) x->view->setLine((int)atom_getlong(argv), atom_getfloat(argv + 1));
-    else if (!std::strcmp(m, "mode") && argc >= 1) x->view->setMode((int)atom_getlong(argv));
+    auto L = [&](long i) { return i < argc ? (int)atom_getlong(argv + i) : 0; };
+    if (!std::strcmp(m, "line") && argc >= 3) x->view->setLine(L(0) ? 1 : 0, L(1), atom_getfloat(argv + 2));
+    else if (!std::strcmp(m, "mode") && argc >= 1) x->view->setMode(0, L(0));
+    else if (!std::strcmp(m, "mmode") && argc >= 1) x->view->setMode(1, L(0));
+    else if (!std::strcmp(m, "fade") && argc >= 1) x->view->setFade(atom_getfloat(argv));
     else if (!std::strcmp(m, "heads")) {
         std::vector<double> h;
         for (long i = 0; i < argc; i++) h.push_back(atom_getfloat(argv + i));
         x->view->setHeads(h);
+    } else if (!std::strcmp(m, "setroad") && argc >= 1) {   // lane, i t i t ... i
+        std::vector<int> marks, legs;
+        for (long i = 1; i < argc; i += 2) { marks.push_back(L(i)); if (i + 1 < argc) legs.push_back(L(i + 1)); }
+        x->view->setRoad(L(0) ? 1 : 0, marks, legs);
+    } else if (!std::strcmp(m, "setseq") && argc >= 1) {    // lane, a b t ...
+        std::vector<shd::Step> st;
+        for (long i = 1; i + 2 < argc; i += 3) st.push_back({L(i), L(i + 1), L(i + 2)});
+        x->view->setSeq(L(0) ? 1 : 0, st);
     } else return;
     jbox_redraw(&x->box);
 }
@@ -100,7 +120,7 @@ static void* shl_new(t_symbol*, long argc, t_atom* argv) {
 static void shl_free(t_shline* x) { jbox_free(&x->box); delete x->view; delete x->sink; }
 
 static void shl_assist(t_shline*, void*, long m, long, char* s) {
-    std::snprintf(s, 256, "%s", m == ASSIST_INLET ? "line <n cursor>, mode <m>, heads <p...>" : "cursor / road / seq (to sshaper~)");
+    std::snprintf(s, 256, "%s", m == ASSIST_INLET ? "line <lane n cursor>, mode, mmode, fade, heads, setroad, setseq" : "cursor / road / seq (to sshaper~), p, hdr");
 }
 
 void ext_main(void*) {
@@ -114,7 +134,7 @@ void ext_main(void*) {
     class_addmethod(c, (method)shl_mousedoubleclick, "mousedoubleclick", A_CANT, 0);
     class_addmethod(c, (method)shl_anything, "anything", A_GIMME, 0);
     class_addmethod(c, (method)shl_assist, "assist", A_CANT, 0);
-    CLASS_ATTR_DEFAULT(c, "patching_rect", 0, "0. 0. 352. 114.");
+    CLASS_ATTR_DEFAULT(c, "patching_rect", 0, "0. 0. 434. 142.");
     class_register(CLASS_BOX, c);
     s_class = c;
     s_back = gensym("sshaper_line_back");

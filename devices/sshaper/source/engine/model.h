@@ -1,6 +1,6 @@
 // Sshaper: the sound model (RULES.md "Every block"): a timbre is a list of blocks (harmonic sines, inharmonic sines,
 // noise bands), and the rolls that build it; movement is a separate state (each tone's own wobble, keyed by block id)
-// that lives on its own memory line (agreed 12-04, build 05a). Main thread only (allocates).
+// that lives on its own memory line (agreed 12-04, build 04d). Main thread only (allocates).
 //
 // Numbers: every rule is from shaper/timbre-test/RULES.md. "Agreed" ones are marked so; the rest are RULES.md's
 // placeholders (hand-picked for the listening tests) or new hand-picked ones marked HAND-PICKED with a one-line why.

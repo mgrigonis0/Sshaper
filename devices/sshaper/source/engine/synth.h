@@ -10,7 +10,7 @@
 // What a voice hears, every control block (32 samples):
 //   a circle is held          -> the preview at the pull's strength, both lines at their cursors (everyone hears
 //                                what is being shaped)
-//   else, per line (timbre, movement; each has its own mode, build 05a):
+//   else, per line (timbre, movement; each has its own mode, build 04d):
 //        Drag                 -> the line at its cursor (glided)
 //        Road (2+ markers)    -> the line along the markers, from the note's start, each leg in its tempo-synced time
 //        Sequence (1+ steps)  -> this note's step: a point, or a short road travelled during the note; one new note
@@ -56,7 +56,7 @@ constexpr double FILTER_RES_DB = 12, FILTER_RES_W = 0.25;   // HAND-PICKED: full
 constexpr double FILTER_OFF = 10;         // a cutoff 10 octaves above the note (or more) = the filter is open
 // the tilt (user 12-04: the high end goes first): a slope of S dB per octave that starts at a corner, and the corner
 // comes down from 2^7 = the 128th harmonic toward the fundamental as |S| grows (at -12 dB/oct it starts at once)
-constexpr double TILT_CUT_MAX = 12, TILT_BOOST_MAX = 6, TILT_CORNER_OCT = 7;   // HAND-PICKED (05a, to try)
+constexpr double TILT_CUT_MAX = 12, TILT_BOOST_MAX = 6, TILT_CORNER_OCT = 7;   // HAND-PICKED (04d, to try)
 // harmonic stretch (agreed 12-04): one dial, +-2 semitones at the 8th harmonic: ratio n -> n^(1 + st / 36)
 
 enum Mode { DRAG = 0, ROADM = 1, SEQ = 2 };

@@ -2,23 +2,28 @@
 
 ## Install
 1. Download `sshaper-mac.zip` from the "Sshaper — latest build" release and unzip it.
-2. Move the `Sshaper` folder into `~/Documents/Max 8/Library/`.
+2. Move the `Sshaper` folder into `~/Documents/Max 8/Library/` (replace the old one).
 3. Once per download, in Terminal: `xattr -dr com.apple.quarantine ~/Documents/Max\ 8/Library/Sshaper`
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
-   `Sshaper.amxd` onto a MIDI track.
+   `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-04c`, `sshaper.circle: 2026-12-04c`, `sshaper.line: 2026-12-04c` and
-`patch 2026-12-04c`.
+The Max window should print `sshaper~ 2026-12-04d`, `sshaper.circle: 2026-12-04d`, `sshaper.line: 2026-12-04d`,
+`sshaper.eq: 2026-12-04d` and `patch 2026-12-04d`.
 
-## This build (2026-12-04c): what to check
-1. The fundamental ducks under a rich sound: from the rest at -20 dB under it, it goes down 1 dB per 2 dB, at most
-   12 dB, gliding over ~50 ms. A simple start sounds as before; after big adds and blends the fundamental should sit
-   further back. Is it enough, too much, does it pump?
-2. Seq drawing (04c): press anywhere near the line (the dots and their numbers) and drag: the step snaps to the
-   nearest commits, so a few px off no longer fails. Double-click above the line clears.
-3. Everything from 04a (movement crowding) and 03d (whine fix, Inharmonic dial, squared strength, Seq line removal,
-   slots up to 128, the time list) is still in.
+## This build (2026-12-04d, mockup v08): what to check
+1. Pages: LINES and EQ in the header switch the middle section; the circles stay on both sides.
+2. Two lines: the sound circle adds points to TIMBRE, the movement circle to MOVEMENT. Each line has its own
+   Drag / Road / Seq; in Seq a new note steps both lines. Shift (one commit a click) and stretch (1/2 .. 2x).
+3. Movement: + starts tones wobbling (each tone its own wobble), the wave gives picked tones a new wobble, - calms
+   them. Swells are slow (1/2 .. 4 bars). Header right of the movement circle: how many tones wobble.
+4. TONE (LINES page): Inh, Noise, Tilt, Stretch. The new tilt takes the high end first: at -3 dB/oct only above
+   about the 38th harmonic, at -6 above the 11th, at -12 from the fundamental (numbers picked to try: say if it
+   should bite sooner or later).
+5. EQ page: drag L, 1, 2, H (position and gain) and F (the filter; up / down = resonance); double-click resets.
+   The curve slides with the note you play. FOLLOW: Inh and Noise 5 .. 100 %, the anchor box (drag up / down,
+   double-click = A2). FILTER and AMP envelopes: drag the points.
+6. Saving: build two lines, a road and some steps, save the set, close and reopen it: everything should be back
+   (the Max window prints "the saved memory lines are back").
 
 ## Known gaps in this build
-- The memory line is not saved with the set yet: a reopened set starts with a new line.
-- No ADSR or filter yet (the "Later" list): a fixed 5 ms attack and 80 ms release.
+- Saving and page switching are new here: if either fails, the Max window text helps.

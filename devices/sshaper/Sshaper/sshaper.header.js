@@ -1,0 +1,119 @@
+// sshaper.header.js - the middle section's header (jsui in the background layer; Max 8 / ES5: no let, const, arrows,
+// classes or template strings; plain ASCII). Carbon v2, Sshaper's accent; drawn after mockup v08. The box is 510 x 27
+// at the device's (155, 0); the section's panel starts at its y 4 and runs on under the line / EQ displays:
+//   | LINES  EQ   ORDER [Up|Dn|Rnd]         timbre: road of 4 - movement: 3 steps   [Reroll] [ Undo ]
+//   | LINES  EQ                                                note A2 - F 8.6 kHz - res 30 %
+// The page tabs and the Order tabs are drawn here, each behind a hidden Live parameter (they echo back); Reroll and
+// Undo go to sshaper~. It repaints only when one of its values changes.
+//
+// in:  page <0|1>, order <0|1|2>, mode <0|1|2> (timbre line), mmode <0|1|2> (movement line), tcount <n>, mcount <n>
+//      (the lines' markers or steps), canundo <0|1>, note <midi>, eqfo <oct> (10 = open), eqfr <0..1>
+// out: "p page <i>", "p order <i>" (to the hidden parameters), "undo", "reroll"
+// Max calls a function named like an incoming message instead of anything(): none here is named like one.
+
+inlets = 1;
+outlets = 1;
+mgraphics.init();
+mgraphics.relative_coords = 0;
+mgraphics.autofill = 0;
+
+var FONT = "Ableton Sans Semibold", BOLD = "Ableton Sans Bold", MONO = "Menlo";
+function hex(h) { return [parseInt(h.substr(1, 2), 16) / 255, parseInt(h.substr(3, 2), 16) / 255, parseInt(h.substr(5, 2), 16) / 255]; }
+var C = {
+    bg: hex("#19181a"), panel: hex("#1f1f20"), well: hex("#100f11"), divider: hex("#2e2e30"), text: hex("#efeeef"),
+    label: hex("#b7b7b8"), dim: hex("#5e5f60"), track: hex("#4b4c4e"), accent: hex("#469bc5")
+};
+
+// layout (1x, this box's own coordinates). tools/build_device.py checks W and H.
+var W = 510, H = 27;
+var TAB_X = [14, 62], TAB_W = [36, 18];         // LINES, EQ
+var ORDER_X = 116, SEG_X = 148, SEG_W = 24;    // the ORDER label; its three tabs (SEG_W wide, touching)
+var BTN_Y = 9, BTN_H = 12;
+var REROLL_X = 418, UNDO_X = 462, BTN_W = 40;
+var STATUS_R = 410;                            // the status text ends here (right-aligned)
+
+var P = { page: 0, order: 0, mode: 0, mmode: 0, tcount: 0, mcount: 0, canundo: 0, note: 45, eqfo: 10, eqfr: 0 };
+var ORDER_T = ["Up", "Dn", "Rnd"];
+var NOTE_N = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+var DOT = " \u00b7 ";
+
+function col(c, a) { mgraphics.set_source_rgba(c[0], c[1], c[2], a === undefined ? 1 : a); }
+function rect(x, y, w, h, c) { col(c); mgraphics.rectangle(x, y, w, h); mgraphics.fill(); }
+function font(size, f) { mgraphics.select_font_face(f === 2 ? MONO : (f ? BOLD : FONT)); mgraphics.set_font_size(size); }
+function tw(s) { return mgraphics.text_measure(s)[0]; }
+function text(s, x, y, size, c, f, align, sp) {
+    font(size, f);
+    s = "" + s;
+    sp = sp || 0;
+    var w = tw(s) + sp * Math.max(0, s.length - 1), xx = align === 1 ? x - w / 2 : (align === 2 ? x - w : x);
+    col(c);
+    if (!(sp > 0)) { mgraphics.move_to(xx, y); mgraphics.show_text(s); return; }
+    for (var i = 0; i < s.length; i++) { var ch = s.charAt(i); mgraphics.move_to(xx, y); mgraphics.show_text(ch); xx += tw(ch) + sp; }
+}
+function frame(x, y, w, h, c) { col(c); mgraphics.set_line_width(1); mgraphics.rectangle_rounded(x + 0.5, y + 0.5, w - 1, h - 1, 2, 2); mgraphics.stroke(); }
+function fillr(x, y, w, h, c) { col(c); mgraphics.rectangle_rounded(x, y, w, h, 2, 2); mgraphics.fill(); }
+function btn(x, w, s, dim) { frame(x, BTN_Y, w, BTN_H, dim ? C.divider : C.track); text(s, x + w / 2, BTN_Y + 8.6, 7.5, dim ? C.dim : C.label, 0, 1); }
+
+function noteName(n) { n = Math.round(n); return NOTE_N[((n % 12) + 12) % 12] + (Math.floor(n / 12) - 1); }
+function laneText(name, m, n) {
+    m = Math.round(m);
+    if (m === 1) return name + ": " + (n > 1 ? "road of " + n : (n === 1 ? "1 mark" : "click commits"));
+    if (m === 2) return name + ": " + (n > 0 ? n + (n === 1 ? " step" : " steps") : "click for steps");
+    return "";
+}
+function statusText() {
+    var a = laneText("timbre", P.mode, P.tcount), b = laneText("movement", P.mmode, P.mcount);
+    if (a && b) return a + DOT + b;
+    return a || b || "drag along the lines";
+}
+function filterText() {
+    if (P.eqfo >= 10 - 1e-3) return "filter open";
+    var hz = 440 * Math.pow(2, (P.note - 69) / 12) * Math.pow(2, P.eqfo);
+    var f = hz >= 1000 ? (Math.round(hz / 100) / 10).toFixed(1) + " kHz" : Math.round(hz) + " Hz";
+    return "F " + f + DOT + "res " + Math.round(P.eqfr * 100) + " %";
+}
+
+function paint() {
+    rect(0, 0, W, H, C.bg);
+    rect(0, 4, W, H - 4, C.panel);
+    rect(8, 11, 2, 10, C.accent);
+    var page = Math.round(P.page) === 1 ? 1 : 0;
+    var names = ["LINES", "EQ"];
+    for (var k = 0; k < 2; k++) {
+        text(names[k], TAB_X[k], 19, 7.5, k === page ? C.text : C.dim, 1, 0, 1.2);
+        if (k === page) rect(TAB_X[k], 22.4, TAB_W[k], 1.2, C.accent);
+    }
+    if (page === 1) {
+        text("note " + noteName(P.note) + DOT + filterText(), W - 8, 19, 7, C.label, 0, 2);
+        return;
+    }
+    // ORDER: which step a new note plays (Seq lanes only)
+    var seq = Math.round(P.mode) === 2 || Math.round(P.mmode) === 2;
+    text("ORDER", ORDER_X, 18.3, 6.8, seq ? C.label : C.dim, 0, 0, 0.25);
+    for (var i = 0; i < 3; i++) {
+        var x = SEG_X + i * SEG_W, on = Math.round(P.order) === i;
+        if (on && seq) { fillr(x + 1, BTN_Y, SEG_W - 2, BTN_H, C.accent); text(ORDER_T[i], x + SEG_W / 2, BTN_Y + 8.6, 7.5, C.bg, 1, 1); }
+        else { frame(x + 1, BTN_Y, SEG_W - 2, BTN_H, on ? (seq ? C.accent : C.dim) : (seq ? C.track : C.divider)); text(ORDER_T[i], x + SEG_W / 2, BTN_Y + 8.6, 7.5, seq ? C.label : C.dim, 0, 1); }
+    }
+    text(statusText(), STATUS_R, 19, 7, C.label, 0, 2);
+    btn(REROLL_X, BTN_W, "Reroll", false);
+    btn(UNDO_X, BTN_W, "Undo", !(P.canundo > 0));
+}
+
+function anything() {
+    var a = arrayfromargs(arguments), name = messagename;
+    if (P.hasOwnProperty(name) && a.length > 0 && P[name] !== a[0]) {   // an echo of the same value: no repaint
+        P[name] = a[0];
+        mgraphics.redraw();
+    }
+}
+
+function inRect(x, y, r) { return x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; }
+
+function onclick(x, y, but, cmd, shift, capslock, option, ctrl) {
+    for (var k = 0; k < 2; k++) if (inRect(x, y, [TAB_X[k] - 3, 8, TAB_W[k] + 6, 18])) { outlet(0, "p", "page", k); return; }
+    if (Math.round(P.page) === 1) return;
+    for (var i = 0; i < 3; i++) if (inRect(x, y, [SEG_X + i * SEG_W, BTN_Y - 3, SEG_W, BTN_H + 6])) { outlet(0, "p", "order", i); return; }
+    if (inRect(x, y, [REROLL_X - 2, BTN_Y - 3, BTN_W + 4, BTN_H + 6])) { outlet(0, "reroll"); return; }
+    if (inRect(x, y, [UNDO_X - 2, BTN_Y - 3, BTN_W + 4, BTN_H + 6])) outlet(0, "undo");
+}

@@ -1,4 +1,4 @@
-// Sshaper: the brain (main thread): the two memory lines (timbre commits and movement commits, build 05a), the shaping
+// Sshaper: the brain (main thread): the two memory lines (timbre commits and movement commits, build 04d), the shaping
 // bases, both circles' deals, the preview while a circle is held, commits and undo (RULES.md "Shaping circle and
 // memory"). It makes plans (plan.h) for the audio thread; it never touches audio itself.
 //
