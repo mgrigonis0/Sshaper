@@ -1,6 +1,6 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-04 (build 2026-12-03d)_
+_Last updated: 2026-12-04 (build 2026-12-04a)_
 
 ## What it does
 A Max for Live instrument that builds timbres sine by sine (harmonic, inharmonic and noise layers plus movement
@@ -16,8 +16,9 @@ groups) and shapes them with two circles; every kept change is a point on a memo
   rows. Mockup v05.
 - Build **2026-12-03d** (round 3, after the user's 03c test): level keeper ramped per sample (the 1378 Hz whine),
   Inharmonic dial replaces Harmonics, strength squared, Seq lines removable by a click, harmonic and noise slots up
-  to 128 evenly per octave, press-and-hold list for road / short-road times. Pending: movement crowding (48 groups,
-  + widens groups by crowding; explanation sent 12-04, waiting for the user's OK).
+  to 128 evenly per octave, press-and-hold list for road / short-road times.
+- Build **2026-12-04a**: movement crowding (48 groups; + widens the groups it joins by the crowding, ceilings
+  +-600 cents, +-24 dB, 0.02 s); plan entries hold their groups sparsely (up to 4 a block) so 48 groups stay cheap.
 - Offline: worst case 8 voices x 326 blocks = ~52 % of one core (container); click probe 1.65 through a commit.
 - Render for listening: project files `shaper/prototype/engine-demo-01.wav`.
 

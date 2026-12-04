@@ -138,8 +138,10 @@ Listening-test page: `index.html` here (artifact "Five random timbres"). **Agree
 - Harmonic and noise slots go up to 128 (was 16), picked evenly per octave; slots above hearing are skipped when
   played.
 - Road and short-road times: press and hold a tag, a list of times opens, let go on the one you want.
-- Movement keeps growing with use: room for many more groups, and once crowded, + widens existing groups bit by bit
-  (details pending the user's OK on the explanation).
+- Agreed (12-04): movement keeps growing with use. Room for 48 groups (was 12). Crowding = groups / 48. A movement
+  + item starts a new group with chance 50 % x (1 - crowding); a block it pulls into an existing group widens that
+  group: pitch and level ranges x (1 + 0.3 x crowding), turns x (1 - 0.2 x crowding). Ceilings: +-600 cents, +-24 dB,
+  fastest turn 0.02 s. Prune frees room (empty groups go); the change arc rolls normal ranges again.
 
 ### Later (not in the first prototype)
 ADSR envelope; simple filter and filter envelope; movement depth; amplitude movement depth; a user control for how

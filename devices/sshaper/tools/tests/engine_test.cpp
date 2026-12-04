@@ -219,6 +219,37 @@ static void testRound2() {
     }
 }
 
+// ------------------------------------------------------------------------------------------------ movement crowding
+static void testCrowding() {
+    // many full + commits: past 12 groups, then the ranges widen bit by bit, never past the ceilings
+    Brain b(4);
+    for (int k = 0; k < 3; k++) { b.pull(SOUND, ADD, 1, 1); b.release(); }
+    int most = 0; double wide0 = 0, wide1 = 0, maxC = 0, maxD = 0, minT = 1;
+    auto meanRange = [](const Timbre& t) { double s = 0; int n = 0; for (const Group& g : t.groups) if (g.cents > 0) { s += g.cents; n++; } return n ? s / n : 0.0; };
+    for (int k = 0; k < 120; k++) {
+        b.pull(MOVE, ADD, 1, 1); b.release();
+        const Timbre& t = b.commit(b.count() - 1);
+        most = std::max(most, (int)t.groups.size());
+        if (k == 20) wide0 = meanRange(t);
+        if (k == 119) wide1 = meanRange(t);
+        for (const Group& g : t.groups) { maxC = std::max(maxC, g.cents); maxD = std::max(maxD, g.db); minT = std::min(minT, g.turn); }
+    }
+    std::printf("  crowding: up to %d groups; mean pitch range %.0f -> %.0f cents; widest %.0f cents, %.1f dB, fastest turn %.3f s\n",
+                most, wide0, wide1, maxC, maxD, minT);
+    CHECK(most > 12 && most <= MAX_GROUPS, "movement grows past 12 groups, up to 48 (%d)", most);
+    CHECK(wide1 > wide0 * 1.3, "the ranges widen with use (%.0f -> %.0f)", wide0, wide1);
+    CHECK(maxC <= PITCH_CEIL + 1e-3 && maxD <= AMP_CEIL + 1e-4 && minT >= TURN_FLOOR - 1e-6, "never past the ceilings (float rounding aside)");
+    // and it still plays: a chord on the crowded sound, finite, no allocation
+    Run run(4);
+    for (int k = 0; k < 3; k++) { run.c.pull(SOUND, ADD, 1, 1); run.c.release(); }
+    for (int k = 0; k < 60; k++) { run.c.pull(MOVE, ADD, 1, 1); run.c.release(); }
+    g_allocs = 0;
+    for (int n : {36, 43, 48}) run.c.engine.noteOn(n, 100);
+    run.play(1.0);
+    CHECK(finite(run.out) && peakOf(run.out) <= LIMIT + 1e-4, "a crowded sound plays clean (peak %.3f)", peakOf(run.out));
+    CHECK(g_allocs == 0, "the audio thread allocated %ld times", g_allocs);
+}
+
 // ------------------------------------------------------------------------------------------------ the TONE dials
 static void testTone() {
     // each layer's power against the fundamental's, in a sounding voice (the level keeper scales them all together)
@@ -373,6 +404,7 @@ int main(int argc, char** argv) {
     testPlans();
     testCircles();
     testRound2();
+    testCrowding();
     testTone();
     testSound();
     testCpu();

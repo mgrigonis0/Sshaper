@@ -280,10 +280,10 @@ private:
             if (en.layer == NOISE) db += noiseDb;
             else if (en.layer == INH) db += inhDb;
             else if (en.key != 1) db += tiltDb * std::log2(std::max(1.f, en.ratio));
-            for (int i = 0; i < G; i++) {
-                const float m = en.mA[i] + (en.mB[i] - en.mA[i]) * t;
+            for (int j = 0; j < en.nm; j++) {
+                const float m = en.mA[j] + (en.mB[j] - en.mA[j]) * t;
                 if (m <= 0) continue;
-                cents += movC[i] * m; db += movD[i] * m;
+                cents += movC[en.gi[j]] * m; db += movD[en.gi[j]] * m;
             }
             const float amp = gain * std::pow(10.f, db / 20.f);
             const double hz = noteHz * en.ratio * std::pow(2.0, cents / 1200.0);

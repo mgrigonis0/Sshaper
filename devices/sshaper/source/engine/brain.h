@@ -41,6 +41,7 @@ constexpr double COMMIT_MIN = 0.02;              // a release under 2 % strength
 
 struct MoveAdd {   // one movement "add" element: a block joins a group, or a new group with a few members
     bool newGroup = false;
+    double crowd = 0;                           // the crowding when it was dealt: how much a join widens its group
     Group g;                                    // the new group (newGroup), else g.id = the group joined
     std::vector<std::pair<uint32_t, double>> members;   // (block id, strength)
 };
@@ -196,7 +197,9 @@ public:
             const int m = r_.irange(MADD_LO, MADD_HI);
             for (int i = 0; i < m; i++) {
                 MoveAdd a;
-                if (groups == 0 || (groups < MAX_GROUPS && r_.uni() < NEW_GROUP_ODDS)) {
+                const double crowd = std::min(1.0, (double)groups / MAX_GROUPS);
+                a.crowd = crowd;
+                if (groups == 0 || (groups < MAX_GROUPS && r_.uni() < NEW_GROUP_ODDS * (1 - crowd))) {
                     a.newGroup = true;
                     a.g = Roller::rollBoth(r_, ids_.take());
                     const int nm = r_.irange(1, std::max(1, std::min(4, (int)base_.blocks.size())));
@@ -268,6 +271,12 @@ private:
                 const MoveAdd& a = madd_[i];
                 if (a.newGroup && !t.group(a.g.id)) t.groups.push_back(a.g);
                 if (!t.group(a.g.id)) continue;
+                if (!a.newGroup && a.crowd > 0)   // crowding: a block pulled into an existing group widens it
+                    for (Group& g : t.groups) if (g.id == a.g.id) {
+                        g.cents = std::min(PITCH_CEIL, g.cents * (1 + WIDEN_RANGE * a.crowd));
+                        g.db = std::min(AMP_CEIL, g.db * (1 + WIDEN_RANGE * a.crowd));
+                        g.turn = std::max(TURN_FLOOR, g.turn * (1 - WIDEN_TURN * a.crowd));
+                    }
                 // agreed (12-03, round 2): a block is not kept by its old group: it is taken out and follows this one
                 for (const auto& mb : a.members) for (Block& b : t.blocks) if (b.id == mb.first) {
                     b.mem.clear();

@@ -19,6 +19,8 @@
 namespace sh {
 
 constexpr int PG = MAX_GROUPS * 2;   // groups a plan can hold (A's and B's together)
+constexpr int EM = 4;                // HAND-PICKED: groups one block follows at most in a plan (a block follows one group
+                                     // in a timbre; a partial commit can leave it between two; the weakest go beyond 4)
 
 enum EntryKind : uint8_t { BOTH = 0, A_LIN, B_LIN, A_EP, B_EP };
 enum PlanKind : uint8_t { ROAD = 0, LINEAR = 1 };
@@ -30,7 +32,11 @@ struct Entry {
     float ratio = 1;
     float centsA = 0, centsB = 0, dbA = 0, dbB = 0, wA = 0, wB = 0;
     float u0 = 0, len = 0;          // equal-power fades: where on the way this block's fade starts, and its share
-    float mA[PG], mB[PG];           // strength in each plan group, at A and at B
+    // the groups this block follows, sparse (round 3: up to 48 groups a timbre; a dense list per block was too slow
+    // to read on the audio thread): plan group index, strength at A, strength at B
+    uint8_t nm = 0;
+    uint8_t gi[EM];
+    float mA[EM], mB[EM];
 };
 
 struct PGroup {
@@ -45,13 +51,6 @@ struct Plan {
     double sA = 0, sB = 0;          // the timbres' inharmonic exponents (for a commit made from the plan)
 };
 
-// what a plan sounds like at t, per block (no movement yet): the audio thread's view
-struct Sounding {
-    uint32_t key;
-    uint8_t layer;
-    float ratio, cents, db, gain, width;   // gain: the fade (0..1); db: the block's level
-    const float *mA, *mB;                  // with t: the strengths
-};
 
 inline float lerpf(float a, float b, float t) { return a + (b - a) * t; }
 
@@ -91,10 +90,28 @@ inline Plan buildPlan(const Timbre& A, const Timbre& B, PlanKind kind, double fa
     for (const Group& g : A.groups) addGroup(g, true);
     for (const Group& g : B.groups) addGroup(g, false);
     auto gi = [&](uint32_t id) { for (size_t i = 0; i < p.g.size(); i++) if (p.g[i].id == id) return (int)i; return -1; };
-    auto fillMem = [&](float* m, const Block* b) {
-        for (int i = 0; i < PG; i++) m[i] = 0;
-        if (!b) return;
-        for (const Member& mm : b->mem) { const int i = gi(mm.group); if (i >= 0) m[i] = (float)mm.strength; }
+    // the union of A's and B's memberships, strongest first when there are more than EM
+    auto fillMem = [&](Entry& en, const Block* a, const Block* b) {
+        struct M { int g; float a, b; };
+        std::vector<M> ms;
+        auto put = [&](const Block* x, bool isA) {
+            if (!x) return;
+            for (const Member& mm : x->mem) {
+                const int i = gi(mm.group);
+                if (i < 0) continue;
+                size_t j = 0;
+                while (j < ms.size() && ms[j].g != i) j++;
+                if (j == ms.size()) ms.push_back({i, 0, 0});
+                (isA ? ms[j].a : ms[j].b) = (float)mm.strength;
+            }
+        };
+        put(a, true); put(b, false);
+        if ((int)ms.size() > EM) {
+            std::sort(ms.begin(), ms.end(), [](const M& x, const M& y) { return std::max(x.a, x.b) > std::max(y.a, y.b); });
+            ms.resize(EM);
+        }
+        en.nm = (uint8_t)ms.size();
+        for (size_t j = 0; j < ms.size(); j++) { en.gi[j] = (uint8_t)ms[j].g; en.mA[j] = ms[j].a; en.mB[j] = ms[j].b; }
     };
     auto make = [&](const Block* a, const Block* b, uint8_t k) {
         Entry en;
@@ -106,9 +123,9 @@ inline Plan buildPlan(const Timbre& A, const Timbre& B, PlanKind kind, double fa
         en.centsA = (float)(a ? a->cents : b->cents); en.centsB = (float)(b ? b->cents : a->cents);
         en.dbA = (float)(a ? a->db : b->db); en.dbB = (float)(b ? b->db : a->db);
         en.wA = (float)(a ? a->width : b->width); en.wB = (float)(b ? b->width : a->width);
-        fillMem(en.mA, a); fillMem(en.mB, b);
-        if (k == A_LIN || k == A_EP) for (int i = 0; i < PG; i++) en.mB[i] = en.mA[i];   // a fading block keeps its groups
-        if (k == B_LIN || k == B_EP) for (int i = 0; i < PG; i++) en.mA[i] = en.mB[i];
+        fillMem(en, a, b);
+        if (k == A_LIN || k == A_EP) for (int i = 0; i < en.nm; i++) en.mB[i] = en.mA[i];   // a fading block keeps its groups
+        if (k == B_LIN || k == B_EP) for (int i = 0; i < en.nm; i++) en.mA[i] = en.mB[i];
         if (k == A_EP || k == B_EP) {
             en.len = (float)fadeLen;
             en.u0 = (float)(hash01(en.key, seed) * (1 - fadeLen));
@@ -167,9 +184,9 @@ inline Timbre materialise(const Plan& p, double t, const Timbre& A, const Timbre
         b.cents = lerpf(en.centsA, en.centsB, tf);
         b.db = lerpf(en.dbA, en.dbB, tf) + 20 * std::log10(gain);
         b.width = lerpf(en.wA, en.wB, tf);
-        for (size_t i = 0; i < p.g.size(); i++) {
-            const float m = lerpf(en.mA[i], en.mB[i], tf);
-            if (m >= 0.02f) { b.mem.push_back({p.g[i].id, m}); groupUsed[i] = 1; }   // HAND-PICKED: under 2 % = not following
+        for (int j = 0; j < en.nm; j++) {
+            const float m = lerpf(en.mA[j], en.mB[j], tf);
+            if (m >= 0.02f) { b.mem.push_back({p.g[en.gi[j]].id, m}); groupUsed[en.gi[j]] = 1; }   // HAND-PICKED: under 2 % = not following
         }
         if (b.id == 1) out.blocks.insert(out.blocks.begin(), b); else out.blocks.push_back(b);
     }

@@ -86,7 +86,12 @@ constexpr int GROUPS_LO = 1, GROUPS_HI = 7;      // agreed: 1-7 groups
 constexpr double UNGROUPED = 0.5;                // placeholder: a block is ungrouped with chance 1/2
 constexpr double MEMBER_LO = 0.3, MEMBER_HI = 1; // placeholder (road demo): member strength 0.3-1
 constexpr double WIDTH_LO = 0.15;                // HAND-PICKED: noise widths 15-100 % of the guard (no hairline bands)
-constexpr int MAX_GROUPS = 12;                   // HAND-PICKED: room for 7 groups plus the movement circle's new ones
+constexpr int MAX_GROUPS = 48;                   // agreed (12-04, round 3): room for 48 groups (was 12: movement stopped growing)
+// movement crowding (agreed 12-04): crowding = groups / MAX_GROUPS. A movement + item starts a new group with chance
+// NEW_GROUP_ODDS x (1 - crowding); a block it pulls into an existing group widens that group: ranges x (1 + 0.3 x
+// crowding), turns x (1 - 0.2 x crowding), up to the ceilings
+constexpr double WIDEN_RANGE = 0.3, WIDEN_TURN = 0.2;          // agreed (12-04)
+constexpr double PITCH_CEIL = 600, AMP_CEIL = 24, TURN_FLOOR = 0.02;   // agreed (12-04): +-600 cents, +-24 dB, 0.02 s
 
 inline double noiseMaxWidth(double centreHz) { return std::min(25 + 0.108 * centreHz, 1000.0); }   // agreed guard
 inline double maxGapCents(double slotHz) { return std::min(2 * OFFSET_CENTS, 1731.0 * BEAT_HZ / slotHz); }   // agreed
