@@ -27,7 +27,7 @@ const banned = [[/\blet\s/, "let"], [/\bconst\s/, "const"], [/=>/, "arrow functi
 const found = banned.filter(b => b[0].test(code)).map(b => b[1]);
 expect(found.length === 0, "ES5 only (no " + (found.join(", ") || "later syntax") + ")");
 expect(!/[^\x00-\x7f]/.test(src), "plain ASCII");
-const INS = {header: ["page", "order", "mode", "mmode", "tcount", "mcount", "canundo", "note", "eqfo", "eqfr"], tone: ["inh", "noise", "tilt", "stretch"], follow: ["finh", "fnoise", "anchor"]}[kind];
+const INS = {header: ["page", "order", "mode", "mmode", "tcount", "mcount", "canundo", "note", "eqfo", "eqfr"], tone: ["inh", "noise", "tilt", "mamt"], follow: ["finh", "fnoise", "anchor"]}[kind];
 for (const name of INS) expect(!new RegExp("function\\s+" + name + "\\s*\\(").test(code), `no function named ${name} (Max would call it instead of anything)`);
 
 const ops = [], sent = [];
@@ -44,7 +44,7 @@ function paints() { ops.length = 0; ctx.paint(); return ops.filter(o => o[0] ===
 if (kind === "tone") {
     let painted = 0;
     for (const v of [-24, 0, 12]) {
-        send("inh", v); send("noise", v); send("tilt", v / 2); send("stretch", v / 12);
+        send("inh", v); send("noise", v); send("tilt", v / 2); send("mamt", (v + 24) * 5);
         if (paints() > 10) painted++;
     }
     expect(painted === 3, `paints every state (${painted} of 3)`);
@@ -76,8 +76,8 @@ send("page", 0);
 sent.length = 0;
 ctx.onclick(62 + 5, 15);         // EQ tab
 ctx.onclick(148 + 24 + 10, 14);  // Dn
-ctx.onclick(418 + 20, 14);       // Reroll
-ctx.onclick(462 + 20, 14);       // Undo
+ctx.onclick(442 + 14, 14);       // Reroll
+ctx.onclick(474 + 14, 14);       // Undo
 ctx.onclick(300, 5);             // nothing
 expect(sent.join(", ") === "p page 1, p order 1, reroll, undo", "clicks: EQ, Dn, Reroll, Undo, elsewhere nothing (" + sent.join(", ") + ")");
 process.exit(failures ? 1 : 0);

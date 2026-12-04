@@ -29,8 +29,8 @@ var W = 510, H = 27;
 var TAB_X = [14, 62], TAB_W = [36, 18];         // LINES, EQ
 var ORDER_X = 116, SEG_X = 148, SEG_W = 24;    // the ORDER label; its three tabs (SEG_W wide, touching)
 var BTN_Y = 9, BTN_H = 12;
-var REROLL_X = 418, UNDO_X = 462, BTN_W = 40;
-var STATUS_R = 410;                            // the status text ends here (right-aligned)
+var REROLL_X = 442, UNDO_X = 474, BTN_W = 28;   // under the TONE column (device x 589 .. 665): its title's x .. 8 px from the edge (user 12-04)
+var STATUS_R = 434;                            // the status text ends here (right-aligned)
 
 var P = { page: 0, order: 0, mode: 0, mmode: 0, tcount: 0, mcount: 0, canundo: 0, note: 45, eqfo: 10, eqfr: 0 };
 var ORDER_T = ["Up", "Dn", "Rnd"];

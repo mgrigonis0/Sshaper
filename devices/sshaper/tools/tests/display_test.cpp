@@ -151,8 +151,14 @@ int main(int argc, char** argv) {
     {
         const double sx = LineView::STRETCH_X + 20, sy = LineView::top(0) + LineView::SHIFT_Y + 5;
         l.mouseDown(sx, sy); l.mouseDrag(sx, sy - 8); l.mouseDrag(sx, sy - 16); l.mouseUp();
-        CHECK(l.lane[0].stretch == 6 && ls.marks[0] == std::vector<int>({1, 6, 11, 11}), "stretch 1.5x around marker 1, snapped, kept on the line (%d %d %d %d)",
-              ls.marks[0][0], ls.marks[0][1], ls.marks[0][2], ls.marks[0][3]);
+        CHECK(l.lane[0].stretch == 4 && ls.marks[0] == std::vector<int>({1, 4, 8, 10}), "04f: no stretch past the line's end (1..10 on 12 commits stays 1x)");
+        {   // 04f (user): the most is the line's own length: 1..4 on 40 commits stretches to 13x (1 -> 40)
+            LS s9; LineView q(&s9); q.setLine(0, 40, 0); q.setMode(0, 1); q.setRoad(0, {0, 3}, {2});
+            q.mouseDown(sx, sy); q.mouseDrag(sx, sy - 400); q.mouseUp();
+            CHECK(q.lane[0].stretch == 52 && s9.marks[0] == std::vector<int>({0, 39}), "a short road on a long line stretches to the end (%d quarters)", q.lane[0].stretch);
+            q.mouseDown(sx, sy); q.mouseDrag(sx, sy - 8 * 3); q.mouseUp();
+            CHECK(q.lane[0].stretch == 52, "and no further");
+        }
         l.mouseDown(sx, sy); l.mouseDrag(sx, sy + 32); l.mouseUp();
         CHECK(l.lane[0].stretch == 2 && ls.marks[0] == std::vector<int>({1, 3, 5, 6}), "and down to 1/2x");
         l.doubleClick(sx, sy);
@@ -255,6 +261,26 @@ int main(int argc, char** argv) {
         e.point(1, 2, px, py);
         e.mouseDown(px, py); e.mouseDrag(px, py + 17); e.mouseUp();
         CHECK(e.v[EqView::AS] < -3 && e.v[EqView::AS] > -9, "AMP sustain down (%.1f dB)", e.v[EqView::AS]);
+        // 04f: the display bends the segments as the engine does; peak, AMP initial and the bends are draggable
+        double worst = 0;
+        for (int i = 0; i <= 20; i++) for (int j = -4; j <= 4; j++)
+            worst = std::max(worst, std::fabs(shd::envShape(i / 20.0, j / 4.0) - (double)sh::envShape((float)(i / 20.0), (float)(j / 4.0))));
+        CHECK(worst < 1e-5, "envShape: the display's equals the engine's (worst %.2g)", worst);
+        e.point(0, 1, px, py);
+        e.mouseDown(px, py); e.mouseDrag(px, py - 8); e.mouseUp();
+        CHECK(e.v[EqView::FEP] > 0.5, "FILTER peak up (%.1f oct)", e.v[EqView::FEP]);
+        e.point(1, 0, px, py);
+        e.mouseDown(px, py); e.mouseDrag(px, py - 20); e.mouseUp();
+        CHECK(e.v[EqView::AI] > -20 && e.v[EqView::AI] < 0, "AMP initial up from silence (%.1f dB)", e.v[EqView::AI]);
+        e.set("ai", -60);
+        e.bendPoint(1, 1, px, py);
+        double ax, ay, bx, by; e.point(1, 1, ax, ay); e.point(1, 2, bx, by);
+        e.mouseDown(px, py); e.mouseDrag(px, py + 20); e.mouseUp();
+        CHECK(std::fabs(e.v[EqView::ACD]) > 0.4, "AMP decay bend dragged (%.2f)", e.v[EqView::ACD]);
+        e.bendPoint(1, 1, px, py);
+        e.doubleClick(px, py);
+        CHECK(e.v[EqView::ACD] == 0, "double-click a bend: even again");
+        e.set("fca", 0.6); e.set("acr", -0.5);
         e.set("eq2g", -6); e.set("eqhg", -4); e.set("fea", 5); e.set("fed", 300); e.set("feh", -1); e.set("fes", -2);
         e.setNote(45);
         std::vector<double> parts; for (int h = 1; h <= 64; h++) { parts.push_back(std::log2(h)); parts.push_back(-6 * std::log2(h)); }

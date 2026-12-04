@@ -6,9 +6,9 @@
 //   |        0.0 dB     the short names and the values beside each dial (THEME layout rule 3). It repaints only when a
 //   | (dial) NOISE      value changes.
 //   | (dial) TILT
-//   | (dial) STRETCH
+//   | (dial) MOVE       (MOVE AMOUNT: how far the sound wobbles, 0 .. 200 %; build 04f, user 12-04)
 //
-// in:  inh <dB>, noise <dB>, tilt <dB/oct>, stretch <semitones>
+// in:  inh <dB>, noise <dB>, tilt <dB/oct>, mamt <%>
 // Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
 inlets = 1;
@@ -26,8 +26,8 @@ var W = 76, H = 142, PANEL_H = 138;
 var DIAL_X = 16, DIAL_Y0 = 29, DIAL_DY = 30;   // the dials' centres: (DIAL_X, DIAL_Y0 + k * DIAL_DY)
 var LABEL_X = 31;
 
-var P = { inh: 0, noise: 0, tilt: 0, stretch: 0 };
-var ROWS = [["INH", "inh", " dB", 1], ["NOISE", "noise", " dB", 1], ["TILT", "tilt", "dB/oct", 1], ["STRETCH", "stretch", " st", 2]];
+var P = { inh: 0, noise: 0, tilt: 0, mamt: 100 };
+var ROWS = [["INH", "inh", " dB", 1], ["NOISE", "noise", " dB", 1], ["TILT", "tilt", "dB/oct", 1], ["MOVE", "mamt", " %", 0]];
 
 function col(c, a) { mgraphics.set_source_rgba(c[0], c[1], c[2], a === undefined ? 1 : a); }
 function rect(x, y, w, h, c) { col(c); mgraphics.rectangle(x, y, w, h); mgraphics.fill(); }
@@ -53,7 +53,7 @@ function paint() {
     for (var k = 0; k < 4; k++) {
         var cy = DIAL_Y0 + k * DIAL_DY, r = ROWS[k];
         text(r[0], LABEL_X, cy - 3, 6.8, C.label, 0, 0.25);
-        text(fmt(P[r[1]], r[3], k === 3) + r[2], LABEL_X, cy + 8, 6.5, C.text, 2);   // (6.5: "-12.0dB/oct" fits the 76 px column)
+        text(fmt(P[r[1]], r[3], false) + r[2], LABEL_X, cy + 8, 6.5, C.text, 2);   // (6.5: "-12.0dB/oct" fits the 76 px column)
     }
 }
 

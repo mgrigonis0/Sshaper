@@ -200,8 +200,6 @@ PARAMS = [
     # ---- 04d (mockup v08)
     ("mmode", "Move Mode", "Move Mode", 2, 0, 2, 0, 0, 1.0, ["Drag", "Road", "Seq"]),
     ("page", "Page", "Page", 2, 0, 1, 0, 0, 1.0, ["Lines", "EQ"]),
-    # agreed (12-04): +-2 semitones at the 8th harmonic
-    ("stretch", "Harm Stretch", "Stretch", 0, -2, 2, 0, 1, 1.0, None),
     # agreed (12-04): follow 5 .. 100 %, anchor note default A2 (MIDI 45)
     ("finh", "Inh Follow", "Inh Follow", 0, 5, 100, 100, 5, 1.0, None),
     ("fnoise", "Noise Follow", "Nse Follow", 0, 5, 100, 100, 5, 1.0, None),
@@ -219,15 +217,29 @@ PARAMS = [
     ("eqfo", "Filter", "Filter", 0, -1, 10, 10, 1, 1.0, None),
     ("eqfr", "Resonance", "Res", 0, 0, 1, 0, 1, 1.0, None),
     # the FILTER envelope (octaves from the cutoff; ms) and the AMP envelope (ms; sustain dB)
-    ("fes", "Fenv Start", "FE Start", 0, -6, 2, 0, 1, 1.0, None),
+    ("fes", "Fenv Initial", "FE Init", 0, -6, 4, 0, 1, 1.0, None),
     ("fea", "Fenv Attack", "FE Att", 0, 3, 10000, 5, 2, MS, None),
     ("fed", "Fenv Decay", "FE Dec", 0, 3, 10000, 300, 2, MS, None),
-    ("feh", "Fenv Hold", "FE Hold", 0, -6, 2, 0, 1, 1.0, None),
+    ("feh", "Fenv Sustain", "FE Sus", 0, -6, 4, 0, 1, 1.0, None),
     ("fer", "Fenv Release", "FE Rel", 0, 3, 10000, 200, 2, MS, None),
     ("aa", "Amp Attack", "Amp Att", 0, 3, 10000, 5, 2, MS, None),
     ("ad", "Amp Decay", "Amp Dec", 0, 3, 10000, 300, 2, MS, None),
     ("as", "Amp Sustain", "Amp Sus", 0, -60, 0, 0, 4, 1.0, None),
     ("ar", "Amp Release", "Amp Rel", 0, 3, 10000, 80, 2, MS, None),
+    # ---- 04f (user 12-04): MOVE AMOUNT (the wobble's depth, 0 .. 200 %, HAND-PICKED range) replaces Harm Stretch
+    ("mamt", "Move Amount", "Move Amt", 0, 0, 200, 100, 5, 1.0, None),
+    # the Operator-style envelopes (user 12-04): every node a time and a level; bends -1 .. 1 (0 = even, the S shape)
+    ("fep", "Fenv Peak", "FE Peak", 0, -6, 4, 0, 1, 1.0, None),
+    ("fee", "Fenv End", "FE End", 0, -6, 4, 0, 1, 1.0, None),
+    ("fca", "Fenv Att Bend", "FE A Bend", 0, -1, 1, 0, 1, 1.0, None),
+    ("fcd", "Fenv Dec Bend", "FE D Bend", 0, -1, 1, 0, 1, 1.0, None),
+    ("fcr", "Fenv Rel Bend", "FE R Bend", 0, -1, 1, 0, 1, 1.0, None),
+    ("ai", "Amp Initial", "Amp Init", 0, -60, 0, -60, 4, 1.0, None),
+    ("ap", "Amp Peak", "Amp Peak", 0, -60, 0, 0, 4, 1.0, None),
+    ("ae", "Amp End", "Amp End", 0, -60, 0, -60, 4, 1.0, None),
+    ("aca", "Amp Att Bend", "Amp A Bend", 0, -1, 1, 0, 1, 1.0, None),
+    ("acd", "Amp Dec Bend", "Amp D Bend", 0, -1, 1, 0, 1, 1.0, None),
+    ("acr", "Amp Rel Bend", "Amp R Bend", 0, -1, 1, 0, 1, 1.0, None),
 ]
 NAMES = [p[0] for p in PARAMS]
 proute = obj("route " + " ".join(NAMES), (40, 760, 900, 22), ins=2, outs=len(NAMES) + 1)
@@ -241,17 +253,17 @@ LOOK = dict(showname=0, shownumber=0, panelcolor=PANEL, dialcolor=TRACK, activef
 def at(cx, cy):
     return (cx - DIAL / 2, cy - DIAL / 2, DIAL, DIAL)
 KNOBS = {}
-for k, name in enumerate(("inh", "noise", "tilt", "stretch")):
+for k, name in enumerate(("inh", "noise", "tilt", "mamt")):
     KNOBS[name] = dict(pres=at(TONE_R[0] + TONE_X, TONE_R[1] + TONE_Y0 + k * TONE_DY), **LOOK)
 for k, name in enumerate(("finh", "fnoise")):
     KNOBS[name] = dict(pres=at(FOLLOW_R[0] + FOLLOW_X, FOLLOW_R[1] + FOLLOW_Y0 + k * FOLLOW_DY), hidden=1, **LOOK)
 # varnames: the old parameters keep theirs (their long names); new ones get sh_<name> (the page script uses them)
 VARNAME = {p[0]: (p[1] if i < 6 else "sh_" + p[0]) for i, p in enumerate(PARAMS)}
-LINE_PAGE += [VARNAME[n] for n in ("inh", "noise", "tilt", "stretch")]
+LINE_PAGE += [VARNAME[n] for n in ("inh", "noise", "tilt", "mamt")]
 EQ_PAGE += [VARNAME[n] for n in ("finh", "fnoise")]
-EQ_NAMES = NAMES[NAMES.index("eqlo"):]
+EQ_NAMES = [n for n in NAMES[NAMES.index("eqlo"):] if n != "mamt"]
 TARGETS = {"mode": [eng, lin, hdr], "mmode": [eng, lin, hdr], "order": [eng, hdr], "fade": [eng, lin], "page": [hdr],
-           "inh": [eng, tone], "noise": [eng, tone], "tilt": [eng, tone], "stretch": [eng, tone],
+           "inh": [eng, tone], "noise": [eng, tone], "tilt": [eng, tone], "mamt": [eng, tone],
            "finh": [eng, fol], "fnoise": [eng, fol], "anchor": [eng, fol]}
 for n in EQ_NAMES:
     TARGETS[n] = [eng, eqv] + ([hdr] if n in ("eqfo", "eqfr") else [])

@@ -292,7 +292,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "patch 2026-12-04e"
+					"text": "patch 2026-12-04f"
 				}
 			},
 			{
@@ -1294,7 +1294,7 @@
 					"id": "obj-55",
 					"maxclass": "newobj",
 					"numinlets": 2,
-					"numoutlets": 32,
+					"numoutlets": 43,
 					"patching_rect": [
 						40.0,
 						760.0,
@@ -1333,9 +1333,20 @@
 						"",
 						"",
 						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
 						""
 					],
-					"text": "route mode order fade inh noise tilt mmode page stretch finh fnoise anchor eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eqfo eqfr fes fea fed feh fer aa ad as ar"
+					"text": "route mode order fade inh noise tilt mmode page finh fnoise anchor eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eqfo eqfr fes fea fed feh fer aa ad as ar mamt fep fee fca fcd fcr ai ap ae aca acd acr"
 				}
 			},
 			{
@@ -1944,109 +1955,6 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						593.0,
-						134.0,
-						24.0,
-						24.0
-					],
-					"varname": "sh_stretch",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Harm Stretch",
-							"parameter_shortname": "Stretch",
-							"parameter_type": 0,
-							"parameter_mmin": -2,
-							"parameter_mmax": 2,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 1,
-							"parameter_initial": [
-								0
-							]
-						}
-					},
-					"showname": 0,
-					"shownumber": 0,
-					"panelcolor": [
-						0.12156862745098039,
-						0.12156862745098039,
-						0.12549019607843137,
-						1.0
-					],
-					"dialcolor": [
-						0.29411764705882354,
-						0.2980392156862745,
-						0.3058823529411765,
-						1.0
-					],
-					"activefgdialcolor": [
-						0.29411764705882354,
-						0.2980392156862745,
-						0.3058823529411765,
-						1.0
-					],
-					"activedialcolor": [
-						0.27450980392156865,
-						0.6078431372549019,
-						0.7725490196078432,
-						1.0
-					],
-					"needlecolor": [
-						0.9372549019607843,
-						0.9333333333333333,
-						0.9372549019607843,
-						1.0
-					],
-					"activeneedlecolor": [
-						0.9372549019607843,
-						0.9333333333333333,
-						0.9372549019607843,
-						1.0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-73",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						680.0,
-						855.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend stretch"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-74",
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						760.0,
-						800.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"presentation": 1,
-					"presentation_rect": [
 						167.0,
 						44.0,
 						24.0,
@@ -2117,12 +2025,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-75",
+					"id": "obj-73",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						760.0,
+						680.0,
 						855.0,
 						80.0,
 						22.0
@@ -2135,12 +2043,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-76",
+					"id": "obj-74",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						840.0,
+						760.0,
 						800.0,
 						44.0,
 						48.0
@@ -2221,12 +2129,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-77",
+					"id": "obj-75",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						840.0,
+						760.0,
 						855.0,
 						80.0,
 						22.0
@@ -2239,12 +2147,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-78",
+					"id": "obj-76",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						920.0,
+						840.0,
 						800.0,
 						44.0,
 						48.0
@@ -2273,12 +2181,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-79",
+					"id": "obj-77",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						920.0,
+						840.0,
 						855.0,
 						80.0,
 						22.0
@@ -2291,13 +2199,13 @@
 			},
 			{
 				"box": {
-					"id": "obj-80",
+					"id": "obj-78",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						40.0,
-						910.0,
+						920.0,
+						800.0,
 						44.0,
 						48.0
 					],
@@ -2325,13 +2233,13 @@
 			},
 			{
 				"box": {
-					"id": "obj-81",
+					"id": "obj-79",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						40.0,
-						965.0,
+						920.0,
+						855.0,
 						80.0,
 						22.0
 					],
@@ -2343,12 +2251,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-82",
+					"id": "obj-80",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						120.0,
+						40.0,
 						910.0,
 						44.0,
 						48.0
@@ -2377,12 +2285,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-83",
+					"id": "obj-81",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						120.0,
+						40.0,
 						965.0,
 						80.0,
 						22.0
@@ -2395,12 +2303,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-84",
+					"id": "obj-82",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						200.0,
+						120.0,
 						910.0,
 						44.0,
 						48.0
@@ -2429,12 +2337,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-85",
+					"id": "obj-83",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						200.0,
+						120.0,
 						965.0,
 						80.0,
 						22.0
@@ -2447,12 +2355,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-86",
+					"id": "obj-84",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						280.0,
+						200.0,
 						910.0,
 						44.0,
 						48.0
@@ -2481,12 +2389,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-87",
+					"id": "obj-85",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						280.0,
+						200.0,
 						965.0,
 						80.0,
 						22.0
@@ -2499,12 +2407,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-88",
+					"id": "obj-86",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						360.0,
+						280.0,
 						910.0,
 						44.0,
 						48.0
@@ -2533,12 +2441,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-89",
+					"id": "obj-87",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						360.0,
+						280.0,
 						965.0,
 						80.0,
 						22.0
@@ -2551,12 +2459,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-90",
+					"id": "obj-88",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						440.0,
+						360.0,
 						910.0,
 						44.0,
 						48.0
@@ -2585,12 +2493,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-91",
+					"id": "obj-89",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						440.0,
+						360.0,
 						965.0,
 						80.0,
 						22.0
@@ -2603,12 +2511,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-92",
+					"id": "obj-90",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						520.0,
+						440.0,
 						910.0,
 						44.0,
 						48.0
@@ -2637,12 +2545,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-93",
+					"id": "obj-91",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						520.0,
+						440.0,
 						965.0,
 						80.0,
 						22.0
@@ -2655,12 +2563,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-94",
+					"id": "obj-92",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						600.0,
+						520.0,
 						910.0,
 						44.0,
 						48.0
@@ -2689,12 +2597,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-95",
+					"id": "obj-93",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						600.0,
+						520.0,
 						965.0,
 						80.0,
 						22.0
@@ -2707,12 +2615,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-96",
+					"id": "obj-94",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						680.0,
+						600.0,
 						910.0,
 						44.0,
 						48.0
@@ -2741,12 +2649,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-97",
+					"id": "obj-95",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						680.0,
+						600.0,
 						965.0,
 						80.0,
 						22.0
@@ -2759,12 +2667,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-98",
+					"id": "obj-96",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						760.0,
+						680.0,
 						910.0,
 						44.0,
 						48.0
@@ -2793,6 +2701,58 @@
 			},
 			{
 				"box": {
+					"id": "obj-97",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						680.0,
+						965.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend eqfr"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-98",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						760.0,
+						910.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_fes",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Fenv Initial",
+							"parameter_shortname": "FE Init",
+							"parameter_type": 0,
+							"parameter_mmin": -6,
+							"parameter_mmax": 4,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
 					"id": "obj-99",
 					"maxclass": "newobj",
 					"numinlets": 1,
@@ -2806,7 +2766,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend eqfr"
+					"text": "prepend fes"
 				}
 			},
 			{
@@ -2817,58 +2777,6 @@
 					"numoutlets": 2,
 					"patching_rect": [
 						840.0,
-						910.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_fes",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Fenv Start",
-							"parameter_shortname": "FE Start",
-							"parameter_type": 0,
-							"parameter_mmin": -6,
-							"parameter_mmax": 2,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 1,
-							"parameter_initial": [
-								0
-							]
-						}
-					}
-				}
-			},
-			{
-				"box": {
-					"id": "obj-101",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						840.0,
-						965.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend fes"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-102",
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						920.0,
 						910.0,
 						44.0,
 						48.0
@@ -2898,12 +2806,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-103",
+					"id": "obj-101",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						920.0,
+						840.0,
 						965.0,
 						80.0,
 						22.0
@@ -2916,13 +2824,13 @@
 			},
 			{
 				"box": {
-					"id": "obj-104",
+					"id": "obj-102",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						40.0,
-						1020.0,
+						920.0,
+						910.0,
 						44.0,
 						48.0
 					],
@@ -2951,6 +2859,58 @@
 			},
 			{
 				"box": {
+					"id": "obj-103",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						920.0,
+						965.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend fed"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-104",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						40.0,
+						1020.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_feh",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Fenv Sustain",
+							"parameter_shortname": "FE Sus",
+							"parameter_type": 0,
+							"parameter_mmin": -6,
+							"parameter_mmax": 4,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
 					"id": "obj-105",
 					"maxclass": "newobj",
 					"numinlets": 1,
@@ -2964,7 +2924,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend fed"
+					"text": "prepend feh"
 				}
 			},
 			{
@@ -2975,58 +2935,6 @@
 					"numoutlets": 2,
 					"patching_rect": [
 						120.0,
-						1020.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_feh",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Fenv Hold",
-							"parameter_shortname": "FE Hold",
-							"parameter_type": 0,
-							"parameter_mmin": -6,
-							"parameter_mmax": 2,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 1,
-							"parameter_initial": [
-								0
-							]
-						}
-					}
-				}
-			},
-			{
-				"box": {
-					"id": "obj-107",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						120.0,
-						1075.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend feh"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-108",
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						200.0,
 						1020.0,
 						44.0,
 						48.0
@@ -3056,12 +2964,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-109",
+					"id": "obj-107",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						200.0,
+						120.0,
 						1075.0,
 						80.0,
 						22.0
@@ -3074,12 +2982,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-110",
+					"id": "obj-108",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						280.0,
+						200.0,
 						1020.0,
 						44.0,
 						48.0
@@ -3109,12 +3017,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-111",
+					"id": "obj-109",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						280.0,
+						200.0,
 						1075.0,
 						80.0,
 						22.0
@@ -3127,12 +3035,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-112",
+					"id": "obj-110",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						360.0,
+						280.0,
 						1020.0,
 						44.0,
 						48.0
@@ -3162,12 +3070,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-113",
+					"id": "obj-111",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						360.0,
+						280.0,
 						1075.0,
 						80.0,
 						22.0
@@ -3180,12 +3088,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-114",
+					"id": "obj-112",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						440.0,
+						360.0,
 						1020.0,
 						44.0,
 						48.0
@@ -3214,12 +3122,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-115",
+					"id": "obj-113",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						440.0,
+						360.0,
 						1075.0,
 						80.0,
 						22.0
@@ -3232,12 +3140,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-116",
+					"id": "obj-114",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						520.0,
+						440.0,
 						1020.0,
 						44.0,
 						48.0
@@ -3267,6 +3175,109 @@
 			},
 			{
 				"box": {
+					"id": "obj-115",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						440.0,
+						1075.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend ar"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-116",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						520.0,
+						1020.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						593.0,
+						134.0,
+						24.0,
+						24.0
+					],
+					"varname": "sh_mamt",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Move Amount",
+							"parameter_shortname": "Move Amt",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 200,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								100
+							]
+						}
+					},
+					"showname": 0,
+					"shownumber": 0,
+					"panelcolor": [
+						0.12156862745098039,
+						0.12156862745098039,
+						0.12549019607843137,
+						1.0
+					],
+					"dialcolor": [
+						0.29411764705882354,
+						0.2980392156862745,
+						0.3058823529411765,
+						1.0
+					],
+					"activefgdialcolor": [
+						0.29411764705882354,
+						0.2980392156862745,
+						0.3058823529411765,
+						1.0
+					],
+					"activedialcolor": [
+						0.27450980392156865,
+						0.6078431372549019,
+						0.7725490196078432,
+						1.0
+					],
+					"needlecolor": [
+						0.9372549019607843,
+						0.9333333333333333,
+						0.9372549019607843,
+						1.0
+					],
+					"activeneedlecolor": [
+						0.9372549019607843,
+						0.9333333333333333,
+						0.9372549019607843,
+						1.0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					]
+				}
+			},
+			{
+				"box": {
 					"id": "obj-117",
 					"maxclass": "newobj",
 					"numinlets": 1,
@@ -3280,12 +3291,584 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend ar"
+					"text": "prepend mamt"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-118",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						600.0,
+						1020.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_fep",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Fenv Peak",
+							"parameter_shortname": "FE Peak",
+							"parameter_type": 0,
+							"parameter_mmin": -6,
+							"parameter_mmax": 4,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-119",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						600.0,
+						1075.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend fep"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-120",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						680.0,
+						1020.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_fee",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Fenv End",
+							"parameter_shortname": "FE End",
+							"parameter_type": 0,
+							"parameter_mmin": -6,
+							"parameter_mmax": 4,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-121",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						680.0,
+						1075.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend fee"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-122",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						760.0,
+						1020.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_fca",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Fenv Att Bend",
+							"parameter_shortname": "FE A Bend",
+							"parameter_type": 0,
+							"parameter_mmin": -1,
+							"parameter_mmax": 1,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-123",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						760.0,
+						1075.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend fca"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-124",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						840.0,
+						1020.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_fcd",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Fenv Dec Bend",
+							"parameter_shortname": "FE D Bend",
+							"parameter_type": 0,
+							"parameter_mmin": -1,
+							"parameter_mmax": 1,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-125",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						840.0,
+						1075.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend fcd"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-126",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						920.0,
+						1020.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_fcr",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Fenv Rel Bend",
+							"parameter_shortname": "FE R Bend",
+							"parameter_type": 0,
+							"parameter_mmin": -1,
+							"parameter_mmax": 1,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-127",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						920.0,
+						1075.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend fcr"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-128",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						40.0,
+						1130.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_ai",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Amp Initial",
+							"parameter_shortname": "Amp Init",
+							"parameter_type": 0,
+							"parameter_mmin": -60,
+							"parameter_mmax": 0,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 4,
+							"parameter_initial": [
+								-60
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-129",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						40.0,
+						1185.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend ai"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-130",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						120.0,
+						1130.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_ap",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Amp Peak",
+							"parameter_shortname": "Amp Peak",
+							"parameter_type": 0,
+							"parameter_mmin": -60,
+							"parameter_mmax": 0,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 4,
+							"parameter_initial": [
+								0
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-131",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						120.0,
+						1185.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend ap"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-132",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						200.0,
+						1130.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_ae",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Amp End",
+							"parameter_shortname": "Amp End",
+							"parameter_type": 0,
+							"parameter_mmin": -60,
+							"parameter_mmax": 0,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 4,
+							"parameter_initial": [
+								-60
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-133",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						200.0,
+						1185.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend ae"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-134",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						280.0,
+						1130.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_aca",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Amp Att Bend",
+							"parameter_shortname": "Amp A Bend",
+							"parameter_type": 0,
+							"parameter_mmin": -1,
+							"parameter_mmax": 1,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-135",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						280.0,
+						1185.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend aca"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-136",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						360.0,
+						1130.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_acd",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Amp Dec Bend",
+							"parameter_shortname": "Amp D Bend",
+							"parameter_type": 0,
+							"parameter_mmin": -1,
+							"parameter_mmax": 1,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-137",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						360.0,
+						1185.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend acd"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-138",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						440.0,
+						1130.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_acr",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Amp Rel Bend",
+							"parameter_shortname": "Amp R Bend",
+							"parameter_type": 0,
+							"parameter_mmin": -1,
+							"parameter_mmax": 1,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 1,
+							"parameter_initial": [
+								0
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-139",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						440.0,
+						1185.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend acr"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-140",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 3,
@@ -3305,7 +3888,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-119",
+					"id": "obj-141",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -3318,12 +3901,12 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_line, script show sh_tone, script show Inharmonic, script show Noise, script show Tilt, script show sh_stretch, script hide sh_follow, script hide sh_eq, script hide sh_finh, script hide sh_fnoise"
+					"text": "script show sh_line, script show sh_tone, script show Inharmonic, script show Noise, script show Tilt, script show sh_mamt, script hide sh_follow, script hide sh_eq, script hide sh_finh, script hide sh_fnoise"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-120",
+					"id": "obj-142",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -3336,12 +3919,12 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_follow, script show sh_eq, script show sh_finh, script show sh_fnoise, script hide sh_line, script hide sh_tone, script hide Inharmonic, script hide Noise, script hide Tilt, script hide sh_stretch"
+					"text": "script show sh_follow, script show sh_eq, script show sh_finh, script show sh_fnoise, script hide sh_line, script hide sh_tone, script hide Inharmonic, script hide Noise, script hide Tilt, script hide sh_mamt"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-121",
+					"id": "obj-143",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -4759,7 +5342,7 @@
 						0
 					],
 					"destination": [
-						"obj-21",
+						"obj-22",
 						0
 					]
 				}
@@ -4903,7 +5486,7 @@
 						0
 					],
 					"destination": [
-						"obj-22",
+						"obj-23",
 						0
 					]
 				}
@@ -5295,6 +5878,18 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-95",
+						0
+					],
+					"destination": [
+						"obj-19",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-55",
 						20
 					],
@@ -5396,18 +5991,6 @@
 					],
 					"destination": [
 						"obj-23",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-99",
-						0
-					],
-					"destination": [
-						"obj-19",
 						0
 					]
 				}
@@ -5839,6 +6422,534 @@
 						0
 					],
 					"destination": [
+						"obj-21",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-55",
+						31
+					],
+					"destination": [
+						"obj-118",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-118",
+						0
+					],
+					"destination": [
+						"obj-119",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-119",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-119",
+						0
+					],
+					"destination": [
+						"obj-23",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-55",
+						32
+					],
+					"destination": [
+						"obj-120",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-120",
+						0
+					],
+					"destination": [
+						"obj-121",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-121",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-121",
+						0
+					],
+					"destination": [
+						"obj-23",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-55",
+						33
+					],
+					"destination": [
+						"obj-122",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-122",
+						0
+					],
+					"destination": [
+						"obj-123",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-123",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-123",
+						0
+					],
+					"destination": [
+						"obj-23",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-55",
+						34
+					],
+					"destination": [
+						"obj-124",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-124",
+						0
+					],
+					"destination": [
+						"obj-125",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-125",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-125",
+						0
+					],
+					"destination": [
+						"obj-23",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-55",
+						35
+					],
+					"destination": [
+						"obj-126",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-126",
+						0
+					],
+					"destination": [
+						"obj-127",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-127",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-127",
+						0
+					],
+					"destination": [
+						"obj-23",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-55",
+						36
+					],
+					"destination": [
+						"obj-128",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-128",
+						0
+					],
+					"destination": [
+						"obj-129",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-129",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-129",
+						0
+					],
+					"destination": [
+						"obj-23",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-55",
+						37
+					],
+					"destination": [
+						"obj-130",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-130",
+						0
+					],
+					"destination": [
+						"obj-131",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-131",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-131",
+						0
+					],
+					"destination": [
+						"obj-23",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-55",
+						38
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-132",
+						0
+					],
+					"destination": [
+						"obj-133",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-133",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-133",
+						0
+					],
+					"destination": [
+						"obj-23",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-55",
+						39
+					],
+					"destination": [
+						"obj-134",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-134",
+						0
+					],
+					"destination": [
+						"obj-135",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-135",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-135",
+						0
+					],
+					"destination": [
+						"obj-23",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-55",
+						40
+					],
+					"destination": [
+						"obj-136",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-136",
+						0
+					],
+					"destination": [
+						"obj-137",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-137",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-137",
+						0
+					],
+					"destination": [
+						"obj-23",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-55",
+						41
+					],
+					"destination": [
+						"obj-138",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-138",
+						0
+					],
+					"destination": [
+						"obj-139",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-139",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-139",
+						0
+					],
+					"destination": [
 						"obj-23",
 						0
 					]
@@ -6219,8 +7330,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-70",
-						0
+						"obj-7",
+						1
 					],
 					"destination": [
 						"obj-118",
@@ -6231,19 +7342,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-118",
-						0
-					],
-					"destination": [
-						"obj-119",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-118",
+						"obj-7",
 						1
 					],
 					"destination": [
@@ -6255,11 +7354,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-119",
-						0
+						"obj-7",
+						1
 					],
 					"destination": [
-						"obj-121",
+						"obj-122",
 						0
 					]
 				}
@@ -6267,11 +7366,155 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-120",
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-124",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-126",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-128",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-130",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-132",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-134",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-136",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-138",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-70",
 						0
 					],
 					"destination": [
-						"obj-121",
+						"obj-140",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-140",
+						0
+					],
+					"destination": [
+						"obj-141",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-140",
+						1
+					],
+					"destination": [
+						"obj-142",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-141",
+						0
+					],
+					"destination": [
+						"obj-143",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-142",
+						0
+					],
+					"destination": [
+						"obj-143",
 						0
 					]
 				}

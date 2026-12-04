@@ -88,14 +88,24 @@ public:
         engine.send(SET_EQ, t);
     }
     void setFilter(double cutoffOct, double res) { engine.filterOct = (float)cutoffOct; engine.filterRes = (float)res; }
-    // the filter envelope: start and hold in octaves from the cutoff; times in seconds
-    void setFilterEnv(double start, double a, double d, double hold, double r) {
-        engine.fStart = (float)start; engine.fA = (float)a; engine.fD = (float)d; engine.fHold = (float)hold; engine.fR = (float)r;
+    // the filter envelope (Operator-style, 04f): levels in octaves from the cutoff (initial, peak, sustain, end); times
+    // in seconds; the segments' bends -1 .. 1
+    void setFilterEnv(double init, double a, double peak, double d, double sus, double r, double end, double ca, double cd, double cr) {
+        engine.fStart = (float)init; engine.fA = (float)a; engine.fPeak = (float)peak; engine.fD = (float)d; engine.fHold = (float)sus;
+        engine.fR = (float)r; engine.fEnd = (float)end; engine.fCa = (float)ca; engine.fCd = (float)cd; engine.fCr = (float)cr;
     }
-    // the volume envelope (AMP): seconds, sustain in dB
-    void setAmpEnv(double a, double d, double sDb, double r) {
-        engine.aA = (float)a; engine.aD = (float)d; engine.aS = (float)(sDb <= -60 ? 0 : std::pow(10.0, sDb / 20)); engine.aR = (float)r;
+    // (the 04d form: the peak is the cutoff itself, the release goes back to the start)
+    void setFilterEnv(double start, double a, double d, double hold, double r) { setFilterEnv(start, a, 0, d, hold, r, start, 0, 0, 0); }
+    // the volume envelope (AMP, Operator-style, 04f): levels in dB (-60 or less: silence), seconds, bends
+    void setAmpEnv(double initDb, double a, double peakDb, double d, double sDb, double r, double endDb, double ca, double cd, double cr) {
+        auto g = [](double db) { return (float)(db <= -60 ? 0 : std::pow(10.0, db / 20)); };
+        engine.aInit = g(initDb); engine.aA = (float)a; engine.aPeak = g(peakDb); engine.aD = (float)d; engine.aS = g(sDb);
+        engine.aR = (float)r; engine.aEnd = g(endDb); engine.aCa = (float)ca; engine.aCd = (float)cd; engine.aCr = (float)cr;
     }
+    // (the 04d form: from silence to 0 dB, release to silence)
+    void setAmpEnv(double a, double d, double sDb, double r) { setAmpEnv(-60, a, 0, d, sDb, r, -60, 0, 0, 0); }
+    // MOVE AMOUNT (04f): every wobble's depth together, 0 .. 2 (1 = as committed)
+    void setMoveAmount(double a) { engine.moveAmount = (float)std::max(0.0, std::min(2.0, a)); }
     void setCursor(int line, double p) {
         if (line == TIMBRE) { brain.setCursor(p); engine.cursor = (float)brain.cursor(); }
         else { brain.setMCursor(p); engine.mcursor = (float)brain.mcursor(); }

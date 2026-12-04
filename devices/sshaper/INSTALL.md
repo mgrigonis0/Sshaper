@@ -7,10 +7,21 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-04e`, `sshaper.circle: 2026-12-04e`, `sshaper.line: 2026-12-04e`,
-`sshaper.eq: 2026-12-04e` and `patch 2026-12-04e`.
+The Max window should print `sshaper~ 2026-12-04f`, `sshaper.circle: 2026-12-04f`, `sshaper.line: 2026-12-04f`,
+`sshaper.eq: 2026-12-04f` and `patch 2026-12-04f`.
 
-## This build (2026-12-04e): what to check
+## This build (2026-12-04f): what to check
+1. CPU: play 4, then 8 notes of a rich, wobbling sound and watch Live's CPU meter (it was 70 % for 4 notes).
+2. Lines (mockup v09): the line sits at the bottom of each lane, the time tags in 3 rows above it. Stretch now
+   goes as far as the line's history allows (until the rightmost mark or step reaches the last commit).
+3. TONE: the fourth dial is MOVE (0 .. 200 %): 0 = no wobble at all, 100 % = as before, 200 % = twice as deep.
+4. Reroll and Undo sit right above the TONE column.
+5. EQ page envelopes (FILTER and AMP, Operator-style): drag the squares (initial, peak, sustain, end) sideways for
+   time and up / down for level; drag a diamond up / down to bend its segment; double-click a diamond = even.
+   AMP initial can start above silence; an AMP end above silence fades out over 30 ms.
+6. Everything from 04e below.
+
+## 2026-12-04e: what to check
 1. Seq: a press anywhere in a lane, top to bottom, picks up the drawing (the nearest commit). Double-click anywhere
    in the lane (not on a time tag) clears all its steps.
 2. EQ page: the picture is pinned to the note. Play other notes: the curve, the handles and the dots stay put, the

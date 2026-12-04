@@ -5,8 +5,8 @@
 // Inlet 0 (messages):
 //   note <pitch> <velocity>            MIDI (velocity 0 = off)
 //   tempo <bpm>                        Live's tempo (roads and short roads are tempo-synced)
-//   the Live parameters, by name:      mode, mmode, order, fade, inh, noise, tilt, stretch, finh, fnoise, anchor,
-//                                      eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg, eqfo eqfr, fes fea fed feh fer, aa ad as ar
+//   the Live parameters, by name:      mode, mmode, order, fade, inh, noise, tilt, mamt, finh, fnoise, anchor,
+//                                      eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg, eqfo eqfr, fes fea fep fed feh fer fee fca fcd fcr, ai aa ap ad as ar ae aca acd acr
 //   undo, reroll                       the header's buttons
 //   pull <circle> <arc> <along> <strength>, release <circle>, redeal <circle>      from the circles (sshaper.circle)
 //   cursor <lane> <p>, road <lane> <i t i t ... i>, seq <lane> <a b t ...>         from the lines (sshaper.line)
@@ -61,12 +61,12 @@ struct t_shaper {
     int lastOn[VOICES];
     int lastDeal[2][3];
     int lastCanUndo;
-    double tone[4];        // inharmonic dB, noise dB, tilt dB/oct, stretch st
+    double tone[4];        // inharmonic dB, noise dB, tilt dB/oct, (harmonic stretch: 0, on the Later list)
     double follow[3];      // inharmonic %, noise %, anchor note
     double eq[8];          // the EQ curve (controller.h setEq)
     double filt[2];        // cutoff oct, resonance
-    double fenv[5];        // start oct, A ms, D ms, hold oct, R ms
-    double amp[4];         // A ms, D ms, S dB, R ms
+    double fenv[10];       // initial oct, A ms, peak oct, D ms, sustain oct, R ms, end oct, the three bends (-1 .. 1)
+    double amp[10];        // initial dB, A ms, peak dB, D ms, sustain dB, R ms, end dB, the three bends
     // saving
     LaneMarks* lanes;      // [2]: what the lines' markers and steps are (the line display tells us)
     Gather* gather;
@@ -255,8 +255,8 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     auto f = [&](int i) { return i < argc ? atom_getfloat(argv + i) : 0.0; };
     auto ints = [&](long from) { std::vector<int> v; for (long i = from; i < argc; i++) v.push_back((int)std::lround(atom_getfloat(argv + i))); return v; };
     static const char* EQN[8] = {"eqlo", "eqlg", "eq1o", "eq1g", "eq2o", "eq2g", "eqho", "eqhg"};
-    static const char* FEN[5] = {"fes", "fea", "fed", "feh", "fer"};
-    static const char* AMN[4] = {"aa", "ad", "as", "ar"};
+    static const char* FEN[10] = {"fes", "fea", "fep", "fed", "feh", "fer", "fee", "fca", "fcd", "fcr"};
+    static const char* AMN[10] = {"ai", "aa", "ap", "ad", "as", "ar", "ae", "aca", "acd", "acr"};
     if (is(n, "note")) {
         const int p = (int)f(0), v = (int)f(1);
         if (p < 0 || p > 127) return;
@@ -272,8 +272,9 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     if (is(n, "mode") || is(n, "mmode")) { x->play->lane[n[0] == 'm' && n[1] == 'm' ? 1 : 0].mode = std::max(0, std::min(2, (int)f(0))); sendPlay(x); return; }
     if (is(n, "order")) { x->play->order = std::max(0, std::min(2, (int)f(0))); sendPlay(x); return; }
     if (is(n, "fade")) { c.setFadeLen(std::max(0.0, std::min(100.0, f(0))) / 100.0); return; }
-    if (is(n, "inh") || is(n, "noise") || is(n, "tilt") || is(n, "stretch")) {
-        x->tone[is(n, "inh") ? 0 : is(n, "noise") ? 1 : is(n, "tilt") ? 2 : 3] = f(0);
+    if (is(n, "mamt")) { c.setMoveAmount(f(0) / 100); return; }   // MOVE AMOUNT 0 .. 200 %
+    if (is(n, "inh") || is(n, "noise") || is(n, "tilt")) {
+        x->tone[is(n, "inh") ? 0 : is(n, "noise") ? 1 : 2] = f(0);
         c.setTone(x->tone[0], x->tone[1], x->tone[2], x->tone[3]);
         return;
     }
@@ -284,14 +285,16 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     }
     for (int i = 0; i < 8; i++) if (is(n, EQN[i])) { x->eq[i] = f(0); c.setEq(x->eq); return; }
     if (is(n, "eqfo") || is(n, "eqfr")) { x->filt[n[3] == 'o' ? 0 : 1] = f(0); c.setFilter(x->filt[0], x->filt[1]); return; }
-    for (int i = 0; i < 5; i++) if (is(n, FEN[i])) {
+    for (int i = 0; i < 10; i++) if (is(n, FEN[i])) {
+        const double* e = x->fenv;
         x->fenv[i] = f(0);
-        c.setFilterEnv(x->fenv[0], x->fenv[1] / 1000, x->fenv[2] / 1000, x->fenv[3], x->fenv[4] / 1000);
+        c.setFilterEnv(e[0], e[1] / 1000, e[2], e[3] / 1000, e[4], e[5] / 1000, e[6], e[7], e[8], e[9]);
         return;
     }
-    for (int i = 0; i < 4; i++) if (is(n, AMN[i])) {
+    for (int i = 0; i < 10; i++) if (is(n, AMN[i])) {
+        const double* e = x->amp;
         x->amp[i] = f(0);
-        c.setAmpEnv(x->amp[0] / 1000, x->amp[1] / 1000, x->amp[2], x->amp[3] / 1000);
+        c.setAmpEnv(e[0], e[1] / 1000, e[2], e[3] / 1000, e[4], e[5] / 1000, e[6], e[7], e[8], e[9]);
         return;
     }
     if (is(n, "page")) return;   // (the generator shows the page; nothing here)
@@ -387,9 +390,8 @@ static void* sh_new(t_symbol*, long argc, t_atom* argv) {
     const double eq0[8] = {0, 0, 2, 0, 4, 0, 6, 0};
     for (int i = 0; i < 8; i++) x->eq[i] = eq0[i];
     x->filt[0] = 10; x->filt[1] = 0;
-    const double fe0[5] = {0, 5, 300, 0, 200}, am0[4] = {5, 300, 0, 80};
-    for (int i = 0; i < 5; i++) x->fenv[i] = fe0[i];
-    for (int i = 0; i < 4; i++) x->amp[i] = am0[i];
+    const double fe0[10] = {0, 5, 0, 300, 0, 200, 0, 0, 0, 0}, am0[10] = {-60, 5, 0, 300, 0, 80, -60, 0, 0, 0};
+    for (int i = 0; i < 10; i++) { x->fenv[i] = fe0[i]; x->amp[i] = am0[i]; }
     x->lanes = new LaneMarks[2];
     x->gather = new Gather();
     x->lastSaved = new std::vector<double>();

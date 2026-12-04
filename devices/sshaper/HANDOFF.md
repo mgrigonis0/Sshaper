@@ -1,6 +1,6 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-04 (build 2026-12-04e)_
+_Last updated: 2026-12-04 (build 2026-12-04f)_
 
 ## What it does
 A Max for Live instrument that builds timbres sine by sine (harmonic, inharmonic and noise layers, each tone with its
@@ -32,6 +32,11 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
 - Build **2026-12-04e** (user 12-04, after seeing 04d): Seq picks up the drawing over the lane's whole height and a
   double-click anywhere in the lane (not a time tag) clears; the EQ display is pinned to the note (-2 .. +10 octaves;
   only the Hz labels slide).
+- Build **2026-12-04f** (user 12-04): CPU work (wobble numbers stored per tone, nothing recomputed while still,
+  tones 100 dB under the voice's loudest skipped, several tones a step): heaviest sound 4 notes wobbling 19.4 ->
+  14.6 %, still 12.2 -> 3.9 % of one core (bench). Mockup v09 lines (line at the bottom, 3 tag rows); the lines'
+  stretch maximum from the line's length; MOVE AMOUNT replaces Harm Stretch; Reroll / Undo under TONE;
+  Operator-style FILTER and AMP envelopes (initial, peak, sustain, end; diamonds bend each segment).
 - Offline: worst case 8 voices x 326 blocks = ~52 % of one core (container); click probe 1.65 through a commit.
 - Render for listening: project files `shaper/prototype/engine-demo-01.wav`.
 
@@ -54,8 +59,10 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
 In order (new ones only at the end): Mode, Order, Inharm Fade (0-100 %, 40), Inharmonic, Noise (-24..+12 dB), Tilt
 (-12..+6 dB/oct), Move Mode, Page, Harm Stretch (+-2 st), Inh Follow, Noise Follow (5-100 %, 100), Anchor (MIDI, 45),
 Low Shelf / Low Gain, Bump 1 / Gain, Bump 2 / Gain, High Shelf / Gain (octaves over the note, -2..9; +-18 dB, 0),
-Filter (-1..10 oct, 10 = open), Resonance (0..1), Fenv Start / Attack / Decay / Hold / Release, Amp Attack / Decay /
-Sustain / Release (ms 3..10000; dB). Plus 8 hidden stores State 0..7 (blobs).
+Filter (-1..10 oct, 10 = open), Resonance (0..1), Fenv Initial / Attack / Decay / Sustain / Release, Amp Attack / Decay /
+Sustain / Release (ms 3..10000; dB), then (04f) Move Amount (0..200 %, 100), Fenv Peak / End (oct), Fenv Att / Dec /
+Rel Bend (-1..1), Amp Initial / Peak / End (dB), Amp Att / Dec / Rel Bend. Harm Stretch was removed in 04f (the
+engine keeps it at 0; Later list). Plus 8 hidden stores State 0..7 (blobs).
 
 ## Decisions (and why)
 - Plans are compiled on the main thread and handed over by pointer; the audio thread only evaluates them (no
@@ -68,8 +75,10 @@ Sustain / Release (ms 3..10000; dB). Plus 8 hidden stores State 0..7 (blobs).
 ## Known issues
 - Saving in the set is new in 04d and not yet tried in Live (the pattern is Lifegiver 15e's, proven).
 - Page switching by [thispatcher] script show / hide is new here: to be confirmed in Live.
+- The quiet-tone skip (04f) is a switch on a threshold, which RULEBOOK discourages; it sits 100 dB under the voice
+  and the measured difference is -91 dB, so it is kept. `Engine::quietSkip` turns it off for tests.
 - A chord in Seq mode is one step only if its notes arrive within 15 ms.
 
 ## Next step
-The user's Live test of 2026-12-04e (`INSTALL.md` lists what to check): pages, saving (reopen a set), the new tilt
-numbers by ear, the EQ, the envelopes and the movement line.
+The user's Live test of 2026-12-04f (`INSTALL.md` lists what to check): CPU in Live with 4 and 8 notes, the new line
+editor, the stretch limit, MOVE AMOUNT, the Operator-style envelopes; then what 04e asked (saving, pages, tilt).

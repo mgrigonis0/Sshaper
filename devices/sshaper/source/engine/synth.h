@@ -43,7 +43,10 @@ constexpr double LIMIT = 0.89, LIMIT_REL_S = 0.08;   // BUILD.md 1 (approved): -
 constexpr double DUCK_FROM = -20, DUCK_PER = 2, DUCK_MAX = 12, DUCK_S = 0.05;   // agreed (12-04, user's OK on the
                                    // proposal; numbers hand-picked there): the fundamental ducks under a rich sound
 constexpr double STEP_CHORD_S = 0.015;   // HAND-PICKED: notes within 15 ms are one chord: one sequence step
-constexpr double ENV_MIN_S = 0.003;      // RULEBOOK: every fade at least 3 ms
+constexpr double QUIET_DB = 100;          // HAND-PICKED (04f, user: "make sure those are actually too quiet to hear"):
+constexpr float QUIET_GAIN = 1e-5f;       //   a tone 100 dB under its voice's loudest is not played sample by sample
+constexpr double ENV_MIN_S = 0.003;
+constexpr double AMP_TAIL_S = 0.03;       // HAND-PICKED (04f): an AMP end level above silence fades out over 30 ms      // RULEBOOK: every fade at least 3 ms
 constexpr double SWELL_LO = 0.15;        // HAND-PICKED: a swell takes a wobble down to 15 % of its depth ("stronger
                                          // over-time dips", user 12-04), then back up to all of it
 // the EQ (agreed 12-04): a curve over pitch measured from the played note
@@ -87,20 +90,44 @@ inline float curveAt(uint32_t seed, double u) {   // a tone's fixed smooth rando
 }
 inline float ss(float x) { return x * x * (3 - 2 * x); }
 
-// an envelope: attack from where it is to the peak, decay to the hold, hold, release to the end (S-shaped segments)
+// an envelope segment's shape (Operator-style, user 12-04, build 04f): c bends it, -1 .. 1 (0: even; above 0 the
+// change comes early, below 0 late), and the ends stay S-shaped (RULEBOOK: no corner in a level). The EQ display
+// draws the same (eq.h envShape; the display test checks).
+inline float envShape(float u, float c) {
+    u = u < 0 ? 0 : (u > 1 ? 1 : u);
+    const float g = c >= 0 ? 1 - std::pow(1 - u, 1 + 3 * c) : std::pow(u, 1 - 3 * c);
+    return ss(g);
+}
+struct EnvP {   // an envelope's settings: times in samples, levels, the three segments' bends
+    float a = 1, d = 1, r = 1, init = 0, peak = 1, sus = 1, end = 0, ca = 0, cd = 0, cr = 0;
+    float tail = 0;   // samples: after the release, from the end level down to 0 (the AMP: a note must end; 0: stay)
+};
+// an envelope (Operator-style, build 04f): from the initial level to the peak (attack), to the sustain (decay), held,
+// then to the end level (release); every node a time and a level
 struct Env {
-    int stage = 4;          // 0 attack, 1 decay, 2 hold, 3 release, 4 idle
+    int stage = 4;          // 0 attack, 1 decay, 2 hold, 3 release, 5 tail (to silence), 4 idle
     float u = 0, from = 0, val = 0;
-    void on() { stage = 0; u = 0; from = val; }
+    bool fresh = true;      // a new note starts from the initial level; a retrigger from where it is (no click)
+    void on() { stage = 0; u = 0; from = fresh ? -1e30f : val; fresh = false; }
     void off() { stage = 3; u = 0; from = val; }
-    // n samples on; a, d, r in samples
-    float step(float n, float a, float d, float r, float peak, float hold, float end, float kHold) {
+    // n samples on
+    float step(float n, const EnvP& p, float kHold) {
         switch (stage) {
-        case 0: u += n / a; if (u >= 1) { stage = 1; u = 0; val = peak; } else val = from + (peak - from) * ss(u); break;
-        case 1: u += n / d; if (u >= 1) { stage = 2; val = hold; } else val = peak + (hold - peak) * ss(u); break;
-        case 2: val += (hold - val) * kHold; break;   // the hold may move (a dial): it glides
-        case 3: u += n / r; if (u >= 1) { stage = 4; val = end; } else val = from + (end - from) * ss(u); break;
-        default: val = end;
+        case 0: {
+            if (from < -1e29f) from = p.init;
+            u += n / p.a;
+            if (u >= 1) { stage = 1; u = 0; val = p.peak; } else val = from + (p.peak - from) * envShape(u, p.ca);
+            break;
+        }
+        case 1: u += n / p.d; if (u >= 1) { stage = 2; val = p.sus; } else val = p.peak + (p.sus - p.peak) * envShape(u, p.cd); break;
+        case 2: val += (p.sus - val) * kHold; break;   // the sustain may move (a dial): it glides
+        case 3:
+            u += n / p.r;
+            if (u >= 1) { val = p.end; if (p.tail > 0 && p.end > 0) { stage = 5; u = 0; from = val; } else stage = 4; }
+            else val = from + (p.end - from) * envShape(u, p.cr);
+            break;
+        case 5: u += n / p.tail; if (u >= 1) { stage = 4; val = 0; } else val = from * (1 - ss(u)); break;
+        default: val = p.tail > 0 ? 0 : p.end;
         }
         return val;
     }
@@ -110,6 +137,17 @@ struct Lane {   // where a voice is on one line (copied at note-on: a later Play
     int src = DRAG;
     float path[32], beats[32]; int npath = 0;
     float stepA = 0, stepB = -1, stepBeats = 1;
+};
+
+// what a tone's wobble needs again next block (CPU, build 04f): its move entry, its swell's phase offset, and the two
+// random points of each curve around where it is now
+struct WobCache {
+    const MovePlan* mp = nullptr;
+    int idx = -1;
+    uint32_t seed = 0;
+    float cosO = 1, sinO = 0;          // the swell's own phase offset (cos, sin)
+    int64_t k = INT64_MIN;              // the curves' unit the points below belong to
+    float c0 = 0, c1 = 0, d0 = 0, d1 = 0;
 };
 
 struct Voice {
@@ -126,17 +164,26 @@ struct Voice {
     uint32_t skey[MAXS]; float sre[MAXS], sim[MAXS], sc[MAXS], ss[MAXS], samp[MAXS], sampT[MAXS], scents[MAXS], sratio[MAXS], scur[MAXS];
     double sph[MAXS];              // each tone's place on its wobble curves (turns)
     bool sseen[MAXS];
+    WobCache swc[MAXS][2];
+    float scurUsed[MAXS];          // the ratio sc, ss were made for         // (two: a glide between two paired tones carries both wobbles)
     // noise bands
     int nn = 0;
     uint32_t nkey[MAXN]; float namp[MAXN], nampT[MAXN], ncents[MAXN], nratio[MAXN], ncur[MAXN], nwidth[MAXN];
     float nic[MAXN][4], na1[MAXN], na2[MAXN], na3[MAXN], nk[MAXN], ngain[MAXN];
     double nph[MAXN];
     bool nseen[MAXN];
+    WobCache nwc[MAXN][2];
+    float nwPrev[MAXN], ncurUsed[MAXN];   // the width and ratio the band's coefficients were made for
     int16_t hint[MAXE];            // plan entry -> its oscillator last time (sines and bands; -1: none)
     float norm = 1, normPrev = 1;  // the level keeper (normPrev: where the last stretch ended; the gain ramps from there)
     float duck = 0;                // the fundamental's ducking, dB (glided)
     bool duckFresh = true;         // a new note starts at its ducking (no bump from 0 dB on the attack)
     uint32_t noise = 12345;
+    // reuse (CPU, build 04f): what the targets were worked out from last block; still = nothing wobbled then
+    const void* lastPlan = nullptr; const void* lastMPlan = nullptr; float lastT = -1, lastMT = -1, lastFc = 1e9f;
+    unsigned lastTone = 0;         // the engine's tone settings' version they were made with
+    bool wobbled = true;
+    float fundRaw = 0;             // the fundamental's target before its ducking
 };
 
 class Engine {
@@ -149,16 +196,21 @@ public:
     // noise layer's level, the tilt across the harmonics (dB per octave, past its corner), the harmonic stretch
     // (semitones at the 8th harmonic); the fundamental itself is never moved
     std::atomic<float> inhDb{0}, noiseDb{0}, tiltDb{0}, stretchSt{0};
+    // MOVE AMOUNT (user 12-04, build 04f; replaces the stretch dial): every tone's wobble depth scaled together, 0 .. 2
+    std::atomic<float> moveAmount{1};
     // FOLLOW (agreed 12-04): how much the inharmonic and the noise layer follow the note (0.05 .. 1), toward the anchor
     std::atomic<float> followInh{1}, followNoise{1}, anchorHz{110};
     // the filter (agreed 12-04): its cutoff in octaves above the note (FILTER_OFF: open) and its resonance (0..1); the
     // filter envelope moves the cutoff per note: start and hold in octaves from the cutoff, times in seconds
     std::atomic<float> filterOct{(float)FILTER_OFF}, filterRes{0};
     std::atomic<float> fStart{0}, fHold{0}, fA{0.005f}, fD{0.3f}, fR{0.2f};
+    std::atomic<float> fPeak{0}, fEnd{0}, fCa{0}, fCd{0}, fCr{0};   // (04f, Operator-style: the peak, the end, the bends)
     // the volume envelope (AMP, agreed 12-04): seconds, and the sustain as a gain (0..1)
     std::atomic<float> aA{0.005f}, aD{0.3f}, aS{1}, aR{0.08f};
+    std::atomic<float> aInit{0}, aPeak{1}, aEnd{0}, aCa{0}, aCd{0}, aCr{0};   // (04f: gains 0..1, the bends)
     std::atomic<float> voicePos[VOICES], voiceMPos[VOICES];
     std::atomic<int> voiceOn[VOICES];
+    bool quietSkip = true;   // (the engine test turns it off to hear what the quiet tones' skipping changes)
 
     Engine() {
         for (int i = 0; i < VOICES; i++) { voicePos[i] = 0; voiceMPos[i] = 0; voiceOn[i] = 0; voices_[i].noise = 0x1234567u + 77777u * i; }
@@ -208,6 +260,7 @@ public:
             else if (type == SET_MLINE) { old = mline_; mline_ = (MoveLineData*)p; }
             else if (type == SET_MPREVIEW) { old = mpreview_; mpreview_ = (MovePreviewData*)p; }
             else if (type == SET_EQ) { old = eq_; eq_ = (EqTable*)p; }
+            if (type == SET_EQ) eqVersion_++; else if (type != SET_PLAY) planVersion_++;
             if (old && !trash.push({type, old})) leaked_++;   // (never: at most 6 a block, drained every 40 ms)
         }
         Ev e;
@@ -265,6 +318,11 @@ private:
     MovePreviewData* mpreview_ = nullptr;
     EqTable* eq_ = nullptr;
     double sr_ = 48000, beats_ = 0;
+    float swCos_[4] = {1, 1, 1, 1}, swSin_[4] = {0, 0, 0, 0};   // the four swells' phases this block (cos, sin)
+    float moveAmt_ = 1;                                        // the global movement amount this block
+    float toneSig_[12] = {};                                   // the tone settings last block (a change: toneVersion_++)
+    unsigned toneVersion_ = 1;
+    unsigned eqVersion_ = 0, planVersion_ = 0, seenEq_ = 0, seenPlan_ = 0;                // counted up as a new EQ / line / preview arrives
     float kDuck_ = 0.01f, kHold1_ = 0.004f;
     float kSmooth_ = 0.1f, limRel_ = 0.0003f, lim_ = 1, curS_[2] = {0, 0};
     int phase_ = 0, leaked_ = 0, seqStep_[2] = {-1, -1}, jumpsSeen_[2] = {0, 0};
@@ -286,8 +344,10 @@ private:
             for (int i = 0; i < MAXE; i++) v->hint[i] = -1;
             v->amp = Env(); v->amp.val = 0;
             v->filt = Env(); v->filt.val = fStart.load();
+            v->amp.fresh = true; v->filt.fresh = true;
         }
         v->amp.on(); v->filt.on();
+        v->lastPlan = nullptr; v->wobbled = true;   // (work its targets out again)
         v->held = true; v->sounding = true; v->note = note; v->vel = vel / 127.f; v->age = ++ages_; v->start = clock_;
         const PlayData* pd = play_;
         // one new note (not the same chord) steps every line that is in Seq (agreed 12-04: Seq steps both)
@@ -351,15 +411,28 @@ private:
         }
         const double dt = BLOCK / sr_;
         { const double t = bpm.load(); beats_ += dt * (t > 1 ? t : 120) / 60; }
+        for (int i = 0; i < 4; i++) { const double a = 2 * kPi * (beats_ / (4.0 * SWELLS[i]) - std::floor(beats_ / (4.0 * SWELLS[i]))); swCos_[i] = (float)std::cos(a); swSin_[i] = (float)std::sin(a); }
+        moveAmt_ = std::max(0.f, std::min(2.f, moveAmount.load()));
+        {   // the tone settings: any change and every voice works its targets out again
+            const float sig[12] = {inhDb.load(), noiseDb.load(), tiltDb.load(), stretchSt.load(), followInh.load(), followNoise.load(),
+                                   anchorHz.load(), filterOct.load(), filterRes.load(), moveAmt_, 0, 0};
+            bool same = true;
+            for (int i = 0; i < 12; i++) if (sig[i] != toneSig_[i]) { same = false; toneSig_[i] = sig[i]; }
+            if (eqVersion_ != seenEq_ || planVersion_ != seenPlan_) { same = false; seenEq_ = eqVersion_; seenPlan_ = planVersion_; }
+            if (!same) toneVersion_++;
+        }
         const PreviewData* pv = preview_;
         const MovePreviewData* mv = mpreview_;
-        const float fa = secs(fA.load()), fd = secs(fD.load()), fr = secs(fR.load()), fs = fStart.load(), fh = fHold.load();
+        EnvP fp;
+        fp.a = secs(fA.load()); fp.d = secs(fD.load()); fp.r = secs(fR.load());
+        fp.init = fStart.load(); fp.peak = fPeak.load(); fp.sus = fHold.load(); fp.end = fEnd.load();
+        fp.ca = fCa.load(); fp.cd = fCd.load(); fp.cr = fCr.load();
         const float kHoldB = (float)(1 - std::exp(-BLOCK / (SMOOTH_S * sr_)));
         for (int vi = 0; vi < VOICES; vi++) {
             Voice& v = voices_[vi];
             voiceOn[vi] = v.sounding ? 1 : 0;
             if (!v.sounding) continue;
-            v.filt.step((float)BLOCK, fa, fd, fr, 0, fh, fs, kHoldB);   // the filter envelope: top = the cutoff itself
+            v.filt.step((float)BLOCK, fp, kHoldB);   // the filter envelope: octaves from the cutoff
             const bool shaping = pv || mv;
             for (int l = 0; l < 2; l++) v.pos[l] = shaping ? curS_[l] : positionOf(v, l);
             const Plan* plan = nullptr;
@@ -372,7 +445,7 @@ private:
             else if (mline_ && !mline_->segs.empty()) segOf(mline_->n, (int)mline_->segs.size(), v.pos[1], mt, [&](int s) { mplan = &mline_->segs[s]; });
             voicePos[vi] = v.pos[0]; voiceMPos[vi] = v.pos[1];
             if (plan) target(v, *plan, t, mplan, mt, dt);
-            else { for (int i = 0; i < v.ns; i++) v.sampT[i] = 0; for (int i = 0; i < v.nn; i++) v.nampT[i] = 0; }
+            else { for (int i = 0; i < v.ns; i++) v.sampT[i] = 0; for (int i = 0; i < v.nn; i++) v.nampT[i] = 0; v.lastPlan = nullptr; }
             smooth(v);
         }
     }
@@ -384,25 +457,54 @@ private:
         use(seg);
     }
 
-    // one tone's wobble (cents, dB) from the move plan, advancing its place on the curves
-    void wobble(const MovePlan* mp, float mt, uint32_t id, double& ph, double dt, float w, float& c, float& d) const {
-        if (!mp || w <= 0) return;
-        const MEntry* m = findMove(*mp, id);
-        if (!m) return;
+    // one tone's wobble (cents, dB) from the move plan, advancing its place on the curves; true when it moves.
+    // The same numbers as curveAt and the swell's cosine, kept per tone (CPU, build 04f; the engine test checks they
+    // match): the entry is found again only when the plan changes, the curves' random points only when the tone
+    // passes into a new unit, and the swell's cosine comes from the four swells' phases (worked out once a block)
+    // turned by the tone's own fixed offset.
+    bool wobble(const MovePlan* mp, float mt, uint32_t id, double& ph, double dt, float w, float& c, float& d, WobCache& k) const {
+        if (!mp || w <= 0 || mp->e.empty()) return false;
+        const MEntry* m = nullptr;
+        if (k.mp == mp && k.idx >= 0 && k.idx < (int)mp->e.size() && mp->e[k.idx].id == id) m = &mp->e[k.idx];
+        else {
+            m = findMove(*mp, id);
+            k.mp = mp; k.idx = m ? (int)(m - mp->e.data()) : -1;
+        }
+        if (!m) return false;
         const float rc = m->cA + (m->cB - m->cA) * mt, rd = m->dA + (m->dB - m->dA) * mt;
-        if (rc <= 0 && rd <= 0) return;
+        if (rc <= 0 && rd <= 0) return false;
         const float turn = m->tA == m->tB ? m->tA : m->tA * std::pow(m->tB / m->tA, mt);
         ph += dt / std::max(0.01f, turn) * w;
-        const double sp = beats_ / (4.0 * m->swell) + hash01(m->seed, 77);
-        const float sw = (float)(SWELL_LO + (1 - SWELL_LO) * (0.5 - 0.5 * std::cos(2 * kPi * sp)));
-        c += curveAt(m->seed, ph) * rc * sw * w;
-        d += curveAt(m->seed * 2246822519u + 1, ph) * rd * sw * w;
+        if (k.seed != m->seed) {
+            k.seed = m->seed; k.k = INT64_MIN;
+            const double o = 2 * kPi * hash01(m->seed, 77);
+            k.cosO = (float)std::cos(o); k.sinO = (float)std::sin(o);
+        }
+        float cs;
+        int si = -1;
+        for (int i = 0; i < 4; i++) if (m->swell == (float)SWELLS[i]) si = i;
+        if (si >= 0) cs = swCos_[si] * k.cosO - swSin_[si] * k.sinO;   // cos(a + o)
+        else cs = (float)std::cos(2 * kPi * (beats_ / (4.0 * m->swell) + hash01(m->seed, 77)));
+        const float sw = (float)SWELL_LO + (1 - (float)SWELL_LO) * (0.5f - 0.5f * cs);
+        const double fl = std::floor(ph);
+        const int64_t u = (int64_t)fl;
+        if (u != k.k) {
+            const uint32_t s1 = m->seed, s2 = m->seed * 2246822519u + 1;
+            auto rnd = [](uint32_t sd, int64_t i) { return (float)(hash01(sd, (uint32_t)(i * 2654435761u)) * 2 - 1); };
+            if (u == k.k + 1) { k.c0 = k.c1; k.d0 = k.d1; }
+            else { k.c0 = rnd(s1, u); k.d0 = rnd(s2, u); }
+            k.c1 = rnd(s1, u + 1); k.d1 = rnd(s2, u + 1);
+            k.k = u;
+        }
+        const float f = (float)(ph - fl), sm = f * f * (3 - 2 * f);
+        const float a = moveAmt_;
+        c += (k.c0 + (k.c1 - k.c0) * sm) * rc * sw * w * a;
+        d += (k.d0 + (k.d1 - k.d0) * sm) * rd * sw * w * a;
+        return a > 0;
     }
 
     // the plans at t -> the voice's oscillators' targets
     void target(Voice& v, const Plan& p, float t, const MovePlan* mp, float mt, double dt) {
-        for (int i = 0; i < v.ns; i++) v.sseen[i] = false;
-        for (int i = 0; i < v.nn; i++) v.nseen[i] = false;
         const double noteHz = 440.0 * std::pow(2.0, (v.note - 69) / 12.0);
         // the layers' own base frequency: the harmonics follow the note; the inharmonic and the noise layer follow it by
         // their FOLLOW amount, leaning toward the anchor (on a log scale)
@@ -414,14 +516,27 @@ private:
         base[NOISE] = anc * std::pow(noteHz / anc, (double)fN);
         float off[3];   // octaves from the note (the EQ is measured from the note)
         for (int l = 0; l < 3; l++) off[l] = (float)std::log2(base[l] / noteHz);
-        float fundAmp = 0;
-        const float inhDb = this->inhDb.load(), noiseDb = this->noiseDb.load(), tiltS = this->tiltDb.load();
-        const float stretch = 1 + this->stretchSt.load() / 36.f;
-        const EqTable* eq = eq_;
         const float fRes = std::max(0.f, std::min(1.f, filterRes.load()));
         const float fOct = filterOct.load();
         const bool filterOn = fOct < (float)FILTER_OFF - 1e-3f;
         const float fc = fOct + v.filt.val;
+        // reuse (CPU, build 04f): nothing moved since last block (the same plans at the same places, the same settings,
+        // the filter envelope settled, no tone wobbling): last block's targets stand
+        const bool still = !v.wobbled && v.lastPlan == &p && v.lastMPlan == mp && v.lastT == t && v.lastMT == mt &&
+                           v.lastTone == toneVersion_ && (!filterOn || v.lastFc == fc);
+        if (!still) targets(v, p, t, mp, mt, dt, noteHz, base, off, fc, filterOn, fRes);
+        v.lastPlan = &p; v.lastMPlan = mp; v.lastT = t; v.lastMT = mt; v.lastTone = toneVersion_; v.lastFc = fc;
+        finish(v, noteHz);
+    }
+    void targets(Voice& v, const Plan& p, float t, const MovePlan* mp, float mt, double dt, double noteHz, const double* base,
+                 const float* off, float fc, bool filterOn, float fRes) {
+        for (int i = 0; i < v.ns; i++) v.sseen[i] = false;
+        for (int i = 0; i < v.nn; i++) v.nseen[i] = false;
+        float fundAmp = 0;
+        const float inhDb = this->inhDb.load(), noiseDb = this->noiseDb.load(), tiltS = this->tiltDb.load();
+        const float stretch = 1 + this->stretchSt.load() / 36.f;
+        const EqTable* eq = eq_;
+        bool wobbled = false;
         const int ne = (int)p.e.size();
         for (int ei = 0; ei < ne; ei++) {
             const Entry& en = p.e[ei];
@@ -437,11 +552,12 @@ private:
             int s = -1;
             const int h = ei < MAXE ? v.hint[ei] : -1;
             if (h >= 0 && (isN ? h < v.nn && v.nkey[h] == en.key : h < v.ns && v.skey[h] == en.key)) s = h;
+            else if (h == -2 && (isN ? v.nn >= MAXN : v.ns >= MAXS)) continue;   // (no oscillator last time, none free now)
             else s = isN ? findN(v, en.key) : findS(v, en.key);
-            const double hz0 = base[en.layer] * std::exp2((double)lr + cents / 1200.0);
-            const bool audible0 = hz0 < 0.45 * sr_ && hz0 > 10;
             if (s < 0) {
-                if (!audible0 || gain < 1e-6f || (isN ? v.nn >= MAXN : v.ns >= MAXS)) continue;
+                const double hz0 = base[en.layer] * std::exp2((double)lr + cents / 1200.0);
+                const bool audible0 = hz0 < 0.45 * sr_ && hz0 > 10;
+                if (!audible0 || gain < 1e-6f || (isN ? v.nn >= MAXN : v.ns >= MAXS)) { if (ei < MAXE) v.hint[ei] = -2; continue; }
                 const double ph0 = hash01(en.key, (uint32_t)(v.age * 2654435761u)) * 1000;   // each voice its own place
                 if (isN) { s = v.nn++; initN(v, s, en.key, cents, lr); v.nph[s] = ph0; }
                 else { s = v.ns++; initS(v, s, en.key, cents, lr); v.sph[s] = ph0; }
@@ -450,12 +566,13 @@ private:
             // the wobble (a glide between two paired tones carries both tones' wobbles across)
             double& ph = isN ? v.nph[s] : v.sph[s];
             float wc = 0, wd = 0;
+            WobCache* wk = isN ? v.nwc[s] : v.swc[s];
             if (en.idA && en.idB && en.idA != en.idB) {
                 double ph2 = ph;
-                wobble(mp, mt, en.idA, ph, dt, 1 - t, wc, wd);
-                wobble(mp, mt, en.idB, ph2, dt, t, wc, wd);
+                wobbled |= wobble(mp, mt, en.idA, ph, dt, 1 - t, wc, wd, wk[0]);
+                wobbled |= wobble(mp, mt, en.idB, ph2, dt, t, wc, wd, wk[1]);
                 if (t >= 0.5f) ph = ph2;
-            } else wobble(mp, mt, en.idA ? en.idA : en.idB, ph, dt, 1, wc, wd);
+            } else wobbled |= wobble(mp, mt, en.idA ? en.idA : en.idB, ph, dt, 1, wc, wd, wk[0]);
             cents += wc; db += wd;
             // the EQ curve and the filter, at the tone's pitch measured from the note
             const float o = off[en.layer] + lr + cents / 1200.f;
@@ -466,7 +583,7 @@ private:
                 db += eq->db[i0] + (eq->db[i0 + 1] - eq->db[i0]) * f;
             }
             if (filterOn) db += filterDb(o - fc, fRes);
-            const float amp = gain * std::pow(10.f, db / 20.f);
+            const float amp = gain * std::exp2(db * 0.16609640f);   // (10^(dB/20))
             const double hz = base[en.layer] * std::exp2((double)lr + cents / 1200.0);
             const bool audible = hz < 0.45 * sr_ && hz > 10;
             if (isN) {
@@ -487,6 +604,12 @@ private:
             else if (v.skey[i] != 1 && v.sampT[i] > cap) v.sampT[i] = cap;
         }
         for (int i = 0; i < v.nn; i++) if (!v.nseen[i]) v.nampT[i] = 0;
+        v.fundRaw = fundAmp;
+        v.wobbled = wobbled;
+    }
+    // the fundamental's ducking and the oscillators' coefficients (every block: they glide)
+    void finish(Voice& v, double noteHz) {
+        const float fundAmp = v.fundRaw;
         // the fundamental ducks under a rich sound (agreed 12-04): the rest's power against the fundamental's; from
         // DUCK_FROM dB up, 1 dB down per DUCK_PER dB, at most DUCK_MAX; glides over DUCK_S. The cap above stays against
         // the fundamental's undimmed level, so a strong partial may now pass a ducked fundamental (agreed).
@@ -500,17 +623,21 @@ private:
             if (r > DUCK_FROM) duckT = (float)std::max(-DUCK_MAX, -(r - DUCK_FROM) / DUCK_PER);
         }
         if (v.duckFresh) { v.duck = duckT; v.duckFresh = false; } else v.duck += (duckT - v.duck) * kDuck_;
-        if (fi >= 0) v.sampT[fi] *= std::pow(10.f, v.duck / 20.f);
+        if (fi >= 0 && v.sseen[fi]) v.sampT[fi] = fundAmp * std::pow(10.f, v.duck / 20.f);
         // coefficients: the ratio glides (its own 5 ms), so a jump of the plan or the wobble is no click
         for (int i = 0; i < v.ns; i++) {
             if (!v.sseen[i]) continue;
             v.scur[i] += (v.sratio[i] - v.scur[i]) * kSmooth_;
-            const double w = 2 * kPi * noteHz * v.scur[i] / sr_;
+            if (v.scur[i] == v.scurUsed[i]) continue;   // (settled: the same coefficients)
+            v.scurUsed[i] = v.scur[i];
+            const double w = 2 * kPi * noteHz * v.scur[i] / sr_;   // (double: a float pitch drifts the phase)
             v.sc[i] = (float)std::cos(w); v.ss[i] = (float)std::sin(w);
         }
         for (int i = 0; i < v.nn; i++) {
             if (!v.nseen[i]) continue;
             v.ncur[i] += (v.nratio[i] - v.ncur[i]) * kSmooth_;
+            if (v.ncur[i] == v.ncurUsed[i] && v.nwidth[i] == v.nwPrev[i]) continue;
+            v.ncurUsed[i] = v.ncur[i]; v.nwPrev[i] = v.nwidth[i];
             const double fcz = noteHz * v.ncur[i];
             const double width = std::max(1.0, v.nwidth[i] * noiseMaxWidth(fcz));
             const double q = std::max(0.5, fcz / width / 1.554);   // two stages: each a little wider, the pair as wide as asked
@@ -526,10 +653,14 @@ private:
     void initS(Voice& v, int s, uint32_t key, float, float lr) {
         v.skey[s] = key; v.sre[s] = 1; v.sim[s] = 0; v.samp[s] = 0; v.sampT[s] = 0; v.scents[s] = 0;
         v.sratio[s] = v.scur[s] = std::exp2(lr);
+        v.scurUsed[s] = -1; v.swc[s][0] = WobCache(); v.swc[s][1] = WobCache();
+        v.lastPlan = nullptr;   // (a new tone: work everything out again)
     }
     void initN(Voice& v, int s, uint32_t key, float, float lr) {
         v.nkey[s] = key; v.namp[s] = 0; v.nampT[s] = 0; v.ncents[s] = 0; v.nratio[s] = v.ncur[s] = std::exp2(lr); v.nwidth[s] = 0.5f;
         for (int j = 0; j < 4; j++) v.nic[s][j] = 0;
+        v.ncurUsed[s] = -1; v.nwPrev[s] = -1; v.nwc[s][0] = WobCache(); v.nwc[s][1] = WobCache();
+        v.lastPlan = nullptr;
     }
 
     // glide toward the targets; free oscillators that faded out; the voice's level keeper
@@ -543,6 +674,7 @@ private:
                     v.skey[i] = v.skey[l]; v.sre[i] = v.sre[l]; v.sim[i] = v.sim[l]; v.sc[i] = v.sc[l]; v.ss[i] = v.ss[l];
                     v.samp[i] = v.samp[l]; v.sampT[i] = v.sampT[l]; v.scents[i] = v.scents[l]; v.sratio[i] = v.sratio[l];
                     v.scur[i] = v.scur[l]; v.sph[i] = v.sph[l]; v.sseen[i] = v.sseen[l];
+                    v.scurUsed[i] = v.scurUsed[l]; v.swc[i][0] = v.swc[l][0]; v.swc[i][1] = v.swc[l][1];
                 }
                 moved = true;
                 continue;
@@ -558,6 +690,7 @@ private:
                     v.ncur[i] = v.ncur[l]; v.nph[i] = v.nph[l];
                     v.nwidth[i] = v.nwidth[l]; for (int j = 0; j < 4; j++) v.nic[i][j] = v.nic[l][j];
                     v.na1[i] = v.na1[l]; v.na2[i] = v.na2[l]; v.na3[i] = v.na3[l]; v.nk[i] = v.nk[l]; v.ngain[i] = v.ngain[l]; v.nseen[i] = v.nseen[l];
+                    v.ncurUsed[i] = v.ncurUsed[l]; v.nwPrev[i] = v.nwPrev[l]; v.nwc[i][0] = v.nwc[l][0]; v.nwc[i][1] = v.nwc[l][1];
                 }
                 moved = true;
                 continue;
@@ -572,50 +705,102 @@ private:
         v.norm += (normT - v.norm) * kSmooth_;
     }
 
+    // CPU (build 04f): the tones far too quiet to hear (QUIET_DB under the voice's loudest, now and at the end of this
+    // stretch) only turn their phase once for the stretch; the rest are packed together and worked LANES at a time
+    // (the CPU's wide instructions: the same sum on several tones in one step).
     void render(Voice& v, float* out, int m) {
-        // amplitude ramps: from now to the smoothed target over this stretch
-        float da[MAXS], dn[MAXN];
+        constexpr int LANES = 8;
+        alignas(32) float re[MAXS], im[MAXS], cc[MAXS], sn[MAXS], am[MAXS], da[MAXS];
+        alignas(32) float b1[MAXN], b2[MAXN], b3[MAXN], b4[MAXN], a1[MAXN], a2[MAXN], a3[MAXN], kk[MAXN], ga[MAXN], na[MAXN], dn[MAXN];
+        int idxS[MAXS], idxN[MAXN];
         const float k = kSmooth_ * m / BLOCK;
-        for (int i = 0; i < v.ns; i++) { const float to = v.samp[i] + (v.sampT[i] - v.samp[i]) * k; da[i] = (to - v.samp[i]) / m; }
-        for (int i = 0; i < v.nn; i++) { const float to = v.namp[i] + (v.nampT[i] - v.namp[i]) * k; dn[i] = (to - v.namp[i]) / m; }
-        const float ea = secs(aA.load()), ed = secs(aD.load()), er = secs(aR.load());
-        const float es = std::max(0.f, std::min(1.f, aS.load()));
+        float loud = 0;
+        for (int i = 0; i < v.ns; i++) loud = std::max(loud, std::max(v.samp[i], v.sampT[i]));
+        for (int i = 0; i < v.nn; i++) loud = std::max(loud, std::max(v.namp[i], v.nampT[i]));
+        const float quiet = quietSkip ? loud * QUIET_GAIN : -1.f;
+        int ps = 0, pn = 0;
+        for (int i = 0; i < v.ns; i++) {
+            const float to = v.samp[i] + (v.sampT[i] - v.samp[i]) * k;
+            if (v.samp[i] <= quiet && to <= quiet) {   // turn its phase by the whole stretch at once, glide its level
+                float cr = v.sc[i], ci = v.ss[i], rr = 1, ri = 0;   // (c + i s)^m by squaring
+                for (int e = m; e > 0; e >>= 1) {
+                    if (e & 1) { const float t = rr * cr - ri * ci; ri = rr * ci + ri * cr; rr = t; }
+                    const float t = cr * cr - ci * ci; ci = 2 * cr * ci; cr = t;
+                }
+                const float r2 = v.sre[i] * rr - v.sim[i] * ri, i2 = v.sre[i] * ri + v.sim[i] * rr;
+                v.sre[i] = r2; v.sim[i] = i2; v.samp[i] = to;
+                continue;
+            }
+            idxS[ps] = i; re[ps] = v.sre[i]; im[ps] = v.sim[i]; cc[ps] = v.sc[i]; sn[ps] = v.ss[i]; am[ps] = v.samp[i];
+            da[ps] = (to - v.samp[i]) / m; ps++;
+        }
+        const int ps8 = (ps + LANES - 1) / LANES * LANES;
+        for (int i = ps; i < ps8; i++) { re[i] = im[i] = am[i] = da[i] = 0; cc[i] = 1; sn[i] = 0; }
+        for (int i = 0; i < v.nn; i++) {
+            const float to = v.namp[i] + (v.nampT[i] - v.namp[i]) * k;
+            if (v.namp[i] <= quiet && to <= quiet) {   // a band this quiet rests (its filters start again from silence)
+                for (int j = 0; j < 4; j++) v.nic[i][j] = 0;
+                v.namp[i] = to;
+                continue;
+            }
+            idxN[pn] = i; b1[pn] = v.nic[i][0]; b2[pn] = v.nic[i][1]; b3[pn] = v.nic[i][2]; b4[pn] = v.nic[i][3];
+            a1[pn] = v.na1[i]; a2[pn] = v.na2[i]; a3[pn] = v.na3[i]; kk[pn] = v.nk[i]; ga[pn] = v.ngain[i];
+            na[pn] = v.namp[i]; dn[pn] = (to - v.namp[i]) / m; pn++;
+        }
+        const int pn8 = (pn + LANES - 1) / LANES * LANES;
+        for (int i = pn; i < pn8; i++) { b1[i] = b2[i] = b3[i] = b4[i] = a1[i] = a2[i] = a3[i] = kk[i] = ga[i] = na[i] = dn[i] = 0; }
+        EnvP ap;
+        ap.a = secs(aA.load()); ap.d = secs(aD.load()); ap.r = secs(aR.load());
+        auto g01 = [](float x) { return std::max(0.f, std::min(1.f, x)); };
+        ap.init = g01(aInit.load()); ap.peak = g01(aPeak.load()); ap.sus = g01(aS.load()); ap.end = g01(aEnd.load());
+        ap.ca = aCa.load(); ap.cd = aCd.load(); ap.cr = aCr.load();
+        ap.tail = secs((float)AMP_TAIL_S);
         // the level keeper's gain glides per sample across the block (a step every 32 samples made faint tones at
         // multiples of 44.1 kHz / 32 = 1378 Hz: the user's 03c recording; offline 26 dB lower once ramped)
         const float level0 = (float)VOICE_LEVEL * v.vel * v.normPrev, level1 = (float)VOICE_LEVEL * v.vel * v.norm;
         const float dl = (level1 - level0) / m;
         float level = level0;
         for (int j = 0; j < m; j++) {
-            float s = 0;
-            for (int i = 0; i < v.ns; i++) {
-                const float re = v.sre[i] * v.sc[i] - v.sim[i] * v.ss[i];
-                const float im = v.sre[i] * v.ss[i] + v.sim[i] * v.sc[i];
-                v.sre[i] = re; v.sim[i] = im;
-                s += im * v.samp[i];
-                v.samp[i] += da[i];
-            }
-            if (v.nn) {
+            float acc[LANES] = {0, 0, 0, 0, 0, 0, 0, 0};
+            for (int i = 0; i < ps8; i += LANES)
+                for (int q = 0; q < LANES; q++) {
+                    const int x = i + q;
+                    const float r = re[x] * cc[x] - im[x] * sn[x];
+                    const float y = re[x] * sn[x] + im[x] * cc[x];
+                    re[x] = r; im[x] = y;
+                    acc[q] += y * am[x];
+                    am[x] += da[x];
+                }
+            if (v.nn) {   // (the noise runs on even while every band rests: the same noise as before)
                 v.noise ^= v.noise << 13; v.noise ^= v.noise >> 17; v.noise ^= v.noise << 5;
                 const float w = (float)((int32_t)v.noise) * (1.0f / 2147483648.0f);
-                for (int i = 0; i < v.nn; i++) {
-                    float x = w;
-                    for (int st = 0; st < 2; st++) {   // two Simper SVF band-passes (normalised: k * band)
-                        float& ic1 = v.nic[i][st * 2];
-                        float& ic2 = v.nic[i][st * 2 + 1];
-                        const float v3 = x - ic2;
-                        const float v1 = v.na1[i] * ic1 + v.na2[i] * v3;
-                        const float v2 = ic2 + v.na2[i] * ic1 + v.na3[i] * v3;
-                        ic1 = 2 * v1 - ic1; ic2 = 2 * v2 - ic2;
-                        x = v.nk[i] * v1;
+                for (int i = 0; i < pn8; i += LANES)
+                    for (int q = 0; q < LANES; q++) {   // two Simper SVF band-passes (normalised: k * band)
+                        const int x = i + q;
+                        float v3 = w - b2[x];
+                        float v1 = a1[x] * b1[x] + a2[x] * v3;
+                        float v2 = b2[x] + a2[x] * b1[x] + a3[x] * v3;
+                        b1[x] = 2 * v1 - b1[x]; b2[x] = 2 * v2 - b2[x];
+                        const float x1 = kk[x] * v1;
+                        v3 = x1 - b4[x];
+                        v1 = a1[x] * b3[x] + a2[x] * v3;
+                        v2 = b4[x] + a2[x] * b3[x] + a3[x] * v3;
+                        b3[x] = 2 * v1 - b3[x]; b4[x] = 2 * v2 - b4[x];
+                        acc[q] += kk[x] * v1 * ga[x] * na[x];
+                        na[x] += dn[x];
                     }
-                    s += x * v.ngain[i] * v.namp[i];
-                    v.namp[i] += dn[i];
-                }
             }
-            // the volume envelope (AMP): S-shaped segments (RULEBOOK)
-            const float e = v.amp.step(1, ea, ed, er, 1, es, 0, kHold1_);
+            float s = 0;
+            for (int q = 0; q < LANES; q++) s += acc[q];
+            // the volume envelope (AMP)
+            const float e = v.amp.step(1, ap, kHold1_);
             out[j] += s * e * level;
             level += dl;
+        }
+        for (int p = 0; p < ps; p++) { const int i = idxS[p]; v.sre[i] = re[p]; v.sim[i] = im[p]; v.samp[i] = am[p]; }
+        for (int p = 0; p < pn; p++) {
+            const int i = idxN[p];
+            v.nic[i][0] = b1[p]; v.nic[i][1] = b2[p]; v.nic[i][2] = b3[p]; v.nic[i][3] = b4[p]; v.namp[i] = na[p];
         }
         v.normPrev = v.norm;
         for (int i = 0; i < v.ns; i++) {   // keep each rotation on the unit circle

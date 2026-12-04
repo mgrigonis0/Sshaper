@@ -1,4 +1,4 @@
-# Sshaper — design (copied from the project's shaper/timbre-test/RULES.md on 2026-12-04 for build 04d; RULES.md stays the source)
+# Sshaper — design (copied from the project's shaper/timbre-test/RULES.md on 2026-12-04 for build 04f; RULES.md stays the source)
 
 # Timbre building blocks: rules as of 2026-12-02 (test note now A2, 110 Hz)
 
@@ -190,3 +190,27 @@ Extra lines: a 2nd and maybe a 3rd memory line, each built separately, combined 
   (HAND-PICKED, to try by ear): the dial runs -12 .. +6 dB/oct; the slope starts at a corner that comes down from
   the 128th harmonic (7 octaves up) toward the fundamental as the dial is turned: at -3 dB/oct only above about the
   38th harmonic, at -6 above about the 11th, at -12 from the fundamental. Boost the same way up to +6.
+- Next build (user, 12-04, after 04e; not built yet): no stretch for now; a global movement amount instead (one
+  dial scaling every tone's wobble). Read as: the TONE column's STRETCH dial becomes MOVE AMOUNT and harmonic
+  stretch goes back to the Later list (asked the user whether he meant the lines' stretch boxes instead).
+- Mockup v09 (lines only, 12-04): the line sits at the bottom of each lane, 3 tag rows above; waiting for the user.
+- Confirmed (user, 12-04): "stretch" meant the harmonic STRETCH dial; the lines' stretch boxes stay. Mockup v09
+  (line at the bottom of each lane, 3 tag rows) approved; next build, not built yet.
+- Next build (user, 12-04): the lines' stretch maximum follows the line's length, not a fixed 2x: the most a road or
+  sequence can stretch is until its rightmost mark or step reaches the last commit (stretching around the leftmost,
+  as now). The minimum stays 1/2x.
+- Notes (user, 12-04, not built): Reroll and Undo should line up with the TONE column below them (now lopsided).
+  The user likes Ableton Operator's envelope design (every node sets a time and a level: initial, peak, sustain,
+  end; diamonds between nodes bend each segment); to be discussed before any mockup.
+- Note (user, 12-04): the AMP envelope gets the same Operator-style design as the filter envelope.
+- Built as 2026-12-04f (user, 12-04: "I want them in this one"): mockup v09 lines; the lines' stretch maximum from
+  the line's length (quarters to 2x, halves to 4x, then whole steps); MOVE AMOUNT (0 .. 200 %, default 100 %,
+  HAND-PICKED range) replaces the harmonic STRETCH dial; harmonic stretch is on the Later list; Reroll and Undo
+  under the TONE column; Operator-style FILTER and AMP envelopes (nodes initial, peak, sustain, end, each a time and
+  a level; a diamond in each segment bends it, -1 .. 1, 0 = the even S shape; an AMP end above silence fades out
+  over 30 ms, HAND-PICKED). No envelope mockup (user's call).
+- CPU work in 04f (user, 12-04: ideas 1, 2, 4, 5): wobble numbers stored per tone; nothing recomputed while a note
+  and its settings stand still; tones more than 100 dB under the voice's loudest are skipped (measured: the whole
+  render differs from the unskipped one by -91 dB rms, -87 dB peak; inaudible); several tones computed per step.
+  Bench (heaviest sound, 256 sines + 48 noise bands a note, same machine): 4 notes wobbling 19.4 -> 14.6 %, 8 notes
+  wobbling 42 -> 30 %, 4 notes still 12.2 -> 3.9 %, 8 notes still 23.7 -> 7.3 % of one core.

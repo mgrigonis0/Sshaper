@@ -553,6 +553,89 @@ static void testCpu() {
     std::printf("  CPU: 8 voices, %d blocks each, every tone wobbling, EQ and filter on: %.1f %% of one core\n", blocks, 100 * s / 4.0);
 }
 
+// the heaviest sound (04f, the user's 70 % in Live): as many tones as a voice plays (256 sines, 48 noise bands)
+static void richSound(Controller& c, bool move) {
+    for (int k = 0; k < 14; k++) { c.pull(SOUND, ADD, 1, 1); c.release(); }
+    c.pull(SOUND, ARC2, 1, 1); c.release();
+    for (int k = 0; k < 6; k++) { c.pull(SOUND, ADD, 1, 1); c.release(); }
+    if (move) for (int k = 0; k < 4; k++) { c.pull(MOVE, ADD, 1, 1); c.release(); }
+}
+static void testCpuHeavy() {
+    for (int pass = 0; pass < 3; pass++) {
+        const bool move = pass < 2;
+        const int notes = pass == 1 ? 8 : 4;
+        Run run(77);
+        Controller& c = run.c;
+        richSound(c, move);
+        const double eq[8] = {0, 3, 2, 4, 4, -5, 6, -4};
+        c.setEq(eq); c.setFilter(5, 0.3); c.setFilterEnv(-2, 0.01, 0.3, -1, 0.2);
+        for (int n = 0; n < notes; n++) c.engine.noteOn(36 + n * 5, 100);
+        run.play(0.3);
+        const auto t0 = std::chrono::steady_clock::now();
+        run.play(4.0);
+        const double s = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+        int ns = 0, nn = 0;
+        for (int i = 0; i < VOICES; i++) { ns = std::max(ns, c.engine.voice(i).ns); nn = std::max(nn, c.engine.voice(i).nn); }
+        std::printf("  CPU, the heaviest sound (%d sines + %d noise bands a note), %d notes, %s: %.1f %% of one core\n", ns, nn, notes,
+                    move ? "every tone wobbling" : "still", 100 * s / 4.0);
+    }
+}
+// Operator-style envelopes and MOVE AMOUNT (04f)
+static void testEnv04f() {
+    CHECK(std::fabs(envShape(0.5f, 0) - 0.5f) < 1e-6 && envShape(0.5f, 1) > 0.8f && envShape(0.5f, -1) < 0.2f,
+          "a bend moves the change early (+) or late (-): mid-way %.2f / %.2f / %.2f", envShape(0.5f, -1), envShape(0.5f, 0), envShape(0.5f, 1));
+    bool sEnds = true;
+    for (float c : {-1.f, -0.5f, 0.f, 0.5f, 1.f}) if (envShape(0.002f, c) / 0.002f > 0.2f || (1 - envShape(0.998f, c)) / 0.002f > 0.2f) sEnds = false;
+    CHECK(sEnds, "every bend still starts and ends flat (RULEBOOK: no corner)");
+    EnvP p; p.a = 100; p.d = 100; p.r = 100; p.init = 0.5f; p.peak = 1; p.sus = 0.25f; p.end = 0.1f; p.tail = 50;
+    Env e; e.on();
+    const float first = e.step(1, p, 0.01f);
+    float top = 0; for (int i = 0; i < 99; i++) top = std::max(top, e.step(1, p, 0.01f));
+    for (int i = 0; i < 300; i++) e.step(1, p, 0.01f);
+    const float sus = e.val;
+    e.off(); for (int i = 0; i < 100; i++) e.step(1, p, 0.01f);
+    const float end = e.val;
+    for (int i = 0; i < 60; i++) e.step(1, p, 0.01f);
+    CHECK(std::fabs(first - 0.5f) < 0.01f && std::fabs(top - 1) < 1e-6 && std::fabs(sus - 0.25f) < 1e-3 && std::fabs(end - 0.1f) < 1e-3 && e.stage == 4 && e.val == 0,
+          "AMP from its initial level (%.2f) to the peak (%.2f), the sustain (%.2f), the end (%.2f), then out to silence", first, top, sus, end);
+    // MOVE AMOUNT at 0: the movement line plays as if nothing moved
+    std::vector<float> out[2];
+    for (int k = 0; k < 2; k++) {
+        Run run(79);
+        richSound(run.c, k == 0);
+        run.c.setMoveAmount(0);
+        for (int n : {40, 47}) run.c.engine.noteOn(n, 100);
+        run.play(2.0);
+        out[k] = run.out;
+    }
+    double se = 0, sd = 0;
+    for (size_t i = 0; i < out[0].size(); i++) { const double d = out[0][i] - out[1][i]; se += (double)out[1][i] * out[1][i]; sd += d * d; }
+    CHECK(10 * std::log10(sd / se + 1e-30) < -100, "MOVE AMOUNT 0: every tone still (%.0f dB from a sound without movement)", 10 * std::log10(sd / se + 1e-30));
+}
+// the quiet tones' skipping (04f): the same sound with and without it must differ by nothing anyone can hear
+static void testQuiet() {
+    std::vector<float> out[2];
+    for (int k = 0; k < 2; k++) {
+        Run run(78);
+        Controller& c = run.c;
+        c.engine.quietSkip = k == 1;
+        richSound(c, true);
+        const double eq[8] = {0, 0, 2, 0, 4, -12, 6, -18};
+        c.setEq(eq); c.setFilter(2, 0.4); c.setTone(0, -6, -12, 0);   // a closed filter, steep tilt: many tones far down
+        for (int n : {33, 45, 52}) c.engine.noteOn(n, 100);
+        run.play(3.0);
+        c.engine.noteOff(45); run.play(1.0);
+        out[k] = run.out;
+    }
+    double se = 0, sd = 0, pk = 0, pd = 0;
+    for (size_t i = 0; i < out[0].size(); i++) {
+        const double d = out[0][i] - out[1][i];
+        se += (double)out[0][i] * out[0][i]; sd += d * d; pk = std::max(pk, (double)std::fabs(out[0][i])); pd = std::max(pd, std::fabs(d));
+    }
+    const double rms = 10 * std::log10(sd / std::max(1e-30, se) + 1e-30), peak = 20 * std::log10(pd / std::max(1e-30, pk) + 1e-30);
+    CHECK(rms < -90 && peak < -80, "skipping tones 100 dB down (must stay 90 dB under): the difference is %.0f dB under the sound (rms), its peak %.0f dB under its peak", -rms, -peak);
+}
+
 // ------------------------------------------------------------------------------------------------ a render to listen to
 static void render(const char* path) {
     Run run(1203);
@@ -588,6 +671,9 @@ int main(int argc, char** argv) {
     testState();
     testSound();
     testCpu();
+    testCpuHeavy();
+    testQuiet();
+    testEnv04f();
     if (argc > 1) render(argv[1]);
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails ? 1 : 0;

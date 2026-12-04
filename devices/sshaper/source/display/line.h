@@ -2,8 +2,8 @@
 // (155, 27): the panel's left part under the header (sshaper.header.js above it, the TONE view on its right).
 //
 //   Two lanes, TIMBRE (the sound circle's commits) on top and MOVEMENT (the movement circle's) below (agreed 12-04).
-//   Each lane: its name and count, its own Drag / Road / Seq, shift (one commit per click) and stretch (1/2 .. 2x
-//   around the leftmost mark, snapping to commits); the timbre lane also holds the inharmonic fade length.
+//   Each lane: its name and count, its own Drag / Road / Seq, shift (one commit per click) and stretch (from 1/2x
+//   until the rightmost point reaches the last commit, around the leftmost mark, snapping to commits); the timbre lane also holds the inharmonic fade length.
 //   Every commit is a dot, evenly spaced, numbered from 1.
 //   Drag: press and drag along a lane's line: its cursor (where the sound / the movement comes from, and what the
 //         circles shape).
@@ -50,7 +50,8 @@ public:
     static constexpr double COL_X = 8, TAB_Y = 15, TAB_W = 30, TAB_DX = 32, TAB_H = 12;   // per lane, from its top
     static constexpr double SHIFT_Y = 31, SHIFT_W = 14, STRETCH_X = 42, STRETCH_W = 60, FADE_X = 62, FADE_Y = 47, FADE_W = 40;
     static constexpr int ROAD_DEFAULT = 4, SEQ_DEFAULT = 2;   // HAND-PICKED: a road leg starts at 1 bar, a short road at 1/4
-    static constexpr int STRETCH_MIN = 2, STRETCH_MAX = 8;    // agreed (12-04): 1/2 .. 2x, in quarters (4 = 1x)
+    static constexpr int STRETCH_MIN = 2;                     // agreed (12-04): from 1/2x, in quarters (4 = 1x); the most:
+                                                              // until the rightmost reaches the last commit (user, 04f)
 
     struct Lane {
         int n = 1, mode = 0;
@@ -67,12 +68,26 @@ public:
     explicit LineView(LineSink* s) : sink_(s) {}
 
     static double top(int l) { return WY + l * LANE_H; }
-    static double LY(int l) { return top(l) + 38; }
+    static double LY(int l) { return top(l) + 54; }   // mockup v09: the line low, the roads above
     double xOf(int l, double p) const { const int n = lane[l].n; return n <= 1 ? (X0 + X1) / 2 : X0 + (X1 - X0) * p / (n - 1); }
     double pOf(int l, double x) const { const int n = lane[l].n; return n <= 1 ? 0 : std::max(0.0, std::min((double)n - 1, (x - X0) / (X1 - X0) * (n - 1))); }
 
     // ---- what is played: the placed marks after the stretch (around the leftmost), snapped to commits
     double factor(int l) const { return lane[l].stretch / 4.0; }
+    // the most a lane's road or sequence may stretch (quarters): its rightmost point onto the line's last commit
+    int stretchMax(int l) const {
+        const Lane& L = lane[l];
+        int a = 1 << 30, b = -1;
+        auto see = [&](int p) { if (p >= 0) { a = std::min(a, p); b = std::max(b, p); } };
+        if (L.mode == 2) for (const Step& s : L.steps) { see(s.a); see(s.b); }
+        else for (int m : L.marks) see(m);
+        if (b <= a) return 4;
+        return std::max(4, (int)std::floor(4.0 * (L.n - 1 - a) / (b - a) + 1e-9));
+    }
+    // the stretch box's drag: quarters up to 2x, then halves up to 4x, then whole steps (HAND-PICKED: a long line
+    // needs big stretches without a long drag)
+    static int stretchQ(int i) { return i <= 6 ? i + 2 : (i <= 10 ? 8 + (i - 6) * 2 : 16 + (i - 10) * 4); }
+    static int stretchI(int q) { int i = 0; while (stretchQ(i + 1) <= q) i++; return i; }
     int anchor(int l) const {
         const Lane& L = lane[l];
         int a = 1 << 30;
@@ -165,9 +180,10 @@ public:
         return true;
     }
     bool mouseDrag(double x, double y) {
-        if (grab_ == STRETCH) {   // HAND-PICKED: 8 px a quarter
+        if (grab_ == STRETCH) {   // HAND-PICKED: 8 px a step
             Lane& L = lane[grabLane_];
-            const int v = std::max(STRETCH_MIN, std::min(STRETCH_MAX, (int)grabV_ + (int)std::lround((grabY_ - y) / 8)));
+            const int i = std::max(0, stretchI((int)grabV_) + (int)std::lround((grabY_ - y) / 8));
+            const int v = std::max(STRETCH_MIN, std::min(stretchMax(grabLane_), stretchQ(i)));
             if (v != L.stretch) { L.stretch = v; publish(grabLane_); return true; }
             return false;
         }
@@ -240,7 +256,7 @@ public:
     // (the tests read where things are)
     static double tagW(const char* t) { return std::strlen(t) * 4.3 + 7; }
     static constexpr double LEVEL_DY = 11;   // HAND-PICKED: a tag box is 10 px tall, 1 px apart
-    static constexpr int LEVELS = 2;         // HAND-PICKED: two rows fit between the line and the lane's top
+    static constexpr int LEVELS = 3;         // mockup v09 (approved 12-04): three rows between the line and the lane's top
     // each road leg's (or short road's) row: the lowest row where its tag and its span clear every earlier one's, so a
     // leg going back over another (e.g. 2 -> 9 -> 5) is drawn higher instead of on top of it (user, 12-03)
     std::vector<int> rows(int l) const {
@@ -436,13 +452,13 @@ private:
     void laneBody(int l) {
         const Lane& L = lane[l];
         const double y0 = top(l), ly = LY(l);
-        for (int i = 0; i < L.n; i++) d_.line(xOf(l, i), y0 + 6, xOf(l, i), y0 + 60, C::grid, 0.6);
+        for (int i = 0; i < L.n; i++) d_.line(xOf(l, i), y0 + 6, xOf(l, i), ly, C::grid, 0.6);
         d_.line(X0, ly, X1, ly, C::second, 1.1);
         const int every = L.n <= 24 ? 1 : (L.n + 23) / 24;   // numbers thin out on a long line
         const double r = L.n <= 40 ? 2.2 : 1.4;
         for (int i = 0; i < L.n; i++) {
             d_.disc(xOf(l, i), ly, r, C::label);
-            if (i % every == 0 || i == L.n - 1) d_.text(std::to_string(i + 1), xOf(l, i), ly + 13, 6.5, C::label, SANS, 1);
+            if (i % every == 0 || i == L.n - 1) d_.text(std::to_string(i + 1), xOf(l, i), ly + 10.5, 6.5, C::label, SANS, 1);
         }
         const std::vector<int> row = rows(l);
         if (L.mode == 1) {

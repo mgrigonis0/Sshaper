@@ -7,9 +7,9 @@
 //   and only the Hz labels underneath slide when another note is played (A2 until then). Handles: L (low
 //   shelf), 1 and 2 (bumps), H (high shelf): drag sideways = where, up/down = how much; F (the filter's cutoff): sideways
 //   = where, up/down = resonance. Double-click a handle: back to flat (F: open).
-//   FILTER: the cutoff's own envelope per note: start (up/down), attack (sideways) up to the cutoff, decay (sideways)
-//   to the held point (up/down), release (sideways) back to the start. AMP: attack, decay to the sustain (up/down),
-//   release.
+//   FILTER and AMP (Operator-style, user 12-04, build 04f): square nodes initial, peak, sustain, end, each a time
+//   (sideways: the segment before it) and a level (up / down); FILTER levels are octaves from the cutoff F, AMP levels
+//   dB. A diamond in each segment's middle bends it (up / down; double-click: even), drawn as the engine shapes it.
 //   The sound's partials stand faintly under the curve.
 //
 // in:  set <name> <value> (each parameter's value, echoed by Live), note <midi>, partials <o dB  o dB ...>
@@ -38,6 +38,12 @@ inline double eqCurve(double o, const double* p) {
     d += p[7] / (1 + std::exp(-4 * (o - p[6])));
     return d;
 }
+// an envelope segment's shape: the same as the engine's (synth.h envShape; the display test checks)
+inline double envShape(double u, double c) {
+    u = u < 0 ? 0 : (u > 1 ? 1 : u);
+    const double g = c >= 0 ? 1 - std::pow(1 - u, 1 + 3 * c) : std::pow(u, 1 - 3 * c);
+    return g * g * (3 - 2 * g);
+}
 inline double filterCurve(double x, double res) {
     double d = x > 0 ? -12 * x : 0;
     if (res > 0 && x > -1 && x < 1) d += res * 12 * std::exp(-(x / 0.25) * (x / 0.25));
@@ -52,13 +58,15 @@ public:
     static constexpr double DBR = 18, FOFF = 10;                        // the curve's dB range; the filter's "open"
     static constexpr double O_LO = -2, O_HI = 10;                       // the axis: octaves from the note (the handles' range)
     // the parameters, by name (message names; Live parameter units: octaves from the note, dB, 0..1, ms)
-    enum P { LO, LG, B1O, B1G, B2O, B2G, HO, HG, FO, FR, FES, FEA, FED, FEH, FER, AA, AD, AS, AR, NP };
+    enum P { LO, LG, B1O, B1G, B2O, B2G, HO, HG, FO, FR, FES, FEA, FED, FEH, FER, AA, AD, AS, AR,
+             FEP, FEE, FCA, FCD, FCR, AI, AP, AE, ACA, ACD, ACR, NP };   // (04f: the Operator-style envelopes' peak, end, bends)
     static const char* name(int i) {
         static const char* N[NP] = {"eqlo", "eqlg", "eq1o", "eq1g", "eq2o", "eq2g", "eqho", "eqhg", "eqfo", "eqfr",
-                                    "fes", "fea", "fed", "feh", "fer", "aa", "ad", "as", "ar"};
+                                    "fes", "fea", "fed", "feh", "fer", "aa", "ad", "as", "ar",
+                                    "fep", "fee", "fca", "fcd", "fcr", "ai", "ap", "ae", "aca", "acd", "acr"};
         return N[i];
     }
-    double v[NP] = {0, 0, 2, 0, 4, 0, 6, 0, FOFF, 0, 0, 5, 300, 0, 200, 5, 300, 0, 80};
+    double v[NP] = {0, 0, 2, 0, 4, 0, 6, 0, FOFF, 0, 0, 5, 300, 0, 200, 5, 300, 0, 80, 0, 0, 0, 0, 0, -60, 0, -60, 0, 0, 0};
     int note = 45;
     std::vector<double> partials;   // o, dB pairs (dB against the fundamental)
     unsigned backVersion = 1;
@@ -95,23 +103,30 @@ public:
     static double msOf(double px) { return 3 * std::exp(std::max(0.0, px - 4) / 32 * std::log(10000.0 / 3)); }
     static double yTop(int e) { return (e ? EY1 : EY0) + 15; }
     static double yBot(int e) { return (e ? EY1 : EY0) + EH - 16; }
-    static double yOfOct(double off) { return yBot(0) - (off + 6) / 8 * (yBot(0) - yTop(0)); }
-    static double octOfY(double y) { return (yBot(0) - y) / (yBot(0) - yTop(0)) * 8 - 6; }
-    double sustainGain() const { return v[AS] <= -60 ? 0 : std::pow(10.0, v[AS] / 20); }
+    static constexpr double OCT_LO = -6, OCT_HI = 4;   // the FILTER envelope's levels: octaves from the cutoff
+    static double yOfOct(double off) { return yBot(0) - (off - OCT_LO) / (OCT_HI - OCT_LO) * (yBot(0) - yTop(0)); }
+    static double octOfY(double y) { return (yBot(0) - y) / (yBot(0) - yTop(0)) * (OCT_HI - OCT_LO) + OCT_LO; }
+    static double gainOf(double db) { return db <= -60 ? 0 : std::pow(10.0, db / 20); }
+    static double yOfGain(double g) { return yBot(1) - g * (yBot(1) - yTop(1)); }
+    double sustainGain() const { return gainOf(v[AS]); }
+    // the envelopes' nodes (env 0 FILTER, 1 AMP; k 0 initial, 1 peak, 2 sustain, 3 note off, 4 end): every node a time
+    // and a level (Operator-style, user 12-04, build 04f)
+    static constexpr double HOLD_W = 30;   // the sustain's stretch, drawn
     void point(int e, int k, double& x, double& y) const {
         const double x0 = EX + 6;
         const double a = e ? v[AA] : v[FEA], d = e ? v[AD] : v[FED], r = e ? v[AR] : v[FER];
-        const double x1 = x0 + seg(a), x2 = x1 + seg(d), x3 = x2 + 30, x4 = x3 + seg(r);
+        const double x1 = x0 + seg(a), x2 = x1 + seg(d), x3 = x2 + HOLD_W, x4 = x3 + seg(r);
         const double X[5] = {x0, x1, x2, x3, x4};
         x = X[k];
-        if (e == 0) {
-            const double Y[5] = {yOfOct(v[FES]), yOfOct(0), yOfOct(v[FEH]), yOfOct(v[FEH]), yOfOct(v[FES])};
-            y = Y[k];
-        } else {
-            const double hy = yBot(1) - sustainGain() * (yBot(1) - yTop(1));
-            const double Y[5] = {yBot(1), yTop(1), hy, hy, yBot(1)};
-            y = Y[k];
-        }
+        if (e == 0) { const double Y[5] = {yOfOct(v[FES]), yOfOct(v[FEP]), yOfOct(v[FEH]), yOfOct(v[FEH]), yOfOct(v[FEE])}; y = Y[k]; }
+        else { const double Y[5] = {yOfGain(gainOf(v[AI])), yOfGain(gainOf(v[AP])), yOfGain(gainOf(v[AS])), yOfGain(gainOf(v[AS])), yOfGain(gainOf(v[AE]))}; y = Y[k]; }
+    }
+    // the bend handles (diamonds): segment 0 attack, 1 decay, 2 release, at the curve's middle
+    static int bendParam(int e, int sg) { static const int B[2][3] = {{FCA, FCD, FCR}, {ACA, ACD, ACR}}; return B[e][sg]; }
+    void bendPoint(int e, int sg, double& x, double& y) const {
+        static const int K[3][2] = {{0, 1}, {1, 2}, {3, 4}};
+        double ax, ay, bx, by; point(e, K[sg][0], ax, ay); point(e, K[sg][1], bx, by);
+        x = (ax + bx) / 2; y = ay + (by - ay) * envShape(0.5, v[bendParam(e, sg)]);
     }
 
     // ---- the mouse (true: repaint)
@@ -119,11 +134,17 @@ public:
         grab_ = -1;
         double best = 8;   // HAND-PICKED: 8 px around a handle or a point picks it
         for (int h = 0; h < 5; h++) { double hx, hy; handle(h, hx, hy); const double d = std::hypot(x - hx, y - hy); if (d < best) { best = d; grab_ = h; } }
-        for (int e = 0; e < 2; e++) for (int k : {0, 1, 2, 4}) {
-            if (e == 1 && k == 0) continue;   // the AMP starts from silence
-            double px, py; point(e, k, px, py);
-            const double d = std::hypot(x - px, y - py);
-            if (d < best) { best = d; grab_ = 10 + e * 5 + k; }
+        for (int e = 0; e < 2; e++) {
+            for (int k : {0, 1, 2, 4}) {   // the nodes (10 + e * 5 + k)
+                double px, py; point(e, k, px, py);
+                const double d = std::hypot(x - px, y - py);
+                if (d < best) { best = d; grab_ = 10 + e * 5 + k; }
+            }
+            for (int sg = 0; sg < 3; sg++) {   // the bends (20 + e * 3 + sg)
+                double px, py; bendPoint(e, sg, px, py);
+                const double d = std::hypot(x - px, y - py);
+                if (d < best) { best = d; grab_ = 20 + e * 3 + sg; }
+            }
         }
         if (grab_ < 0) return false;
         gx_ = x; gy_ = y;
@@ -145,24 +166,33 @@ public:
             else put(G[grab_], std::round((g0_[G[grab_]] - dy * DBR / (GH / 2 - 16)) * 10) / 10, -DBR, DBR);
             return true;
         }
+        if (grab_ >= 20) {   // a bend: up / down bows its segment that way (HAND-PICKED: 40 px from even to the most)
+            const int e = (grab_ - 20) / 3, sg = (grab_ - 20) % 3, i = bendParam(e, sg);
+            static const int K[3][2] = {{0, 1}, {1, 2}, {3, 4}};
+            double ax, ay, bx, by; point(e, K[sg][0], ax, ay); point(e, K[sg][1], bx, by);
+            const double dir = by < ay ? 1 : -1;   // a rising segment bows up when it changes early
+            put(i, std::round((g0_[i] - dir * dy / 40) * 20) / 20, -1, 1);
+            return true;
+        }
         const int e = (grab_ - 10) / 5, k = (grab_ - 10) % 5;
-        double px, py; point(e, k, px, py);
-        // sideways: the segment before the point (attack, decay, release); up/down: its level
+        // sideways: the segment before the node (attack, decay, release); up / down: its level
         auto time = [&](int i, int prevK) {
             double qx, qy; point(e, prevK, qx, qy);
-            const double base = qx, g0 = base + seg(g0_[i]);
-            put(i, std::round(msOf(g0 + dx - base)), 3, 10000);
+            put(i, std::round(msOf(seg(g0_[i]) + dx)), 3, 10000);
+            (void)qx; (void)qy;
         };
         if (k == 1) time(e ? AA : FEA, 0);
         if (k == 2) time(e ? AD : FED, 1);
         if (k == 4) time(e ? AR : FER, 3);
-        if (e == 0 && k == 0) put(FES, std::round(octOfY(yOfOct(g0_[FES]) + dy) * 10) / 10, -6, 2);
-        if (e == 0 && k == 2) put(FEH, std::round(octOfY(yOfOct(g0_[FEH]) + dy) * 10) / 10, -6, 2);
-        if (e == 1 && k == 2) {
-            const double g = std::max(0.0, std::min(1.0, (yBot(1) - (yBot(1) - std::pow(10.0, g0_[AS] / 20) * (yBot(1) - yTop(1)) + dy)) / (yBot(1) - yTop(1))));
-            put(AS, g < 0.001 ? -60 : std::round(20 * std::log10(g) * 10) / 10, -60, 0);
+        static const int LV[2][5] = {{FES, FEP, FEH, -1, FEE}, {AI, AP, AS, -1, AE}};
+        const int i = LV[e][k];
+        if (i >= 0) {
+            if (e == 0) put(i, std::round(octOfY(yOfOct(g0_[i]) + dy) * 10) / 10, OCT_LO, OCT_HI);
+            else {
+                const double g = std::max(0.0, std::min(1.0, (yBot(1) - (yOfGain(gainOf(g0_[i])) + dy)) / (yBot(1) - yTop(1))));
+                put(i, g < 0.001 ? -60 : std::round(20 * std::log10(g) * 10) / 10, -60, 0);
+            }
         }
-        (void)px; (void)py;
         return true;
     }
     bool mouseUp() { const bool was = grab_ >= 0; grab_ = -1; return was; }
@@ -173,6 +203,14 @@ public:
             static const int G[4] = {LG, B1G, B2G, HG};
             if (h < 4) { v[G[h]] = 0; if (sink_) sink_->param(name(G[h]), 0); }
             else { v[FO] = FOFF; v[FR] = 0; if (sink_) { sink_->param(name(FO), FOFF); sink_->param(name(FR), 0); } }
+            backVersion++;
+            return true;
+        }
+        for (int e = 0; e < 2; e++) for (int sg = 0; sg < 3; sg++) {   // a bend: back to even
+            double px, py; bendPoint(e, sg, px, py);
+            if (std::hypot(x - px, y - py) >= 8) continue;
+            const int i = bendParam(e, sg);
+            v[i] = 0; if (sink_) sink_->param(name(i), 0);
             backVersion++;
             return true;
         }
@@ -264,23 +302,58 @@ private:
             const double y0 = e ? EY1 : EY0;
             d_.box(EX, y0, EW, EH, 1, C::well);
             d_.text(e ? "AMP" : "FILTER", EX + 4, y0 + 9, 6.8, C::text, BOLDF, 0, 1, 0.25);
-            char r[48];
-            if (e == 0) std::snprintf(r, sizeof r, "start %+.1f  hold %+.1f oct", v[FES], v[FEH]);
-            else std::snprintf(r, sizeof r, "S %s", v[AS] <= -60 ? "-inf dB" : (std::to_string((int)std::lround(v[AS])) + " dB").c_str());
-            d_.text(r, EX + EW - 4, y0 + 9, 6.5, C::label, MONOF, 2);
+            // the right label: the grabbed node's or bend's value, else the levels' unit
+            static const char* KN[5] = {"initial", "peak", "sustain", "", "end"};
+            static const char* SN[3] = {"attack bend", "decay bend", "release bend"};
+            static const int LV[2][5] = {{FES, FEP, FEH, -1, FEE}, {AI, AP, AS, -1, AE}};
+            std::string r = e ? "level dB" : "oct from F";
+            bool hot = false;
+            char b[48];
+            if (grab_ >= 10 && grab_ < 20 && (grab_ - 10) / 5 == e) {
+                const int k = (grab_ - 10) % 5, i = LV[e][k];
+                if (e == 0) std::snprintf(b, sizeof b, "%s %+.1f oct", KN[k], v[i]);
+                else if (v[i] <= -60) std::snprintf(b, sizeof b, "%s -inf dB", KN[k]);
+                else std::snprintf(b, sizeof b, "%s %+.1f dB", KN[k], v[i]);
+                r = b; hot = true;
+            } else if (grab_ >= 20 && (grab_ - 20) / 3 == e) {
+                const int sg = (grab_ - 20) % 3;
+                std::snprintf(b, sizeof b, "%s %+d %%", SN[sg], (int)std::lround(v[bendParam(e, sg)] * 100));
+                r = b; hot = true;
+            }
+            d_.text(r, EX + EW - 4, y0 + 9, 6.5, hot ? C::text : C::label, MONOF, 2);
             if (e == 0) { d_.col(C::grid); d_.P->dash(1.5, 2); d_.P->lineWidth(0.6); d_.P->newPath(); d_.P->moveTo(EX + 4, yOfOct(0)); d_.P->lineTo(EX + EW - 4, yOfOct(0)); d_.P->stroke(); d_.P->dash(0, 0); }
             double px[5], py[5];
             for (int k = 0; k < 5; k++) point(e, k, px[k], py[k]);
+            // the segments, each bent as the engine bends it (envShape); the sustain's stretch is flat
             d_.col(C::accent); d_.P->lineWidth(1.3); d_.P->newPath(); d_.P->moveTo(px[0], py[0]);
-            for (int k = 1; k < 5; k++) d_.P->lineTo(px[k], py[k]);
-            d_.P->stroke();
-            for (int k : {0, 1, 2, 4}) {
-                if (e == 1 && k == 0) continue;
-                const bool sel = grab_ == 10 + e * 5 + k;
-                d_.disc(px[k], py[k], sel ? 3.2 : 2.6, C::text);
-                d_.ring(px[k], py[k], sel ? 3.2 : 2.6, C::accent, 1);
+            for (int k = 0; k < 4; k++) {
+                if (k == 2) { d_.P->lineTo(px[3], py[3]); continue; }
+                const int sg = k == 0 ? 0 : (k == 1 ? 1 : 2);
+                const double c = v[bendParam(e, sg)];
+                const int n = std::max(2, (int)std::ceil((px[k + 1] - px[k]) / 2));
+                for (int j = 1; j <= n; j++) {
+                    const double u = (double)j / n;
+                    d_.P->lineTo(px[k] + (px[k + 1] - px[k]) * u, py[k] + (py[k + 1] - py[k]) * envShape(u, c));
+                }
             }
-            const std::string t = "A " + ms(e ? v[AA] : v[FEA]) + "  D " + ms(e ? v[AD] : v[FED]) + "  R " + ms(e ? v[AR] : v[FER]) + (e ? "" : "  top = F");
+            d_.P->stroke();
+                        // the bends: small diamonds at each segment's middle
+            for (int sg = 0; sg < 3; sg++) {
+                double bx, by; bendPoint(e, sg, bx, by);
+                const bool sel = grab_ == 20 + e * 3 + sg;
+                const double s = sel ? 3.4 : 2.8;
+                d_.col(sel ? C::text : C::well); d_.P->newPath();
+                d_.P->moveTo(bx, by - s); d_.P->lineTo(bx + s, by); d_.P->lineTo(bx, by + s); d_.P->lineTo(bx - s, by); d_.P->closePath(); d_.P->fill();
+                d_.col(sel ? C::accent : C::label); d_.P->lineWidth(1); d_.P->newPath();
+                d_.P->moveTo(bx, by - s); d_.P->lineTo(bx + s, by); d_.P->lineTo(bx, by + s); d_.P->lineTo(bx - s, by); d_.P->closePath(); d_.P->stroke();
+            }
+            // the nodes: squares (initial, peak, sustain, end)
+            for (int k : {0, 1, 2, 4}) {
+                const bool sel = grab_ == 10 + e * 5 + k;
+                const double s = sel ? 3.2 : 2.6;
+                d_.box(px[k] - s, py[k] - s, 2 * s, 2 * s, 0, sel ? C::accent : C::text);
+            }
+            const std::string t = "A " + ms(e ? v[AA] : v[FEA]) + "  D " + ms(e ? v[AD] : v[FED]) + "  R " + ms(e ? v[AR] : v[FER]);
             d_.text(t, EX + 4, y0 + EH - 4, 6.5, C::label, MONOF, 0);
         }
     }
