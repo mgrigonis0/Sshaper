@@ -143,6 +143,12 @@ Listening-test page: `index.html` here (artifact "Five random timbres"). **Agree
   group: pitch and level ranges x (1 + 0.3 x crowding), turns x (1 - 0.2 x crowding). Ceilings: +-600 cents, +-24 dB,
   fastest turn 0.02 s. Prune frees room (empty groups go); the change arc rolls normal ranges again.
 
+- Agreed (12-04): the fundamental ducks under a rich sound. Each voice measures the rest (every block but the
+  fundamental, after the knobs and movement) against the fundamental; from -20 dB up the fundamental goes down 1 dB
+  per 2 dB, at most 12 dB, gliding over ~50 ms. The dominance hard line changes: other sines are capped 1 dB under the
+  fundamental's undimmed level, so a strong partial may pass a ducked fundamental. (Numbers proposed by Claude,
+  "let's test it".)
+
 ### Later (not in the first prototype)
 ADSR envelope; simple filter and filter envelope; movement depth; amplitude movement depth; a user control for how
 complex the starting roll is; an EQ that follows pitch (user, 12-03).

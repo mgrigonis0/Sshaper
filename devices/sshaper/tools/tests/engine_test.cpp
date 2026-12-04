@@ -250,6 +250,24 @@ static void testCrowding() {
     CHECK(g_allocs == 0, "the audio thread allocated %ld times", g_allocs);
 }
 
+// ------------------------------------------------------------------------------------------------ the fundamental ducks
+static void testDuck() {
+    // a simple start: no ducking; a rich sound: the fundamental is turned down, at most 12 dB
+    Run a(2);
+    a.c.engine.noteOn(45, 100); a.play(0.3);
+    const float d0 = a.c.engine.voice(0).duck;
+    Run b(2);
+    for (int k = 0; k < 4; k++) { b.c.pull(SOUND, ADD, 1, 1); b.c.release(); }
+    b.c.pull(SOUND, ARC2, 1, 1); b.c.release();
+    b.c.setTone(12, 12, 0);
+    b.c.engine.noteOn(45, 100); b.play(0.3);
+    const float d1 = b.c.engine.voice(0).duck;
+    std::printf("  fundamental ducking: simple start %.1f dB, rich sound %.1f dB\n", d0, d1);
+    CHECK(d0 > -1.0f, "a simple sound leaves the fundamental (%.1f dB)", d0);
+    CHECK(d1 < -3.0f && d1 >= -12.001f, "a rich sound ducks it, at most 12 dB (%.1f dB)", d1);
+    CHECK(finite(b.out) && peakOf(b.out) <= LIMIT + 1e-4, "and plays clean");
+}
+
 // ------------------------------------------------------------------------------------------------ the TONE dials
 static void testTone() {
     // each layer's power against the fundamental's, in a sounding voice (the level keeper scales them all together)
@@ -305,11 +323,11 @@ static void testSound() {
     CHECK(g_allocs == 0, "the audio thread allocated %ld times", g_allocs);
     CHECK(c.engine.leaked() == 0, "a plan was not handed back");
 
-    // the fundamental stays the loudest sine in every voice
+    // no sine above the fundamental's undimmed level (the cap); the fundamental itself may be ducked (12-04)
     for (int vi = 0; vi < VOICES; vi++) {
         const Voice& v = c.engine.voice(vi);
-        float f = 0; for (int i = 0; i < v.ns; i++) if (v.skey[i] == 1) f = v.sampT[i];
-        for (int i = 0; i < v.ns; i++) if (v.skey[i] != 1) CHECK(v.sampT[i] <= f * 1.0001f, "a sine above the fundamental");
+        float f = 0; for (int i = 0; i < v.ns; i++) if (v.skey[i] == 1) f = v.sampT[i] / std::pow(10.f, v.duck / 20.f);
+        for (int i = 0; i < v.ns; i++) if (v.skey[i] != 1) CHECK(v.sampT[i] <= f * 1.0001f, "a sine above the fundamental's undimmed level");
     }
 
     // clicks: a low note on and off, a commit while it sounds, a road through the line
@@ -405,6 +423,7 @@ int main(int argc, char** argv) {
     testCircles();
     testRound2();
     testCrowding();
+    testDuck();
     testTone();
     testSound();
     testCpu();

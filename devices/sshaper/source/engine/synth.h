@@ -34,6 +34,8 @@ constexpr double ATTACK_S = 0.005, RELEASE_S = 0.08;   // HAND-PICKED (ADSR is "
 constexpr double SMOOTH_S = 0.005;  // levels and cents glide over ~5 ms (RULEBOOK: fades >= 3 ms)
 constexpr double VOICE_LEVEL = 0.18;   // HAND-PICKED: the fundamental of one note at full velocity, -15 dBFS
 constexpr double LIMIT = 0.89, LIMIT_REL_S = 0.08;   // BUILD.md 1 (approved): -1 dBFS ceiling, instant attack, 80 ms release
+constexpr double DUCK_FROM = -20, DUCK_PER = 2, DUCK_MAX = 12, DUCK_S = 0.05;   // agreed (12-04, user's OK on the
+                                   // proposal; numbers hand-picked there): the fundamental ducks under a rich sound
 constexpr double STEP_CHORD_S = 0.015;   // HAND-PICKED: notes within 15 ms are one chord: one sequence step
 
 enum Mode { DRAG = 0, ROADM = 1, SEQ = 2 };
@@ -81,7 +83,9 @@ struct Voice {
     bool nseen[MAXN];
     // movement: each group's place on its curve
     uint32_t gid[PG]; double gu[PG]; int ng = 0;
-    float norm = 1, normPrev = 1;   // normPrev: where the last stretch ended (the gain ramps from there)
+    float norm = 1, normPrev = 1;
+    float duck = 0;                 // the fundamental's ducking, dB (glided)
+    bool duckFresh = true;          // a new note starts at its ducking (no bump from 0 dB on the attack)   // normPrev: where the last stretch ended (the gain ramps from there)
     uint32_t noise = 12345;
 };
 
@@ -104,6 +108,7 @@ public:
     void prepare(double sr) {
         sr_ = sr > 0 ? sr : 48000;
         kSmooth_ = (float)(1 - std::exp(-BLOCK / (SMOOTH_S * sr_)));
+        kDuck_ = (float)(1 - std::exp(-BLOCK / (DUCK_S * sr_)));
         limRel_ = (float)(1 - std::exp(-1 / (LIMIT_REL_S * sr_)));
     }
 
@@ -160,6 +165,7 @@ private:
     PreviewData* preview_ = nullptr;
     PlayData* play_ = nullptr;
     double sr_ = 48000;
+    float kDuck_ = 0.01f;
     float kSmooth_ = 0.1f, limRel_ = 0.0003f, lim_ = 1, curS_ = 0;
     int phase_ = 0, leaked_ = 0, seqStep_ = -1, jumpsSeen_ = 0;
     uint64_t clock_ = 0, ages_ = 0, lastStepAt_ = 0;
@@ -174,7 +180,7 @@ private:
         if (!v) for (Voice& x : voices_) if (!x.sounding) { v = &x; break; }
         if (!v) { for (Voice& x : voices_) if (!x.held && (!v || x.age < v->age)) v = &x; }  // the oldest released
         if (!v) { for (Voice& x : voices_) if (!v || x.age < v->age) v = &x; }               // the oldest
-        if (!v->sounding) { v->ns = 0; v->nn = 0; v->ng = 0; v->env = 0; }
+        if (!v->sounding) { v->ns = 0; v->nn = 0; v->ng = 0; v->env = 0; v->duckFresh = true; }
         v->held = true; v->sounding = true; v->note = note; v->vel = vel / 127.f; v->age = ++ages_; v->start = clock_;
         v->src = DRAG; v->npath = 0;
         const PlayData* pd = play_;
@@ -310,6 +316,20 @@ private:
             else if (v.skey[i] != 1 && v.sampT[i] > cap) v.sampT[i] = cap;
         }
         for (int i = 0; i < v.nn; i++) if (!v.nseen[i]) v.nampT[i] = 0;
+        // the fundamental ducks under a rich sound (agreed 12-04): the rest's power against the fundamental's; from
+        // DUCK_FROM dB up, 1 dB down per DUCK_PER dB, at most DUCK_MAX; glides over DUCK_S. The cap above stays against
+        // the fundamental's undimmed level, so a strong partial may now pass a ducked fundamental (agreed).
+        double rest = 0;
+        int fi = -1;
+        for (int i = 0; i < v.ns; i++) { if (v.skey[i] == 1) fi = i; else rest += (double)v.sampT[i] * v.sampT[i]; }
+        for (int i = 0; i < v.nn; i++) rest += (double)v.nampT[i] * v.nampT[i];
+        float duckT = 0;
+        if (fundAmp > 1e-6f && rest > 0) {
+            const double r = 10 * std::log10(rest / ((double)fundAmp * fundAmp));
+            if (r > DUCK_FROM) duckT = (float)std::max(-DUCK_MAX, -(r - DUCK_FROM) / DUCK_PER);
+        }
+        if (v.duckFresh) { v.duck = duckT; v.duckFresh = false; } else v.duck += (duckT - v.duck) * kDuck_;
+        if (fi >= 0) v.sampT[fi] *= std::pow(10.f, v.duck / 20.f);
         // coefficients
         for (int i = 0; i < v.ns; i++) {
             const double w = 2 * kPi * noteHz * v.sratio[i] * std::pow(2.0, v.scents[i] / 1200.0) / sr_;
