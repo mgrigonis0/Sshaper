@@ -8,7 +8,8 @@
 //   the distance from the centre's safe ring outward is the strength. Letting go commits; letting go inside the safe
 //   ring (agreed 12-03, mockup v05) commits nothing. The round arrow in the well's top-right corner deals this circle
 //   again (05a, mockup v10: it wraps about 330 degrees and flashes accent with a halo for 150 ms when clicked).
-//   Header: the counts at rest ("23 blocks"), the pull while held ("+9 · 60 %"), "safe" inside the safe ring. The K
+//   Header: the counts at rest ("23 blocks"), the pull while held ("+9 · 60 %"; the sound + arc, 05b: where its new
+//   tones lean, "+ low · 60 %", low / wide / high), "safe" inside the safe ring. The K
 //   shown is the brain's own (by audible change, 05a: its K map per arc, 1 % steps).
 //
 // in:  deal <m0> <m1> <m2> (the deal's sizes, arcs 0..2), kmap <arc> <k0 .. k100>, info <text...> (the header at rest)
@@ -88,6 +89,8 @@ public:
         if (!held) return info;
         if (safe) return "safe";
         const char* signs[2][3] = {{"+", "blend ", MINUS}, {"+", "change ", MINUS}};
+        if (kind == 0 && arc == 0)   // 05b: the sound + arc says where the new tones lean (its whole deal is taken)
+            return std::string("+ ") + (along < 0.35 ? "low" : (along > 0.65 ? "high" : "wide")) + MIDDOT + pct(strength);
         return std::string(signs[kind][arc]) + std::to_string(kAt(arc, along)) + MIDDOT + pct(strength);
     }
 

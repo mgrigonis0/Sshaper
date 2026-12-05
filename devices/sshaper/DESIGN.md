@@ -263,3 +263,9 @@ Extra lines: a 2nd and maybe a 3rd memory line, each built separately, combined 
   wraps -52 .. 262 deg and flashes 150 ms; Reroll is Reset (double-click inside 400 ms, HAND-PICKED; a first click
   shows "Again"; every parameter but the page to its default, both lanes' roads and steps cleared; Undo right after
   brings it all back); Undo brings back a lane cleared by a double-click.
+- Built as 2026-12-05b (user, 12-05: "just build it for me to try"): along the sound circle's + arc is where in the
+  spectrum the new tones lean, not how many: left low (aiming 0.5 octaves over the note), the middle anywhere (as
+  before), right high (6 octaves); loose, a Gaussian 1.5 octaves wide, the tones still land at random around it; the
+  lean is read in 5 % steps, each place its own deal (all four numbers HAND-PICKED). A + pull takes its whole deal
+  (EAR_TOP of audible change); the distance from the centre alone says how much. The header reads "+ low / wide /
+  high". Blend, prune and the movement arcs are unchanged. Demos for design changes are skipped (user: build it).

@@ -115,9 +115,12 @@ int main(int argc, char** argv) {
     CHECK(c.flash && c.flashOff() && !c.flash && !c.flashOff(), "05a: the arrow flashes until the clock clears it");
     {   // 05a: the header's K is the brain's (its K map), not a share of the count
         int k[101]; for (int i = 0; i <= 100; i++) k[i] = i < 50 ? 1 : 7;
-        c.m[0] = 40; c.setKmap(0, k, 101);
-        c.held = true; c.arc = 0; c.along = 0.6; c.safe = false; c.strength = 0.5;
-        CHECK(c.header().find("+7") == 0, "the K map sets the header (%s)", c.header().c_str());
+        c.m[2] = 40; c.setKmap(2, k, 101);
+        c.held = true; c.arc = 2; c.along = 0.6; c.safe = false; c.strength = 0.5;
+        CHECK(c.header().find(std::string(MINUS) + "7") == 0, "the K map sets the header (%s)", c.header().c_str());
+        c.arc = 0; c.along = 0.1;   // 05b: the sound + arc says where its tones lean
+        const std::string lo = c.header(); c.along = 0.5; const std::string mid = c.header(); c.along = 0.9;
+        CHECK(lo.find("+ low") == 0 && mid.find("+ wide") == 0 && c.header().find("+ high") == 0, "+ low / wide / high (%s)", c.header().c_str());
         c.held = false;
     }
 

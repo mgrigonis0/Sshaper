@@ -131,8 +131,9 @@ wire(tinit, 2, tprop, 0); wire(tprop, 0, lobs, 0); wire(lobs, 0, ptempo, 0); wir
 
 # --------------------------------------------------------------------------------------------- the displays and views
 INFO = ("Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND circle (left): drag from the centre into "
-        "+ (add), the rings (blend into a newly rolled sound) or - (prune); along an arc, left to right, a few .. a "
-        "lot of tones; the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE "
+        "+ (add), the rings (blend into a newly rolled sound) or - (prune); along + , left to right, the new tones "
+        "lean low .. anywhere .. high; along the other arcs, a little .. a lot of change; the distance from the centre "
+        "is the strength. Let go to keep it: a new point on the TIMBRE "
         "line. MOVEMENT circle (right): + (tones start to wobble), the wave (a new wobble), - (tones gather, then "
         "stop): a new point on the MOVEMENT line. LINES: each line has Drag, Road and Seq; shift and stretch move a "
         "road or a sequence. SHAPE: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: "

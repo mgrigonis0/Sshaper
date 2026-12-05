@@ -7,10 +7,16 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-05a`, `sshaper.circle: 2026-12-05a`, `sshaper.line: 2026-12-05a`,
-`sshaper.eq: 2026-12-05a` and `patch 2026-12-05a`.
+The Max window should print `sshaper~ 2026-12-05b`, `sshaper.circle: 2026-12-05b`, `sshaper.line: 2026-12-05b`,
+`sshaper.eq: 2026-12-05b` and `patch 2026-12-05b`.
 
-## This build (2026-12-05a): what to check
+## This build (2026-12-05b): what to check
+1. SOUND +: along the arc is now where the new tones go: left low, middle anywhere (as before), right high. They
+   still land at random around that place. The header reads "+ low", "+ wide" or "+ high". How much comes only from
+   the distance from the centre. Moving back to a place while holding brings back the same tones.
+2. Everything from 05a below.
+
+## 2026-12-05a: what to check
 1. Circles: along an arc now means how much you hear the sound change, not how many tones. The header's number is
    what the pull really takes. A full + should feel like a clear but not huge step.
 2. The fundamental steps back on its own when harmonics 2..4 are strong (the missing fundamental).

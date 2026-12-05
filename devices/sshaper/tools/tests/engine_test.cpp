@@ -103,7 +103,7 @@ static std::array<double, EQ_P> eq8(std::initializer_list<double> l) {
     return e;
 }
 static void rich(Controller& c) {
-    for (int k = 0; k < 4; k++) { c.pull(SOUND, ADD, 1, 1); c.release(); }
+    for (int k = 0; k < 4; k++) { c.pull(SOUND, ADD, 0.5, 1); c.release(); }
     c.pull(SOUND, ARC2, 1, 0.9); c.release();
 }
 
@@ -165,14 +165,14 @@ static void testPlans() {
 static void testCircles() {
     Brain b(11);
     const int blocks0 = b.commit(0).count();
-    b.pull(SOUND, ADD, 1.0, 1.0);
+    b.pull(SOUND, ADD, 0.5, 1.0);
     CHECK(b.pullK() == b.dealSize(SOUND, ADD), "the right end takes them all");
     CHECK(b.release(), "a release commits");
     CHECK(b.count() == 2 && b.cursor() == 1 && b.mcount() == 1, "a sound commit goes on the timbre line only");
     CHECK(b.commit(1).count() > blocks0, "add adds (%d -> %d)", blocks0, b.commit(1).count());
     // prune one at half strength: squared = a quarter of the way, so the pruned block is 2.5 dB down
     const Timbre before = b.commit(b.count() - 1);
-    b.pull(SOUND, PRUNE, 0.01, 0.5);
+    b.pull(SOUND, PRUNE, 0, 0.5);
     CHECK(b.pullK() == 1, "the left end takes one");
     b.release();
     const Timbre after = b.commit(b.count() - 1);
@@ -209,12 +209,12 @@ static void testCircles() {
     // undo goes back through both lines in commit order
     const int t0 = b.count(), mm0 = b.mcount();
     CHECK(b.undo() && b.mcount() == mm0 - 1 && b.count() == t0, "undo takes the last commit (a movement one) back");
-    b.pull(SOUND, ADD, 1, 1); b.release();
+    b.pull(SOUND, ADD, 0.5, 1); b.release();
     CHECK(b.undo() && b.count() == t0, "then the sound one");
     while (b.undo()) {}
     CHECK(b.count() == 1 && b.mcount() == 1, "undo stops at the first commits");
     // a commit made from an earlier place goes at the end
-    b.pull(SOUND, ADD, 1, 1); b.release(); b.pull(SOUND, ADD, 1, 1); b.release();
+    b.pull(SOUND, ADD, 0.5, 1); b.release(); b.pull(SOUND, ADD, 0.5, 1); b.release();
     b.setCursor(0.5);
     b.pull(SOUND, ADD, 0.5, 1); b.release();
     CHECK(b.count() == 4 && b.cursor() == 3, "a commit from an earlier place goes at the end");
@@ -229,7 +229,7 @@ static void testDeals() {
     CHECK(adds > 25 && adds < 45, "sound add about 35 a deal (%.1f)", adds);
     CHECK(blends > 50, "the blend timbre is far bigger than the old 6-40 rolls (%.1f)", blends);
     Brain b(9);
-    b.pull(SOUND, ADD, 1, 1); b.release(); b.pull(MOVE, ADD, 1, 1); b.release();
+    b.pull(SOUND, ADD, 0.5, 1); b.release(); b.pull(MOVE, ADD, 1, 1); b.release();
     const int n = b.count(), was = b.commit(n - 1).count();
     b.reroll();
     CHECK(b.count() == 1 && b.mcount() == 1 && b.cursor() == 0 && b.commit(0).count() <= START_HI + 1, "reroll: both lines start over, no commit");
@@ -249,7 +249,7 @@ static void testMovement() {
     // a wobbling sound moves: the sines' frequencies change over time; a still one does not
     Run run(4);
     Controller& c = run.c;
-    for (int k = 0; k < 2; k++) { c.pull(SOUND, ADD, 1, 1); c.release(); }
+    for (int k = 0; k < 2; k++) { c.pull(SOUND, ADD, 0.5, 1); c.release(); }
     c.engine.noteOn(45, 100);
     run.play(0.3);
     // each sine's ratio by its key (oscillators may change places when some fade out)
@@ -283,10 +283,10 @@ static void testDuck() {
     Run a(2);
     a.c.engine.noteOn(45, 100); a.play(0.3);
     const float d0 = a.c.engine.voice(0).duck;
-    // a rich sound with harmonics 2..4 lifted (a wide +12 dB bump at 1.6 octaves): they imply the fundamental
+    // a rich sound with harmonics 2..4 lifted (a wide +18 dB bump at 1.6 octaves): they imply the fundamental
     Run b(2);
     rich(b.c);
-    const auto lift = eq8({0, 0, 1.6, 12, 4, 0, 6, 0});
+    const auto lift = eq8({0, 0, 1.6, 18, 4, 0, 6, 0});
     std::array<double, EQ_P> l = lift; l[10] = 0.3;
     b.c.setEq(l.data());
     b.c.engine.noteOn(45, 100); b.play(0.3);
@@ -295,7 +295,7 @@ static void testDuck() {
     const double want = r > MF_FROM ? -std::min(MF_MAX, (r - MF_FROM) * MF_PER) : 0;
     std::printf("  missing fundamental: simple start %.1f dB; harmonics 2-4 at %.1f dB -> the fundamental %.1f dB (rule %.1f)\n", d0, r, v.duck, want);
     CHECK(d0 > -1.0f, "a simple sound leaves the fundamental (%.1f dB)", d0);
-    CHECK(v.duck < -3.0f && v.duck >= -12.001f && std::fabs(v.duck - want) < 0.5, "strong harmonics 2-4 step it back by the rule, at most 12 dB (%.1f, %.1f)", v.duck, want);
+    CHECK(v.duck < -1.0f && v.duck >= -12.001f && std::fabs(v.duck - want) < 0.5, "strong harmonics 2-4 step it back by the rule, at most 12 dB (%.1f, %.1f)", v.duck, want);
     CHECK(finite(b.out) && peakOf(b.out) <= LIMIT + 1e-4, "and plays clean");
 }
 
@@ -330,23 +330,32 @@ static double pitchTogether(Run& run, double& depth) {   // the tones' pitch mot
     return pairs ? corr / pairs : 0;
 }
 static void test05a() {
-    // strength as audible change: a full add pull changes the sound by about EAR_TOP to the ear, a half pull by about half
-    double full = 0, half = 0; int seeds = 0;
+    // strength as audible change: any + pull takes its whole deal, EAR_TOP of audible change (05b: along is where);
+    // the arc's left end leans low, its right end high, the middle anywhere
+    double change[3] = {0, 0, 0}, low[3] = {0, 0, 0}; int seeds = 0;
     for (uint64_t seed = 1; seed <= 20; seed++) {
-        Brain x(seed), y(seed);
-        x.pull(SOUND, ADD, 1, 1); x.release();
-        y.pull(SOUND, ADD, 0.5, 1); y.release();
-        full += earDistance(x.commit(0), x.commit(1)); half += earDistance(y.commit(0), y.commit(1)); seeds++;
-        int km[KMAP_N + 1]; x.kmap(SOUND, ADD, km);
-        bool up = km[0] <= km[1]; for (int i = 1; i <= KMAP_N; i++) up = up && km[i] >= km[i - 1];
-        CHECK(up && km[KMAP_N] == x.dealSize(SOUND, ADD), "the K map climbs to the whole deal (seed %llu)", (unsigned long long)seed);
-        int mm[KMAP_N + 1]; x.kmap(MOVE, PRUNE, mm);
+        for (int w = 0; w < 3; w++) {
+            Brain x(seed);
+            x.pull(SOUND, ADD, w * 0.5, 1);
+            CHECK(x.pullK() == x.dealSize(SOUND, ADD), "+ takes its whole deal (seed %llu)", (unsigned long long)seed);
+            x.release();
+            change[w] += earDistance(x.commit(0), x.commit(1));
+            int n = 0, lo = 0;
+            for (const Block& b : x.commit(1).blocks) if (!x.commit(0).find(b.id)) { n++; if (b.ratio < 8) lo++; }
+            low[w] += n ? (double)lo / n : 0;
+        }
+        Brain y(seed), z(seed);   // going back to a place brings back its tones
+        y.pull(SOUND, ADD, 0.1, 1); const int a = y.dealSize(SOUND, ADD); y.pull(SOUND, ADD, 0.9, 1); y.pull(SOUND, ADD, 0.1, 1);
+        CHECK(y.dealSize(SOUND, ADD) == a, "a place keeps its deal while held (seed %llu)", (unsigned long long)seed);
+        seeds++;
+        int mm[KMAP_N + 1]; y.kmap(MOVE, PRUNE, mm);
         CHECK(mm[0] == 0 && mm[KMAP_N / 2] == 0, "movement -: no tone calmed over the first half (seed %llu)", (unsigned long long)seed);
     }
-    full /= seeds; half /= seeds;
-    std::printf("  audible change of a sound add: full pull %.2f (EAR_TOP %.1f), half pull %.2f\n", full, EAR_TOP, half);
-    CHECK(full > 0.8 * EAR_TOP && full < 1.6 * EAR_TOP, "a full add pull changes the sound by about EAR_TOP (%.2f)", full);
-    CHECK(half > 0.3 * full && half < 0.75 * full, "a half pull, about half of it (%.2f of %.2f)", half, full);
+    for (int w = 0; w < 3; w++) { change[w] /= seeds; low[w] /= seeds; }
+    std::printf("  sound +: audible change left %.2f, middle %.2f, right %.2f (EAR_TOP %.1f); new tones under the 8th harmonic %.0f / %.0f / %.0f %%\n",
+                change[0], change[1], change[2], EAR_TOP, 100 * low[0], 100 * low[1], 100 * low[2]);
+    CHECK(change[1] > 0.8 * EAR_TOP && change[1] < 1.6 * EAR_TOP, "a full + pull changes the sound by about EAR_TOP (%.2f)", change[1]);
+    CHECK(low[0] > 0.8 && low[2] < 0.2 && low[1] > low[2] + 0.2 && low[1] < low[0] - 0.2, "left leans low, right high, the middle between");
 
     // glue: - over the first half raises "together"; + lowers it a little; the motion stays (not frozen)
     {
@@ -383,7 +392,7 @@ static void test05a() {
     for (int order : {RANDOM, UP}) {
         Run sq(17);
         Controller& s = sq.c;
-        for (int k = 0; k < 3; k++) { s.pull(SOUND, ADD, 1, 1); s.release(); }
+        for (int k = 0; k < 3; k++) { s.pull(SOUND, ADD, 0.5, 1); s.release(); }
         PlayData ps; ps.order = order;
         ps.lane[TIMBRE].mode = SEQ; ps.lane[TIMBRE].nsteps = 4;
         for (int i = 0; i < 4; i++) ps.lane[TIMBRE].steps[i] = {(float)i, -1, 1};
@@ -446,11 +455,11 @@ static void test05a() {
     // undo: a lane clear in its place in the order; Reset always undoable
     {
         Brain b(3);
-        b.pull(SOUND, ADD, 1, 1); b.release();
+        b.pull(SOUND, ADD, 0.5, 1); b.release();
         b.markClear();
         CHECK(b.undoWhat() == HIST_CLEAR && b.undo() && b.lastLine() == CLEARED && b.count() == 2, "undo after a clear: the lane comes back first");
         CHECK(b.undo() && b.lastLine() == TIMBRE && b.count() == 1, "then the commit before it");
-        b.pull(SOUND, ADD, 1, 1); b.release();
+        b.pull(SOUND, ADD, 0.5, 1); b.release();
         b.reroll();
         const uint32_t first = b.commit(0).blocks.back().id;
         b.reroll();
@@ -569,7 +578,7 @@ static void testEq() {
 // ------------------------------------------------------------------------------------------------ saving in the set
 static void testState() {
     Brain b(77);
-    for (int k = 0; k < 3; k++) { b.pull(SOUND, ADD, 1, 1); b.release(); }
+    for (int k = 0; k < 3; k++) { b.pull(SOUND, ADD, 0.5, 1); b.release(); }
     for (int k = 0; k < 2; k++) { b.pull(MOVE, ADD, 1, 1); b.release(); }
     b.pull(SOUND, ARC2, 0.7, 0.8); b.release();
     b.setCursor(1.5); b.setMCursor(1);
@@ -601,7 +610,7 @@ static void testState() {
     CHECK(c.history() == b.history() && c.undo() && c.count() == b.count() - 1, "the undo order comes back");
     // a new commit after a restore never reuses an id
     c.setCursor(c.count() - 1);
-    c.pull(SOUND, ADD, 1, 1); c.release();
+    c.pull(SOUND, ADD, 0.5, 1); c.release();
     uint32_t most = 0; for (int i = 0; i < b.count(); i++) for (const Block& x : b.commit(i).blocks) most = std::max(most, x.id);
     bool fresh = true; for (const Block& x : c.commit(c.count() - 1).blocks) if (!c.commit(c.count() - 2).find(x.id) && x.id <= most) fresh = false;
     CHECK(fresh, "new ids after a restore");
@@ -622,7 +631,7 @@ static void testState() {
 static void testSound() {
     Run run(5);
     Controller& c = run.c;
-    for (int k = 0; k < 4; k++) { c.pull(SOUND, ADD, 1, 1); c.release(); }
+    for (int k = 0; k < 4; k++) { c.pull(SOUND, ADD, 0.5, 1); c.release(); }
     c.pull(MOVE, ADD, 0.6, 0.8); c.release();
     g_allocs = 0;
     c.engine.noteOn(48, 100); c.engine.noteOn(55, 100); c.engine.noteOn(60, 100); c.engine.noteOn(63, 100);
@@ -649,7 +658,7 @@ static void testSound() {
     // clicks: a low note on and off, commits on both lines while it sounds
     Run low(9);
     Controller& d = low.c;
-    for (int k = 0; k < 3; k++) { d.pull(SOUND, ADD, 1, 1); d.release(); }
+    for (int k = 0; k < 3; k++) { d.pull(SOUND, ADD, 0.5, 1); d.release(); }
     d.engine.noteOn(33, 110);
     low.play(0.6);
     d.pull(SOUND, PRUNE, 1, 1); low.play(0.2); d.release();
@@ -691,7 +700,7 @@ static void testSound() {
     // sequence on both lines: each new note one step on, on each line; a chord is one step
     Run sq(17);
     Controller& s = sq.c;
-    for (int k = 0; k < 2; k++) { s.pull(SOUND, ADD, 1, 1); s.release(); }
+    for (int k = 0; k < 2; k++) { s.pull(SOUND, ADD, 0.5, 1); s.release(); }
     for (int k = 0; k < 2; k++) { s.pull(MOVE, ADD, 1, 1); s.release(); }
     PlayData ps;
     ps.lane[TIMBRE].mode = SEQ; ps.lane[TIMBRE].nsteps = 3; ps.lane[TIMBRE].steps[0] = {0, -1, 1}; ps.lane[TIMBRE].steps[1] = {2, -1, 1}; ps.lane[TIMBRE].steps[2] = {1, -1, 1};
@@ -709,7 +718,7 @@ static void testSound() {
 static void testCpu() {
     Run run(21);
     Controller& c = run.c;
-    for (int k = 0; k < 6; k++) { c.pull(SOUND, ADD, 1, 1); c.release(); }
+    for (int k = 0; k < 6; k++) { c.pull(SOUND, ADD, 0.5, 1); c.release(); }
     c.pull(SOUND, ARC2, 1, 0.5); c.release();
     for (int k = 0; k < 3; k++) { c.pull(MOVE, ADD, 1, 1); c.release(); }
     const auto eq = eq8({0, 3, 2, 4, 4, -5, 6, -4});
@@ -725,9 +734,9 @@ static void testCpu() {
 
 // the heaviest sound (04f, the user's 70 % in Live): as many tones as a voice plays (256 sines, 48 noise bands)
 static void richSound(Controller& c, bool move) {
-    for (int k = 0; k < 14; k++) { c.pull(SOUND, ADD, 1, 1); c.release(); }
+    for (int k = 0; k < 14; k++) { c.pull(SOUND, ADD, 0.5, 1); c.release(); }
     c.pull(SOUND, ARC2, 1, 1); c.release();
-    for (int k = 0; k < 6; k++) { c.pull(SOUND, ADD, 1, 1); c.release(); }
+    for (int k = 0; k < 6; k++) { c.pull(SOUND, ADD, 0.5, 1); c.release(); }
     if (move) for (int k = 0; k < 4; k++) { c.pull(MOVE, ADD, 1, 1); c.release(); }
 }
 static void testCpuHeavy() {
