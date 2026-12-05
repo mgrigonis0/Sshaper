@@ -31,6 +31,9 @@ Max JS rules · Patching · gen~ rules
 - **What moves a device forward** (Speaker's record, 2026-11-10 review): structural changes (a better body / engine),
   control fitted to real recordings by search, and whole-sound measures against real people. Fixing one symptom at a
   time, each waiting on its own verdict, stalls. Prefer the first kind.
+- **Compare voices at the same notes** (user, 2026-12-05 22:09): a man / woman (or any two-voice) comparison or listening
+  pair is sung on the same notes for both, so the ear judges who is singing, not which register. Her identity must come
+  from her body and voice, not from a higher melody.
 - **A right fix can expose a hidden fault:** when a change is closer to the real thing but the user hears a new flaw
   ("better, but hollow"), keep it and name the fault it uncovered as the next step, rather than undoing the fix.
 - Nothing semi-decided is sacred: redesign whenever it gives a better result, and say so.
