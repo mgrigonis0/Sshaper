@@ -22,6 +22,17 @@ Max JS rules · Patching · gen~ rules
 - **Approval per stage, not per step:** the user agrees a stage's plan and pass criteria once; Claude then runs the
   stage's steps without a "go" each, and stops only for listening checks, taste decisions, or a failed criterion that
   needs a design choice.
+- **The fast loop** (user, 2026-11-14; proven on Speaker, which was stuck for days under a formal plan and moved within
+  hours after): one change at a time; run the gate / bench only to catch breakage (nothing broken, nothing untouched
+  worse); send one short before / after; the user says better / same / worse; **better or same goes into the defaults
+  and is committed** (his words recorded), worse is dropped; then the next change. No stop points, listening pages or
+  prediction write-ups for a sound change; a short note per step. Written plans are for direction, not for gating each
+  change.
+- **What moves a device forward** (Speaker's record, 2026-11-10 review): structural changes (a better body / engine),
+  control fitted to real recordings by search, and whole-sound measures against real people. Fixing one symptom at a
+  time, each waiting on its own verdict, stalls. Prefer the first kind.
+- **A right fix can expose a hidden fault:** when a change is closer to the real thing but the user hears a new flaw
+  ("better, but hollow"), keep it and name the fault it uncovered as the next step, rather than undoing the fix.
 - Nothing semi-decided is sacred: redesign whenever it gives a better result, and say so.
 - **The aim outranks the plan:** where data shows a planned part or criterion holding the aim back, say so and
   recommend the change.
