@@ -2,12 +2,14 @@
 // lines, their cursors and undo order, and each line's placed road and steps, as one list of numbers, split over
 // up to STORES hidden [pattr] blob parameters (one Max message holds at most 32767 items).
 //
-// The list (format 1; later formats only ever grow at the end):
+// The list (format 2 since 05a; later formats only ever grow at the end):
 //   MAGIC, FORMAT, ids-next (hi, lo), cursor T, cursor M,
 //   history: n, line...,
 //   timbre line: n, per commit: s, blocks, per block: id (hi, lo), layer, slot, ratio, cents, dB, width,
 //   movement line: n, per commit: wobbles, per wobble: id (hi, lo), cents, dB, turn, seed (hi, lo), swell,
-//   per line (timbre, movement): markers: n, marker...; legs: n, time index...; steps: n, (a, b, time index)...
+//   per line (timbre, movement): markers: n, marker...; legs: n, time index...; steps: n, (a, b, time index)...,
+//   (format 2) per movement commit: its "together" (glue)
+// The undo order keeps no lane clears (what they cleared is not saved): an undo after a reload skips them.
 // Each store holds: CHUNK_MAGIC, save id, its index, how many stores this save uses, then its part of the list.
 // Numbers may come back as 32-bit floats: whole numbers above 2^24 are split in two (hi * 4096 + lo).
 #pragma once
@@ -20,7 +22,7 @@
 namespace sh {
 
 constexpr double STATE_MAGIC = 5150, CHUNK_MAGIC = 5151;
-constexpr int STATE_FORMAT = 1;
+constexpr int STATE_FORMAT = 2;
 constexpr int STORES = 8;          // pattrs in the device
 constexpr int STORE_MAX = 29000;   // numbers each (RULEBOOK: under 30000)
 
@@ -35,8 +37,10 @@ inline std::vector<double> encodeState(const Brain& b, const LaneMarks* lanes) {
     v.push_back(STATE_MAGIC); v.push_back(STATE_FORMAT);
     putId(v, b.idsNext());
     v.push_back(f32(b.cursor())); v.push_back(f32(b.mcursor()));
-    v.push_back((double)b.history().size());
-    for (int h : b.history()) v.push_back(h);
+    std::vector<int> hist;
+    for (int h : b.history()) if (h == TIMBRE || h == MOTION) hist.push_back(h);
+    v.push_back((double)hist.size());
+    for (int h : hist) v.push_back(h);
     v.push_back((double)b.timbres().size());
     for (const Timbre& t : b.timbres()) {
         v.push_back(f32(t.s)); v.push_back((double)t.blocks.size());
@@ -59,6 +63,7 @@ inline std::vector<double> encodeState(const Brain& b, const LaneMarks* lanes) {
         v.push_back((double)L.legs.size()); for (int x : L.legs) v.push_back(x);
         v.push_back((double)(L.steps.size() / 3)); for (int x : L.steps) v.push_back(x);
     }
+    for (const MoveState& m : b.moves()) v.push_back(f32(m.together));
     return v;
 }
 
@@ -101,6 +106,7 @@ inline bool decodeState(const std::vector<double>& v, Brain& b, LaneMarks* lanes
         L[l].legs.resize(cnt(32)); for (int& x : L[l].legs) x = (int)std::lround(num());
         L[l].steps.resize(cnt(64) * 3); for (int& x : L[l].steps) x = (int)std::lround(num());
     }
+    if (fmt >= 2) for (MoveState& m : ms) m.together = std::max(0.0, std::min(1.0, num()));
     if (!ok || ts.empty() || ms.empty()) return false;
     b.restore(std::move(ts), std::move(ms), std::move(hist), next, cT, cM);
     if (lanes) { lanes[0] = L[0]; lanes[1] = L[1]; }

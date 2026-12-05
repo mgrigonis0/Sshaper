@@ -1,6 +1,6 @@
 // sshaper.circle: a shaping circle as a Max UI object (source/display/circle.h draws it and reads the mouse; this is
 // only the Max side). Attribute "kind": 0 sound, 1 movement.
-//   in:  deal <m0> <m1> <m2>, info <text>
+//   in:  deal <m0> <m1> <m2>, kmap <arc> <k0 .. k100>, info <text>
 //   out: pull <circle> <arc> <along> <strength>, release <circle>, redeal <circle>  (to sshaper~)
 // The back (panel, well, ring) is a stored box layer, rebuilt only when it changes; each paint draws the top (the lit
 // arc, the puck, the header) live. A circle repaints only while it is dragged or when its counts change.
@@ -13,6 +13,7 @@
 #include "../../display/circle.h"
 #include "../../engine/version.h"
 
+#include <algorithm>
 #include <cstring>
 #include <string>
 
@@ -36,6 +37,7 @@ struct t_shcircle {
     shd::CircleView* view;
     long kind;
     unsigned backBuilt;
+    void* flashClock;   // the re-deal arrow's 150 ms flash (05a)
 };
 
 static t_class* s_class = nullptr;
@@ -53,7 +55,12 @@ static void shc_paint(t_shcircle* x, t_object* pv) {
 }
 
 static void redraw(t_shcircle* x, bool yes) { if (yes) jbox_redraw(&x->box); }
-static void shc_mousedown(t_shcircle* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDown(pt.x, pt.y)); }
+static void shc_mousedown(t_shcircle* x, t_object*, t_pt pt, long) {
+    x->view->flash = false;
+    redraw(x, x->view->mouseDown(pt.x, pt.y));
+    if (x->view->flash) clock_delay(x->flashClock, 150);   // agreed (12-05): 150 ms
+}
+static void shc_flashoff(t_shcircle* x) { redraw(x, x->view->flashOff()); }
 static void shc_mousedrag(t_shcircle* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDrag(pt.x, pt.y)); }
 static void shc_mouseup(t_shcircle* x, t_object*, t_pt, long) { redraw(x, x->view->mouseUp()); }
 
@@ -62,6 +69,11 @@ static void shc_anything(t_shcircle* x, t_symbol* s, long argc, t_atom* argv) {
     if (!std::strcmp(m, "deal")) {
         for (int i = 0; i < 3 && i < argc; i++) x->view->m[i] = (int)atom_getlong(argv + i);
         jbox_redraw(&x->box);
+    } else if (!std::strcmp(m, "kmap") && argc >= 2) {
+        int k[shd::CircleView::KN + 1];
+        const int n = (int)std::min<long>(argc - 1, shd::CircleView::KN + 1);
+        for (int i = 0; i < n; i++) k[i] = (int)atom_getlong(argv + 1 + i);
+        x->view->setKmap((int)atom_getlong(argv), k, n);
     } else if (!std::strcmp(m, "info")) {
         std::string t;
         for (long i = 0; i < argc; i++) {
@@ -88,14 +100,15 @@ static void* shc_new(t_symbol*, long argc, t_atom* argv) {
     x->sink = new OutSink(); x->sink->out = x->out; x->sink->kind = x->kind;
     x->view = new shd::CircleView(x->sink, (int)x->kind);
     x->backBuilt = 0;
+    x->flashClock = clock_new(x, (method)shc_flashoff);
     jbox_ready(&x->box);
     return x;
 }
 
-static void shc_free(t_shcircle* x) { jbox_free(&x->box); delete x->view; delete x->sink; }
+static void shc_free(t_shcircle* x) { jbox_free(&x->box); object_free(x->flashClock); delete x->view; delete x->sink; }
 
 static void shc_assist(t_shcircle*, void*, long m, long, char* s) {
-    std::snprintf(s, 256, "%s", m == ASSIST_INLET ? "deal <m0 m1 m2>, info <text>" : "pull / release (to sshaper~)");
+    std::snprintf(s, 256, "%s", m == ASSIST_INLET ? "deal <m0 m1 m2>, kmap <arc k...>, info <text>" : "pull / release (to sshaper~)");
 }
 
 void ext_main(void*) {

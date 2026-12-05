@@ -47,10 +47,11 @@ public:
     }
     bool undo() {
         if (!brain.undo()) return false;
-        sendLines(brain.lastLine());
+        if (brain.lastLine() != CLEARED) sendLines(brain.lastLine());   // (a lane's clear: the wrapper puts it back)
         return true;
     }
-    // the Reroll button: a new simple start sound; both lines start over
+    // the Reset button (Reroll until 05a): a new simple start sound; both lines start over (the wrapper resets the
+    // parameters)
     void reroll() {
         brain.reroll();
         sendLines(-1);
@@ -73,21 +74,24 @@ public:
         engine.followNoise = (float)std::max(0.05, std::min(1.0, noise));
         engine.anchorHz = (float)(440.0 * std::pow(2.0, (anchorNote - 69) / 12.0));
     }
-    // the EQ curve (agreed 12-04): p = low shelf oct, dB; bump 1 oct, dB; bump 2 oct, dB; high shelf oct, dB (octaves
-    // from the played note); the filter's cutoff (octaves from the note) and resonance (0..1)
+    // the EQ curve (agreed 12-04; a third bump and the bumps' Q, 05a): p (EQ_P) = low shelf oct, dB; bump 1 oct, dB;
+    // bump 2 oct, dB; high shelf oct, dB; bump 3 oct, dB; the bumps' Q (octaves from the played note)
     void setEq(const double* p) {
         bool same = haveEq_;
-        for (int i = 0; i < 8; i++) { if (eq_[i] != p[i]) same = false; eq_[i] = p[i]; }
+        for (int i = 0; i < EQ_P; i++) { if (eq_[i] != p[i]) same = false; eq_[i] = p[i]; }
         if (same) return;
         haveEq_ = true;
         bool flat = true;
-        for (int i = 1; i < 8; i += 2) if (std::fabs(p[i]) > 1e-9) flat = false;
+        for (int i : {1, 3, 5, 7, 9}) if (std::fabs(p[i]) > 1e-9) flat = false;
         if (flat) { engine.send(SET_EQ, nullptr); return; }
         EqTable* t = new EqTable();
         for (int i = 0; i < EQ_N; i++) t->db[i] = Engine::eqDb(EQ_LO + i / 32.0, p);
         engine.send(SET_EQ, t);
     }
     void setFilter(double cutoffOct, double res) { engine.filterOct = (float)cutoffOct; engine.filterRes = (float)res; }
+    // 05a (agreed 12-05): the filter's slope (12 or 24 dB per octave), EQ FOLLOW (0 .. 1)
+    void setSlope(double dbPerOct) { engine.filterSlope = (float)(dbPerOct > 18 ? 24 : 12); }
+    void setEqFollow(double f) { engine.eqFollow = (float)std::max(0.0, std::min(1.0, f)); }
     // the filter envelope (Operator-style, 04f): levels in octaves from the cutoff (initial, peak, sustain, end); times
     // in seconds; the segments' bends -1 .. 1
     void setFilterEnv(double init, double a, double peak, double d, double sus, double r, double end, double ca, double cd, double cr) {
@@ -125,7 +129,7 @@ public:
     std::string moveInfo() const { char b[64]; std::snprintf(b, sizeof b, "%d wobbling", brain.movingAt(brain.cursor(), brain.mcursor())); return b; }
 
 private:
-    double eq_[8] = {0, 0, 2, 0, 4, 0, 6, 0};
+    double eq_[EQ_P] = {0, 0, 2, 0, 4, 0, 6, 0, 5, 0, EQ_Q0, EQ_Q0, EQ_Q0};
     bool haveEq_ = false;
 
     // the line(s) a commit / undo changed, and the cursors (a jump, no glide); -1: both

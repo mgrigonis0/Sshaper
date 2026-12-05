@@ -96,6 +96,12 @@ static Pw layerPowers(Controller& c, const Voice& v) {
     return Pw{db(in), db(lo), db(hi), db(h8), db(n)};
 }
 // a rich sound with blocks in every octave (seeded, repeatable)
+// the EQ's first eight numbers (low shelf, bumps 1 and 2, high shelf: place, gain); bump 3 flat at 5, every Q default
+static std::array<double, EQ_P> eq8(std::initializer_list<double> l) {
+    std::array<double, EQ_P> e{0, 0, 2, 0, 4, 0, 6, 0, 5, 0, EQ_Q0, EQ_Q0, EQ_Q0};
+    int i = 0; for (double x : l) e[i++] = x;
+    return e;
+}
 static void rich(Controller& c) {
     for (int k = 0; k < 4; k++) { c.pull(SOUND, ADD, 1, 1); c.release(); }
     c.pull(SOUND, ARC2, 1, 0.9); c.release();
@@ -272,20 +278,184 @@ static void testMovement() {
     CHECK(back < 1e-4, "the movement cursor at the first commit: still again (%.5f)", back);
 }
 
-// ------------------------------------------------------------------------------------------------ the fundamental ducks
+// ------------------------------------------------------------------------------------------------ the missing fundamental
 static void testDuck() {
     Run a(2);
     a.c.engine.noteOn(45, 100); a.play(0.3);
     const float d0 = a.c.engine.voice(0).duck;
+    // a rich sound with harmonics 2..4 lifted (a wide +12 dB bump at 1.6 octaves): they imply the fundamental
     Run b(2);
     rich(b.c);
-    b.c.setTone(12, 12, 0, 0);
+    const auto lift = eq8({0, 0, 1.6, 12, 4, 0, 6, 0});
+    std::array<double, EQ_P> l = lift; l[10] = 0.3;
+    b.c.setEq(l.data());
     b.c.engine.noteOn(45, 100); b.play(0.3);
-    const float d1 = b.c.engine.voice(0).duck;
-    std::printf("  fundamental ducking: simple start %.1f dB, rich sound %.1f dB\n", d0, d1);
+    const Voice& v = b.c.engine.voice(0);
+    const double r = 10 * std::log10(v.h234 / ((double)v.fundRaw * v.fundRaw));
+    const double want = r > MF_FROM ? -std::min(MF_MAX, (r - MF_FROM) * MF_PER) : 0;
+    std::printf("  missing fundamental: simple start %.1f dB; harmonics 2-4 at %.1f dB -> the fundamental %.1f dB (rule %.1f)\n", d0, r, v.duck, want);
     CHECK(d0 > -1.0f, "a simple sound leaves the fundamental (%.1f dB)", d0);
-    CHECK(d1 < -3.0f && d1 >= -12.001f, "a rich sound ducks it, at most 12 dB (%.1f dB)", d1);
+    CHECK(v.duck < -3.0f && v.duck >= -12.001f && std::fabs(v.duck - want) < 0.5, "strong harmonics 2-4 step it back by the rule, at most 12 dB (%.1f, %.1f)", v.duck, want);
     CHECK(finite(b.out) && peakOf(b.out) <= LIMIT + 1e-4, "and plays clean");
+}
+
+// ------------------------------------------------------------------------------------------------ build 05a
+static double pitchTogether(Run& run, double& depth) {   // the tones' pitch motion: how much it is shared, and its size
+    const Voice& v = run.c.engine.voice(0);
+    std::vector<std::vector<double>> tr;   // per tone: log2 ratio over time
+    std::vector<uint32_t> keys;
+    for (int i = 0; i < v.ns; i++) if (v.skey[i] != 1 && v.sampT[i] > 0) keys.push_back(v.skey[i]);
+    tr.assign(keys.size(), {});
+    for (int f = 0; f < 80; f++) {
+        run.play(0.025);
+        for (size_t k = 0; k < keys.size(); k++)
+            for (int i = 0; i < v.ns; i++) if (v.skey[i] == keys[k]) { tr[k].push_back(std::log2((double)v.scur[i])); break; }
+    }
+    double corr = 0, dep = 0; int pairs = 0, n = 0;
+    std::vector<std::vector<double>> d;
+    for (auto& t : tr) {
+        if (t.size() != 80) continue;
+        double m = 0; for (double x : t) m += x; m /= t.size();
+        std::vector<double> e; double ss = 0; for (double x : t) { e.push_back(x - m); ss += (x - m) * (x - m); }
+        if (ss < 1e-12) continue;
+        dep += std::sqrt(ss / t.size()) * 1200; n++;
+        d.push_back(e);
+    }
+    for (size_t i = 0; i < d.size(); i++) for (size_t j = i + 1; j < d.size(); j++) {
+        double xy = 0, xx = 0, yy = 0;
+        for (size_t k = 0; k < d[i].size(); k++) { xy += d[i][k] * d[j][k]; xx += d[i][k] * d[i][k]; yy += d[j][k] * d[j][k]; }
+        corr += xy / std::sqrt(xx * yy); pairs++;
+    }
+    depth = n ? dep / n : 0;
+    return pairs ? corr / pairs : 0;
+}
+static void test05a() {
+    // strength as audible change: a full add pull changes the sound by about EAR_TOP to the ear, a half pull by about half
+    double full = 0, half = 0; int seeds = 0;
+    for (uint64_t seed = 1; seed <= 20; seed++) {
+        Brain x(seed), y(seed);
+        x.pull(SOUND, ADD, 1, 1); x.release();
+        y.pull(SOUND, ADD, 0.5, 1); y.release();
+        full += earDistance(x.commit(0), x.commit(1)); half += earDistance(y.commit(0), y.commit(1)); seeds++;
+        int km[KMAP_N + 1]; x.kmap(SOUND, ADD, km);
+        bool up = km[0] <= km[1]; for (int i = 1; i <= KMAP_N; i++) up = up && km[i] >= km[i - 1];
+        CHECK(up && km[KMAP_N] == x.dealSize(SOUND, ADD), "the K map climbs to the whole deal (seed %llu)", (unsigned long long)seed);
+        int mm[KMAP_N + 1]; x.kmap(MOVE, PRUNE, mm);
+        CHECK(mm[0] == 0 && mm[KMAP_N / 2] == 0, "movement -: no tone calmed over the first half (seed %llu)", (unsigned long long)seed);
+    }
+    full /= seeds; half /= seeds;
+    std::printf("  audible change of a sound add: full pull %.2f (EAR_TOP %.1f), half pull %.2f\n", full, EAR_TOP, half);
+    CHECK(full > 0.8 * EAR_TOP && full < 1.6 * EAR_TOP, "a full add pull changes the sound by about EAR_TOP (%.2f)", full);
+    CHECK(half > 0.3 * full && half < 0.75 * full, "a half pull, about half of it (%.2f of %.2f)", half, full);
+
+    // glue: - over the first half raises "together"; + lowers it a little; the motion stays (not frozen)
+    {
+        Brain g(5);
+        for (int k = 0; k < 3; k++) { g.pull(MOVE, ADD, 1, 1); g.release(); }
+        CHECK(g.move(g.mcount() - 1).together == 0, "a new line starts apart (together 0)");
+        const int moving = g.movingAt(g.cursor(), g.mcursor());
+        g.pull(MOVE, PRUNE, 0.5, 1); CHECK(g.release(), "a - pull to its half-way commits glue alone");
+        CHECK(std::fabs(g.move(g.mcount() - 1).together - TOGETHER_MAX) < 1e-6 && g.movingAt(g.cursor(), g.mcursor()) == moving,
+              "- half-way: together %.2f, no tone calmed", g.move(g.mcount() - 1).together);
+        g.pull(MOVE, ADD, 1, 1); g.release();
+        CHECK(std::fabs(g.move(g.mcount() - 1).together - (TOGETHER_MAX - TOGETHER_STEP)) < 1e-6, "+ lowers it by TOGETHER_STEP");
+    }
+    {
+        auto make = [](bool glue) {
+            Run* r = new Run(9);
+            rich(r->c);
+            for (int k = 0; k < 3; k++) { r->c.pull(MOVE, ADD, 1, 1); r->c.release(); }
+            if (glue) { r->c.pull(MOVE, PRUNE, 0.5, 1); r->c.release(); }
+            r->c.engine.noteOn(45, 100); r->play(0.3);
+            return r;
+        };
+        Run* apart = make(false); Run* glued = make(true);
+        double d0, d1;
+        const double c0 = pitchTogether(*apart, d0), c1 = pitchTogether(*glued, d1);
+        std::printf("  glue: tones' pitch motion shared %.2f -> %.2f (together %.1f); its size %.0f -> %.0f cents\n", c0, c1, TOGETHER_MAX, d0, d1);
+        CHECK(c1 > c0 + 0.2, "glue makes the tones move more together (%.2f -> %.2f)", c0, c1);
+        CHECK(d1 > 0.4 * d0, "and keeps most of the motion (%.0f -> %.0f cents)", d0, d1);
+        CHECK(finite(glued->out) && peakOf(glued->out) <= LIMIT + 1e-4, "glued plays clean");
+        delete apart; delete glued;
+    }
+
+    // Random order: each note of a chord its own step; Up keeps a chord on one step
+    for (int order : {RANDOM, UP}) {
+        Run sq(17);
+        Controller& s = sq.c;
+        for (int k = 0; k < 3; k++) { s.pull(SOUND, ADD, 1, 1); s.release(); }
+        PlayData ps; ps.order = order;
+        ps.lane[TIMBRE].mode = SEQ; ps.lane[TIMBRE].nsteps = 4;
+        for (int i = 0; i < 4; i++) ps.lane[TIMBRE].steps[i] = {(float)i, -1, 1};
+        s.setPlay(ps);
+        for (int n : {48, 52, 55}) s.engine.noteOn(n, 100);
+        sq.play(0.05);
+        float p[3]; int h = 0; for (int i = 0; i < VOICES && h < 3; i++) if (s.engine.voice(i).held) p[h++] = s.engine.voicePos[i];
+        const bool same = h == 3 && p[0] == p[1] && p[1] == p[2];
+        if (order == RANDOM) CHECK(h == 3 && !same, "Random: a chord's notes on their own steps (%.0f %.0f %.0f)", p[0], p[1], p[2]);
+        else CHECK(same, "Up: a chord on one step");
+    }
+
+    // the filter's slope switch, the default cutoff
+    CHECK(std::fabs(Engine::filterDb(1, 0, 24) + 24) < 1e-4 && std::fabs(Engine::filterDb(1, 0, 12) + 12) < 1e-4, "12 / 24 dB per octave");
+    { Controller c(1); c.setSlope(48); CHECK(c.engine.filterSlope.load() == 24, "48 is not offered: 24"); }
+    CHECK(std::fabs(110 * std::exp2(FILTER_DEFAULT) - 15000) < 100, "the filter starts near 15 kHz at A2 (%.0f Hz)", 110 * std::exp2(FILTER_DEFAULT));
+
+    // EQ FOLLOW: at 0 the filter stays where it sits for the anchor note (an octave up, it cuts one more octave)
+    {
+        auto top = [](double follow, int note) {
+            Run r(21); rich(r.c);
+            r.c.setFilter(3, 0); r.c.setEqFollow(follow);
+            r.c.engine.noteOn(note, 100); r.play(0.3);
+            return layerPowers(r.c, r.c.engine.voice(0)).harm8;
+        };
+        const double a1 = top(1, 45), a0 = top(0, 45), u1 = top(1, 57), u0 = top(0, 57);
+        std::printf("  EQ FOLLOW: harmonics 8+ at A2 %.1f / %.1f dB, an octave up %.1f (follow 100 %%) / %.1f (0 %%)\n", a1, a0, u1, u0);
+        CHECK(std::fabs(a1 - a0) < 0.5, "at the anchor note EQ FOLLOW changes nothing");
+        CHECK(u1 - u0 > 6, "an octave up, EQ FOLLOW 0 keeps the cutoff in place (%.1f dB less)", u1 - u0);
+    }
+    // bump 3 and Q: a third bump lifts; a narrow Q lifts a narrower band
+    {
+        auto lift = [](double q) {
+            std::array<double, EQ_P> e = eq8({}); e[8] = 3.5; e[9] = 12; e[12] = q;
+            Run r(21); rich(r.c); r.c.setEq(e.data()); r.c.engine.noteOn(33, 100); r.play(0.3);
+            return layerPowers(r.c, r.c.engine.voice(0)).harm8;
+        };
+        const double flat = [] { Run r(21); rich(r.c); r.c.engine.noteOn(33, 100); r.play(0.3); return layerPowers(r.c, r.c.engine.voice(0)).harm8; }();
+        const double wide = lift(0.3), mid = lift(EQ_Q0), narrow = lift(6);
+        std::printf("  bump 3 (+12 at 11x): harmonics 8+ %.1f -> Q 0.3 %.1f, Q %.2f %.1f, Q 6 %.1f dB\n", flat, wide, EQ_Q0, mid, narrow);
+        CHECK(mid - flat > 4 && wide > mid && mid > narrow, "bump 3 lifts, and its Q sets how wide");
+        const auto p = eq8({});
+        CHECK(std::fabs(Engine::eqDb(5, p.data())) < 1e-9, "bump 3 starts flat");
+    }
+
+    // saving: "together" comes back (format 2); a lane clear is not saved
+    {
+        Brain b(77);
+        for (int k = 0; k < 2; k++) { b.pull(MOVE, ADD, 1, 1); b.release(); }
+        b.pull(MOVE, PRUNE, 0.4, 1); b.release();
+        b.markClear();
+        LaneMarks L[2];
+        const std::vector<double> v = encodeState(b, L);
+        Brain c(1); LaneMarks M[2];
+        CHECK(decodeState(v, c, M), "format 2 reads back");
+        CHECK(c.mcount() == b.mcount() && std::fabs(c.move(c.mcount() - 1).together - b.move(b.mcount() - 1).together) < 1e-6, "together comes back (%.3f)", c.move(c.mcount() - 1).together);
+        bool noClear = true; for (int h : c.history()) noClear = noClear && h != HIST_CLEAR;
+        CHECK(noClear && c.history().size() + 1 == b.history().size(), "a lane clear is not saved");
+    }
+    // undo: a lane clear in its place in the order; Reset always undoable
+    {
+        Brain b(3);
+        b.pull(SOUND, ADD, 1, 1); b.release();
+        b.markClear();
+        CHECK(b.undoWhat() == HIST_CLEAR && b.undo() && b.lastLine() == CLEARED && b.count() == 2, "undo after a clear: the lane comes back first");
+        CHECK(b.undo() && b.lastLine() == TIMBRE && b.count() == 1, "then the commit before it");
+        b.pull(SOUND, ADD, 1, 1); b.release();
+        b.reroll();
+        const uint32_t first = b.commit(0).blocks.back().id;
+        b.reroll();
+        CHECK(b.undoWhat() == 2 && b.undo() && b.count() == 1 && b.commit(0).blocks.back().id == first, "Reset twice, undo: the first Reset's lines");
+    }
 }
 
 // ------------------------------------------------------------------------------------------------ TONE, FOLLOW, stretch
@@ -363,10 +533,10 @@ static void testEq() {
         r.play(playS);
         return layerPowers(r.c, r.c.engine.voice(0));
     };
-    const double flat[8] = {0, 0, 2, 0, 4, 0, 6, 0}, bump[8] = {0, 0, 3.5, 12, 4, 0, 9, 0}, hs[8] = {0, 0, 2, 0, 4, 0, 4, -12};
-    const Pw p0 = run(flat, FILTER_OFF, 0, 0, 0.3), pb = run(bump, FILTER_OFF, 0, 0, 0.3), ph = run(hs, FILTER_OFF, 0, 0, 0.3);
-    const Pw pf = run(flat, 3, 0, 0, 0.3);
-    const Pw early = run(flat, 5, 0, -4, 0.02), late = run(flat, 5, 0, -4, 0.3);
+    const auto flat = eq8({0, 0, 2, 0, 4, 0, 6, 0}), bump = eq8({0, 0, 3.5, 12, 4, 0, 9, 0}), hs = eq8({0, 0, 2, 0, 4, 0, 4, -12});
+    const Pw p0 = run(flat.data(), FILTER_OFF, 0, 0, 0.3), pb = run(bump.data(), FILTER_OFF, 0, 0, 0.3), ph = run(hs.data(), FILTER_OFF, 0, 0, 0.3);
+    const Pw pf = run(flat.data(), 3, 0, 0, 0.3);
+    const Pw early = run(flat.data(), 5, 0, -4, 0.02), late = run(flat.data(), 5, 0, -4, 0.3);
     std::printf("  EQ: harmonics 8+ %.1f -> %.1f dB (bump +12 at 11x); 64+ %.1f -> %.1f dB (high shelf -12); filter at 8x: 64+ %.1f dB\n",
                 p0.harm8, pb.harm8, p0.harmHi, ph.harmHi, pf.harmHi);
     std::printf("  filter envelope from 4 octaves under: 64+ %.1f dB at 20 ms, %.1f dB later\n", early.harmHi, late.harmHi);
@@ -542,8 +712,8 @@ static void testCpu() {
     for (int k = 0; k < 6; k++) { c.pull(SOUND, ADD, 1, 1); c.release(); }
     c.pull(SOUND, ARC2, 1, 0.5); c.release();
     for (int k = 0; k < 3; k++) { c.pull(MOVE, ADD, 1, 1); c.release(); }
-    const double eq[8] = {0, 3, 2, 4, 4, -5, 6, -4};
-    c.setEq(eq); c.setFilter(5, 0.3); c.setFilterEnv(-2, 0.01, 0.3, -1, 0.2);
+    const auto eq = eq8({0, 3, 2, 4, 4, -5, 6, -4});
+    c.setEq(eq.data()); c.setFilter(5, 0.3); c.setFilterEnv(-2, 0.01, 0.3, -1, 0.2);
     const int blocks = c.brain.commit(c.brain.count() - 1).count();
     for (int n = 0; n < VOICES; n++) c.engine.noteOn(40 + n * 3, 100);
     run.play(0.2);
@@ -567,8 +737,8 @@ static void testCpuHeavy() {
         Run run(77);
         Controller& c = run.c;
         richSound(c, move);
-        const double eq[8] = {0, 3, 2, 4, 4, -5, 6, -4};
-        c.setEq(eq); c.setFilter(5, 0.3); c.setFilterEnv(-2, 0.01, 0.3, -1, 0.2);
+        const auto eq = eq8({0, 3, 2, 4, 4, -5, 6, -4});
+        c.setEq(eq.data()); c.setFilter(5, 0.3); c.setFilterEnv(-2, 0.01, 0.3, -1, 0.2);
         for (int n = 0; n < notes; n++) c.engine.noteOn(36 + n * 5, 100);
         run.play(0.3);
         const auto t0 = std::chrono::steady_clock::now();
@@ -620,8 +790,8 @@ static void testQuiet() {
         Controller& c = run.c;
         c.engine.quietSkip = k == 1;
         richSound(c, true);
-        const double eq[8] = {0, 0, 2, 0, 4, -12, 6, -18};
-        c.setEq(eq); c.setFilter(2, 0.4); c.setTone(0, -6, -12, 0);   // a closed filter, steep tilt: many tones far down
+        const auto eq = eq8({0, 0, 2, 0, 4, -12, 6, -18});
+        c.setEq(eq.data()); c.setFilter(2, 0.4); c.setTone(0, -6, -12, 0);   // a closed filter, steep tilt: many tones far down
         for (int n : {33, 45, 52}) c.engine.noteOn(n, 100);
         run.play(3.0);
         c.engine.noteOff(45); run.play(1.0);
@@ -648,8 +818,8 @@ static void render(const char* path) {
     for (int i = 0; i <= 30; i++) { c.pull(SOUND, PRUNE, 0.5, i / 30.0); run.play(0.05); } c.release(); run.play(1.0);
     c.setTone(0, 0, -4, 0); run.play(1.5);                                              // the new tilt
     c.setTone(0, 0, -4, 1.5); run.play(1.5);                                            // harmonic stretch
-    const double eq[8] = {0, 2, 2, 6, 4, -6, 6, -3};
-    c.setEq(eq); c.setFilter(4, 0.5); c.setFilterEnv(-3, 0.02, 0.4, -1, 0.3); c.setAmpEnv(0.01, 0.5, -6, 0.4);
+    const auto eq = eq8({0, 2, 2, 6, 4, -6, 6, -3});
+    c.setEq(eq.data()); c.setFilter(4, 0.5); c.setFilterEnv(-3, 0.02, 0.4, -1, 0.3); c.setAmpEnv(0.01, 0.5, -6, 0.4);
     chord(false); run.play(0.6);
     for (int k = 0; k < 3; k++) { chord(true); run.play(1.0); chord(false); run.play(0.6); }   // the filter envelope per note
     PlayData pd; LanePlay& lp = pd.lane[TIMBRE]; lp.mode = ROADM; lp.nroad = 3; lp.road[0] = 0; lp.road[1] = 4; lp.road[2] = 2; lp.roadBeats[0] = 8; lp.roadBeats[1] = 4;
@@ -666,6 +836,7 @@ int main(int argc, char** argv) {
     testDeals();
     testMovement();
     testDuck();
+    test05a();
     testTone();
     testEq();
     testState();

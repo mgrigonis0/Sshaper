@@ -83,22 +83,23 @@ def c255(r, g, b, a=1.0):
     return [r / 255, g / 255, b / 255, a]
 
 
-# --------------------------------------------------------------------------------------------- the layout (mockup v08)
+# --------------------------------------------------------------------------------------------- the layout (mockup v10)
 DEVICE_W, DEV_H = 820, 169
 SOUND_R = (0, 0, 155, 169)          # sshaper.circle kind 0 (its panel at 4, 4, 147 x 161)
 HEADER_R = (155, 0, 510, 27)        # the header jsui (the middle section's panel starts at its y 4)
-LINE_R = (155, 27, 434, 142)        # LINES page: sshaper.line
-TONE_R = (589, 27, 76, 142)         # LINES page: the TONE jsui
-FOLLOW_R = (155, 27, 88, 142)       # EQ page: the FOLLOW jsui
-EQ_R = (243, 27, 422, 142)          # EQ page: sshaper.eq
+LINE_R = (155, 27, 400, 142)        # LINES page: sshaper.line (05a: 34 px narrower)
+TONE_R = (555, 27, 110, 142)        # LINES page: the TONE jsui (05a: with the layers' FOLLOW and the anchor)
+FOLLOW_R = (155, 27, 88, 142)       # SHAPE page: its left column jsui (EQ FOLLOW, SLOPE)
+EQ_R = (243, 27, 422, 142)          # SHAPE page: sshaper.eq
 MOVE_R = (665, 0, 155, 169)         # sshaper.circle kind 1
 TONE_X, TONE_Y0, TONE_DY = 16, 29, 30       # the TONE dials' centres in the TONE box (sshaper.tone.js DIAL_X, ...)
-FOLLOW_X, FOLLOW_Y0, FOLLOW_DY = 24, 29, 32  # the FOLLOW dials' centres in the FOLLOW box (sshaper.follow.js)
-DIAL = 24
+FOLLOW_X, FOLLOW_Y0, FOLLOW_DY = 24, 29, 32  # the EQ FOLLOW dial's centre in the SHAPE column (sshaper.follow.js)
+FOL_X, FOL_Y0, FOL_DY = 78, 27, 30          # the layers' FOLLOW dials' centres in the TONE box (sshaper.tone.js)
+DIAL, DIAL_S = 24, 16                       # the dials' size; the FOLLOW dials beside the TONE ones (mockup v10, r 6.2)
 STORES = 8                          # source/engine/state.h STORES
 
 # --------------------------------------------------------------------------------------------- core
-eng = obj("sshaper~ ---shp", (40, 400, 160, 22), ins=1, outs=8, outtypes=["signal", "signal"] + [""] * 6)
+eng = obj("sshaper~ ---shp", (40, 400, 160, 22), ins=1, outs=9, outtypes=["signal", "signal"] + [""] * 7)
 plug_out = obj("plugout~", (40, 460, 60, 22), ins=2, outs=0)
 wire(eng, 0, plug_out, 0); wire(eng, 1, plug_out, 1)
 
@@ -132,18 +133,19 @@ wire(tinit, 2, tprop, 0); wire(tprop, 0, lobs, 0); wire(lobs, 0, ptempo, 0); wir
 INFO = ("Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND circle (left): drag from the centre into "
         "+ (add), the rings (blend into a newly rolled sound) or - (prune); along an arc, left to right, a few .. a "
         "lot of tones; the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE "
-        "line. MOVEMENT circle (right): + (tones start to wobble), the wave (a new wobble), - (tones stop): a new "
-        "point on the MOVEMENT line. LINES: each line has Drag, Road and Seq; shift and stretch move a road or a "
-        "sequence. EQ: the curve follows the played note; F is the filter (drag up / down: resonance); the FILTER and "
-        "AMP envelopes under it. Undo removes the last point.")
+        "line. MOVEMENT circle (right): + (tones start to wobble), the wave (a new wobble), - (tones gather, then "
+        "stop): a new point on the MOVEMENT line. LINES: each line has Drag, Road and Seq; shift and stretch move a "
+        "road or a sequence. SHAPE: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: "
+        "resonance); the FILTER and AMP envelopes beside it. Undo removes the last point; Reset (click twice) starts "
+        "everything over, and Undo right after brings it back.")
 EQ_PAGE = []    # boxes shown only on the EQ page (hidden at first); LINE_PAGE: only on the LINES page
 LINE_PAGE = []
 snd = box("sshaper.circle", (500, 300, 155, 169), ins=1, outs=1, pres=SOUND_R, kind=0, annotation=INFO, annotation_name="Sshaper")
 mov = box("sshaper.circle", (900, 300, 155, 169), ins=1, outs=1, pres=MOVE_R, kind=1, annotation=INFO, annotation_name="Sshaper")
 hdr = box("jsui", (500, 230, 510, 27), ins=1, outs=1, pres=HEADER_R, filename="sshaper.header.js", parameter_enable=0,
           border=0, annotation=INFO, annotation_name="Sshaper", background=1)
-lin = box("sshaper.line", (500, 520, 434, 142), ins=1, outs=1, pres=LINE_R, varname="sh_line", annotation=INFO, annotation_name="Sshaper")
-tone = box("jsui", (960, 520, 76, 142), ins=1, outs=0, pres=TONE_R, filename="sshaper.tone.js", parameter_enable=0,
+lin = box("sshaper.line", (500, 520, 400, 142), ins=1, outs=1, pres=LINE_R, varname="sh_line", annotation=INFO, annotation_name="Sshaper")
+tone = box("jsui", (960, 520, 110, 142), ins=1, outs=1, pres=TONE_R, filename="sshaper.tone.js", parameter_enable=0,
            border=0, varname="sh_tone", annotation=INFO, annotation_name="Sshaper", background=1)
 fol = box("jsui", (500, 700, 88, 142), ins=1, outs=1, pres=FOLLOW_R, filename="sshaper.follow.js", parameter_enable=0,
           border=0, varname="sh_follow", annotation=INFO, annotation_name="Sshaper", background=1, hidden=1)
@@ -162,6 +164,8 @@ froute = obj("route p", (500, 860, 60, 22), ins=2, outs=2)
 wire(fol, 0, froute, 0)
 eroute = obj("route p", (600, 860, 60, 22), ins=2, outs=2)
 wire(eqv, 0, eroute, 0)
+troute = obj("route p", (960, 680, 60, 22), ins=2, outs=2)
+wire(tone, 0, troute, 0)
 
 # --------------------------------------------------------------------------------------------- saving (the stores)
 sroute = obj("route getstate statelist", (40, 1000, 150, 22), ins=2, outs=3)
@@ -199,7 +203,7 @@ PARAMS = [
     ("tilt", "Tilt", "Tilt", 0, -12, 6, 0, 1, 1.0, None),
     # ---- 04d (mockup v08)
     ("mmode", "Move Mode", "Move Mode", 2, 0, 2, 0, 0, 1.0, ["Drag", "Road", "Seq"]),
-    ("page", "Page", "Page", 2, 0, 1, 0, 0, 1.0, ["Lines", "EQ"]),
+    ("page", "Page", "Page", 2, 0, 1, 0, 0, 1.0, ["Lines", "Shape"]),   # (05a: the EQ page is SHAPE)
     # agreed (12-04): follow 5 .. 100 %, anchor note default A2 (MIDI 45)
     ("finh", "Inh Follow", "Inh Follow", 0, 5, 100, 100, 5, 1.0, None),
     ("fnoise", "Noise Follow", "Nse Follow", 0, 5, 100, 100, 5, 1.0, None),
@@ -214,7 +218,8 @@ PARAMS = [
     ("eq2g", "Bump 2 Gain", "B2 Gain", 0, -18, 18, 0, 4, 1.0, None),
     ("eqho", "High Shelf", "Hi Shelf", 0, -2, 9, 6, 1, 1.0, None),
     ("eqhg", "High Gain", "Hi Gain", 0, -18, 18, 0, 4, 1.0, None),
-    ("eqfo", "Filter", "Filter", 0, -1, 10, 10, 1, 1.0, None),
+    # 05a (agreed 12-05): the filter starts at 15 kHz at A2 (7.09 octaves over the note), following the note
+    ("eqfo", "Filter", "Filter", 0, -1, 10, 7.09, 1, 1.0, None),
     ("eqfr", "Resonance", "Res", 0, 0, 1, 0, 1, 1.0, None),
     # the FILTER envelope (octaves from the cutoff; ms) and the AMP envelope (ms; sustain dB)
     ("fes", "Fenv Initial", "FE Init", 0, -6, 4, 0, 1, 1.0, None),
@@ -240,31 +245,46 @@ PARAMS = [
     ("aca", "Amp Att Bend", "Amp A Bend", 0, -1, 1, 0, 1, 1.0, None),
     ("acd", "Amp Dec Bend", "Amp D Bend", 0, -1, 1, 0, 1, 1.0, None),
     ("acr", "Amp Rel Bend", "Amp R Bend", 0, -1, 1, 0, 1, 1.0, None),
+    # ---- 05a (agreed 12-05): a third bump (flat at 5 octaves, HAND-PICKED), each bump's Q (alt-drag; 0.3 .. 6,
+    # HAND-PICKED; 0.83 = the old 0.6-octave width), EQ FOLLOW (0 .. 100 %), the filter's slope (12 / 24 dB per octave)
+    ("eq3o", "Bump 3", "Bump 3", 0, -2, 9, 5, 1, 1.0, None),
+    ("eq3g", "Bump 3 Gain", "B3 Gain", 0, -18, 18, 0, 4, 1.0, None),
+    ("eq1q", "Bump 1 Q", "B1 Q", 0, 0.3, 6, 0.83, 1, 1.0, None),
+    ("eq2q", "Bump 2 Q", "B2 Q", 0, 0.3, 6, 0.83, 1, 1.0, None),
+    ("eq3q", "Bump 3 Q", "B3 Q", 0, 0.3, 6, 0.83, 1, 1.0, None),
+    ("eqfol", "EQ Follow", "EQ Follow", 0, 0, 100, 100, 5, 1.0, None),
+    ("fslope", "Filter Slope", "Slope", 2, 0, 1, 0, 0, 1.0, ["12 dB", "24 dB"]),
 ]
 NAMES = [p[0] for p in PARAMS]
 proute = obj("route " + " ".join(NAMES), (40, 760, 900, 22), ins=2, outs=len(NAMES) + 1)
-for r in (lroute, hroute, froute, eroute):
+for r in (lroute, hroute, froute, eroute, troute):
     wire(r, 0, proute, 0)
+wire(eng, 8, proute, 0)   # 05a: Reset and its Undo set the parameters ("<name> <value>")
+# 05a: every parameter's default, for Reset (sent at load, before the parameters' own values)
+dflt = msg("defaults " + " ".join(f"{p[0]} {p[6]:g}" for p in PARAMS if p[0] != "page"), (200, 50, 300, 22))
+wire(tinit, 2, dflt, 0); wire(dflt, 0, eng, 0)
 
 PANEL, TRACK, NEEDLE = c255(0x1f, 0x1f, 0x20), c255(0x4b, 0x4c, 0x4e), c255(0xef, 0xee, 0xef)
 ACCENT = (0x46, 0x9b, 0xc5)   # sky blue (the user, 2026-12-03; RULEBOOK "Look")
 LOOK = dict(showname=0, shownumber=0, panelcolor=PANEL, dialcolor=TRACK, activefgdialcolor=TRACK,
             activedialcolor=c255(*ACCENT), needlecolor=NEEDLE, activeneedlecolor=NEEDLE, focusbordercolor=c255(0, 0, 0, 0))
-def at(cx, cy):
-    return (cx - DIAL / 2, cy - DIAL / 2, DIAL, DIAL)
+def at(cx, cy, size=DIAL):
+    return (cx - size / 2, cy - size / 2, size, size)
 KNOBS = {}
 for k, name in enumerate(("inh", "noise", "tilt", "mamt")):
     KNOBS[name] = dict(pres=at(TONE_R[0] + TONE_X, TONE_R[1] + TONE_Y0 + k * TONE_DY), **LOOK)
-for k, name in enumerate(("finh", "fnoise")):
-    KNOBS[name] = dict(pres=at(FOLLOW_R[0] + FOLLOW_X, FOLLOW_R[1] + FOLLOW_Y0 + k * FOLLOW_DY), hidden=1, **LOOK)
+for k, name in enumerate(("finh", "fnoise")):   # 05a: beside the layers they belong to, smaller
+    KNOBS[name] = dict(pres=at(TONE_R[0] + FOL_X, TONE_R[1] + FOL_Y0 + k * FOL_DY, DIAL_S), **LOOK)
+KNOBS["eqfol"] = dict(pres=at(FOLLOW_R[0] + FOLLOW_X, FOLLOW_R[1] + FOLLOW_Y0), hidden=1, **LOOK)
 # varnames: the old parameters keep theirs (their long names); new ones get sh_<name> (the page script uses them)
 VARNAME = {p[0]: (p[1] if i < 6 else "sh_" + p[0]) for i, p in enumerate(PARAMS)}
-LINE_PAGE += [VARNAME[n] for n in ("inh", "noise", "tilt", "mamt")]
-EQ_PAGE += [VARNAME[n] for n in ("finh", "fnoise")]
-EQ_NAMES = [n for n in NAMES[NAMES.index("eqlo"):] if n != "mamt"]
+LINE_PAGE += [VARNAME[n] for n in ("inh", "noise", "tilt", "mamt", "finh", "fnoise")]
+EQ_PAGE += [VARNAME["eqfol"]]
+EQ_NAMES = [n for n in NAMES[NAMES.index("eqlo"):] if n not in ("mamt", "eqfol", "fslope")]
 TARGETS = {"mode": [eng, lin, hdr], "mmode": [eng, lin, hdr], "order": [eng, hdr], "fade": [eng, lin], "page": [hdr],
            "inh": [eng, tone], "noise": [eng, tone], "tilt": [eng, tone], "mamt": [eng, tone],
-           "finh": [eng, fol], "fnoise": [eng, fol], "anchor": [eng, fol]}
+           "finh": [eng, tone], "fnoise": [eng, tone], "anchor": [eng, tone, eqv],
+           "eqfol": [eng, eqv, fol], "fslope": [eng, eqv, fol, hdr]}
 for n in EQ_NAMES:
     TARGETS[n] = [eng, eqv] + ([hdr] if n in ("eqfo", "eqfr") else [])
 assert set(TARGETS) == set(NAMES), set(NAMES) ^ set(TARGETS)
@@ -399,7 +419,9 @@ def check():
     for src, vals, f in ((tj, (TONE_X, TONE_Y0, TONE_DY), "tone"), (fj, (FOLLOW_X, FOLLOW_Y0, FOLLOW_DY), "follow")):
         for k, v in zip(("DIAL_X", "DIAL_Y0", "DIAL_DY"), vals):
             assert abs(jsnum(src, k) - v) < 1e-9, f"sshaper.{f}.js's {k} differs from the generator's ({v})"
-    assert re.search(r"W = 434, H = 142", (ROOT / "source/display/line.h").read_text()), "line.h's box differs from LINE_R"
+    for k, v in zip(("FOL_X", "FOL_Y0", "FOL_DY"), (FOL_X, FOL_Y0, FOL_DY)):
+        assert abs(jsnum(tj, k) - v) < 1e-9, f"sshaper.tone.js's {k} differs from the generator's ({v})"
+    assert re.search(r"W = 400, H = 142", (ROOT / "source/display/line.h").read_text()), "line.h's box differs from LINE_R"
     assert re.search(r"W = 422, H = 142", (ROOT / "source/display/eq.h").read_text()), "eq.h's box differs from EQ_R"
     assert re.search(r"W = 155, H = 169", (ROOT / "source/display/circle.h").read_text()), "circle.h's box differs"
     eh = (ROOT / "source/display/eq.h").read_text()

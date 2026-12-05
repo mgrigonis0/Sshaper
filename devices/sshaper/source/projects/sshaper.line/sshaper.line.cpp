@@ -3,6 +3,7 @@
 //   in:  line <lane> <n> <cursor>, mode <m> (timbre lane), mmode <m> (movement lane), fade <0..100>,
 //        heads <t m  t m ...>, setroad <lane> <i t ... i>, setseq <lane> <a b t ...>
 //   out: cursor <lane> <p>, road <lane> <i t i t ... i>, seq <lane> <a b t ...>  (to sshaper~; b = -1 for a point),
+//        cleared <lane> (05a: a double-click is about to clear the lane; sshaper~ keeps it for Undo),
 //        p mode|mmode <m>, p fade <v> (to the hidden parameters), hdr tcount|mcount <n> (to the header)
 // The back (panel, wells, dots, markers, the lanes' controls) is a stored box layer, rebuilt only when it changes; each
 // paint draws the cursors and the notes' playheads live (they move at most 25 times a second, only while notes sound).
@@ -42,6 +43,7 @@ struct OutSink : shd::LineSink {
         t_atom a[2]; atom_setsym(a, gensym(lane ? "mmode" : "mode")); atom_setlong(a + 1, m);
         outlet_anything(out, gensym("p"), 2, a);
     }
+    void cleared(int lane) override { t_atom a; atom_setlong(&a, lane); outlet_anything(out, gensym("cleared"), 1, &a); }
     void fade(double v) override { t_atom a[2]; atom_setsym(a, gensym("fade")); atom_setfloat(a + 1, v); outlet_anything(out, gensym("p"), 2, a); }
     void count(int lane, int n) override {   // -> [route hdr] -> the header's status
         t_atom a[2]; atom_setsym(a, gensym(lane ? "mcount" : "tcount")); atom_setlong(a + 1, n);

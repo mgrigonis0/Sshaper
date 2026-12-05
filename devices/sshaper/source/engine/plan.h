@@ -138,13 +138,14 @@ struct MEntry {
     uint32_t id = 0, seed = 1;
     float cA = 0, cB = 0, dA = 0, dB = 0, tA = 0.2f, tB = 0.2f, swell = 1;
 };
-struct MovePlan { std::vector<MEntry> e; };   // sorted by id
+struct MovePlan { std::vector<MEntry> e; float gA = 0, gB = 0; };   // sorted by id; gA, gB: "together" (glue, 05a)
 
 // (two different curves for one tone: keep A's; a wave keeps the seed, so this is rare)
 inline uint32_t t0Seed(const Wob* a, const Wob*) { return a->seed; }
 
 inline MovePlan buildMovePlan(const MoveState& A, const MoveState& B) {
     MovePlan p;
+    p.gA = (float)A.together; p.gB = (float)B.together;
     size_t i = 0, j = 0;
     while (i < A.w.size() || j < B.w.size()) {
         const Wob* a = i < A.w.size() ? &A.w[i] : nullptr;
@@ -175,6 +176,7 @@ inline const MEntry* findMove(const MovePlan& p, uint32_t id) {
 inline MoveState materialiseMove(const MovePlan& p, double t) {
     MoveState out;
     const float tf = (float)t;
+    out.together = lerpf(p.gA, p.gB, tf);
     for (const MEntry& m : p.e) {
         Wob w;
         w.id = m.id; w.seed = m.seed; w.swell = m.swell;

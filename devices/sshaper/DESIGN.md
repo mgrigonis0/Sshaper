@@ -1,5 +1,3 @@
-# Sshaper — design (copied from the project's shaper/timbre-test/RULES.md on 2026-12-04 for build 04f; RULES.md stays the source)
-
 # Timbre building blocks: rules as of 2026-12-02 (test note now A2, 110 Hz)
 
 Listening-test page: `index.html` here (artifact "Five random timbres"). **Agreed** = settled with Martynas.
@@ -214,3 +212,54 @@ Extra lines: a 2nd and maybe a 3rd memory line, each built separately, combined 
   render differs from the unskipped one by -91 dB rms, -87 dB peak; inaudible); several tones computed per step.
   Bench (heaviest sound, 256 sines + 48 noise bands a note, same machine): 4 notes wobbling 19.4 -> 14.6 %, 8 notes
   wobbling 42 -> 30 %, 4 notes still 12.2 -> 3.9 %, 8 notes still 23.7 -> 7.3 % of one core.
+- Feedback on 04f (user, 12-04; proposals sent, nothing agreed or built yet): the re-deal arrow should show a press
+  and wrap almost fully round; a 24 / 48 dB filter slope switch (it is 12 dB/oct now); the fundamental dominates too
+  much before the sound gets busy (proposed: per-commit fundamental level 0 .. -9 dB, ducking from -30 dB); the
+  Inh / Noise follow belong on the LINES page, and the EQ page gets an EQ follow strength; alt-drag a bump for its Q,
+  3 bumps (double-click to add a dot: maybe later); Undo should bring back a lane cleared by double-click (bug).
+- Agreed for the next build (user, 12-05: "ok, add this to the next build"; not built): glue inside the movement
+  layer, no new knob. Every movement point stores a "together" amount (0 .. ~70 %, HAND-PICKED cap): that share of
+  each tone's motion comes from one motion all tones share (the same small pitch drift and the same swell); each tone
+  keeps its own wobble on top. "+" and the wave lower it a little; "-" first raises it, then calms as now. MOVE scales
+  both. A new line starts at 0 together (sounds as now). Saturation: not here (a separate patch, user).
+- Next build list (user, 12-05; not built): in Seq with Random order every note of a chord rolls its own step (Up /
+  Down: a chord stays one step); the LINES / EQ tabs get an outline like the Order buttons (the open one filled).
+  Not now: velocity to brightness (user: leave it); high tones fading sooner (user: the filter envelope does it).
+- Next build list approved (user, 12-05: "yes to all"; not built): re-deal arrow press flash and ~330 deg wrap; filter
+  slope switch (48 in question: proposed 12 / 24 only); fundamental level per commit 0 .. -9 dB and ducking from
+  -30 dB; Inh / Noise follow and the anchor to the LINES page plus an EQ FOLLOW dial on the EQ page (mockup first:
+  the user worries the LINES page gets crowded); alt-drag a bump for its Q and a third bump; Undo restores a lane
+  cleared by double-click.
+- Next build list (user, 12-05; not built): Reroll also resets the EQ (proposed: L / 1 / 2 / 3 / H flat at their
+  default places and Q, the filter back to its default and resonance 0; envelopes, TONE, FOLLOW and MOVE kept; Undo
+  right after brings them back with the old lines; waiting for the user's yes on that scope); the filter's default
+  about 15 kHz instead of open (proposed: 7.1 octaves over the note = 15 kHz at A2).
+- Agreed (user, 12-05; not built): the filter's default is 15 kHz at A2 and follows the note. Reroll becomes RESET and
+  resets everything: fresh memory lines plus every parameter back to its default (EQ, filter, slope, envelopes, TONE,
+  FOLLOW, MOVE, line modes, Order; only the open page stays). It needs a double-click within ~400 ms (HAND-PICKED);
+  a single click only shows "click again". Undo right after brings everything back.
+- Agreed for the next build (user, 12-05, after the hearing demos): the missing fundamental: the fundamental steps
+  back by what harmonics 2..4 already imply (demo: up to 12 dB, 0.9 dB per dB above -16 dB; HAND-PICKED there).
+  Proposed (waiting for the user): it replaces the earlier fundamental tweaks (per-commit level, ducking from -30).
+  The other hearing ideas (roughness, masking, equal loudness, onset phase) are not taken now.
+- Agreed (user, 12-05): the missing fundamental replaces the two earlier fundamental tweaks (per-commit level 0..-9 dB,
+  ducking from -30 dB): both dropped. The user is rethinking how a sound is built (the circle: maybe the arc's
+  left-right should be where on the spectrum, maybe it is not a wheel at all); proposals sent, nothing agreed.
+- Agreed for the next build (user, 12-05, on the "how the ear hears a spectrum" doc): an arc's strength sets how much
+  audible change a commit makes, not how many elements it rolls; the roll keeps adding until it reaches that amount,
+  weighted the way the ear hears (resolved low harmonics count far more than high ones; band-level change per ERB).
+  Not taken: arcs placed on the ear's band scale ("too precise"; the aim is fun, functional, creative).
+- Built as 2026-12-05a (user, 12-05: "okay" to the list): strength as audible change (an arc's along is how much the
+  ear hears change, measured on 42 ERB bands with Zwicker's 0.23 exponent; the add deal rolls until EAR_TOP = 1.7,
+  measured as the median change of an old add deal; at most 400 rolls, HAND-PICKED; the header's K is the brain's own,
+  read in 1 % steps, HAND-PICKED); the missing fundamental (harmonics 2..4 at r dB against the fundamental step it back
+  (r + 16) * 0.9 dB, at most 12, gliding 50 ms; replaces 04b's ducking); glue (together 0 .. 0.7 per movement point;
+  + and the wave lower it by up to 0.15, HAND-PICKED; - raises it to 0.7 over the first half of its arc and calms
+  tones only over the second half; the shared motion turns once per 0.14 s with a 1-bar swell, both HAND-PICKED);
+  Random order: every chord note its own step; filter slope 12 / 24 dB; filter default 15 kHz at A2; EQ: a third bump
+  (flat at 5 octaves, HAND-PICKED), alt-drag a bump up / down for its Q (0.3 .. 6, HAND-PICKED; 30 px doubles it),
+  EQ FOLLOW 0 .. 100 % (default 100); the second page is SHAPE (EQ FOLLOW and SLOPE in its left column); FOLLOW
+  (Inh, Noise, anchor) in the TONE column (110 wide, the lines 400); outlined LINES / SHAPE tabs; the re-deal arrow
+  wraps -52 .. 262 deg and flashes 150 ms; Reroll is Reset (double-click inside 400 ms, HAND-PICKED; a first click
+  shows "Again"; every parameter but the page to its default, both lanes' roads and steps cleared; Undo right after
+  brings it all back); Undo brings back a lane cleared by a double-click.

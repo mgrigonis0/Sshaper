@@ -7,10 +7,26 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-04f`, `sshaper.circle: 2026-12-04f`, `sshaper.line: 2026-12-04f`,
-`sshaper.eq: 2026-12-04f` and `patch 2026-12-04f`.
+The Max window should print `sshaper~ 2026-12-05a`, `sshaper.circle: 2026-12-05a`, `sshaper.line: 2026-12-05a`,
+`sshaper.eq: 2026-12-05a` and `patch 2026-12-05a`.
 
-## This build (2026-12-04f): what to check
+## This build (2026-12-05a): what to check
+1. Circles: along an arc now means how much you hear the sound change, not how many tones. The header's number is
+   what the pull really takes. A full + should feel like a clear but not huge step.
+2. The fundamental steps back on its own when harmonics 2..4 are strong (the missing fundamental).
+3. Glue: MOVEMENT - up to half-way along its arc makes the tones move together (no tone stops yet); past half-way it
+   calms tones as before. + and the wave loosen it a little.
+4. Seq with Random: a chord's notes each get their own step.
+5. Reset (was Reroll): one click shows "Again"; a second click within 0.4 s resets everything but the page (fresh
+   lines, every parameter to its default, the lanes' roads and steps cleared). Undo right after brings it all back.
+6. Double-click a lane to clear its road or steps, then Undo: they come back.
+7. The re-deal arrow wraps almost all the way round and flashes when clicked.
+8. LINES page: FOLLOW (Inh, Noise, anchor) now sits in the TONE column; the tabs are boxes.
+9. SHAPE page (was EQ): EQ FOLLOW dial and SLOPE 12 / 24 on the left; a third bump; alt-drag a bump up / down for its
+   width (Q); the filter starts at 15 kHz at A2 (double-click F: back there).
+10. An old set opens with its lines; its movement points start at 0 together.
+
+## 2026-12-04f: what to check
 1. CPU: play 4, then 8 notes of a rich, wobbling sound and watch Live's CPU meter (it was 70 % for 4 notes).
 2. Lines (mockup v09): the line sits at the bottom of each lane, the time tags in 3 rows above it. Stretch now
    goes as far as the line's history allows (until the rightmost mark or step reaches the last commit).

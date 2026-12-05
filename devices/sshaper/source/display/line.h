@@ -1,4 +1,4 @@
-// Sshaper display: the two memory lines (mockup v08, the LINES page's body). The box is 434 x 142 at the device's
+// Sshaper display: the two memory lines (mockup v10, the LINES page's body). The box is 400 x 142 at the device's
 // (155, 27): the panel's left part under the header (sshaper.header.js above it, the TONE view on its right).
 //
 //   Two lanes, TIMBRE (the sound circle's commits) on top and MOVEMENT (the movement circle's) below (agreed 12-04).
@@ -40,12 +40,15 @@ struct LineSink {
     virtual void mode(int lane, int m) = 0;   // a tab clicked: the Live parameter (it echoes back as setMode)
     virtual void fade(double v) = 0;          // the fade box dragged: the Live parameter (it echoes back)
     virtual void count(int lane, int n) = 0;  // markers (Road) / steps (Seq) on a lane, for the header's status
+    // a lane's road or steps about to be cleared by a double-click (05a: the wrapper keeps them for Undo); what was
+    // published just before is what was there
+    virtual void cleared(int) {}
 };
 
 class LineView {
 public:
-    static constexpr double W = 434, H = 142, PANEL_H = 138;
-    static constexpr double WX = 106, WY = 0, WW = 318, WH = 134, LANE_H = 67;
+    static constexpr double W = 400, H = 142, PANEL_H = 138;
+    static constexpr double WX = 106, WY = 0, WW = 284, WH = 134, LANE_H = 67;
     static constexpr double X0 = WX + 12, X1 = WX + WW - 12;
     static constexpr double COL_X = 8, TAB_Y = 15, TAB_W = 30, TAB_DX = 32, TAB_H = 12;   // per lane, from its top
     static constexpr double SHIFT_Y = 31, SHIFT_W = 14, STRETCH_X = 42, STRETCH_W = 60, FADE_X = 62, FADE_Y = 47, FADE_W = 40;
@@ -144,6 +147,7 @@ public:
         if (l == 0 && in(x, y, FADE_X, y0 + FADE_Y, FADE_W, TAB_H)) { grab_ = FADE; grabY_ = y; grabV_ = fadeV; return true; }
         if (x < WX || x > WX + WW || y < WY || y > WY + WH) return false;
         press_ = -1; hover_ = -1; act_ = l;
+        prePrev_ = pre_; pre_ = Snap{l, L.marks, L.legs, L.steps, L.stretch};   // (a double-click's first press)
         if (L.mode == 0) { dragging_ = true; L.cur = pOf(l, x); if (sink_) sink_->cursor(l, L.cur); return true; }
         const int tag = tagAt(l, x, y);
         if (tag >= 0) {   // press and hold a tag: the list of times opens; let go on the one you want (user, 12-03)
@@ -240,9 +244,13 @@ public:
         if (in(x, y, STRETCH_X, top(l) + SHIFT_Y, STRETCH_W, TAB_H)) { if (L.stretch != 4) { L.stretch = 4; publish(l); } return true; }
         if (x < WX || x > WX + WW || y < WY || y > WY + WH || tagAt(l, x, y) >= 0) return false;
         if (L.mode == 1 && dotAt(l, x) >= 0) return false;   // (Seq: anywhere in the lane; the first click's step goes too)
-        if (L.mode == 1 && !L.marks.empty()) { L.marks.clear(); L.legs.clear(); L.stretch = 4; publish(l); return true; }
-        if (L.mode == 2 && !L.steps.empty()) {
-            L.steps.clear(); L.stretch = 4; publish(l);
+        if ((L.mode == 1 && !L.marks.empty()) || (L.mode == 2 && !L.steps.empty())) {
+            // Undo brings back what was there before the double-click's first press (its step or marker aside)
+            if (prePrev_.l == l) { L.marks = prePrev_.marks; L.legs = prePrev_.legs; L.steps = prePrev_.steps; L.stretch = prePrev_.stretch; publish(l); }
+            pre_.l = prePrev_.l = -1;
+            if (sink_ && (L.mode == 1 ? !L.marks.empty() : !L.steps.empty())) sink_->cleared(l);
+            if (L.mode == 1) { L.marks.clear(); L.legs.clear(); } else L.steps.clear();
+            L.stretch = 4; publish(l);
             press_ = hover_ = act_ = -1;   // (a second press before the double-click must not add a step on release)
             return true;
         }
@@ -306,6 +314,8 @@ private:
     Draw d_;
     bool dragging_ = false;
     int press_ = -1, hover_ = -1, act_ = -1;
+    struct Snap { int l = -1; std::vector<int> marks, legs; std::vector<Step> steps; int stretch = 4; };
+    Snap pre_, prePrev_;   // the lane as it was at the last two presses (a double-click clear keeps the first)
     enum { NONE, STRETCH, FADE } grab_ = NONE;
     int grabLane_ = 0;
     double grabY_ = 0, grabV_ = 0;

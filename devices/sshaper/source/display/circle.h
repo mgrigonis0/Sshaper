@@ -7,10 +7,11 @@
 //   Press anywhere in the well and drag: the angle picks the arc and how far along it (K of the deal's M elements),
 //   the distance from the centre's safe ring outward is the strength. Letting go commits; letting go inside the safe
 //   ring (agreed 12-03, mockup v05) commits nothing. The round arrow in the well's top-right corner deals this circle
-//   again.
-//   Header: the counts at rest ("23 blocks"), the pull while held ("+9 · 60 %"), "safe" inside the safe ring.
+//   again (05a, mockup v10: it wraps about 330 degrees and flashes accent with a halo for 150 ms when clicked).
+//   Header: the counts at rest ("23 blocks"), the pull while held ("+9 · 60 %"), "safe" inside the safe ring. The K
+//   shown is the brain's own (by audible change, 05a: its K map per arc, 1 % steps).
 //
-// in:  deal <m0> <m1> <m2> (the deal's sizes, arcs 0..2), info <text...> (the header at rest)
+// in:  deal <m0> <m1> <m2> (the deal's sizes, arcs 0..2), kmap <arc> <k0 .. k100>, info <text...> (the header at rest)
 // out: Sink::pull(arc, along, strength), Sink::release(), Sink::redeal()
 #pragma once
 #include "draw.h"
@@ -44,16 +45,30 @@ public:
     int arc = 0;
     double along = 0, strength = 0;
     unsigned backVersion = 1;     // the stored back layer is out of date when this moves
+    static constexpr int KN = 100;
+    int kmap[3][KN + 1] = {};     // the K a pull takes along each arc (the brain's, by audible change)
+    bool haveMap[3] = {false, false, false};
+    bool flash = false;           // the re-deal arrow just clicked (the wrapper's clock clears it after 150 ms)
 
     CircleView(CircleSink* s, int k) : sink_(s) { kind = k; }
 
     static double midOf(int a) { return -90 + a * 120; }
     static int kFor(double al, int mm) { return mm <= 0 ? 0 : std::max(1, std::min(mm, (int)std::ceil(al * mm - 1e-9))); }
+    int kAt(int a, double al) const {
+        if (!haveMap[a]) return kFor(al, m[a]);
+        return kmap[a][std::max(0, std::min(KN, (int)std::lround(al * KN)))];
+    }
+    void setKmap(int a, const int* k, int n) {
+        if (a < 0 || a > 2) return;
+        for (int i = 0; i <= KN; i++) kmap[a][i] = k[std::min(i, n - 1)];
+        haveMap[a] = n > 0;
+    }
+    bool flashOff() { if (!flash) return false; flash = false; return true; }
 
     // the mouse: true when the view must repaint
     bool mouseDown(double x, double y) {
         if (x < WX || x > WX + S || y < WY || y > WY + S) return false;
-        if (std::hypot(x - RDX, y - RDY) <= RDR) { if (sink_) sink_->redeal(); return false; }
+        if (std::hypot(x - RDX, y - RDY) <= RDR) { flash = true; if (sink_) sink_->redeal(); return true; }
         held = true;
         return track(x, y);
     }
@@ -73,7 +88,7 @@ public:
         if (!held) return info;
         if (safe) return "safe";
         const char* signs[2][3] = {{"+", "blend ", MINUS}, {"+", "change ", MINUS}};
-        return std::string(signs[kind][arc]) + std::to_string(kFor(along, m[arc])) + MIDDOT + pct(strength);
+        return std::string(signs[kind][arc]) + std::to_string(kAt(arc, along)) + MIDDOT + pct(strength);
     }
 
 private:
@@ -150,25 +165,31 @@ private:
             d_.line(x0, y0, x1, y1, C::divider, 0.8);
             band(mid - HALF, mid + HALF, 1, C::track);
         }
-        // the re-deal button: a round arrow, clockwise from 40 to 300 degrees, its head a triangle on the arc's end
-        // pointing along it
-        const double RA = 4.2, A0 = 40, A1 = 300;
-        d_.col(C::label); d_.P->lineWidth(1.3); d_.P->newPath();
-        for (int i = 0; i <= 28; i++) {
-            const double a = (A0 + (A1 - A0) * i / 28) * kPi / 180, x = RDX + RA * std::cos(a), y = RDY + RA * std::sin(a);
+    }
+
+    // the re-deal button (05a, mockup v10): a round arrow, clockwise from -52 to 262 degrees (about 330), its head a
+    // triangle on the arc's end pointing along it (0.8 of the old head: the gap is small); just clicked: accent, a halo
+    void redealArrow() {
+        const double RA = 4.2, A0 = -52, A1 = 262, K = 0.8;
+        const Col& c = flash ? C::accent : C::label;
+        if (flash) d_.disc(RDX, RDY, RA + 2.5, C::accent, 0.22);
+        d_.col(c); d_.P->lineWidth(1.3); d_.P->newPath();
+        for (int i = 0; i <= 36; i++) {
+            const double a = (A0 + (A1 - A0) * i / 36) * kPi / 180, x = RDX + RA * std::cos(a), y = RDY + RA * std::sin(a);
             if (i == 0) d_.P->moveTo(x, y); else d_.P->lineTo(x, y);
         }
         d_.P->stroke();
         const double ae = A1 * kPi / 180, ex = RDX + RA * std::cos(ae), ey = RDY + RA * std::sin(ae);
         const double tx = -std::sin(ae), ty = std::cos(ae), nx = std::cos(ae), ny = std::sin(ae);   // along, outward
         d_.P->newPath();
-        d_.P->moveTo(ex + tx * 2.6, ey + ty * 2.6);
-        d_.P->lineTo(ex - tx * 1.4 + nx * 2.6, ey - ty * 1.4 + ny * 2.6);
-        d_.P->lineTo(ex - tx * 1.4 - nx * 2.6, ey - ty * 1.4 - ny * 2.6);
+        d_.P->moveTo(ex + tx * 2.6 * K, ey + ty * 2.6 * K);
+        d_.P->lineTo(ex - tx * 1.4 * K + nx * 2.6 * K, ey - ty * 1.4 * K + ny * 2.6 * K);
+        d_.P->lineTo(ex - tx * 1.4 * K - nx * 2.6 * K, ey - ty * 1.4 * K - ny * 2.6 * K);
         d_.P->closePath(); d_.P->fill();
     }
 
     void top() {
+        redealArrow();
         // the header
         d_.text(header(), PX + PW - 8, PY + 15, 7.5, C::text, MONOF, 2);
         for (int a = 0; a < 3; a++) {

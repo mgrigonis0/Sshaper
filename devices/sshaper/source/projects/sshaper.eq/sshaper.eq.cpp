@@ -1,7 +1,7 @@
-// sshaper.eq: the EQ page's body as a Max UI object (source/display/eq.h draws it and reads the mouse; this is only the
+// sshaper.eq: the SHAPE page's body as a Max UI object (source/display/eq.h draws it and reads the mouse; this is only the
 // Max side).
-//   in:  <parameter name> <value> (eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eqfo eqfr fes fea fed feh fer aa ad as ar,
-//        echoed by Live), note <midi>, partials <o dB ...>
+//   in:  <parameter name> <value> (eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eq3o eq3g eq1q eq2q eq3q eqfo eqfr fes fea fed feh fer aa ad as ar,
+//        eqfol anchor fslope; echoed by Live), note <midi>, partials <o dB ...>
 //   out: p <name> <value> (to the hidden Live parameters)
 // Nothing here moves on its own: the whole picture is one stored layer, rebuilt only when a value changes or a handle
 // is dragged.
@@ -46,7 +46,7 @@ static void sheq_paint(t_sheq* x, t_object* pv) {
 }
 
 static void redraw(t_sheq* x, bool yes) { if (yes) jbox_redraw(&x->box); }
-static void sheq_mousedown(t_sheq* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDown(pt.x, pt.y)); }
+static void sheq_mousedown(t_sheq* x, t_object*, t_pt pt, long mods) { redraw(x, x->view->mouseDown(pt.x, pt.y, (mods & eAltKey) != 0)); }   // (05a: alt on a bump = its Q)
 static void sheq_mousedrag(t_sheq* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDrag(pt.x, pt.y)); }
 static void sheq_mouseup(t_sheq* x, t_object*, t_pt, long) { redraw(x, x->view->mouseUp()); }
 static void sheq_mousedoubleclick(t_sheq* x, t_object*, t_pt pt, long) { redraw(x, x->view->doubleClick(pt.x, pt.y)); }

@@ -57,6 +57,7 @@ struct Wob {
 };
 struct MoveState {         // the movement of every tone, sorted by id; a tone not listed is still
     std::vector<Wob> w;
+    double together = 0;   // glue (agreed 12-05): the share (0 .. TOGETHER_MAX) of each tone's motion all tones share
     const Wob* find(uint32_t id) const {
         auto it = std::lower_bound(w.begin(), w.end(), id, [](const Wob& a, uint32_t k) { return a.id < k; });
         return it != w.end() && it->id == id ? &*it : nullptr;

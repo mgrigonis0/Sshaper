@@ -1,18 +1,22 @@
-// Sshaper display: the EQ page's body (mockup v08): the EQ curve over frequency, the filter as one more handle, the
-// filter envelope and the volume envelope (AMP). The box is 422 x 142 at the device's (243, 27), right of the FOLLOW
-// view; it is shown on the EQ page only (the LINES page hides it).
+// Sshaper display: the SHAPE page's body (mockup v10; the page was "EQ" until 05a): the EQ curve over frequency, the
+// filter as one more handle, the filter envelope and the volume envelope (AMP). The box is 422 x 142 at the device's
+// (243, 27), right of the SHAPE page's left column (EQ FOLLOW, SLOPE); it is shown on the SHAPE page only.
 //
-//   The curve is measured from the played note (agreed 12-04: it follows the note fully). The picture is pinned to the
+//   The curve is measured from the played note (agreed 12-04: it follows the note; 05a: as far as EQ FOLLOW says). The picture is pinned to the
 //   note (user, 12-04, build 04e): 2 octaves under it .. 10 above, so the curve, the handles and the partials stay put
 //   and only the Hz labels underneath slide when another note is played (A2 until then). Handles: L (low
-//   shelf), 1 and 2 (bumps), H (high shelf): drag sideways = where, up/down = how much; F (the filter's cutoff): sideways
-//   = where, up/down = resonance. Double-click a handle: back to flat (F: open).
+//   shelf), 1, 2 and 3 (bumps; 3 from 05a), H (high shelf): drag sideways = where, up/down = how much; alt-drag a bump
+//   up/down = its Q (05a); F (the filter's cutoff): sideways = where, up/down = resonance. Double-click a handle: back to
+//   flat (a bump's Q too; F: its default, 15 kHz at A2, no resonance).
+//   EQ FOLLOW (05a) under 100 %: the curve and the filter slide with the note only that much; the rest of the way they
+//   stay where they sit for the anchor note, so on another note they move on this picture (the engine's eqShift).
 //   FILTER and AMP (Operator-style, user 12-04, build 04f): square nodes initial, peak, sustain, end, each a time
 //   (sideways: the segment before it) and a level (up / down); FILTER levels are octaves from the cutoff F, AMP levels
 //   dB. A diamond in each segment's middle bends it (up / down; double-click: even), drawn as the engine shapes it.
 //   The sound's partials stand faintly under the curve.
 //
-// in:  set <name> <value> (each parameter's value, echoed by Live), note <midi>, partials <o dB  o dB ...>
+// in:  set <name> <value> (each parameter's value, echoed by Live; also eqfol, anchor, fslope), note <midi>,
+//      partials <o dB  o dB ...>
 // out: Sink::param(name, value) (to the hidden Live parameters; they echo back)
 #pragma once
 #include "draw.h"
@@ -30,11 +34,15 @@ struct EqSink {
     virtual void param(const char* name, double v) = 0;
 };
 
-// the curve's shape: the same formulas as the engine's (Engine::eqDb, Engine::filterDb; the display test checks)
+// the curve's shape: the same formulas as the engine's (Engine::eqDb, Engine::filterDb; the display test checks).
+// p: lo o, lo g, b1 o, b1 g, b2 o, b2 g, hi o, hi g, b3 o, b3 g, q1, q2, q3 (a bump is 0.5 / Q octaves wide)
 inline double eqCurve(double o, const double* p) {
     double d = p[1] / (1 + std::exp(4 * (o - p[0])));
-    d += p[3] * std::exp(-((o - p[2]) / 0.6) * ((o - p[2]) / 0.6));
-    d += p[5] * std::exp(-((o - p[4]) / 0.6) * ((o - p[4]) / 0.6));
+    const int B[3][3] = {{2, 3, 10}, {4, 5, 11}, {8, 9, 12}};
+    for (const auto& b : B) {
+        const double w = 0.5 / std::max(0.05, p[b[2]]), x = (o - p[b[0]]) / w;
+        d += p[b[1]] * std::exp(-x * x);
+    }
     d += p[7] / (1 + std::exp(-4 * (o - p[6])));
     return d;
 }
@@ -44,8 +52,8 @@ inline double envShape(double u, double c) {
     const double g = c >= 0 ? 1 - std::pow(1 - u, 1 + 3 * c) : std::pow(u, 1 - 3 * c);
     return g * g * (3 - 2 * g);
 }
-inline double filterCurve(double x, double res) {
-    double d = x > 0 ? -12 * x : 0;
+inline double filterCurve(double x, double res, double slope = 12) {
+    double d = x > 0 ? -slope * x : 0;
     if (res > 0 && x > -1 && x < 1) d += res * 12 * std::exp(-(x / 0.25) * (x / 0.25));
     return d;
 }
@@ -55,18 +63,25 @@ public:
     static constexpr double W = 422, H = 142, PANEL_H = 138;
     static constexpr double GX = 8, GY = 0, GW = 236, GH = 134;         // the curve's well
     static constexpr double EX = 256, EW = 158, EH = 65, EY0 = 0, EY1 = 69;   // the two envelopes' wells
-    static constexpr double DBR = 18, FOFF = 10;                        // the curve's dB range; the filter's "open"
+    static constexpr double DBR = 18, FOFF = 10, FDEF = 7.09;           // the curve's dB range; the filter's "open"; its
+                                                                        // default (agreed 12-05: 15 kHz at A2)
+    static constexpr double Q0 = 0.5 / 0.6, Q_LO = 0.3, Q_HI = 6;       // a bump's Q: default (the old 0.6-octave width);
+                                                                        // HAND-PICKED range
+    static constexpr int NH = 6;                                        // the handles: L, 1, 2, 3, H, F
     static constexpr double O_LO = -2, O_HI = 10;                       // the axis: octaves from the note (the handles' range)
     // the parameters, by name (message names; Live parameter units: octaves from the note, dB, 0..1, ms)
     enum P { LO, LG, B1O, B1G, B2O, B2G, HO, HG, FO, FR, FES, FEA, FED, FEH, FER, AA, AD, AS, AR,
-             FEP, FEE, FCA, FCD, FCR, AI, AP, AE, ACA, ACD, ACR, NP };   // (04f: the Operator-style envelopes' peak, end, bends)
+             FEP, FEE, FCA, FCD, FCR, AI, AP, AE, ACA, ACD, ACR,   // (04f: the Operator-style envelopes' peak, end, bends)
+             B3O, B3G, Q1, Q2, Q3, EQFOL, ANCHOR, FSLOPE, NP };   // (05a: bump 3, the bumps' Q, EQ FOLLOW, the anchor, slope)
     static const char* name(int i) {
         static const char* N[NP] = {"eqlo", "eqlg", "eq1o", "eq1g", "eq2o", "eq2g", "eqho", "eqhg", "eqfo", "eqfr",
                                     "fes", "fea", "fed", "feh", "fer", "aa", "ad", "as", "ar",
-                                    "fep", "fee", "fca", "fcd", "fcr", "ai", "ap", "ae", "aca", "acd", "acr"};
+                                    "fep", "fee", "fca", "fcd", "fcr", "ai", "ap", "ae", "aca", "acd", "acr",
+                                    "eq3o", "eq3g", "eq1q", "eq2q", "eq3q", "eqfol", "anchor", "fslope"};
         return N[i];
     }
-    double v[NP] = {0, 0, 2, 0, 4, 0, 6, 0, FOFF, 0, 0, 5, 300, 0, 200, 5, 300, 0, 80, 0, 0, 0, 0, 0, -60, 0, -60, 0, 0, 0};
+    double v[NP] = {0, 0, 2, 0, 4, 0, 6, 0, FDEF, 0, 0, 5, 300, 0, 200, 5, 300, 0, 80, 0, 0, 0, 0, 0, -60, 0, -60, 0, 0, 0,
+                    5, 0, Q0, Q0, Q0, 100, 45, 0};
     int note = 45;
     std::vector<double> partials;   // o, dB pairs (dB against the fundamental)
     unsigned backVersion = 1;
@@ -87,16 +102,31 @@ public:
     static double oOfX(double x) { return O_LO + (x - GX - 6) / (GW - 12) * (O_HI - O_LO); }
     double xOfHz(double f) const { return xOfO(std::log2(std::max(1.0, f) / noteHz())); }
     static double yOfDb(double d) { return GY + GH / 2 - 6 - (GH / 2 - 16) * d / DBR; }
+    // the engine's EQ numbers, in its order
+    void eqp(double* p) const {
+        const int I[13] = {LO, LG, B1O, B1G, B2O, B2G, HO, HG, B3O, B3G, Q1, Q2, Q3};
+        for (int i = 0; i < 13; i++) p[i] = v[I[i]];
+    }
+    // EQ FOLLOW under 100 %: the curve, measured from this note, sits this far (octaves) to the left of its settings
+    double shift() const {
+        const double f = std::max(0.0, std::min(1.0, v[EQFOL] / 100));
+        return (1 - f) * std::log2(noteHz() / (440.0 * std::pow(2.0, (v[ANCHOR] - 69) / 12.0)));
+    }
     double curve(double o) const {
-        double d = eqCurve(o, v);
-        if (v[FO] < FOFF - 1e-3) d += filterCurve(o - v[FO], v[FR]);
+        double p[13]; eqp(p);
+        const double s = shift();
+        double d = eqCurve(o + s, p);
+        if (v[FO] < FOFF - 1e-3) d += filterCurve(o + s - v[FO], v[FR], v[FSLOPE] > 0.5 ? 24 : 12);
         return d;
     }
-    // the five handles: L, 1, 2, H, F
+    // the handles: L, 1, 2, 3, H, F
+    static int hO(int h) { static const int O[NH] = {LO, B1O, B2O, B3O, HO, FO}; return O[h]; }
+    static int hG(int h) { static const int G[NH] = {LG, B1G, B2G, B3G, HG, -1}; return G[h]; }
+    static int hQ(int h) { static const int Q[NH] = {-1, Q1, Q2, Q3, -1, -1}; return Q[h]; }
     void handle(int h, double& x, double& y) const {
-        static const int O[5] = {LO, B1O, B2O, HO, FO}, G[5] = {LG, B1G, B2G, HG, -1};
-        x = xOfO(v[O[h]]);
-        y = yOfDb(h == 4 ? std::max(-DBR, std::min(DBR, curve(v[FO]))) : v[G[h]]);
+        const double o = v[hO(h)] - shift();
+        x = xOfO(std::max(O_LO, std::min(O_HI, o)));   // (EQ FOLLOW can push one past the picture's edge: it waits there)
+        y = yOfDb(h == 5 ? std::max(-DBR, std::min(DBR, curve(o))) : v[hG(h)]);
     }
     // the envelopes' points (env 0 FILTER, 1 AMP; point 0 start .. 4 release end)
     static double seg(double ms) { return 4 + 32 * std::log(std::max(3.0, ms) / 3) / std::log(10000.0 / 3); }
@@ -130,10 +160,10 @@ public:
     }
 
     // ---- the mouse (true: repaint)
-    bool mouseDown(double x, double y) {
+    bool mouseDown(double x, double y, bool alt = false) {
         grab_ = -1;
         double best = 8;   // HAND-PICKED: 8 px around a handle or a point picks it
-        for (int h = 0; h < 5; h++) { double hx, hy; handle(h, hx, hy); const double d = std::hypot(x - hx, y - hy); if (d < best) { best = d; grab_ = h; } }
+        for (int h = 0; h < NH; h++) { double hx, hy; handle(h, hx, hy); const double d = std::hypot(x - hx, y - hy); if (d < best) { best = d; grab_ = h; } }
         for (int e = 0; e < 2; e++) {
             for (int k : {0, 1, 2, 4}) {   // the nodes (10 + e * 5 + k)
                 double px, py; point(e, k, px, py);
@@ -147,6 +177,7 @@ public:
             }
         }
         if (grab_ < 0) return false;
+        qGrab_ = alt && grab_ < NH && hQ(grab_) >= 0;   // alt on a bump: its Q (05a)
         gx_ = x; gy_ = y;
         for (int i = 0; i < NP; i++) g0_[i] = v[i];
         return true;
@@ -159,11 +190,16 @@ public:
             val = std::max(lo, std::min(hi, val));
             if (std::fabs(val - v[i]) > 1e-9) { v[i] = val; backVersion++; if (sink_) sink_->param(name(i), val); }
         };
-        if (grab_ < 5) {
-            static const int O[5] = {LO, B1O, B2O, HO, FO}, G[5] = {LG, B1G, B2G, HG, -1};
-            put(O[grab_], std::round((g0_[O[grab_]] + dx * opx) * 48) / 48, grab_ == 4 ? -1 : -2, grab_ == 4 ? FOFF : 9);
-            if (grab_ == 4) put(FR, g0_[FR] - dy / 60, 0, 1);   // HAND-PICKED: 60 px from none to full resonance
-            else put(G[grab_], std::round((g0_[G[grab_]] - dy * DBR / (GH / 2 - 16)) * 10) / 10, -DBR, DBR);
+        if (grab_ < NH) {
+            if (qGrab_) {   // HAND-PICKED: 30 px up doubles the Q (0.3 .. 6 in about 130 px)
+                const int q = hQ(grab_);
+                put(q, std::round(g0_[q] * std::exp2(-dy / 30) * 100) / 100, Q_LO, Q_HI);
+                return true;
+            }
+            const int o = hO(grab_), g = hG(grab_);
+            put(o, std::round((g0_[o] + dx * opx) * 48) / 48, grab_ == 5 ? -1 : -2, grab_ == 5 ? FOFF : 9);
+            if (grab_ == 5) put(FR, g0_[FR] - dy / 60, 0, 1);   // HAND-PICKED: 60 px from none to full resonance
+            else put(g, std::round((g0_[g] - dy * DBR / (GH / 2 - 16)) * 10) / 10, -DBR, DBR);
             return true;
         }
         if (grab_ >= 20) {   // a bend: up / down bows its segment that way (HAND-PICKED: 40 px from even to the most)
@@ -195,14 +231,14 @@ public:
         }
         return true;
     }
-    bool mouseUp() { const bool was = grab_ >= 0; grab_ = -1; return was; }
+    bool mouseUp() { const bool was = grab_ >= 0; grab_ = -1; qGrab_ = false; return was; }
     bool doubleClick(double x, double y) {
-        for (int h = 0; h < 5; h++) {
+        for (int h = 0; h < NH; h++) {
             double hx, hy; handle(h, hx, hy);
             if (std::hypot(x - hx, y - hy) >= 8) continue;
-            static const int G[4] = {LG, B1G, B2G, HG};
-            if (h < 4) { v[G[h]] = 0; if (sink_) sink_->param(name(G[h]), 0); }
-            else { v[FO] = FOFF; v[FR] = 0; if (sink_) { sink_->param(name(FO), FOFF); sink_->param(name(FR), 0); } }
+            auto put = [&](int i, double val) { v[i] = val; if (sink_) sink_->param(name(i), val); };
+            if (h < 5) { put(hG(h), 0); if (hQ(h) >= 0) put(hQ(h), Q0); }
+            else { put(FO, FDEF); put(FR, 0); }
             backVersion++;
             return true;
         }
@@ -224,6 +260,7 @@ private:
     EqSink* sink_;
     Draw d_;
     int grab_ = -1;
+    bool qGrab_ = false;
     double gx_ = 0, gy_ = 0, g0_[NP] = {};
 
     static std::string hz(double f) {
@@ -280,23 +317,24 @@ private:
             if (i == 0) d_.P->moveTo(x, y); else d_.P->lineTo(x, y);
         }
         d_.P->stroke();
-        static const char* HL[5] = {"L", "1", "2", "H", "F"};
-        for (int h = 0; h < 5; h++) {
+        static const char* HL[NH] = {"L", "1", "2", "3", "H", "F"};
+        for (int h = 0; h < NH; h++) {
             double x, y; handle(h, x, y);
-            const bool sel = grab_ == h || (grab_ < 0 && h == 4 && v[FO] < FOFF - 1e-3);
+            const bool sel = grab_ == h || (grab_ < 0 && h == 5 && v[FO] < FOFF - 1e-3);
             d_.disc(x, y, sel ? 5.2 : 4.4, sel ? C::text : C::well);
             d_.ring(x, y, sel ? 5.2 : 4.4, sel ? C::accent : C::label, 1.2);
             d_.text(HL[h], x, y + 2.3, 6.5, sel ? C::bg : C::label, BOLDF, 1);
         }
-        std::string info = "pinned to the played note \xC2\xB7 F up/down = res";
-        if (grab_ >= 0 && grab_ < 5) {
-            static const int O[5] = {LO, B1O, B2O, HO, FO}, G[5] = {LG, B1G, B2G, HG, -1};
-            char b[64];
-            if (grab_ == 4) std::snprintf(b, sizeof b, "F %s \xC2\xB7 res %d %%", v[FO] >= FOFF - 1e-3 ? "open" : hz(noteHz() * std::pow(2.0, v[FO])).c_str(), (int)std::lround(v[FR] * 100));
-            else std::snprintf(b, sizeof b, "%s %s \xC2\xB7 %+.1f dB", HL[grab_], hz(noteHz() * std::pow(2.0, v[O[grab_]])).c_str(), v[G[grab_]]);
+        std::string info = "F up/down = res \xC2\xB7 alt-drag a bump = Q";
+        if (grab_ >= 0 && grab_ < NH) {
+            char b[80];
+            const double at = noteHz() * std::pow(2.0, v[hO(grab_)] - shift());
+            if (grab_ == 5) std::snprintf(b, sizeof b, "F %s \xC2\xB7 res %d %% \xC2\xB7 %d dB/oct", v[FO] >= FOFF - 1e-3 ? "open" : hz(at).c_str(), (int)std::lround(v[FR] * 100), v[FSLOPE] > 0.5 ? 24 : 12);
+            else if (hQ(grab_) >= 0) std::snprintf(b, sizeof b, "%s \xC2\xB7 %s \xC2\xB7 %+.1f dB \xC2\xB7 Q %.1f", HL[grab_], hz(at).c_str(), v[hG(grab_)], v[hQ(grab_)]);
+            else std::snprintf(b, sizeof b, "%s \xC2\xB7 %s \xC2\xB7 %+.1f dB", HL[grab_], hz(at).c_str(), v[hG(grab_)]);
             info = b;
         }
-        d_.text(info, GX + 4, GY + 9, 6.5, grab_ >= 0 && grab_ < 5 ? C::text : C::dim, SANS, 0);
+        d_.text(info, GX + 4, GY + 9, 6.5, grab_ >= 0 && grab_ < NH ? C::text : C::dim, SANS, 0);
         // ---- the envelopes
         for (int e = 0; e < 2; e++) {
             const double y0 = e ? EY1 : EY0;

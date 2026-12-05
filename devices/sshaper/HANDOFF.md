@@ -1,6 +1,6 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-04 (build 2026-12-04f)_
+_Last updated: 2026-12-05 (build 2026-12-05a)_
 
 ## What it does
 A Max for Live instrument that builds timbres sine by sine (harmonic, inharmonic and noise layers, each tone with its
@@ -37,6 +37,15 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   14.6 %, still 12.2 -> 3.9 % of one core (bench). Mockup v09 lines (line at the bottom, 3 tag rows); the lines'
   stretch maximum from the line's length; MOVE AMOUNT replaces Harm Stretch; Reroll / Undo under TONE;
   Operator-style FILTER and AMP envelopes (initial, peak, sustain, end; diamonds bend each segment).
+- Build **2026-12-05a** (user 12-05, mockup v10): strength as audible change (`engine/ear.h`: 42 ERB bands,
+  Zwicker's 0.23 exponent; the add deal rolls until EAR_TOP 1.7; the header shows the brain's K map); the missing
+  fundamental replaces 04b's ducking; glue ("together" per movement point, 0 .. 0.7; - gathers over the first half
+  of its arc); Random order rolls a step per chord note; filter slope 12 / 24 and default 15 kHz at A2; EQ bump 3,
+  alt-drag Q, EQ FOLLOW; the second page is SHAPE; FOLLOW in the TONE column; outlined tabs; re-deal arrow flash;
+  Reset (double-click; every parameter but the page; Undo right after brings it all back); Undo brings back a lane
+  cleared by a double-click. Saved state format 2 (the togethers). Before/after renders: project files
+  `shaper/prototype/hearing/build-05a-before-after.zip`. CPU (heaviest sound): 4 notes wobbling 15.3 %, 8 notes
+  32.1 %, 4 still 4.2 % of one core (04f: 14.6, 30, 3.9).
 - Offline: worst case 8 voices x 326 blocks = ~52 % of one core (container); click probe 1.65 through a commit.
 - Render for listening: project files `shaper/prototype/engine-demo-01.wav`.
 
@@ -46,12 +55,13 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   `synth.h` (8 voices, oscillators keyed by block id, noise bands, wobbles, tone / follow / stretch, EQ, filter,
   envelopes, limiter; one mailbox per command type), `controller.h` (brain + engine; the wrapper and the tests use
   only this), `state.h` (saving: the list, the split over 8 stores), `version.h`.
+- `source/engine/ear.h` (05a): the ear's loudness profile (ERB bands) and how many picks reach an audible change.
 - `source/display/`: `draw.h` (Painter, Carbon colours, accent `#469bc5`), `circle.h`, `line.h` (two lanes),
-  `eq.h` (the EQ page's curve and envelopes; the same formulas as the engine, the display test checks).
+  `eq.h` (the SHAPE page's curve and envelopes; the same formulas as the engine, the display test checks).
 - `source/projects/`: `sshaper_tilde` (engine wrapper, saving), `sshaper.circle`, `sshaper.line`, `sshaper.eq`
   (jbox UI objects), `maxpainter.h`.
-- `Sshaper/sshaper.header.js` (tabs, Order, status, Reroll, Undo), `sshaper.tone.js` (TONE column),
-  `sshaper.follow.js` (FOLLOW column, anchor note box); `tools/build_device.py` (never hand-edit the `.amxd`; pages
+- `Sshaper/sshaper.header.js` (tabs, Order, status, Reset, Undo), `sshaper.tone.js` (TONE column with the layers'
+  FOLLOW and the anchor note box), `sshaper.follow.js` (the SHAPE page's left column: EQ FOLLOW, SLOPE); `tools/build_device.py` (never hand-edit the `.amxd`; pages
   by [thispatcher] script show / hide), `tools/tests/engine_test.cpp`, `tools/tests/display_test.cpp`,
   `tools/ui/check_view.js`, CI `.github/workflows/sshaper.yml`, mockups in `design/` (v08 approved for 04d).
 
@@ -61,8 +71,10 @@ In order (new ones only at the end): Mode, Order, Inharm Fade (0-100 %, 40), Inh
 Low Shelf / Low Gain, Bump 1 / Gain, Bump 2 / Gain, High Shelf / Gain (octaves over the note, -2..9; +-18 dB, 0),
 Filter (-1..10 oct, 10 = open), Resonance (0..1), Fenv Initial / Attack / Decay / Sustain / Release, Amp Attack / Decay /
 Sustain / Release (ms 3..10000; dB), then (04f) Move Amount (0..200 %, 100), Fenv Peak / End (oct), Fenv Att / Dec /
-Rel Bend (-1..1), Amp Initial / Peak / End (dB), Amp Att / Dec / Rel Bend. Harm Stretch was removed in 04f (the
-engine keeps it at 0; Later list). Plus 8 hidden stores State 0..7 (blobs).
+Rel Bend (-1..1), Amp Initial / Peak / End (dB), Amp Att / Dec / Rel Bend, then (05a) Bump 3 / Gain (5 oct, 0),
+Bump 1 / 2 / 3 Q (0.3..6, 0.83), EQ Follow (0..100 %, 100), Filter Slope (12 dB / 24 dB). Filter's default is 7.09
+oct (15 kHz at A2) from 05a; Page reads Lines / Shape. Harm Stretch was removed in 04f (the engine keeps it at 0;
+Later list). Plus 8 hidden stores State 0..7 (blobs).
 
 ## Decisions (and why)
 - Plans are compiled on the main thread and handed over by pointer; the audio thread only evaluates them (no
@@ -78,7 +90,9 @@ engine keeps it at 0; Later list). Plus 8 hidden stores State 0..7 (blobs).
 - The quiet-tone skip (04f) is a switch on a threshold, which RULEBOOK discourages; it sits 100 dB under the voice
   and the measured difference is -91 dB, so it is kept. `Engine::quietSkip` turns it off for tests.
 - A chord in Seq mode is one step only if its notes arrive within 15 ms.
+- Reset and its Undo set Live's parameters from sshaper~ (outlet 8 -> the dials): new in 05a, to be confirmed in Live
+  (Live's own undo history gets an entry per parameter).
 
 ## Next step
-The user's Live test of 2026-12-04f (`INSTALL.md` lists what to check): CPU in Live with 4 and 8 notes, the new line
-editor, the stretch limit, MOVE AMOUNT, the Operator-style envelopes; then what 04e asked (saving, pages, tilt).
+The user's Live test of 2026-12-05a (`INSTALL.md` lists what to check): the new strength feel on the circles, the
+missing fundamental, glue on movement -, Reset / Undo, the SHAPE page; then what 04f asked (CPU in Live, envelopes).

@@ -72,6 +72,8 @@ struct LS : LineSink {
     void mode(int l, int x) override { m[l] = x; }
     void fade(double v) override { fadeV = v; }
     void count(int l, int n) override { counts[l] = n; }
+    int clears = 0, clearLane = -1; std::vector<Step> clearedSteps; std::vector<int> clearedMarks;
+    void cleared(int l) override { clears++; clearLane = l; clearedSteps = steps[l]; clearedMarks = marks[l]; }
 };
 struct ES : EqSink {
     std::string last; double val = 0; int n = 0;
@@ -110,6 +112,14 @@ int main(int argc, char** argv) {
     CHECK(!c.mouseDown(2, 2), "outside the well: nothing");
     c.mouseDown(CircleView::RDX, CircleView::RDY);
     CHECK(cs.redeals == 1 && !c.held, "the round arrow deals again, no hold (%d)", cs.redeals);
+    CHECK(c.flash && c.flashOff() && !c.flash && !c.flashOff(), "05a: the arrow flashes until the clock clears it");
+    {   // 05a: the header's K is the brain's (its K map), not a share of the count
+        int k[101]; for (int i = 0; i <= 100; i++) k[i] = i < 50 ? 1 : 7;
+        c.m[0] = 40; c.setKmap(0, k, 101);
+        c.held = true; c.arc = 0; c.along = 0.6; c.safe = false; c.strength = 0.5;
+        CHECK(c.header().find("+7") == 0, "the K map sets the header (%s)", c.header().c_str());
+        c.held = false;
+    }
 
     // ---- the lines: two lanes, each with its own cursor, mode, road and steps
     LS ls;
@@ -191,9 +201,13 @@ int main(int argc, char** argv) {
         CHECK(ls.steps[1].size() == before + 1 && ls.steps[1].back().a == 5, "Seq: a click at the lane's bottom edge adds a step at the nearest commit");
         l.mouseDown(l.xOf(1, 3) + 5, LineView::top(1) + 4); l.mouseUp();
         CHECK(ls.steps[1].size() == before + 2 && ls.steps[1].back().a == 3, "Seq: and at its top edge");
+        const std::vector<Step> had = ls.steps[1];
         const double dx = l.xOf(1, 6), dy = LineView::top(1) + 50;   // Max: down, up, down, double-click, up
         l.mouseDown(dx, dy); l.mouseUp(); l.mouseDown(dx, dy); l.doubleClick(dx, dy); l.mouseUp();
         CHECK(ls.steps[1].empty(), "a double-click in the lane clears every step, the clicks' own too (%d left)", (int)ls.steps[1].size());
+        bool kept = ls.clears == 1 && ls.clearLane == 1 && ls.clearedSteps.size() == had.size();
+        for (size_t i = 0; kept && i < had.size(); i++) kept = ls.clearedSteps[i].a == had[i].a && ls.clearedSteps[i].b == had[i].b;
+        CHECK(kept, "05a: the clear tells the wrapper first, with the steps from before the double-click (%d, %d of %d)", ls.clears, (int)ls.clearedSteps.size(), (int)had.size());
         l.mouseDown(l.xOf(1, 1), LY1); l.mouseUp();
         l.mouseDown(l.xOf(1, 2), LY1); l.mouseDrag(l.xOf(1, 5), LY1); l.mouseUp();
         l.mouseDown(l.xOf(1, 2), LY1); l.mouseUp(); l.mouseDown(l.xOf(1, 2), LY1); l.mouseUp();   // (a point step on and off)
@@ -222,22 +236,24 @@ int main(int argc, char** argv) {
     // ---- the EQ page
     {
         ES es; EqView e(&es);
-        const double p[8] = {0.5, 3, 2, 4, 3.8, -5, 5, -4};
+        const double p[13] = {0.5, 3, 2, 4, 3.8, -5, 5, -4, 6.5, 7, 0.4, 2.5, 1.1};
         bool same = true;
         for (double o = -2; o <= 10; o += 0.37) {
             if (std::fabs(eqCurve(o, p) - sh::Engine::eqDb(o, p)) > 1e-4) same = false;
             if (std::fabs(filterCurve(o - 4, 0.3) - sh::Engine::filterDb((float)(o - 4), 0.3f)) > 1e-3) same = false;
+            if (std::fabs(filterCurve(o - 4, 0.3, 24) - sh::Engine::filterDb((float)(o - 4), 0.3f, 24)) > 1e-3) same = false;
         }
         CHECK(same, "the drawn curve is the engine's");
         // the note's Hz: A2 = 110 Hz sits where 110 Hz is
         CHECK(std::fabs(e.xOfO(0) - e.xOfHz(110)) < 1e-9 && std::fabs(e.oOfX(e.xOfHz(880)) - 3) < 1e-9, "the axis is in Hz around the note");
         {   // 04e (user): pinned to the note: another note moves the Hz under the curve, never the handles
-            double ax, ay, bx, by; e.handle(3, ax, ay);
+            e.set("eqfo", EqView::FOFF);
+            double ax, ay, bx, by; e.handle(4, ax, ay);
             const double h1k = e.xOfHz(1000);
-            e.setNote(57); e.handle(3, bx, by);
+            e.setNote(57); e.handle(4, bx, by);
             CHECK(ax == bx && ay == by && e.xOfHz(1000) < h1k - 10 && std::fabs(e.xOfHz(220) - e.xOfO(0)) < 1e-9,
                   "a note an octave up: the handles stay, 1 kHz moves left by an octave (%.1f -> %.1f px)", h1k, e.xOfHz(1000));
-            double fx, fy; e.handle(4, fx, fy);
+            double fx, fy; e.handle(5, fx, fy);
             CHECK(fx > EqView::GX + 4 && fx < EqView::GX + EqView::GW - 4 && ax < EqView::GX + EqView::GW - 4, "every handle on screen, the open filter at the right edge");
             e.setNote(45);
         }
@@ -247,9 +263,32 @@ int main(int argc, char** argv) {
         CHECK(es.n > 0 && (es.last == "eq1o" || es.last == "eq1g"), "the parameters go out (%s)", es.last.c_str());
         e.doubleClick(e.xOfO(e.v[EqView::B1O]), EqView::yOfDb(6));
         CHECK(e.v[EqView::B1G] == 0, "double-click: flat again");
-        e.handle(4, hx, hy);   // F, open at 10 octaves: drag it down to ~3 octaves and up for resonance
+        e.handle(5, hx, hy);   // F, open at 10 octaves: drag it down to ~3 octaves and up for resonance
         e.mouseDown(hx, hy); e.mouseDrag(hx - 7 / ((EqView::O_HI - EqView::O_LO) / (EqView::GW - 12)), hy - 30); e.mouseUp();
         CHECK(std::fabs(e.v[EqView::FO] - 3) < 0.05 && std::fabs(e.v[EqView::FR] - 0.5) < 0.01, "drag F: the cutoff 3 octaves up, resonance 50 %% (%.2f, %.2f)", e.v[EqView::FO], e.v[EqView::FR]);
+        {   // 05a: the filter's default, bump 3, a bump's Q (alt-drag), EQ FOLLOW
+            ES s5; EqView q(&s5);
+            CHECK(std::fabs(110 * std::pow(2.0, q.v[EqView::FO]) - 15000) < 100, "F starts at 15 kHz at A2");
+            double fx, fy; q.handle(5, fx, fy);
+            q.mouseDown(fx, fy); q.mouseDrag(fx - 30, fy); q.mouseUp(); q.handle(5, fx, fy);
+            q.doubleClick(fx, fy);
+            CHECK(q.v[EqView::FO] == EqView::FDEF && q.v[EqView::FR] == 0, "double-click F: its default");
+            double bx, by; q.handle(3, bx, by);
+            CHECK(std::fabs(bx - q.xOfO(5)) < 1e-9 && std::fabs(by - EqView::yOfDb(0)) < 1e-9, "bump 3 at 5 octaves, flat");
+            q.mouseDown(bx, by); q.mouseDrag(bx, by - 17); q.mouseUp();
+            CHECK(std::fabs(q.v[EqView::B3G] - 6) < 0.05 && s5.last == "eq3g", "drag bump 3 up 6 dB (%.1f)", q.v[EqView::B3G]);
+            q.handle(3, bx, by);
+            q.mouseDown(bx, by, true); q.mouseDrag(bx + 25, by - 30); q.mouseUp();
+            CHECK(std::fabs(q.v[EqView::Q3] - 2 * EqView::Q0) < 0.01 && std::fabs(q.v[EqView::B3G] - 6) < 0.05 && q.v[EqView::B3O] == 5 && s5.last == "eq3q",
+                  "alt-drag a bump up 30 px: Q doubles, nothing else moves (%.2f)", q.v[EqView::Q3]);
+            q.handle(3, bx, by); q.doubleClick(bx, by);
+            CHECK(q.v[EqView::B3G] == 0 && q.v[EqView::Q3] == EqView::Q0, "double-click: flat, Q back");
+            double ex0, ey0, ex1, ey1; q.handle(1, ex0, ey0);
+            q.set("eqfol", 0); q.setNote(57); q.handle(1, ex1, ey1);
+            CHECK(std::fabs(q.oOfX(ex1) - (q.oOfX(ex0) - 1)) < 1e-6, "EQ FOLLOW 0: an octave up, the bump sits an octave lower from the note");
+            q.set("eqfol", 100); q.handle(1, ex1, ey1);
+            CHECK(std::fabs(ex1 - ex0) < 1e-9, "EQ FOLLOW 100 %%: pinned to the note");
+        }
         // envelopes: the AMP's release point dragged right gets longer; the filter's start dragged down goes lower
         double px, py; e.point(1, 4, px, py);
         const double r0 = e.v[EqView::AR];

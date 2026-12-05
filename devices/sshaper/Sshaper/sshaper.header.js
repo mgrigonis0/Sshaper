@@ -1,14 +1,16 @@
 // sshaper.header.js - the middle section's header (jsui in the background layer; Max 8 / ES5: no let, const, arrows,
-// classes or template strings; plain ASCII). Carbon v2, Sshaper's accent; drawn after mockup v08. The box is 510 x 27
-// at the device's (155, 0); the section's panel starts at its y 4 and runs on under the line / EQ displays:
-//   | LINES  EQ   ORDER [Up|Dn|Rnd]         timbre: road of 4 - movement: 3 steps   [Reroll] [ Undo ]
-//   | LINES  EQ                                                note A2 - F 8.6 kHz - res 30 %
-// The page tabs and the Order tabs are drawn here, each behind a hidden Live parameter (they echo back); Reroll and
-// Undo go to sshaper~. It repaints only when one of its values changes.
+// classes or template strings; plain ASCII). Carbon v2, Sshaper's accent; drawn after mockup v10. The box is 510 x 27
+// at the device's (155, 0); the section's panel starts at its y 4 and runs on under the line / SHAPE displays:
+//   | [LINES][SHAPE] ORDER [Up|Dn|Rnd]     timbre: road of 4 - movement: 3 steps   [Reset] [Undo]
+//   | [LINES][SHAPE]                                     note A2 - F 8.6 kHz - res 30 % - 24 dB
+// The page tabs (05a: outlined boxes like the Order buttons, the open one filled) and the Order tabs are drawn here,
+// each behind a hidden Live parameter (they echo back); Reset and Undo go to sshaper~. Reset (05a, user 12-05: it was
+// Reroll; it resets everything) needs a double-click: a first click arms it ("Again") for RESET_MS; a second click
+// inside that resets. It repaints only when one of its values changes.
 //
 // in:  page <0|1>, order <0|1|2>, mode <0|1|2> (timbre line), mmode <0|1|2> (movement line), tcount <n>, mcount <n>
-//      (the lines' markers or steps), canundo <0|1>, note <midi>, eqfo <oct> (10 = open), eqfr <0..1>
-// out: "p page <i>", "p order <i>" (to the hidden parameters), "undo", "reroll"
+//      (the lines' markers or steps), canundo <0|1>, note <midi>, eqfo <oct> (10 = open), eqfr <0..1>, fslope <0|1>
+// out: "p page <i>", "p order <i>" (to the hidden parameters), "undo", "reset"
 // Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
 inlets = 1;
@@ -26,13 +28,16 @@ var C = {
 
 // layout (1x, this box's own coordinates). tools/build_device.py checks W and H.
 var W = 510, H = 27;
-var TAB_X = [14, 62], TAB_W = [36, 18];         // LINES, EQ
-var ORDER_X = 116, SEG_X = 148, SEG_W = 24;    // the ORDER label; its three tabs (SEG_W wide, touching)
+var TAB_X = [14, 58], TAB_W = 42;              // LINES, SHAPE (mockup v10)
+var ORDER_X = 112, SEG_X = 142, SEG_W = 24;    // the ORDER label; its three tabs (each SEG_W - 2 wide)
 var BTN_Y = 9, BTN_H = 12;
-var REROLL_X = 442, UNDO_X = 474, BTN_W = 28;   // under the TONE column (device x 589 .. 665): its title's x .. 8 px from the edge (user 12-04)
-var STATUS_R = 434;                            // the status text ends here (right-aligned)
+var RESET_X = 408, UNDO_X = 440, BTN_W = 28;   // over the TONE column (device x 555 .. 665, mockup v10)
+var STATUS_R = 392;                            // the status text ends here (right-aligned)
+var RESET_MS = 400;                            // HAND-PICKED (user 12-05: "a short amount of time"): the double-click window
 
-var P = { page: 0, order: 0, mode: 0, mmode: 0, tcount: 0, mcount: 0, canundo: 0, note: 45, eqfo: 10, eqfr: 0 };
+var P = { page: 0, order: 0, mode: 0, mmode: 0, tcount: 0, mcount: 0, canundo: 0, note: 45, eqfo: 7.09, eqfr: 0, fslope: 0 };
+var armed = false;                             // Reset clicked once: a second click inside RESET_MS resets
+var disarm = new Task(function () { armed = false; mgraphics.redraw(); }, this);
 var ORDER_T = ["Up", "Dn", "Rnd"];
 var NOTE_N = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 var DOT = " \u00b7 ";
@@ -52,7 +57,10 @@ function text(s, x, y, size, c, f, align, sp) {
 }
 function frame(x, y, w, h, c) { col(c); mgraphics.set_line_width(1); mgraphics.rectangle_rounded(x + 0.5, y + 0.5, w - 1, h - 1, 2, 2); mgraphics.stroke(); }
 function fillr(x, y, w, h, c) { col(c); mgraphics.rectangle_rounded(x, y, w, h, 2, 2); mgraphics.fill(); }
-function btn(x, w, s, dim) { frame(x, BTN_Y, w, BTN_H, dim ? C.divider : C.track); text(s, x + w / 2, BTN_Y + 8.6, 7.5, dim ? C.dim : C.label, 0, 1); }
+function btn(x, w, s, dim, on) {
+    if (on) { fillr(x, BTN_Y, w, BTN_H, C.accent); text(s, x + w / 2, BTN_Y + 8.6, 7.5, C.bg, 1, 1); return; }
+    frame(x, BTN_Y, w, BTN_H, dim ? C.divider : C.track); text(s, x + w / 2, BTN_Y + 8.6, 7.5, dim ? C.dim : C.label, 0, 1);
+}
 
 function noteName(n) { n = Math.round(n); return NOTE_N[((n % 12) + 12) % 12] + (Math.floor(n / 12) - 1); }
 function laneText(name, m, n) {
@@ -70,7 +78,7 @@ function filterText() {
     if (P.eqfo >= 10 - 1e-3) return "filter open";
     var hz = 440 * Math.pow(2, (P.note - 69) / 12) * Math.pow(2, P.eqfo);
     var f = hz >= 1000 ? (Math.round(hz / 100) / 10).toFixed(1) + " kHz" : Math.round(hz) + " Hz";
-    return "F " + f + DOT + "res " + Math.round(P.eqfr * 100) + " %";
+    return "F " + f + DOT + "res " + Math.round(P.eqfr * 100) + " %" + DOT + (P.fslope > 0.5 ? "24" : "12") + " dB";
 }
 
 function paint() {
@@ -78,10 +86,10 @@ function paint() {
     rect(0, 4, W, H - 4, C.panel);
     rect(8, 11, 2, 10, C.accent);
     var page = Math.round(P.page) === 1 ? 1 : 0;
-    var names = ["LINES", "EQ"];
-    for (var k = 0; k < 2; k++) {
-        text(names[k], TAB_X[k], 19, 7.5, k === page ? C.text : C.dim, 1, 0, 1.2);
-        if (k === page) rect(TAB_X[k], 22.4, TAB_W[k], 1.2, C.accent);
+    var names = ["LINES", "SHAPE"];
+    for (var k = 0; k < 2; k++) {   // outlined like the Order buttons; the open one filled (user 12-05)
+        if (k === page) { fillr(TAB_X[k], BTN_Y, TAB_W, BTN_H, C.accent); text(names[k], TAB_X[k] + TAB_W / 2 + 0.6, BTN_Y + 9.6, 7.5, C.bg, 1, 1, 0.6); }
+        else { frame(TAB_X[k], BTN_Y, TAB_W, BTN_H, C.track); text(names[k], TAB_X[k] + TAB_W / 2 + 0.6, BTN_Y + 9.6, 7.5, C.label, 1, 1, 0.6); }
     }
     if (page === 1) {
         text("note " + noteName(P.note) + DOT + filterText(), W - 8, 19, 7, C.label, 0, 2);
@@ -96,7 +104,7 @@ function paint() {
         else { frame(x + 1, BTN_Y, SEG_W - 2, BTN_H, on ? (seq ? C.accent : C.dim) : (seq ? C.track : C.divider)); text(ORDER_T[i], x + SEG_W / 2, BTN_Y + 8.6, 7.5, seq ? C.label : C.dim, 0, 1); }
     }
     text(statusText(), STATUS_R, 19, 7, C.label, 0, 2);
-    btn(REROLL_X, BTN_W, "Reroll", false);
+    btn(RESET_X, BTN_W, armed ? "Again" : "Reset", false, armed);
     btn(UNDO_X, BTN_W, "Undo", !(P.canundo > 0));
 }
 
@@ -111,9 +119,15 @@ function anything() {
 function inRect(x, y, r) { return x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; }
 
 function onclick(x, y, but, cmd, shift, capslock, option, ctrl) {
-    for (var k = 0; k < 2; k++) if (inRect(x, y, [TAB_X[k] - 3, 8, TAB_W[k] + 6, 18])) { outlet(0, "p", "page", k); return; }
+    for (var k = 0; k < 2; k++) if (inRect(x, y, [TAB_X[k] - 1, BTN_Y - 3, TAB_W + 2, BTN_H + 6])) { outlet(0, "p", "page", k); return; }
     if (Math.round(P.page) === 1) return;
     for (var i = 0; i < 3; i++) if (inRect(x, y, [SEG_X + i * SEG_W, BTN_Y - 3, SEG_W, BTN_H + 6])) { outlet(0, "p", "order", i); return; }
-    if (inRect(x, y, [REROLL_X - 2, BTN_Y - 3, BTN_W + 4, BTN_H + 6])) { outlet(0, "reroll"); return; }
+    if (inRect(x, y, [RESET_X - 2, BTN_Y - 3, BTN_W + 4, BTN_H + 6])) {
+        disarm.cancel();
+        if (armed) { armed = false; outlet(0, "reset"); }
+        else { armed = true; disarm.schedule(RESET_MS); }
+        mgraphics.redraw();
+        return;
+    }
     if (inRect(x, y, [UNDO_X - 2, BTN_Y - 3, BTN_W + 4, BTN_H + 6])) outlet(0, "undo");
 }
