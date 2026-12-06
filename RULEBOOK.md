@@ -52,6 +52,12 @@ Max JS rules · Patching · gen~ rules
      changes. A pooled number may summarise only after the over-time comparison, never replace it.
   6. Then the fast loop: one change aimed at one named moment, re-measured the same way on the same phrases, with the
      user listening to ours against the real phrase and a same-notes man|woman pair.
+  7. Order of work (user, 2026-12-07: "first do a deep analysis on all the singing you have and make some points, then
+     we'll start to try to use those points on our model. I can be the ear ... try combinations, one by one, etc,
+     following a logic ... then i'd approve or dont"): first analyse all the real singing available and write numbered
+     points (how real voices behave, per sound and situation, over time, with sizes and spread). Then bring the points
+     into the model one at a time, or in combinations, in an order with a stated reason to expect improvement; the user's
+     ear approves or rejects each.
   Speaker runs d102-d103 pooled whole recordings and are superseded by this procedure.
 - **A right fix can expose a hidden fault:** when a change is closer to the real thing but the user hears a new flaw
   ("better, but hollow"), keep it and name the fault it uncovered as the next step, rather than undoing the fix.
