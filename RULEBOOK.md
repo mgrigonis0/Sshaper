@@ -34,6 +34,20 @@ Max JS rules · Patching · gen~ rules
 - **Compare voices at the same notes** (user, 2026-12-05 22:09): a man / woman (or any two-voice) comparison or listening
   pair is sung on the same notes for both, so the ear judges who is singing, not which register. Her identity must come
   from her body and voice, not from a higher melody.
+- **Analyse sound in fine detail against real voices** (user, 2026-12-06/07: "5 bands is very averaged, not precise ...
+  see very in depth how the timbres are constructed"; "this is where you can really make our model shine"). Before a
+  sound change, and to find what to change:
+  1. Real reference: clean, commercially safe recordings of real singers (close mic, dry, no effects), the material the
+     user hears as good (he listens to snippets first and excludes takes with faults). Use it for how a voice sounds, not
+     for pitch (our pitch tracking stands).
+  2. Ours: the same kind of material (lines with many different sounds) at the real singers' pitch, today's defaults.
+  3. Measure granularly, never as a few broad bands: each partial's level by frequency (1/6-1/12 octave), the noise
+     between partials (harmonics-to-noise by frequency), and the spectrum every 10 ms through every join (100 ms before to
+     200 ms after each voicing onset, and around each offset), relative to the held vowel; by situation (held vowel,
+     onset, offset, low voiced, noise), each class from many hundreds of events.
+  4. Show it in one figure (ours against each real voice) and name each difference with its size, where and when it is.
+  5. Then the fast loop: one change aimed at one named difference, re-measured the same way, and a same-notes pair.
+  Reference: Speaker runs d102-d103 (`devices/speaker/research/runs/d103/d103_fine.py`, `d103_fig.py`).
 - **A right fix can expose a hidden fault:** when a change is closer to the real thing but the user hears a new flaw
   ("better, but hollow"), keep it and name the fault it uncovered as the next step, rather than undoing the fix.
 - Nothing semi-decided is sacred: redesign whenever it gives a better result, and say so.
