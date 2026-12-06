@@ -271,6 +271,14 @@ restored on reopen, per device, no crosstalk. For a generated device:
 - Live controls (`live.dial`, `live.text`, `live.menu`) sit in front of the jsui; the jsui draws no knob under a dial,
   only labels, values and ticks around it. Dial boxes 24 x 24.
 - A `umenu` over a jsui never gets clicks: draw the menu inside the view.
+- **Never put a Live control (`live.dial`, `live.text`, `live.menu`) over a C++ (jbox) display.** In Live it ends up
+  behind the display, hidden and unclickable (Sshaper 06a's SPREAD dial). Inside a C++ view, draw the control
+  yourself and send its value to a hidden Live parameter ("p <name> <v>"). `tools/build_device.py` asserts that no
+  Live control's rectangle touches a C++ box's.
+- **Every label and control a view draws sits in free space**: the display test checks its bounds against the view's
+  own shapes (arcs, rings, wells, other labels), not only against the box (Sshaper 06a: the SPREAD label ran over the
+  circle's arc). Before pushing a new control, render the page as the user will see it, with every Live control drawn
+  in its place, and look at the picture. This mistake has recurred: check it every time.
 - A parameter's own value never comes back into it (no view writes back what automation sent).
 
 ### Look
