@@ -39,6 +39,9 @@ function CIRCLES(){
    for(let i=0;i<=N;i++){const a=a0+(e-a0)*i/N,t=0.8+4.2*(a-a0)/(a1-a0),[x,y]=pt(R+t/2,a);d+=(i?'L':'M')+x.toFixed(2)+','+y.toFixed(2);}
    for(let i=N;i>=0;i--){const a=a0+(e-a0)*i/N,t=0.8+4.2*(a-a0)/(a1-a0),[x,y]=pt(R-t/2,a);d+='L'+x.toFixed(2)+','+y.toFixed(2);}
    add(`<path d="${d}Z" fill="${col}"/>`);}
+  // the held arc's slice lights up softly, more the further the drag (user 12-06): accent at 4 % .. 18 %
+  if(s.held){const a0=mid(s.arc)-60,a1=mid(s.arc)+60,[x0,y0]=pt(SAFE,a0),[x1,y1]=pt(R,a0),[x2,y2]=pt(R,a1),[x3,y3]=pt(SAFE,a1);
+   add(`<path d="M${x0},${y0} L${x1},${y1} A${R},${R} 0 0 1 ${x2},${y2} L${x3},${y3} A${SAFE},${SAFE} 0 0 0 ${x0},${y0}Z" fill="${C.acc}" opacity="${(0.04+0.14*s.str).toFixed(3)}"/>`);}
   // the arcs' end words (v11): what along means, at each end, inside the ring
   const ends=kind?[['few','all'],['slow','fast'],['few','all']]:[['low','high'],['less','more'],['low','high']];
   for(let a=0;a<3;a++){
