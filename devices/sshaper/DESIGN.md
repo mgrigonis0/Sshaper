@@ -280,5 +280,53 @@ Extra lines: a 2nd and maybe a 3rd memory line, each built separately, combined 
   octaves at the right end; no share lands anywhere. A roll is kept with a Gaussian chance around the aim, as wide as
   the SPREAD dial (0.3 .. 4 octaves, starts at 1; all HAND-PICKED), which sits in the bottom-left corner of the SOUND
   circle's well. The header reads "+ low / mids / high".
+- Next build fix (user, 12-06, screenshot): the SPREAD dial is hidden behind the SOUND circle (a Live dial over a C++
+  display) and its label runs over the circle's arc. Fix: the circle draws the SPREAD knob itself (dragged like the
+  EQ's handles, a hidden Live parameter), and the knob and label move clear of the arcs, checked by the draw test.
+- Next build note (user, 12-06: "the prune, can we make it work the same way as the add?"; not built): the sound -
+  arc works like the + arc: along it is where in the spectrum the tones taken away sit (left low, middle the mids,
+  right high), SPREAD sets how far around that place, and the distance from the centre alone says how much.
 - Next build note (user, 12-06; not built): the FILTER envelope like Operator's: by default it is not a flat line, and
   it gets an amount knob (how far the envelope moves the cutoff).
+- Next build (user, 12-06: "Sync is good, needs added"; not built): a SYNC dial in the MOVEMENT circle's corner
+  (drawn by the circle itself, like SPREAD) replaces glue on the - arc: scattered (0) .. in step (TOGETHER_MAX); each
+  movement pull moves the new point's glue toward it, the reach saying how far. - then only calms tones, and + and the
+  wave no longer lower glue. Low / mid / high aiming on the MOVEMENT circle is dropped (user: "it'd make a mess").
+- Kept (user, 12-06: "thats good about the groups. keep it that way"): one wobble per tone, no groups; + on a tone that
+  already wobbles deepens it.
+- Next build (user, 12-06: "yes, fast is right, slow is left"; not built): the MOVEMENT circle's third arc (the wavy
+  icon, bottom right) picks a speed along it, slow at the left end, fast at the right; the drag distance from the
+  centre says how many of the moving tones take it. (Say "the speed arc" or "the third arc" to the user, not "wave".)
+- Deferred (user, 12-06: "only keep the ones I can hear ... but if you say youd leave it for now, leave it for now"):
+  trimming saved tones. If it is ever built: keep only the tones that can be heard, plus any that add to a heard
+  beating against a tone in the same pocket.
+- The MOVEMENT circle in the next build, as told to the user (12-06): + along = how many tones (by loudness) get a
+  wobble (a still tone starts moving, a moving one moves deeper), drag = how deep; third arc along = speed, slow ..
+  fast, drag = how many moving tones take it; - along = how many moving tones calm, drag = how far toward still (no
+  glue half any more); SYNC is its own dial.
+- Next build fix (user, 12-06, screenshot): in the TONE column's FOLLOW part, the Inh / Noise follow percentages sit
+  under the two dials and are hidden. Fix: values clear of the dials (checked against the dial boxes in the draw test),
+  labelled like the TONE rows (name and value beside each dial). Shown in the next mockup first.
+- For the next mockup (user, 12-06: "think of control relatability, how to semi-detach them from other groups (nothing
+  extreme, maybe a dim line or something, for readability)"): related controls grouped, groups lightly set apart by
+  dim divider lines or spacing.
+- Next build fix (user, 12-06, screenshot): the LINES / SHAPE tab labels sit low and right of centre in their buttons
+  (checked in sshaper.header.js: the boxes line up with ORDER / Reset / Undo at y 9..21; the tab text's baseline is
+  1 px lower than every other button's, 18.6 vs 17.6, and nudged 0.6 px right; the title's accent bar, 11..21, sits
+  1 px under the buttons' centre). Fix: baseline 17.6 like the other buttons, no nudge, the bar at 10..20.
+- Next build (user, 12-06: "why does the attack on the ADSR doesnt let me start at 0ms? change that"; not built): the
+  envelope time dials go down to 0 ms. Until now they started at 3 ms because RULEBOOK asks every fade to last at
+  least 3 ms (no clicks). At 0 the dial reads 0 ms and the engine keeps that 3 ms floor inside (ENV_MIN_S), so it
+  still does not click; to the ear 3 ms is an instant start.
+- Next build (user, 12-06; mockup v11): while a circle is held, the held arc's slice (between its two divider lines,
+  from the safe ring to the arc) lights up softly in the accent colour, more the further the drag (opacity 4 % .. 18 %,
+  HAND-PICKED). Mockup v11 also moves SPREAD to the SOUND circle's bottom-right, placed exactly like SYNC (user).
+- Built as 2026-12-06b (user, 12-06: "ok, good, go build", mockup v11): every 06a/06b next-build item above. SPREAD and
+  SYNC are drawn by the circles (bottom-right of each well; drag up / down); the sound - arc aims like + (whole deal,
+  SPREAD wide); the movement third arc picks the speed (left TURN_HI 0.4 s .. right TURN_LO 0.05 s a turn, the reach
+  says how many moving tones take it); - only calms (along: how many, reach: how far); SYNC (0 .. 70 %, starts 0) is
+  where every movement pull moves the glue, by its strength. The FILTER envelope's levels are 0 .. 1 of its AMOUNT
+  (-6 .. +6 oct, starts +3; starts as 0, peak 1, sustain 0.4, end 0); envelope times from 0 ms (the engine still fades
+  over 3 ms). FOLLOW knobs drawn by the TONE view, values beside them; LINES / SHAPE centred; dim group lines; the held
+  slice glows 4 .. 18 %. HAND-PICKED: the AMOUNT range and start, the envelope's start shape, the glow, the knobs' drag
+  rates (SPREAD doubles per 40 px, SYNC 0.5 % a px, AMOUNT 0.1 oct a px, FOLLOW 1 % a px).

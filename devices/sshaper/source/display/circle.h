@@ -12,12 +12,15 @@
 //   tones lean, "+ low · 60 %", low / mids / high, 06a), "safe" inside the safe ring. The K
 //   shown is the brain's own (by audible change, 05a: its K map per arc, 1 % steps).
 //
-//   The sound circle's well holds the SPREAD dial in its bottom-left corner (06a, agreed 12-06: how far around the +
-//   arc's aim new tones land); Live's own dial sits there and this view draws its label and value beside it.
+//   06b (mockup v11, agreed 12-06): each circle draws its own knob in the well's bottom-right corner (RULEBOOK: no
+//   Live control over a C++ display): SPREAD on the sound circle (how far around the +/- arcs' aim tones land),
+//   SYNC on the movement circle (the glue its pulls move toward); drag it up / down. Each arc's ends carry a dim word
+//   for what along means there (lit while that arc is held), and the held arc's slice lights up softly with the
+//   strength. Header words: sound + / - "low / mids / high", movement's third arc "slow / medium / fast".
 //
 // in:  deal <m0> <m1> <m2> (the deal's sizes, arcs 0..2), kmap <arc> <k0 .. k100>, info <text...> (the header at rest),
-//      spread <octaves> (the SPREAD dial's value, sound only)
-// out: Sink::pull(arc, along, strength), Sink::release(), Sink::redeal()
+//      spread <octaves> (sound) / sync <%> (movement): the knob's Live parameter
+// out: Sink::pull(arc, along, strength), Sink::release(), Sink::redeal(), Sink::param(name, value) (the knob)
 #pragma once
 #include "draw.h"
 
@@ -31,6 +34,7 @@ struct CircleSink {
     virtual void pull(int arc, double along, double strength) = 0;
     virtual void release() = 0;
     virtual void redeal() = 0;
+    virtual void param(const char*, double) {}
 };
 
 class CircleView {
@@ -53,8 +57,14 @@ public:
     static constexpr int KN = 100;
     int kmap[3][KN + 1] = {};     // the K a pull takes along each arc (the brain's, by audible change)
     bool haveMap[3] = {false, false, false};
-    double spread = -1;           // the SPREAD dial's value in octaves (06a; < 0: not shown)
-    static constexpr double SPX = WX + 12, SPY = WY + S - 12;          // the SPREAD dial's centre (build_device.py)
+    double knobV = -1;            // the corner knob's value: SPREAD octaves (sound), SYNC % (movement); < 0: not shown
+    static constexpr double KX = WX + S - 9, KY = WY + S - 22, KR = 6.2;   // the corner knob (mockup v11)
+    static constexpr double SP_LO = 0.3, SP_HI = 4, SY_HI = 70;        // the knobs' ranges (brain.h SPREAD_LO/HI, TOGETHER_MAX)
+    double knobFrac() const {
+        if (knobV < 0) return 0;
+        return kind ? knobV / SY_HI : std::log(knobV / SP_LO) / std::log(SP_HI / SP_LO);
+    }
+    const char* knobName() const { return kind ? "sync" : "spread"; }
     bool flash = false;           // the re-deal arrow just clicked (the wrapper's clock clears it after 150 ms)
 
     CircleView(CircleSink* s, int k) : sink_(s) { kind = k; }
@@ -76,11 +86,22 @@ public:
     bool mouseDown(double x, double y) {
         if (x < WX || x > WX + S || y < WY || y > WY + S) return false;
         if (std::hypot(x - RDX, y - RDY) <= RDR) { flash = true; if (sink_) sink_->redeal(); return true; }
+        if (knobV >= 0 && std::hypot(x - KX, y - KY) <= KR + 3) { knobGrab_ = true; ky_ = y; k0_ = knobV; return true; }
         held = true;
         return track(x, y);
     }
-    bool mouseDrag(double x, double y) { return held && track(x, y); }
+    bool mouseDrag(double x, double y) {
+        if (knobGrab_) {   // HAND-PICKED: SPREAD doubles every 40 px up; SYNC 0.5 % a pixel (0 .. 70 in 140 px)
+            const double dy = ky_ - y;
+            double v = kind ? std::round(std::max(0.0, std::min(SY_HI, k0_ + dy * 0.5))) :
+                              std::round(std::max(SP_LO, std::min(SP_HI, k0_ * std::exp2(dy / 40))) * 100) / 100;
+            if (v != knobV) { knobV = v; if (sink_) sink_->param(knobName(), v); }
+            return true;
+        }
+        return held && track(x, y);
+    }
     bool mouseUp() {
+        if (knobGrab_) { knobGrab_ = false; return true; }
         if (!held) return false;
         held = false;
         if (sink_) sink_->release();
@@ -95,14 +116,19 @@ public:
         if (!held) return info;
         if (safe) return "safe";
         const char* signs[2][3] = {{"+", "blend ", MINUS}, {"+", "change ", MINUS}};
-        if (kind == 0 && arc == 0)   // 06a: the sound + arc says where the new tones aim (its whole deal is taken)
-            return std::string("+ ") + (along < 0.35 ? "low" : (along > 0.65 ? "high" : "mids")) + MIDDOT + pct(strength);
+        const char* place = along < 0.35 ? "low" : (along > 0.65 ? "high" : "mids");
+        if (kind == 0 && arc != 1)   // 06a/06b: the sound + and - arcs say where the tones aim (the whole deal is taken)
+            return std::string(arc == 0 ? "+ " : std::string(MINUS) + " ") + place + MIDDOT + pct(strength);
+        if (kind == 1 && arc == 1)   // 06b: the movement third arc says the speed; the strength, how many take it
+            return std::string("~ ") + (along < 0.35 ? "slow" : (along > 0.65 ? "fast" : "medium")) + MIDDOT + pct(strength);
         return std::string(signs[kind][arc]) + std::to_string(kAt(arc, along)) + MIDDOT + pct(strength);
     }
 
 private:
     CircleSink* sink_;
     Draw d_;
+    bool knobGrab_ = false;
+    double ky_ = 0, k0_ = 0;
 
     bool track(double x, double y) {
         const double dx = x - CX, dy = y - CY;
@@ -197,12 +223,38 @@ private:
         d_.P->closePath(); d_.P->fill();
     }
 
+public:
+    // the held arc's slice (06b, user 12-06): between its divider lines, from the safe ring to the arc; accent at
+    // SLICE_LO .. SLICE_HI opacity with the strength (HAND-PICKED, mockup v11)
+    static constexpr double SLICE_LO = 0.04, SLICE_HI = 0.18;
+    double sliceAlpha() const { return held && !safe ? SLICE_LO + (SLICE_HI - SLICE_LO) * strength : 0; }
+    // the arcs' end words (06b): along's meaning at each end
+    const char* endWord(int a, int end) const {
+        static const char* W[2][3][2] = {{{"low", "high"}, {"less", "more"}, {"low", "high"}},
+                                         {{"few", "all"}, {"slow", "fast"}, {"few", "all"}}};
+        return W[kind][a][end];
+    }
+    void endWordAt(int a, int end, double& x, double& y) const { pt(R - 9, midOf(a) + (end ? HALF - 9 : -HALF + 9), x, y); }
+private:
     void top() {
         redealArrow();
-        if (kind == 0 && spread >= 0) {   // the SPREAD dial's label and value, right of the dial
-            char b[16]; std::snprintf(b, sizeof b, "%.1f oct", spread);
-            d_.text("SPREAD", SPX + 10, SPY - 2, 6.8, C::label, SANS, 0, 1, 0.25);
-            d_.text(b, SPX + 10, SPY + 7, 6.5, C::text, MONOF, 0);
+        if (const double al = sliceAlpha()) {
+            const double a0 = midOf(arc) - 60, a1 = midOf(arc) + 60;
+            d_.col(C::accent, al); d_.P->newPath();
+            for (int i = 0; i <= 30; i++) { double x, y; pt(R, a0 + (a1 - a0) * i / 30, x, y); if (i == 0) d_.P->moveTo(x, y); else d_.P->lineTo(x, y); }
+            for (int i = 30; i >= 0; i--) { double x, y; pt(SAFE, a0 + (a1 - a0) * i / 30, x, y); d_.P->lineTo(x, y); }
+            d_.P->closePath(); d_.P->fill();
+        }
+        for (int a = 0; a < 3; a++) for (int e = 0; e < 2; e++) {
+            double x, y; endWordAt(a, e, x, y);
+            d_.text(endWord(a, e), x, y + 2, 5.5, held && !safe && a == arc ? C::label : C::dim, SANS, 1);
+        }
+        if (knobV >= 0) {   // the corner knob, its name and value right-aligned under it
+            d_.knob(KX, KY, KR, knobFrac());
+            char b[16];
+            if (kind) std::snprintf(b, sizeof b, "%d %%", (int)std::lround(knobV)); else std::snprintf(b, sizeof b, "%.1f oct", knobV);
+            d_.text(kind ? "SYNC" : "SPREAD", WX + S - 3, WY + S - 8.5, 6.2, C::label, SANS, 2, 1, 0.25);
+            d_.text(b, WX + S - 3, WY + S - 2.5, 6, C::text, MONOF, 2);
         }
         // the header
         d_.text(header(), PX + PW - 8, PY + 15, 7.5, C::text, MONOF, 2);

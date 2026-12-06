@@ -11,8 +11,9 @@
 //   EQ FOLLOW (05a) under 100 %: the curve and the filter slide with the note only that much; the rest of the way they
 //   stay where they sit for the anchor note, so on another note they move on this picture (the engine's eqShift).
 //   FILTER and AMP (Operator-style, user 12-04, build 04f): square nodes initial, peak, sustain, end, each a time
-//   (sideways: the segment before it) and a level (up / down); FILTER levels are octaves from the cutoff F, AMP levels
-//   dB. A diamond in each segment's middle bends it (up / down; double-click: even), drawn as the engine shapes it.
+//   (sideways: the segment before it, 0 ms .. 10 s, 06b) and a level (up / down); FILTER levels are 0 .. 1 of its AMOUNT
+//   (06b, Operator-style, agreed 12-06: the knob at the FILTER well's top right, -6 .. +6 octaves from the cutoff F;
+//   drag up / down, double-click: +3), AMP levels dB. A diamond in each segment's middle bends it (up / down; double-click: even), drawn as the engine shapes it.
 //   The sound's partials stand faintly under the curve.
 //
 // in:  set <name> <value> (each parameter's value, echoed by Live; also eqfol, anchor, fslope), note <midi>,
@@ -67,21 +68,24 @@ public:
                                                                         // default (agreed 12-05: 15 kHz at A2)
     static constexpr double Q0 = 0.5 / 0.6, Q_LO = 0.3, Q_HI = 6;       // a bump's Q: default (the old 0.6-octave width);
                                                                         // HAND-PICKED range
+    static constexpr double AMT_LO = -6, AMT_HI = 6, AMT_DEF = 3;    // the FILTER envelope's AMOUNT, octaves (build_device.py)
+    static constexpr double KX = EX + EW - 10, KY = EY0 + 11, KR = 6.2;   // its knob (mockup v11)
     static constexpr int NH = 6;                                        // the handles: L, 1, 2, 3, H, F
     static constexpr double O_LO = -2, O_HI = 10;                       // the axis: octaves from the note (the handles' range)
     // the parameters, by name (message names; Live parameter units: octaves from the note, dB, 0..1, ms)
     enum P { LO, LG, B1O, B1G, B2O, B2G, HO, HG, FO, FR, FES, FEA, FED, FEH, FER, AA, AD, AS, AR,
              FEP, FEE, FCA, FCD, FCR, AI, AP, AE, ACA, ACD, ACR,   // (04f: the Operator-style envelopes' peak, end, bends)
-             B3O, B3G, Q1, Q2, Q3, EQFOL, ANCHOR, FSLOPE, NP };   // (05a: bump 3, the bumps' Q, EQ FOLLOW, the anchor, slope)
+             B3O, B3G, Q1, Q2, Q3, EQFOL, ANCHOR, FSLOPE,   // (05a: bump 3, the bumps' Q, EQ FOLLOW, the anchor, slope)
+             FEAMT, NP };                                  // (06b: the FILTER envelope's AMOUNT)
     static const char* name(int i) {
         static const char* N[NP] = {"eqlo", "eqlg", "eq1o", "eq1g", "eq2o", "eq2g", "eqho", "eqhg", "eqfo", "eqfr",
                                     "fes", "fea", "fed", "feh", "fer", "aa", "ad", "as", "ar",
                                     "fep", "fee", "fca", "fcd", "fcr", "ai", "ap", "ae", "aca", "acd", "acr",
-                                    "eq3o", "eq3g", "eq1q", "eq2q", "eq3q", "eqfol", "anchor", "fslope"};
+                                    "eq3o", "eq3g", "eq1q", "eq2q", "eq3q", "eqfol", "anchor", "fslope", "feamt"};
         return N[i];
     }
-    double v[NP] = {0, 0, 2, 0, 4, 0, 6, 0, FDEF, 0, 0, 5, 300, 0, 200, 5, 300, 0, 80, 0, 0, 0, 0, 0, -60, 0, -60, 0, 0, 0,
-                    5, 0, Q0, Q0, Q0, 100, 45, 0};
+    double v[NP] = {0, 0, 2, 0, 4, 0, 6, 0, FDEF, 0, 0, 5, 300, 0.4, 200, 5, 300, 0, 80, 1, 0, 0, 0, 0, -60, 0, -60, 0, 0, 0,
+                    5, 0, Q0, Q0, Q0, 100, 45, 0, AMT_DEF};
     int note = 45;
     std::vector<double> partials;   // o, dB pairs (dB against the fundamental)
     unsigned backVersion = 1;
@@ -131,11 +135,11 @@ public:
     // the envelopes' points (env 0 FILTER, 1 AMP; point 0 start .. 4 release end)
     static double seg(double ms) { return 4 + 32 * std::log(std::max(3.0, ms) / 3) / std::log(10000.0 / 3); }
     static double msOf(double px) { return 3 * std::exp(std::max(0.0, px - 4) / 32 * std::log(10000.0 / 3)); }
-    static double yTop(int e) { return (e ? EY1 : EY0) + 15; }
+    static double yTop(int e) { return e ? EY1 + 15 : EY0 + 22; }   // (06b: FILTER's curve stays under its AMOUNT knob)
     static double yBot(int e) { return (e ? EY1 : EY0) + EH - 16; }
-    static constexpr double OCT_LO = -6, OCT_HI = 4;   // the FILTER envelope's levels: octaves from the cutoff
-    static double yOfOct(double off) { return yBot(0) - (off - OCT_LO) / (OCT_HI - OCT_LO) * (yBot(0) - yTop(0)); }
-    static double octOfY(double y) { return (yBot(0) - y) / (yBot(0) - yTop(0)) * (OCT_HI - OCT_LO) + OCT_LO; }
+    // the FILTER envelope's levels: 0 .. 1 of its AMOUNT (06b)
+    static double yOfLvl(double l) { return yBot(0) - std::max(0.0, std::min(1.0, l)) * (yBot(0) - yTop(0)); }
+    static double lvlOfY(double y) { return (yBot(0) - y) / (yBot(0) - yTop(0)); }
     static double gainOf(double db) { return db <= -60 ? 0 : std::pow(10.0, db / 20); }
     static double yOfGain(double g) { return yBot(1) - g * (yBot(1) - yTop(1)); }
     double sustainGain() const { return gainOf(v[AS]); }
@@ -148,7 +152,7 @@ public:
         const double x1 = x0 + seg(a), x2 = x1 + seg(d), x3 = x2 + HOLD_W, x4 = x3 + seg(r);
         const double X[5] = {x0, x1, x2, x3, x4};
         x = X[k];
-        if (e == 0) { const double Y[5] = {yOfOct(v[FES]), yOfOct(v[FEP]), yOfOct(v[FEH]), yOfOct(v[FEH]), yOfOct(v[FEE])}; y = Y[k]; }
+        if (e == 0) { const double Y[5] = {yOfLvl(v[FES]), yOfLvl(v[FEP]), yOfLvl(v[FEH]), yOfLvl(v[FEH]), yOfLvl(v[FEE])}; y = Y[k]; }
         else { const double Y[5] = {yOfGain(gainOf(v[AI])), yOfGain(gainOf(v[AP])), yOfGain(gainOf(v[AS])), yOfGain(gainOf(v[AS])), yOfGain(gainOf(v[AE]))}; y = Y[k]; }
     }
     // the bend handles (diamonds): segment 0 attack, 1 decay, 2 release, at the curve's middle
@@ -162,6 +166,7 @@ public:
     // ---- the mouse (true: repaint)
     bool mouseDown(double x, double y, bool alt = false) {
         grab_ = -1;
+        if (std::hypot(x - KX, y - KY) <= KR + 3) { grab_ = 30; gx_ = x; gy_ = y; for (int i = 0; i < NP; i++) g0_[i] = v[i]; return true; }
         double best = 8;   // HAND-PICKED: 8 px around a handle or a point picks it
         for (int h = 0; h < NH; h++) { double hx, hy; handle(h, hx, hy); const double d = std::hypot(x - hx, y - hy); if (d < best) { best = d; grab_ = h; } }
         for (int e = 0; e < 2; e++) {
@@ -190,6 +195,10 @@ public:
             val = std::max(lo, std::min(hi, val));
             if (std::fabs(val - v[i]) > 1e-9) { v[i] = val; backVersion++; if (sink_) sink_->param(name(i), val); }
         };
+        if (grab_ == 30) {   // the AMOUNT knob: HAND-PICKED 0.1 octave a pixel, up = more
+            put(FEAMT, std::round((g0_[FEAMT] - dy * 0.1) * 10) / 10, AMT_LO, AMT_HI);
+            return true;
+        }
         if (grab_ < NH) {
             if (qGrab_) {   // HAND-PICKED: 30 px up doubles the Q (0.3 .. 6 in about 130 px)
                 const int q = hQ(grab_);
@@ -214,7 +223,8 @@ public:
         // sideways: the segment before the node (attack, decay, release); up / down: its level
         auto time = [&](int i, int prevK) {
             double qx, qy; point(e, prevK, qx, qy);
-            put(i, std::round(msOf(seg(g0_[i]) + dx)), 3, 10000);
+            const double px = seg(g0_[i]) + dx;   // (06b: from 0 ms; the engine still fades over at least 3 ms)
+            put(i, px <= 4 ? 0 : std::round(msOf(px)), 0, 10000);
             (void)qx; (void)qy;
         };
         if (k == 1) time(e ? AA : FEA, 0);
@@ -223,7 +233,7 @@ public:
         static const int LV[2][5] = {{FES, FEP, FEH, -1, FEE}, {AI, AP, AS, -1, AE}};
         const int i = LV[e][k];
         if (i >= 0) {
-            if (e == 0) put(i, std::round(octOfY(yOfOct(g0_[i]) + dy) * 10) / 10, OCT_LO, OCT_HI);
+            if (e == 0) put(i, std::round(lvlOfY(yOfLvl(g0_[i]) + dy) * 100) / 100, 0, 1);
             else {
                 const double g = std::max(0.0, std::min(1.0, (yBot(1) - (yOfGain(gainOf(g0_[i])) + dy)) / (yBot(1) - yTop(1))));
                 put(i, g < 0.001 ? -60 : std::round(20 * std::log10(g) * 10) / 10, -60, 0);
@@ -233,6 +243,7 @@ public:
     }
     bool mouseUp() { const bool was = grab_ >= 0; grab_ = -1; qGrab_ = false; return was; }
     bool doubleClick(double x, double y) {
+        if (std::hypot(x - KX, y - KY) <= KR + 3) { v[FEAMT] = AMT_DEF; if (sink_) sink_->param(name(FEAMT), AMT_DEF); backVersion++; return true; }
         for (int h = 0; h < NH; h++) {
             double hx, hy; handle(h, hx, hy);
             if (std::hypot(x - hx, y - hy) >= 8) continue;
@@ -344,12 +355,12 @@ private:
             static const char* KN[5] = {"initial", "peak", "sustain", "", "end"};
             static const char* SN[3] = {"attack bend", "decay bend", "release bend"};
             static const int LV[2][5] = {{FES, FEP, FEH, -1, FEE}, {AI, AP, AS, -1, AE}};
-            std::string r = e ? "level dB" : "oct from F";
+            std::string r = e ? "level dB" : "AMOUNT";
             bool hot = false;
             char b[48];
             if (grab_ >= 10 && grab_ < 20 && (grab_ - 10) / 5 == e) {
                 const int k = (grab_ - 10) % 5, i = LV[e][k];
-                if (e == 0) std::snprintf(b, sizeof b, "%s %+.1f oct", KN[k], v[i]);
+                if (e == 0) std::snprintf(b, sizeof b, "%s %d %%", KN[k], (int)std::lround(v[i] * 100));
                 else if (v[i] <= -60) std::snprintf(b, sizeof b, "%s -inf dB", KN[k]);
                 else std::snprintf(b, sizeof b, "%s %+.1f dB", KN[k], v[i]);
                 r = b; hot = true;
@@ -358,8 +369,13 @@ private:
                 std::snprintf(b, sizeof b, "%s %+d %%", SN[sg], (int)std::lround(v[bendParam(e, sg)] * 100));
                 r = b; hot = true;
             }
-            d_.text(r, EX + EW - 4, y0 + 9, 6.5, hot ? C::text : C::label, MONOF, 2);
-            if (e == 0) { d_.col(C::grid); d_.P->dash(1.5, 2); d_.P->lineWidth(0.6); d_.P->newPath(); d_.P->moveTo(EX + 4, yOfOct(0)); d_.P->lineTo(EX + EW - 4, yOfOct(0)); d_.P->stroke(); d_.P->dash(0, 0); }
+            if (e == 1) d_.text(r, EX + EW - 4, y0 + 9, 6.5, hot ? C::text : C::label, MONOF, 2);
+            else {   // 06b: the AMOUNT knob at the top right, its name (or the grabbed node's value) and value left of it
+                d_.knob(KX, KY, KR, (v[FEAMT] - AMT_LO) / (AMT_HI - AMT_LO), true);
+                char a[24]; std::snprintf(a, sizeof a, "%+.1f oct", v[FEAMT]);
+                d_.text(r, KX - 11, y0 + 9, hot ? 6.5 : 6.8, hot ? C::text : C::label, hot ? MONOF : SANS, 2, 1, hot ? 0 : 0.25);
+                d_.text(a, KX - 11, y0 + 18, 6.5, grab_ == 30 ? C::accent : C::text, MONOF, 2);
+            }
             double px[5], py[5];
             for (int k = 0; k < 5; k++) point(e, k, px[k], py[k]);
             // the segments, each bent as the engine bends it (envShape); the sustain's stretch is flat

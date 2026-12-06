@@ -94,8 +94,7 @@ EQ_R = (243, 27, 422, 142)          # SHAPE page: sshaper.eq
 MOVE_R = (665, 0, 155, 169)         # sshaper.circle kind 1
 TONE_X, TONE_Y0, TONE_DY = 16, 29, 30       # the TONE dials' centres in the TONE box (sshaper.tone.js DIAL_X, ...)
 FOLLOW_X, FOLLOW_Y0, FOLLOW_DY = 24, 29, 32  # the EQ FOLLOW dial's centre in the SHAPE column (sshaper.follow.js)
-FOL_X, FOL_Y0, FOL_DY = 78, 27, 30          # the layers' FOLLOW dials' centres in the TONE box (sshaper.tone.js)
-SPREAD_X, SPREAD_Y = 24, 146               # the SPREAD dial's centre in the sound circle (circle.h SPX, SPY)
+FOL_X, FOL_Y0, FOL_DY = 79, 29, 30          # the layers' FOLLOW knobs' centres in the TONE box (drawn by sshaper.tone.js)
 DIAL, DIAL_S = 24, 16                       # the dials' size; the FOLLOW dials beside the TONE ones (mockup v10, r 6.2)
 STORES = 8                          # source/engine/state.h STORES
 
@@ -132,14 +131,15 @@ wire(tinit, 2, tprop, 0); wire(tprop, 0, lobs, 0); wire(lobs, 0, ptempo, 0); wir
 
 # --------------------------------------------------------------------------------------------- the displays and views
 INFO = ("Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND circle (left): drag from the centre into "
-        "+ (add), the rings (blend into a newly rolled sound) or - (prune); along + , left to right, the new tones "
-        "aim low .. mids .. high, and the SPREAD dial (bottom-left) sets how far around the aim they land; along the other arcs, a little .. a lot of change; the distance from the centre "
-        "is the strength. Let go to keep it: a new point on the TIMBRE "
-        "line. MOVEMENT circle (right): + (tones start to wobble), the wave (a new wobble), - (tones gather, then "
-        "stop): a new point on the MOVEMENT line. LINES: each line has Drag, Road and Seq; shift and stretch move a "
-        "road or a sequence. SHAPE: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: "
-        "resonance); the FILTER and AMP envelopes beside it. Undo removes the last point; Reset (click twice) starts "
-        "everything over, and Undo right after brings it back.")
+        "+ (add), the rings (blend into a newly rolled sound) or - (prune); along + and -, left to right, the tones "
+        "aim low .. mids .. high, and the SPREAD knob (bottom-right) sets how far around the aim they land; along the "
+        "rings, a little .. a lot of change; the distance from the centre is the strength. Let go to keep it: a new "
+        "point on the TIMBRE line. MOVEMENT circle (right): + (more tones wobble, or deeper), the third arc (a new "
+        "speed, slow .. fast; the distance: how many tones take it), - (tones calm); the SYNC knob sets how much the "
+        "tones move together: a new point on the MOVEMENT line. LINES: each line has Drag, Road and Seq; shift and "
+        "stretch move a road or a sequence. SHAPE: the EQ curve (alt-drag a bump: its width); F is the filter (drag up "
+        "/ down: resonance); the FILTER envelope (its AMOUNT knob: how far it moves F) and the AMP envelope beside it. "
+        "Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.")
 EQ_PAGE = []    # boxes shown only on the EQ page (hidden at first); LINE_PAGE: only on the LINES page
 LINE_PAGE = []
 snd = box("sshaper.circle", (500, 300, 155, 169), ins=1, outs=1, pres=SOUND_R, kind=0, annotation=INFO, annotation_name="Sshaper")
@@ -155,7 +155,11 @@ eqv = box("sshaper.eq", (600, 700, 422, 142), ins=1, outs=1, pres=EQ_R, varname=
 LINE_PAGE += ["sh_line", "sh_tone"]
 EQ_PAGE += ["sh_follow", "sh_eq"]
 wire(eng, 2, snd, 0); wire(eng, 3, mov, 0); wire(eng, 4, lin, 0); wire(eng, 5, hdr, 0); wire(eng, 6, eqv, 0)
-wire(snd, 0, eng, 0); wire(mov, 0, eng, 0)
+# 06b: the circles' corner knobs send "p <name> <v>" (SPREAD, SYNC) like the other displays
+croute = obj("route p", (500, 480, 60, 22), ins=2, outs=2)
+wire(snd, 0, croute, 0); wire(croute, 1, eng, 0)
+mroute = obj("route p", (900, 480, 60, 22), ins=2, outs=2)
+wire(mov, 0, mroute, 0); wire(mroute, 1, eng, 0)
 
 # "p <name> <v>" from the displays -> the hidden parameters; the line's "hdr ..." -> the header; the rest -> sshaper~
 lroute = obj("route p hdr", (500, 680, 80, 22), ins=2, outs=3)
@@ -224,20 +228,20 @@ PARAMS = [
     ("eqfo", "Filter", "Filter", 0, -1, 10, 7.09, 1, 1.0, None),
     ("eqfr", "Resonance", "Res", 0, 0, 1, 0, 1, 1.0, None),
     # the FILTER envelope (octaves from the cutoff; ms) and the AMP envelope (ms; sustain dB)
-    ("fes", "Fenv Initial", "FE Init", 0, -6, 4, 0, 1, 1.0, None),
-    ("fea", "Fenv Attack", "FE Att", 0, 3, 10000, 5, 2, MS, None),
-    ("fed", "Fenv Decay", "FE Dec", 0, 3, 10000, 300, 2, MS, None),
-    ("feh", "Fenv Sustain", "FE Sus", 0, -6, 4, 0, 1, 1.0, None),
-    ("fer", "Fenv Release", "FE Rel", 0, 3, 10000, 200, 2, MS, None),
-    ("aa", "Amp Attack", "Amp Att", 0, 3, 10000, 5, 2, MS, None),
-    ("ad", "Amp Decay", "Amp Dec", 0, 3, 10000, 300, 2, MS, None),
+    ("fes", "Fenv Initial", "FE Init", 0, 0, 1, 0, 1, 1.0, None),   # 06b: levels 0 .. 1 of Fenv Amount (feamt)
+    ("fea", "Fenv Attack", "FE Att", 0, 0, 10000, 5, 2, MS, None),
+    ("fed", "Fenv Decay", "FE Dec", 0, 0, 10000, 300, 2, MS, None),
+    ("feh", "Fenv Sustain", "FE Sus", 0, 0, 1, 0.4, 1, 1.0, None),
+    ("fer", "Fenv Release", "FE Rel", 0, 0, 10000, 200, 2, MS, None),
+    ("aa", "Amp Attack", "Amp Att", 0, 0, 10000, 5, 2, MS, None),
+    ("ad", "Amp Decay", "Amp Dec", 0, 0, 10000, 300, 2, MS, None),
     ("as", "Amp Sustain", "Amp Sus", 0, -60, 0, 0, 4, 1.0, None),
-    ("ar", "Amp Release", "Amp Rel", 0, 3, 10000, 80, 2, MS, None),
+    ("ar", "Amp Release", "Amp Rel", 0, 0, 10000, 80, 2, MS, None),
     # ---- 04f (user 12-04): MOVE AMOUNT (the wobble's depth, 0 .. 200 %, HAND-PICKED range) replaces Harm Stretch
     ("mamt", "Move Amount", "Move Amt", 0, 0, 200, 100, 5, 1.0, None),
     # the Operator-style envelopes (user 12-04): every node a time and a level; bends -1 .. 1 (0 = even, the S shape)
-    ("fep", "Fenv Peak", "FE Peak", 0, -6, 4, 0, 1, 1.0, None),
-    ("fee", "Fenv End", "FE End", 0, -6, 4, 0, 1, 1.0, None),
+    ("fep", "Fenv Peak", "FE Peak", 0, 0, 1, 1, 1, 1.0, None),
+    ("fee", "Fenv End", "FE End", 0, 0, 1, 0, 1, 1.0, None),
     ("fca", "Fenv Att Bend", "FE A Bend", 0, -1, 1, 0, 1, 1.0, None),
     ("fcd", "Fenv Dec Bend", "FE D Bend", 0, -1, 1, 0, 1, 1.0, None),
     ("fcr", "Fenv Rel Bend", "FE R Bend", 0, -1, 1, 0, 1, 1.0, None),
@@ -259,10 +263,15 @@ PARAMS = [
     # ---- 06a (agreed 12-06): SPREAD, how far around the sound + arc's aim new tones land (octaves; 0.3 .. 4, start 1,
     # HAND-PICKED); its dial sits in the sound circle's well, bottom-left, on both pages
     ("spread", "Spread", "Spread", 0, 0.3, 4, 1, 1, 1.0, None),
+    # ---- 06b (agreed 12-06, mockup v11): SYNC, the glue every movement pull moves toward (0 .. 70 % = TOGETHER_MAX,
+    # agreed 12-05; starts at 0, as a new line did); the FILTER envelope's AMOUNT, Operator-style (its levels are 0 .. 1
+    # of it; -6 .. +6 octaves, starts at +3: HAND-PICKED)
+    ("sync", "Sync", "Sync", 0, 0, 70, 0, 5, 1.0, None),
+    ("feamt", "Fenv Amount", "FE Amount", 0, -6, 6, 3, 1, 1.0, None),
 ]
 NAMES = [p[0] for p in PARAMS]
 proute = obj("route " + " ".join(NAMES), (40, 760, 900, 22), ins=2, outs=len(NAMES) + 1)
-for r in (lroute, hroute, froute, eroute, troute):
+for r in (lroute, hroute, froute, eroute, troute, croute, mroute):
     wire(r, 0, proute, 0)
 wire(eng, 8, proute, 0)   # 05a: Reset and its Undo set the parameters ("<name> <value>")
 # 05a: every parameter's default, for Reset (sent at load, before the parameters' own values)
@@ -278,21 +287,18 @@ def at(cx, cy, size=DIAL):
 KNOBS = {}
 for k, name in enumerate(("inh", "noise", "tilt", "mamt")):
     KNOBS[name] = dict(pres=at(TONE_R[0] + TONE_X, TONE_R[1] + TONE_Y0 + k * TONE_DY), **LOOK)
-for k, name in enumerate(("finh", "fnoise")):   # 05a: beside the layers they belong to, smaller
-    KNOBS[name] = dict(pres=at(TONE_R[0] + FOL_X, TONE_R[1] + FOL_Y0 + k * FOL_DY, DIAL_S), **LOOK)
+# (06b: the layers' FOLLOW knobs are drawn by the TONE view, sshaper.tone.js, their values beside them)
 KNOBS["eqfol"] = dict(pres=at(FOLLOW_R[0] + FOLLOW_X, FOLLOW_R[1] + FOLLOW_Y0), hidden=1, **LOOK)
-KNOBS["spread"] = dict(pres=at(SOUND_R[0] + SPREAD_X, SOUND_R[1] + SPREAD_Y, DIAL_S), **LOOK)
-ALWAYS = ["sh_spread"]   # dials shown on both pages (06a), each in the view it belongs to
-ALWAYS_R = {"sh_spread": SOUND_R}
+# (06b: SPREAD and SYNC are drawn by the circles, circle.h; RULEBOOK: no Live control over a C++ display)
 # varnames: the old parameters keep theirs (their long names); new ones get sh_<name> (the page script uses them)
 VARNAME = {p[0]: (p[1] if i < 6 else "sh_" + p[0]) for i, p in enumerate(PARAMS)}
-LINE_PAGE += [VARNAME[n] for n in ("inh", "noise", "tilt", "mamt", "finh", "fnoise")]
+LINE_PAGE += [VARNAME[n] for n in ("inh", "noise", "tilt", "mamt")]
 EQ_PAGE += [VARNAME["eqfol"]]
-EQ_NAMES = [n for n in NAMES[NAMES.index("eqlo"):] if n not in ("mamt", "eqfol", "fslope", "spread")]
+EQ_NAMES = [n for n in NAMES[NAMES.index("eqlo"):] if n not in ("mamt", "eqfol", "fslope", "spread", "sync")]
 TARGETS = {"mode": [eng, lin, hdr], "mmode": [eng, lin, hdr], "order": [eng, hdr], "fade": [eng, lin], "page": [hdr],
            "inh": [eng, tone], "noise": [eng, tone], "tilt": [eng, tone], "mamt": [eng, tone],
            "finh": [eng, tone], "fnoise": [eng, tone], "anchor": [eng, tone, eqv],
-           "eqfol": [eng, eqv, fol], "fslope": [eng, eqv, fol, hdr], "spread": [eng, snd]}
+           "eqfol": [eng, eqv, fol], "fslope": [eng, eqv, fol, hdr], "spread": [eng, snd], "sync": [eng, mov]}
 for n in EQ_NAMES:
     TARGETS[n] = [eng, eqv] + ([hdr] if n in ("eqfo", "eqfr") else [])
 assert set(TARGETS) == set(NAMES), set(NAMES) ^ set(TARGETS)
@@ -411,8 +417,8 @@ def check():
     for b in boxes:   # every visible dial sits on a page and inside its view
         bb = b["box"]
         if bb["maxclass"] == "live.dial" and bb.get("presentation_rect"):
-            assert bb["varname"] in LINE_PAGE + EQ_PAGE + ALWAYS, bb["varname"]
-            host = ALWAYS_R.get(bb["varname"]) or (TONE_R if bb["varname"] in LINE_PAGE else FOLLOW_R)
+            assert bb["varname"] in LINE_PAGE + EQ_PAGE, bb["varname"]
+            host = TONE_R if bb["varname"] in LINE_PAGE else FOLLOW_R
             r = bb["presentation_rect"]
             assert host[0] <= r[0] and r[0] + r[2] <= host[0] + host[2] and host[1] <= r[1] and r[1] + r[3] <= host[1] + host[3], bb["varname"]
     # the code agrees with the layout
@@ -432,8 +438,14 @@ def check():
     assert re.search(r"W = 400, H = 142", (ROOT / "source/display/line.h").read_text()), "line.h's box differs from LINE_R"
     assert re.search(r"W = 422, H = 142", (ROOT / "source/display/eq.h").read_text()), "eq.h's box differs from EQ_R"
     assert re.search(r"W = 155, H = 169", (ROOT / "source/display/circle.h").read_text()), "circle.h's box differs"
-    assert re.search(r"SPX = WX \+ 12, SPY = WY \+ S - 12", (ROOT / "source/display/circle.h").read_text()) and \
-        (SPREAD_X, SPREAD_Y) == (12 + 12, 27 + 131 - 12), "circle.h's SPREAD dial centre differs from the generator's"
+    # RULEBOOK (06b): no Live control's rectangle touches a C++ display's (Live draws the display over it)
+    for b in boxes:   # (on the same page: the line display on LINES, the EQ display on SHAPE; the circles on both)
+        bb = b["box"]
+        if bb["maxclass"].startswith("live.") and bb.get("presentation_rect"):
+            v = bb.get("varname")
+            cpp = [byid[x]["presentation_rect"] for x in (snd, mov) + ((lin,) if v not in EQ_PAGE else ()) + ((eqv,) if v not in LINE_PAGE else ())]
+            for r in cpp:
+                assert not overlap(bb["presentation_rect"], r), ("a Live control over a C++ display", bb.get("varname"), r)
     eh = (ROOT / "source/display/eq.h").read_text()
     for n in EQ_NAMES:
         assert f'"{n}"' in eh, f"eq.h doesn't know the parameter {n}"

@@ -62,6 +62,7 @@ function btn(x, w, s, dim, on) {
     frame(x, BTN_Y, w, BTN_H, dim ? C.divider : C.track); text(s, x + w / 2, BTN_Y + 8.6, 7.5, dim ? C.dim : C.label, 0, 1);
 }
 
+function hdiv(x) { col(C.divider); mgraphics.set_line_width(0.8); mgraphics.move_to(x, BTN_Y + 1); mgraphics.line_to(x, BTN_Y + BTN_H - 1); mgraphics.stroke(); }
 function noteName(n) { n = Math.round(n); return NOTE_N[((n % 12) + 12) % 12] + (Math.floor(n / 12) - 1); }
 function laneText(name, m, n) {
     m = Math.round(m);
@@ -84,13 +85,15 @@ function filterText() {
 function paint() {
     rect(0, 0, W, H, C.bg);
     rect(0, 4, W, H - 4, C.panel);
-    rect(8, 11, 2, 10, C.accent);
+    rect(8, 10, 2, 10, C.accent);   // (06b: centred on the buttons' row, y 9 .. 21)
     var page = Math.round(P.page) === 1 ? 1 : 0;
     var names = ["LINES", "SHAPE"];
     for (var k = 0; k < 2; k++) {   // outlined like the Order buttons; the open one filled (user 12-05)
-        if (k === page) { fillr(TAB_X[k], BTN_Y, TAB_W, BTN_H, C.accent); text(names[k], TAB_X[k] + TAB_W / 2 + 0.6, BTN_Y + 9.6, 7.5, C.bg, 1, 1, 0.6); }
-        else { frame(TAB_X[k], BTN_Y, TAB_W, BTN_H, C.track); text(names[k], TAB_X[k] + TAB_W / 2 + 0.6, BTN_Y + 9.6, 7.5, C.label, 1, 1, 0.6); }
+        // (06b, user 12-06: centred both ways: the same baseline as every other button, no sideways nudge)
+        if (k === page) { fillr(TAB_X[k], BTN_Y, TAB_W, BTN_H, C.accent); text(names[k], TAB_X[k] + TAB_W / 2, BTN_Y + 8.6, 7.5, C.bg, 1, 1, 0.6); }
+        else { frame(TAB_X[k], BTN_Y, TAB_W, BTN_H, C.track); text(names[k], TAB_X[k] + TAB_W / 2, BTN_Y + 8.6, 7.5, C.label, 1, 1, 0.6); }
     }
+    hdiv(TAB_X[1] + TAB_W + 5);   // dim lines between the groups (06b, mockup v11)
     if (page === 1) {
         text("note " + noteName(P.note) + DOT + filterText(), W - 8, 19, 7, C.label, 0, 2);
         return;
@@ -103,6 +106,7 @@ function paint() {
         if (on && seq) { fillr(x + 1, BTN_Y, SEG_W - 2, BTN_H, C.accent); text(ORDER_T[i], x + SEG_W / 2, BTN_Y + 8.6, 7.5, C.bg, 1, 1); }
         else { frame(x + 1, BTN_Y, SEG_W - 2, BTN_H, on ? (seq ? C.accent : C.dim) : (seq ? C.track : C.divider)); text(ORDER_T[i], x + SEG_W / 2, BTN_Y + 8.6, 7.5, seq ? C.label : C.dim, 0, 1); }
     }
+    hdiv(SEG_X + 3 * SEG_W + 4); hdiv(RESET_X - 8);
     text(statusText(), STATUS_R, 19, 7, C.label, 0, 2);
     btn(RESET_X, BTN_W, armed ? "Again" : "Reset", false, armed);
     btn(UNDO_X, BTN_W, "Undo", !(P.canundo > 0));

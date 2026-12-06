@@ -55,6 +55,7 @@ function paint() {
     text(Math.round(P.eqfol) + " %", LABEL_X, DIAL_Y0 + 8, 7, C.text, 2);
     text("how far the curve", 12, 53, 6, C.dim, 0);
     text("slides with the note", 12, 61, 6, C.dim, 0);
+    col(C.divider); mgraphics.set_line_width(0.6); mgraphics.move_to(12, 70); mgraphics.line_to(80, 70); mgraphics.stroke();   // (06b: between the groups)
     text("SLOPE", 12, 81, 6.8, C.text, 0, 0.25);
     var on = P.fslope > 0.5 ? 1 : 0, names = ["12", "24"];
     for (var k = 0; k < 2; k++) {

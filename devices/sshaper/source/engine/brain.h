@@ -15,8 +15,12 @@
 //   in the spectrum the new tones lean (left low, the middle anywhere as before, right high; loosely: they still land
 //   at random around that place), and the whole deal is taken (EAR_TOP of audible change); the distance alone says
 //   how much (the strength fades them in).
+//   06b (agreed 12-06, mockup v11): the sound - arc aims like + (where the tones taken away sit, SPREAD wide; its whole
+//   deal is taken). The movement circle's third arc picks a speed along it (slow .. fast) and its reach says how many
+//   of the moving tones take it; - only calms tones (along: how many, reach: how far toward still).
 //   Glue (agreed 12-05): every movement point also holds a "together" amount: that share of each tone's motion is one
-//   motion all the note's tones share. + and the wave lower it a little; - first raises it, then calms tones.
+//   motion all the note's tones share. 06b: the SYNC dial says what it should be; every movement pull moves the new
+//   point's glue toward SYNC, as far as the pull's strength.
 //   Releasing a pull commits what is heard, unless the strength was ~0. Every commit goes at the end of its line
 //   (agreed), and both circles are dealt again (agreed).
 #pragma once
@@ -60,7 +64,6 @@ constexpr double SPREAD_LO = 0.3, SPREAD_HI = 4;  // HAND-PICKED (agreed 12-06):
 constexpr double SPREAD_DEF = 1;                  // HAND-PICKED (agreed 12-06): SPREAD starts at 1 octave
 constexpr int ADD_TRIES_MAX = 4000;              // HAND-PICKED: rolls tried (kept or dropped) per + deal, so a tight
                                                  // spread still finds its tones
-constexpr double TOGETHER_STEP = 0.15;           // HAND-PICKED: + or the wave at the arc's right end lowers it this much
 
 class Brain {
 public:
@@ -82,9 +85,12 @@ public:
     // the + arc's SPREAD (octaves around where it aims): the next pull deals again
     void setSpread(double o) {
         const double v = std::max(SPREAD_LO, std::min(SPREAD_HI, o));
-        if (v != spread_) { spread_ = v; leanAt_ = -1; }
+        if (v != spread_) { spread_ = v; leanAt_ = -1; pruneAt_ = -1; }
     }
     double spread() const { return spread_; }
+    // SYNC (06b): the glue every movement pull moves toward, 0 .. TOGETHER_MAX
+    void setSync(double g) { sync_ = std::max(0.0, std::min(TOGETHER_MAX, g)); }
+    double sync() const { return sync_; }
     void setFadeLen(double f) { fadeLen_ = std::max(0.0, std::min(1.0, f)); }
     double fadeLen() const { return fadeLen_; }
 
@@ -147,19 +153,25 @@ public:
         }
         t_ = strength * strength;   // agreed (12-03, round 3): squared, so a small pull is near silent (10 % -> -40 dB)
         along = std::max(0.0, std::min(1.0, along));
-        int q = circle == MOVE ? (int)std::lround(along * 20) : 0;   // (the together amount moves with along)
-        if (circle == SOUND && arc == ADD) {   // (06a: along = where the new tones aim; a deal for each place)
+        int q = circle == MOVE ? (int)std::lround(strength * 20) : 0;   // (the glue moves with the strength)
+        if (circle == SOUND && arc != ARC2) {   // (06a/06b: along = where the tones aim; a deal for each place)
             q = (int)std::lround(along * LEAN_STEPS);
-            if (q != leanAt_) buildAdd(q);
+            if (arc == ADD && q != leanAt_) buildAdd(q);
+            if (arc == PRUNE && q != pruneAt_) buildPrune(q);
         }
-        const int k = kOf(circle, arc, std::round(along * KMAP_N) / KMAP_N);   // (on the circle's K map: 1 % steps)
+        if (circle == MOVE && arc == ARC2) {   // (06b: along = the speed, in 5 % steps; the reach = how many take it)
+            q = (int)std::lround(along * 20) * 32 + (int)std::lround(strength * 20);
+            t_ = strength > 0 ? 1 : 0;
+        }
+        const double kAlong = circle == MOVE && arc == ARC2 ? strength : along;
+        const int k = kOf(circle, arc, std::round(kAlong * KMAP_N) / KMAP_N);   // (on the circle's K map: 1 % steps)
         if (havePlan_ && circle == pc_ && arc == pa_ && k == pk_ && q == pq_) return false;
         pc_ = circle; pa_ = arc; pk_ = k; pq_ = q;
         if (circle == SOUND) {
             target_ = targetFor(arc, k);
             plan_ = buildPlan(baseT_, target_, arc == ARC2 ? ROAD : LINEAR, fadeLen_, 0x5EED);
         } else {
-            mtarget_ = mtargetFor(arc, k, along);
+            mtarget_ = mtargetFor(arc, k, along, strength);
             mplan_ = buildMovePlan(baseM_, mtarget_);
         }
         havePlan_ = true;
@@ -176,7 +188,8 @@ public:
     bool release() {
         const bool wasHolding = holding_;
         holding_ = false;
-        const bool commit = wasHolding && havePlan_ && t_ >= COMMIT_MIN && (pk_ > 0 || (pc_ == MOVE && pq_ > 0));
+        const bool commit = wasHolding && havePlan_ && t_ >= COMMIT_MIN &&
+                            (pk_ > 0 || (pc_ == MOVE && std::fabs(mtarget_.together - baseM_.together) > 1e-6));
         havePlan_ = false;
         if (!commit) return false;
         if (pc_ == SOUND) { commits_.push_back(materialise(plan_, t_, baseT_, target_)); cursorT_ = count() - 1; hist_.push_back(TIMBRE); }
@@ -241,10 +254,11 @@ public:
     }
     // the K a pull takes at KMAP_N + 1 places along an arc (0, 1 % .. 100 %), for the circle's header
     void kmap(int circle, int arc, int* out) const { for (int i = 0; i <= KMAP_N; i++) out[i] = kOf(circle, arc, (double)i / KMAP_N); }
-    // movement -: the first half of its arc only gathers the tones (glue), the second half calms them
+    // (the movement third arc's K comes from the strength: the caller passes it as along)
     int kOf(int circle, int arc, double along) const {
-        if (circle == SOUND && arc == ADD) return (int)add_.size();   // (05b: + takes its whole deal; along is where)
-        return circle == MOVE && arc == PRUNE ? (along <= 0.5 ? 0 : kAt(circle, arc, (along - 0.5) / 0.5)) : kAt(circle, arc, along);
+        if (circle == SOUND && arc == ADD) return (int)add_.size();     // (05b: + takes its whole deal; along is where)
+        if (circle == SOUND && arc == PRUNE) return (int)prune_.size(); // (06b: so does -)
+        return kAt(circle, arc, along);
     }
 
     // ---- the deal (after every commit and undo, and when a hold starts somewhere new)
@@ -255,16 +269,9 @@ public:
         dealMove();
     }
     void dealSound() {
-        const EarProfile base = EarProfile::of(baseT_);
-        // sound prune: the blocks that are there (not the fundamental), shuffled (along: how much of them the ear hears go)
-        prune_.clear();
-        for (size_t i = 1; i < baseT_.blocks.size(); i++) prune_.push_back(baseT_.blocks[i].id);
-        shuffle(prune_);
-        {
-            EarProfile e = base;
-            cumS_[PRUNE].assign(1, 0.0);
-            for (uint32_t id : prune_) { e.add(*baseT_.find(id), -1); cumS_[PRUNE].push_back(e.dist(base)); }
-        }
+        // sound prune (06b): dealt for the middle of the arc until a pull says where (buildPrune)
+        pruneSeed_ = r_.next();
+        buildPrune(LEAN_STEPS / 2);
         // sound add: dealt for the middle of the arc (the mids) until a pull says where (buildAdd)
         addSeed_ = r_.next();
         buildAdd(LEAN_STEPS / 2);
@@ -305,6 +312,29 @@ public:
         add_.assign(t.blocks.begin() + baseT_.blocks.size(), t.blocks.end());
         addS_ = t.s;
     }
+    // the sound - deal for a place along the arc (06b, agreed 12-06: "make it work the same way as the add"): the blocks
+    // that are there (not the fundamental) in a shuffled order, each kept with the same Gaussian chance around the aim
+    // as a + roll, until the ear hears EAR_TOP of change taken away (or the blocks run out)
+    void buildPrune(int at) {
+        pruneAt_ = at;
+        const double aim = LEAN_LO + (LEAN_HI - LEAN_LO) * at / LEAN_STEPS;
+        Rng rr(pruneSeed_ ^ (0x9E3779B97F4A7C15ull * (uint64_t)(at + 1)));
+        std::vector<uint32_t> all;
+        for (size_t i = 1; i < baseT_.blocks.size(); i++) all.push_back(baseT_.blocks[i].id);
+        for (size_t i = all.size(); i > 1; i--) std::swap(all[i - 1], all[(size_t)rr.irange(0, (int)i - 1)]);
+        const EarProfile base = EarProfile::of(baseT_);
+        EarProfile e = base;
+        prune_.clear();
+        cumS_[PRUNE].assign(1, 0.0);
+        for (uint32_t id : all) {
+            if (cumS_[PRUNE].back() >= EAR_TOP) break;
+            const Block& b = *baseT_.find(id);
+            const double x = (std::log2(std::max(1.0, (double)b.ratio)) - aim) / spread_;
+            if (rr.uni() > std::exp(-x * x)) continue;
+            prune_.push_back(id);
+            e.add(b, -1); cumS_[PRUNE].push_back(e.dist(base));
+        }
+    }
     void dealMove() {
         // agreed (12-04): along an arc = how many of the deal's picks, one .. all
         madd_.clear(); mwave_.clear(); mprune_.clear();
@@ -312,7 +342,7 @@ public:
             madd_.push_back(Roller::rollWob(r_, b.id));   // + : every tone, each with its own rolled wobble
             const Wob* w = baseM_.find(b.id);
             if (w && w->moving()) {
-                mwave_.push_back({b.id, r_.logRange(TURN_LO, TURN_HI)});   // the wave: a new speed
+                mwave_.push_back({b.id, 0.0});   // the third arc: a new speed (06b: from along, mtargetFor)
                 mprune_.push_back(b.id);                                  // - : calmed
             }
         }
@@ -377,6 +407,9 @@ private:
     double addS_ = 0;
     uint64_t addSeed_ = 1;   // the sound + deal's seed (each lean place rolls from it)
     int leanAt_ = LEAN_STEPS / 2;
+    uint64_t pruneSeed_ = 1;   // the sound - deal's seed (06b)
+    int pruneAt_ = LEAN_STEPS / 2;
+    double sync_ = 0;          // the SYNC dial (06b): glue, 0 .. TOGETHER_MAX
     double spread_ = SPREAD_DEF;   // the + arc's SPREAD dial, octaves
     Timbre blend_;
     std::vector<Wob> madd_;
@@ -401,14 +434,14 @@ private:
         }
         return t;
     }
-    // agreed (12-04): + adds a rolled wobble on top of any wobble already there, up to +-600 cents and +-24 dB; the
-    // wave gives picks a new speed; - calms picks (full strength = still). Glue (agreed 12-05): + and the wave lower
-    // "together" by up to TOGETHER_STEP (at the arc's right end); - raises it to TOGETHER_MAX over the first half of
-    // its arc, and calms tones only over the second half (k counts those)
-    MoveState mtargetFor(int arc, int k, double along) const {
+    // agreed (12-04): + adds a rolled wobble on top of any wobble already there, up to +-600 cents and +-24 dB; - calms
+    // picks (full strength = still). 06b (agreed 12-06): the third arc gives its picks the speed at along (slow at the
+    // left, TURN_HI, to fast at the right, TURN_LO; the picks come from the strength, the change is taken whole). Glue:
+    // every arc moves "together" toward SYNC (the strength fades it like the rest; on the third arc by the strength,
+    // squared, itself)
+    MoveState mtargetFor(int arc, int k, double along, double strength) const {
         MoveState t = baseM_;
-        if (arc == PRUNE) t.together = std::min(TOGETHER_MAX, baseM_.together + (TOGETHER_MAX - baseM_.together) * std::min(1.0, along / 0.5));
-        else t.together = std::max(0.0, baseM_.together - TOGETHER_STEP * along);
+        t.together = arc == ARC2 ? baseM_.together + (sync_ - baseM_.together) * strength * strength : sync_;
         if (arc == ADD) {
             for (int i = 0; i < k && i < (int)madd_.size(); i++) {
                 const Wob& a = madd_[i];
@@ -418,7 +451,8 @@ private:
                 w.db = std::min(AMP_CEIL, w.db + a.db);
             }
         } else if (arc == ARC2) {
-            for (int i = 0; i < k && i < (int)mwave_.size(); i++) t.at(mwave_[i].first).turn = mwave_[i].second;
+            const double turn = TURN_HI * std::pow(TURN_LO / TURN_HI, std::max(0.0, std::min(1.0, along)));
+            for (int i = 0; i < k && i < (int)mwave_.size(); i++) t.at(mwave_[i].first).turn = turn;
         } else {
             for (int i = 0; i < k && i < (int)mprune_.size(); i++) { Wob& w = t.at(mprune_[i]); w.cents = 0; w.db = 0; }
         }

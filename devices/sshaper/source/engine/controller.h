@@ -110,6 +110,8 @@ public:
     void setAmpEnv(double a, double d, double sDb, double r) { setAmpEnv(-60, a, 0, d, sDb, r, -60, 0, 0, 0); }
     // SPREAD (06a, agreed 12-06): how far around the + arc's aim new tones land, octaves
     void setSpread(double o) { brain.setSpread(o); }
+    // SYNC (06b, agreed 12-06): the glue every movement pull moves toward, 0 .. TOGETHER_MAX
+    void setSync(double g) { brain.setSync(g); }
     // MOVE AMOUNT (04f): every wobble's depth together, 0 .. 2 (1 = as committed)
     void setMoveAmount(double a) { engine.moveAmount = (float)std::max(0.0, std::min(2.0, a)); }
     void setCursor(int line, double p) {

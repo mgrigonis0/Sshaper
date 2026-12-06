@@ -7,10 +7,24 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-06a`, `sshaper.circle: 2026-12-06a`, `sshaper.line: 2026-12-06a`,
-`sshaper.eq: 2026-12-06a` and `patch 2026-12-06a`.
+The Max window should print `sshaper~ 2026-12-06b`, `sshaper.circle: 2026-12-06b`, `sshaper.line: 2026-12-06b`,
+`sshaper.eq: 2026-12-06b` and `patch 2026-12-06b`.
 
-## This build (2026-12-06a): what to check
+## This build (2026-12-06b): what to check
+1. SPREAD (SOUND circle) and SYNC (MOVEMENT circle) are small knobs in each circle's bottom-right corner: drag them
+   up / down. Their text no longer touches the arcs.
+2. SOUND -: along the arc is where the removed tones sit (low, mids, high), like +.
+3. MOVEMENT: + gives more tones a wobble (or a deeper one); the third arc (wavy icon) sets a speed, slow at the left,
+   fast at the right, and the distance from the centre says how many moving tones take it; - calms tones. SYNC sets
+   how much the tones move together; every movement pull moves toward it.
+4. While you hold a circle, the slice you are in glows a little more the further you drag; the arcs' ends have small
+   words (low / high, few / all, slow / fast).
+5. SHAPE: the FILTER envelope starts as a rise and fall; its AMOUNT knob (top right of the FILTER well) sets how far it
+   moves the filter (up = more, double-click = +3 oct). Envelope times go down to 0 ms.
+6. LINES: the FOLLOW knobs show their % beside them; LINES / SHAPE sit centred in their tabs; dim lines between groups.
+7. Everything from 06a below.
+
+## 2026-12-06a: what to check
 1. SOUND +: along the arc is where the new tones aim: left just above the note, middle the mids, right very high.
    There is no "anywhere" in the middle any more. The header reads "+ low", "+ mids" or "+ high".
 2. SPREAD (the small dial in the SOUND circle's bottom-left corner): turn it down for tones close to the aim, up for

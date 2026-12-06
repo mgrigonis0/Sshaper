@@ -171,15 +171,17 @@ static void testCircles() {
     CHECK(b.release(), "a release commits");
     CHECK(b.count() == 2 && b.cursor() == 1 && b.mcount() == 1, "a sound commit goes on the timbre line only");
     CHECK(b.commit(1).count() > blocks0, "add adds (%d -> %d)", blocks0, b.commit(1).count());
-    // prune one at half strength: squared = a quarter of the way, so the pruned block is 2.5 dB down
+    // prune at half strength: squared = a quarter of the way, so each pruned block is 2.5 dB down (06b: - takes its
+    // whole deal, the tones around where it aims)
     const Timbre before = b.commit(b.count() - 1);
     b.pull(SOUND, PRUNE, 0, 0.5);
-    CHECK(b.pullK() == 1, "the left end takes one");
+    const int pk = b.pullK();
+    CHECK(pk > 0 && pk == b.dealSize(SOUND, PRUNE), "- takes its whole deal (%d)", pk);
     b.release();
     const Timbre after = b.commit(b.count() - 1);
     int down = 0;
     for (const Block& x : before.blocks) { const Block* y = after.find(x.id); if (y && std::fabs((x.db - y->db) - 2.499) < 0.05) down++; }
-    CHECK(down == 1 && after.count() == before.count(), "half-strength prune: one block 2.5 dB down (%d)", down);
+    CHECK(down == pk && after.count() == before.count(), "half-strength prune: each pick 2.5 dB down (%d of %d)", down, pk);
     const int n1 = b.count();
     b.pull(SOUND, ADD, 0.5, 0.0);
     CHECK(!b.release() && b.count() == n1, "no strength, no commit");
@@ -416,25 +418,74 @@ static void test05a() {
         CHECK(z.commit(1).blocks.size() != y.commit(1).blocks.size() || before != z.dealSize(SOUND, ADD) ||
               earDistance(y.commit(1), z.commit(1)) > 0.01, "a new SPREAD gives other tones");
     }
+    {   // 06b: - aims like +: the tones taken away sit around the aim (left low, right high)
+        double m[2] = {0, 0}; int n = 0;
+        for (uint64_t seed = 1; seed <= 10; seed++, n++) {
+            for (int w = 0; w < 2; w++) {
+                Brain x(seed);
+                x.setSpread(SPREAD_HI);   // (a wide sound first, tones in every octave)
+                for (int k = 0; k < 3; k++) { x.pull(SOUND, ADD, 0.5, 1); x.release(); }
+                x.setSpread(SPREAD_DEF);
+                const Timbre was = x.commit(x.count() - 1);
+                x.pull(SOUND, PRUNE, w, 1); x.release();
+                const Timbre now = x.commit(x.count() - 1);
+                double sum = 0; int c = 0;
+                for (const Block& b : was.blocks) if (!now.find(b.id)) { sum += std::log2(std::max(1.0, (double)b.ratio)); c++; }
+                m[w] += c ? sum / c : 0;
+            }
+        }
+        m[0] /= n; m[1] /= n;
+        std::printf("  sound -: the tones taken away sit at octave %.1f (left) / %.1f (right) on average\n", m[0], m[1]);
+        CHECK(m[0] < 2 && m[1] > 4.5, "- left takes low tones, right high ones");
+    }
 
-    // glue: - over the first half raises "together"; + lowers it a little; the motion stays (not frozen)
+    // glue (06b): every movement pull moves "together" toward SYNC, as far as its strength; - only calms tones
     {
         Brain g(5);
         for (int k = 0; k < 3; k++) { g.pull(MOVE, ADD, 1, 1); g.release(); }
-        CHECK(g.move(g.mcount() - 1).together == 0, "a new line starts apart (together 0)");
+        CHECK(g.move(g.mcount() - 1).together == 0, "a new line starts apart (together 0, SYNC 0)");
         const int moving = g.movingAt(g.cursor(), g.mcursor());
-        g.pull(MOVE, PRUNE, 0.5, 1); CHECK(g.release(), "a - pull to its half-way commits glue alone");
-        CHECK(std::fabs(g.move(g.mcount() - 1).together - TOGETHER_MAX) < 1e-6 && g.movingAt(g.cursor(), g.mcursor()) == moving,
-              "- half-way: together %.2f, no tone calmed", g.move(g.mcount() - 1).together);
-        g.pull(MOVE, ADD, 1, 1); g.release();
-        CHECK(std::fabs(g.move(g.mcount() - 1).together - (TOGETHER_MAX - TOGETHER_STEP)) < 1e-6, "+ lowers it by TOGETHER_STEP");
+        g.setSync(TOGETHER_MAX);
+        int k0[KMAP_N + 1]; g.kmap(MOVE, PRUNE, k0);
+        CHECK(k0[0] <= 1 && k0[KMAP_N] == g.dealSize(MOVE, PRUNE) && k0[KMAP_N] > 2, "- along: few at its left end, all at its right");
+        g.pull(MOVE, PRUNE, 0, 1); CHECK(g.release(), "a - pull commits");
+        CHECK(std::fabs(g.move(g.mcount() - 1).together - TOGETHER_MAX) < 1e-6 && g.movingAt(g.cursor(), g.mcursor()) >= moving - 1,
+              "full strength: together %.2f (SYNC); at the left end at most one tone calmed", g.move(g.mcount() - 1).together);
+        g.setSync(0);
+        g.pull(MOVE, ADD, 0.5, std::sqrt(0.5)); g.release();
+        CHECK(std::fabs(g.move(g.mcount() - 1).together - TOGETHER_MAX * 0.5) < 1e-6, "half the strength (squared) moves it half way to SYNC (%.2f)",
+              g.move(g.mcount() - 1).together);
+        g.pull(MOVE, PRUNE, 1, 1); g.release();
+        CHECK(g.movingAt(g.cursor(), g.mcursor()) == 0, "- at its right end, full strength: every tone still");
+    }
+    // the third arc (06b): along = the speed (slow .. fast), the strength = how many of the moving tones take it
+    {
+        auto grown = [](Brain& b) {
+            for (int k = 0; k < 3; k++) { b.pull(SOUND, ADD, 0.5, 1); b.release(); }
+            for (int k = 0; k < 3; k++) { b.pull(MOVE, ADD, 1, 1); b.release(); }
+        };
+        Brain g(6); grown(g);
+        auto turns = [&](double along, double strength, int& n) {
+            Brain h(6); grown(h);
+            h.pull(MOVE, ARC2, along, strength); h.release();
+            const MoveState& m = h.move(h.mcount() - 1);
+            n = 0; double t = 0;
+            for (const Wob& w : m.w) if (std::fabs(w.turn - TURN_HI) < 1e-6 || std::fabs(w.turn - TURN_LO) < 1e-6) { n++; t = w.turn; }
+            return t;
+        };
+        int nSlow, nFast, nFew;
+        const double slow = turns(0, 1, nSlow), fast = turns(1, 1, nFast);
+        turns(1, 0.3, nFew);
+        std::printf("  third arc: left %.2f s, right %.2f s a turn; full reach %d tones, 30 %% reach %d\n", slow, fast, nFast, nFew);
+        CHECK(std::fabs(slow - TURN_HI) < 1e-6 && std::fabs(fast - TURN_LO) < 1e-6, "left = slow, right = fast");
+        CHECK(nFast == g.dealSize(MOVE, ARC2) && nFew > 0 && nFew < nFast, "the reach says how many take it (%d of %d)", nFew, nFast);
     }
     {
         auto make = [](bool glue) {
             Run* r = new Run(9);
             rich(r->c);
             for (int k = 0; k < 3; k++) { r->c.pull(MOVE, ADD, 1, 1); r->c.release(); }
-            if (glue) { r->c.pull(MOVE, PRUNE, 0.5, 1); r->c.release(); }
+            if (glue) { r->c.setSync(TOGETHER_MAX); r->c.pull(MOVE, PRUNE, 0, 1); r->c.release(); }
             r->c.engine.noteOn(45, 100); r->play(0.3);
             return r;
         };

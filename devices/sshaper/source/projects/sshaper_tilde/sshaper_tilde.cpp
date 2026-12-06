@@ -6,7 +6,7 @@
 //   note <pitch> <velocity>            MIDI (velocity 0 = off)
 //   tempo <bpm>                        Live's tempo (roads and short roads are tempo-synced)
 //   the Live parameters, by name:      mode, mmode, order, fade, inh, noise, tilt, mamt, finh, fnoise, anchor,
-//                                      eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eq3o eq3g eq1q eq2q eq3q, eqfo eqfr, eqfol, fslope, spread,
+//                                      eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eq3o eq3g eq1q eq2q eq3q, eqfo eqfr, eqfol, fslope, spread, sync, feamt,
 //                                      fes fea fep fed feh fer fee fca fcd fcr, ai aa ap ad as ar ae aca acd acr
 //   defaults <name v name v ...>       every parameter's default (sent at load; Reset uses them)
 //   undo, reset                        the header's buttons (Reset, 05a: fresh lines, every parameter but the page to its
@@ -70,7 +70,9 @@ struct t_shaper {
     double follow[3];      // inharmonic %, noise %, anchor note
     double eq[EQ_P];       // the EQ curve (controller.h setEq)
     double filt[2];        // cutoff oct, resonance
-    double fenv[10];       // initial oct, A ms, peak oct, D ms, sustain oct, R ms, end oct, the three bends (-1 .. 1)
+    double fenv[10];       // initial, A ms, peak, D ms, sustain, R ms, end, the three bends (-1 .. 1); 06b: the levels are
+                           // 0 .. 1 of the AMOUNT (Operator-style, agreed 12-06), feamt octaves
+    double feamt;
     double amp[10];        // initial dB, A ms, peak dB, D ms, sustain dB, R ms, end dB, the three bends
     // saving
     LaneMarks* lanes;      // [2]: what the lines' markers and steps are (the line display tells us)
@@ -320,11 +322,14 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     if (is(n, "eqfo") || is(n, "eqfr")) { x->filt[n[3] == 'o' ? 0 : 1] = f(0); c.setFilter(x->filt[0], x->filt[1]); return; }
     if (is(n, "eqfol")) { c.setEqFollow(f(0) / 100); return; }   // EQ FOLLOW 0 .. 100 %
     if (is(n, "spread")) { c.setSpread(f(0)); return; }   // SPREAD 0.3 .. 4 octaves (06a)
+    if (is(n, "sync")) { c.setSync(f(0) / 100); return; }  // SYNC 0 .. 70 % (06b)
     if (is(n, "fslope")) { c.setSlope(f(0) >= 0.5 ? 24 : 12); return; }   // the Slope parameter: 0 = 12 dB, 1 = 24 dB
-    for (int i = 0; i < 10; i++) if (is(n, FEN[i])) {
+    if (is(n, "feamt")) x->feamt = f(0);
+    for (int i = 0; i < 10; i++) if (is(n, FEN[i]) || (i == 0 && is(n, "feamt"))) {
         const double* e = x->fenv;
-        x->fenv[i] = f(0);
-        c.setFilterEnv(e[0], e[1] / 1000, e[2], e[3] / 1000, e[4], e[5] / 1000, e[6], e[7], e[8], e[9]);
+        const double m = x->feamt;
+        if (is(n, FEN[i])) x->fenv[i] = f(0);
+        c.setFilterEnv(e[0] * m, e[1] / 1000, e[2] * m, e[3] / 1000, e[4] * m, e[5] / 1000, e[6] * m, e[7], e[8], e[9]);
         return;
     }
     for (int i = 0; i < 10; i++) if (is(n, AMN[i])) {
@@ -465,8 +470,9 @@ static void* sh_new(t_symbol*, long argc, t_atom* argv) {
     const double eq0[EQ_P] = {0, 0, 2, 0, 4, 0, 6, 0, 5, 0, EQ_Q0, EQ_Q0, EQ_Q0};
     for (int i = 0; i < EQ_P; i++) x->eq[i] = eq0[i];
     x->filt[0] = FILTER_DEFAULT; x->filt[1] = 0;
-    const double fe0[10] = {0, 5, 0, 300, 0, 200, 0, 0, 0, 0}, am0[10] = {-60, 5, 0, 300, 0, 80, -60, 0, 0, 0};
+    const double fe0[10] = {0, 5, 1, 300, 0.4, 200, 0, 0, 0, 0}, am0[10] = {-60, 5, 0, 300, 0, 80, -60, 0, 0, 0};
     for (int i = 0; i < 10; i++) { x->fenv[i] = fe0[i]; x->amp[i] = am0[i]; }
+    x->feamt = 3;
     x->lanes = new LaneMarks[2];
     x->gather = new Gather();
     x->lastSaved = new std::vector<double>();

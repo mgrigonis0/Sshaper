@@ -33,7 +33,7 @@ for (const name of INS) expect(!new RegExp("function\\s+" + name + "\\s*\\(").te
 
 const ops = [], sent = [];
 const mg = { relative_coords: 0, autofill: 0 };
-for (const f of ["init", "set_source_rgba", "rectangle", "rectangle_rounded", "fill", "stroke", "set_line_width", "move_to", "line_to",
+for (const f of ["init", "set_source_rgba", "rectangle", "rectangle_rounded", "fill", "stroke", "set_line_width", "move_to", "line_to", "arc",
     "show_text", "select_font_face", "set_font_size", "redraw"]) mg[f] = (...a) => ops.push([f, ...a]);
 mg.text_measure = s => [String(s).length * 4.2, 8];
 const tasks = [];   // Max's Task: scheduled by hand here (fire() = the time ran out)
@@ -58,13 +58,21 @@ if (kind === "tone") {
     // the TILT value stays clear of the anchor box at x 70 (Menlo 6: 0.6 em a character)
     send("tilt", -12); ops.length = 0; ctx.paint();
     const tilt = ops.filter(o => o[0] === "show_text" && /dB\/oct/.test(o[1]))[0];
-    expect(tilt && 31 + tilt[1].length * 3.6 < 70, "the tilt's value ends before the anchor box (" + (tilt && tilt[1]) + ")");
+    expect(tilt && 31 + tilt[1].length * 3.6 < 66, "the tilt's value ends before the FOLLOW divider at x 66 (" + (tilt && tilt[1]) + ")");
+    // 06b: the FOLLOW knobs are drawn here; their values sit right of them, never under them, inside the box
+    send("finh", 100); send("fnoise", 60); ops.length = 0; ctx.paint();
+    let at = null; const vals = [];
+    for (const o of ops) { if (o[0] === "move_to") at = [o[1], o[2]]; if (o[0] === "show_text" && / %$/.test(o[1]) && at) vals.push([o[1], at[0], at[1]]); }
+    const fol = vals.filter(v => v[0] === "100 %" || v[0] === "60 %");
+    expect(fol.length === 2 && fol.every(v => v[1] >= 79 + 6.2 + 2 && v[1] + v[0].length * 3.9 <= 110), "the FOLLOW values sit right of their knobs, inside the box (" + JSON.stringify(fol) + ")");
     send("anchor", 45); ops.length = 0; ctx.paint();
     expect(ops.some(o => o[0] === "show_text" && o[1] === "A2"), "MIDI 45 reads A2");
     sent.length = 0;
     ctx.onclick(80, 95); ctx.ondrag(80, 87, 1); ctx.ondrag(80, 87, 0);
     ctx.onclick(20, 20); ctx.ondrag(20, 0, 1);
-    expect(sent.length === 1 && sent[0] === "p anchor 47", "drag the anchor up 8 px -> p anchor 47; elsewhere nothing (" + sent.join(", ") + ")");
+    ctx.onclick(79, 59); ctx.ondrag(79, 49, 1); ctx.ondrag(79, 49, 0);
+    ctx.ondblclick(79, 29);
+    expect(sent.join(", ") === "p anchor 47, p fnoise 70, p finh 100", "anchor up 8 px -> 47; the noise FOLLOW knob up 10 px -> 70; double-click INH's -> 100; elsewhere nothing (" + sent.join(", ") + ")");
     process.exit(failures ? 1 : 0);
 }
 if (kind === "follow") {

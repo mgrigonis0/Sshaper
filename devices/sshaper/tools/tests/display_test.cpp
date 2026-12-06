@@ -62,6 +62,8 @@ struct CS : CircleSink {
     void redeal() override { redeals++; }
     void pull(int a, double al, double s) override { arc = a; along = al; strength = s; }
     void release() override { releases++; }
+    std::string lastParam; double lastValue = 0;
+    void param(const char* n, double v) override { lastParam = n; lastValue = v; }
 };
 struct LS : LineSink {
     double cur[2] = {-1, -1}; std::vector<int> marks[2], legs[2]; std::vector<Step> steps[2];
@@ -114,22 +116,45 @@ int main(int argc, char** argv) {
     CHECK(cs.redeals == 1 && !c.held, "the round arrow deals again, no hold (%d)", cs.redeals);
     CHECK(c.flash && c.flashOff() && !c.flash && !c.flashOff(), "05a: the arrow flashes until the clock clears it");
     {   // 05a: the header's K is the brain's (its K map), not a share of the count
-        int k[101]; for (int i = 0; i <= 100; i++) k[i] = i < 50 ? 1 : 7;
+        int k[101]; for (int i = 0; i <= 100; i++) k[i] = i < 50 ? 1 : 7;   // (06b: on the movement -; sound - says where)
+        CS ms; CircleView c(&ms, 1);
         c.m[2] = 40; c.setKmap(2, k, 101);
         c.held = true; c.arc = 2; c.along = 0.6; c.safe = false; c.strength = 0.5;
         CHECK(c.header().find(std::string(MINUS) + "7") == 0, "the K map sets the header (%s)", c.header().c_str());
-        c.arc = 0; c.along = 0.1;   // 06a: the sound + arc says where its tones aim
+        c.kind = 0; c.arc = 0; c.along = 0.1;   // 06a: the sound + arc says where its tones aim
         const std::string lo = c.header(); c.along = 0.5; const std::string mid = c.header(); c.along = 0.9;
         CHECK(lo.find("+ low") == 0 && mid.find("+ mids") == 0 && c.header().find("+ high") == 0, "+ low / mids / high (%s)", c.header().c_str());
         c.held = false;
     }
-    {   // 06a: the sound circle draws the SPREAD dial's label and value once it has one; the movement circle never
+    {   // 06b: each circle draws its corner knob once it has a value (SPREAD octaves, SYNC %), clear of the arcs, and
+        // a drag on it sends its parameter; the arcs' end words and the knob's text stay inside the well, off the ring
         SvgPainter a; c.paint(a);
         CHECK(a.o.str().find("oct") == std::string::npos, "no SPREAD value before one arrives");
-        c.spread = 1; SvgPainter b; c.paint(b);
+        c.knobV = 1; SvgPainter b; c.paint(b);
         CHECK(b.o.str().find("1.0 oct") != std::string::npos, "the SPREAD value is drawn");
-        CS m2; CircleView mv(&m2, 1); mv.spread = 1; SvgPainter d; mv.paint(d);
-        CHECK(d.o.str().find("oct") == std::string::npos, "the movement circle has no SPREAD");
+        const double R = CircleView::R, cx = CircleView::CX, cy = CircleView::CY;
+        CHECK(std::hypot(CircleView::KX - cx, CircleView::KY - cy) - CircleView::KR > R + 6, "the knob sits clear of the arcs");
+        // the knob's two text lines (right-aligned at WX + S - 3, up to ~32 px wide, 7 px tall): every corner off the ring
+        const double tr = CircleView::WX + CircleView::S - 3, tb = CircleView::WY + CircleView::S - 2.5;
+        for (double x : {tr - 28, tr}) for (double y : {tb - 12, tb})
+            CHECK(std::hypot(x - cx, y - cy) > R + 4, "the knob's text clears the ring (%.0f, %.0f: %.1f)", x, y, std::hypot(x - cx, y - cy));
+        for (int ar = 0; ar < 3; ar++) for (int e = 0; e < 2; e++) {
+            double x, y; c.endWordAt(ar, e, x, y);
+            CHECK(std::hypot(x - cx, y - cy) < R - 6, "arc %d's end word sits inside the ring", ar);
+        }
+        CS ks; CircleView k(&ks, 0); k.knobV = 1;
+        CHECK(k.mouseDown(CircleView::KX, CircleView::KY) && !k.held, "a click on the knob grabs it, no pull");
+        k.mouseDrag(CircleView::KX, CircleView::KY - 40); k.mouseUp();
+        CHECK(std::fabs(k.knobV - 2) < 1e-9 && ks.lastParam == "spread" && std::fabs(ks.lastValue - 2) < 1e-9, "40 px up doubles SPREAD (%.2f)", k.knobV);
+        CS m2; CircleView mv(&m2, 1); mv.knobV = 40; SvgPainter d; mv.paint(d);
+        CHECK(d.o.str().find("40 %") != std::string::npos && d.o.str().find("oct") == std::string::npos, "the movement circle shows SYNC");
+        c.held = true; c.safe = false; c.arc = 2; c.strength = 1;
+        CHECK(std::fabs(c.sliceAlpha() - CircleView::SLICE_HI) < 1e-9, "the held slice lights up with the strength");
+        c.strength = 0; CHECK(std::fabs(c.sliceAlpha() - CircleView::SLICE_LO) < 1e-9, "faintly at no strength");
+        c.along = 0.9; CHECK(c.header().find(std::string(MINUS) + " high") == 0, "- reads where it aims (%s)", c.header().c_str());
+        mv.held = true; mv.safe = false; mv.arc = 1; mv.along = 0.1; mv.strength = 0.5;
+        CHECK(mv.header().find("~ slow") == 0, "the third arc reads its speed (%s)", mv.header().c_str());
+        c.held = false; c.knobV = -1;
     }
 
     // ---- the lines: two lanes, each with its own cursor, mode, road and steps
@@ -305,9 +330,14 @@ int main(int argc, char** argv) {
         const double r0 = e.v[EqView::AR];
         e.mouseDown(px, py); e.mouseDrag(px + 10, py); e.mouseUp();
         CHECK(e.v[EqView::AR] > r0 * 1.5, "AMP release longer (%.0f -> %.0f ms)", r0, e.v[EqView::AR]);
-        e.point(0, 0, px, py);
-        e.mouseDown(px, py); e.mouseDrag(px, py + 10); e.mouseUp();
-        CHECK(e.v[EqView::FES] < -1, "the filter's start lower (%.1f oct)", e.v[EqView::FES]);
+        e.point(0, 0, px, py);   // (06b: levels 0 .. 1 of the AMOUNT; the start sits at 0)
+        e.mouseDown(px, py); e.mouseDrag(px, py - 10); e.mouseUp();
+        CHECK(e.v[EqView::FES] > 0.2 && e.v[EqView::FES] < 0.5, "the filter's start higher (%.2f of the amount)", e.v[EqView::FES]);
+        e.mouseDown(EqView::KX, EqView::KY); e.mouseDrag(EqView::KX, EqView::KY - 10); e.mouseUp();
+        CHECK(std::fabs(e.v[EqView::FEAMT] - (EqView::AMT_DEF + 1)) < 1e-9, "the AMOUNT knob: 10 px up, an octave more (%.1f)", e.v[EqView::FEAMT]);
+        double lowest = 1e9;
+        for (int k : {0, 1, 2, 4}) { double x, y; e.point(0, k, x, y); lowest = std::min(lowest, y); }
+        CHECK(lowest >= EqView::KY + EqView::KR + 4, "the FILTER curve stays under the AMOUNT knob and its text");
         e.point(1, 2, px, py);
         e.mouseDown(px, py); e.mouseDrag(px, py + 17); e.mouseUp();
         CHECK(e.v[EqView::AS] < -3 && e.v[EqView::AS] > -9, "AMP sustain down (%.1f dB)", e.v[EqView::AS]);
@@ -331,7 +361,7 @@ int main(int argc, char** argv) {
         e.doubleClick(px, py);
         CHECK(e.v[EqView::ACD] == 0, "double-click a bend: even again");
         e.set("fca", 0.6); e.set("acr", -0.5);
-        e.set("eq2g", -6); e.set("eqhg", -4); e.set("fea", 5); e.set("fed", 300); e.set("feh", -1); e.set("fes", -2);
+        e.set("eq2g", -6); e.set("eqhg", -4); e.set("fea", 5); e.set("fed", 300); e.set("feh", 0.4); e.set("fes", 0); e.set("fep", 1); e.set("fee", 0); e.set("fer", 200);
         e.setNote(45);
         std::vector<double> parts; for (int h = 1; h <= 64; h++) { parts.push_back(std::log2(h)); parts.push_back(-6 * std::log2(h)); }
         e.setPartials(parts);
@@ -345,7 +375,7 @@ int main(int argc, char** argv) {
         CS c2; CircleView snd(&c2, 0), mov(&c2, 1);
         snd.m[0] = 22; snd.m[1] = 30; snd.m[2] = 9; snd.info = "+9 \xC2\xB7 60 %";
         mov.info = "14 wobbling"; mov.m[0] = 23; mov.m[1] = 14; mov.m[2] = 14;
-        snd.held = true; snd.arc = 0; snd.along = 0.28; snd.strength = 0.72; snd.spread = 1;
+        snd.held = true; snd.arc = 0; snd.along = 0.28; snd.strength = 0.72; snd.knobV = 1; mov.knobV = 40;
         snd.paint(ps); mov.paint(pm);
         LS s5; LineView v(&s5);
         v.setLine(0, 12, 6.6); v.setLine(1, 7, 3.3);

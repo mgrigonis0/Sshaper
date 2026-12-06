@@ -89,6 +89,26 @@ struct Draw {
             xx += tw(ch) + spacing; i = j;
         }
     }
+    // a knob drawn by a view (06b, RULEBOOK: no Live control over a C++ display): a 270-degree track from the lower
+    // left, the value in accent (from the bottom, or from the top when bipolar), a needle (mockup v11: r 6.2)
+    void knob(double cx, double cy, double r, double frac, bool bipolar = false) {
+        frac = frac < 0 ? 0 : (frac > 1 ? 1 : frac);
+        const double a0 = 135, a1 = 405, av = a0 + (a1 - a0) * frac, am = bipolar ? 270 : a0;
+        auto arcLine = [&](double f0, double f1, const Col& c) {
+            if (f1 - f0 < 0.5) return;
+            col(c); P->lineWidth(2); P->newPath();
+            const int n = 24;
+            for (int i = 0; i <= n; i++) {
+                const double a = (f0 + (f1 - f0) * i / n) * kPi / 180, x = cx + r * std::cos(a), y = cy + r * std::sin(a);
+                if (i == 0) P->moveTo(x, y); else P->lineTo(x, y);
+            }
+            P->stroke();
+        };
+        arcLine(a0, a1, C::track);
+        arcLine(av < am ? av : am, av < am ? am : av, C::accent);
+        const double a = av * kPi / 180;
+        line(cx + r * 0.25 * std::cos(a), cy + r * 0.25 * std::sin(a), cx + r * 0.95 * std::cos(a), cy + r * 0.95 * std::sin(a), C::text, 1.2);
+    }
     // a panel's title (THEME.md: the accent bar 2 x 10 at x+8, y+7; the title at x+14, baseline y+15)
     void title(double px, double py, const std::string& s) {
         box(px + 8, py + 7, 2, 10, 0, C::accent);
