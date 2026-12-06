@@ -1,6 +1,6 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-05 (build 2026-12-05b)_
+_Last updated: 2026-12-05 (build 2026-12-05c)_
 
 ## What it does
 A Max for Live instrument that builds timbres sine by sine (harmonic, inharmonic and noise layers, each tone with its
@@ -48,6 +48,8 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   32.1 %, 4 still 4.2 % of one core (04f: 14.6, 30, 3.9).
 - Build **2026-12-05b** (user 12-05, to try): along the sound + arc is where the new tones lean (left low, middle
   anywhere, right high; loose); + takes its whole deal, the distance alone says how much (`Brain::buildAdd`).
+- Build **2026-12-05c** (bug fix, user 12-06): voices play the loudest 256 sines / 48 bands (`plan.h keepLoudest`)
+  and a tone left without an oscillator is retried every block; before, new tones on a big sound never sounded.
 - Offline: worst case 8 voices x 326 blocks = ~52 % of one core (container); click probe 1.65 through a commit.
 - Render for listening: project files `shaper/prototype/engine-demo-01.wav`.
 
@@ -92,6 +94,8 @@ Later list). Plus 8 hidden stores State 0..7 (blobs).
 - The quiet-tone skip (04f) is a switch on a threshold, which RULEBOOK discourages; it sits 100 dB under the voice
   and the measured difference is -91 dB, so it is kept. `Engine::quietSkip` turns it off for tests.
 - A chord in Seq mode is one step only if its notes arrive within 15 ms.
+- Since 05b every + takes its whole deal, so sounds grow fast (500-1000 blocks after ~20 adds) though only the
+  loudest 256 sines and 48 bands play; very long lines of such sounds may outgrow the 8 stores (232k numbers).
 - Reset and its Undo set Live's parameters from sshaper~ (outlet 8 -> the dials): new in 05a, to be confirmed in Live
   (Live's own undo history gets an entry per parameter).
 

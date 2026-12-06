@@ -269,3 +269,10 @@ Extra lines: a 2nd and maybe a 3rd memory line, each built separately, combined 
   lean is read in 5 % steps, each place its own deal (all four numbers HAND-PICKED). A + pull takes its whole deal
   (EAR_TOP of audible change); the distance from the centre alone says how much. The header reads "+ low / wide /
   high". Blend, prune and the movement arcs are unchanged. Demos for design changes are skipped (user: build it).
+- Fixed in 2026-12-05c (user, 12-06: "at some point it stopped adding", pruning did not help): a voice plays at most
+  256 sines and 48 noise bands; it now plays the loudest ones (by their own level), and a tone that finds no free
+  oscillator is tried again every block. Until 05c it gave oscillators first come, first served in id order (new tones
+  last), and a held note stopped looking once nothing else moved, so on a big sound new tones never sounded. 05b made
+  it show quickly (each + takes its whole deal: up to ~100-280 tones on a busy sound).
+- Next build note (user, 12-06; not built): the FILTER envelope like Operator's: by default it is not a flat line, and
+  it gets an amount knob (how far the envelope moves the cutoff).

@@ -35,8 +35,8 @@
 namespace sh {
 
 constexpr int VOICES = 8;          // HAND-PICKED: chords of up to 8 notes
-constexpr int MAXS = 256;          // HAND-PICKED: sines a voice plays at most (the quietest beyond are not played)
-constexpr int MAXN = 48;           // HAND-PICKED: noise bands a voice plays at most
+constexpr int MAXS = MAX_SINES;    // sines a voice plays at most (plan.h keepLoudest: the quietest beyond are not played)
+constexpr int MAXN = MAX_BANDS;    // noise bands a voice plays at most
 constexpr int MAXE = 1024;         // HAND-PICKED: plan entries a voice remembers its oscillator for (a hint, not a cap)
 constexpr int BLOCK = 32;          // control block, samples
 constexpr double SMOOTH_S = 0.005;  // levels and cents glide over ~5 ms (RULEBOOK: fades >= 3 ms)
@@ -571,10 +571,11 @@ private:
         const float inhDb = this->inhDb.load(), noiseDb = this->noiseDb.load(), tiltS = this->tiltDb.load();
         const float stretch = 1 + this->stretchSt.load() / 36.f;
         const EqTable* eq = eq_;
-        bool wobbled = false;
+        bool wobbled = false, starved = false;
         const int ne = (int)p.e.size();
         for (int ei = 0; ei < ne; ei++) {
             const Entry& en = p.e[ei];
+            if (!en.keep) continue;   // (beyond the loudest a voice plays: plan.h keepLoudest)
             const float gain = entryGain(en, t);
             float cents = en.centsA + (en.centsB - en.centsA) * t;
             float db = en.dbA + (en.dbB - en.dbA) * t;
@@ -587,12 +588,16 @@ private:
             int s = -1;
             const int h = ei < MAXE ? v.hint[ei] : -1;
             if (h >= 0 && (isN ? h < v.nn && v.nkey[h] == en.key : h < v.ns && v.skey[h] == en.key)) s = h;
-            else if (h == -2 && (isN ? v.nn >= MAXN : v.ns >= MAXS)) continue;   // (no oscillator last time, none free now)
+            else if (h == -2 && (isN ? v.nn >= MAXN : v.ns >= MAXS)) { starved = true; continue; }   // (none free yet)
             else s = isN ? findN(v, en.key) : findS(v, en.key);
             if (s < 0) {
                 const double hz0 = base[en.layer] * std::exp2((double)lr + cents / 1200.0);
                 const bool audible0 = hz0 < 0.45 * sr_ && hz0 > 10;
-                if (!audible0 || gain < 1e-6f || (isN ? v.nn >= MAXN : v.ns >= MAXS)) { if (ei < MAXE) v.hint[ei] = -2; continue; }
+                if (!audible0 || gain < 1e-6f || (isN ? v.nn >= MAXN : v.ns >= MAXS)) {
+                    if (ei < MAXE) v.hint[ei] = -2;
+                    if (audible0 && gain >= 1e-6f) starved = true;   // (it waits for an oscillator to fade out and free)
+                    continue;
+                }
                 const double ph0 = hash01(en.key, (uint32_t)(v.age * 2654435761u)) * 1000;   // each voice its own place
                 if (isN) { s = v.nn++; initN(v, s, en.key, cents, lr); v.nph[s] = ph0; }
                 else { s = v.ns++; initS(v, s, en.key, cents, lr); v.sph[s] = ph0; }
@@ -642,7 +647,9 @@ private:
         for (int i = 0; i < v.nn; i++) if (!v.nseen[i]) v.nampT[i] = 0;
         v.fundRaw = fundAmp;
         v.h234 = (float)h234;
-        v.wobbled = wobbled;
+        // fix (05c): a tone that found no free oscillator must be tried again next block (a tone fading out frees one),
+        // so the targets are not reused as "still" (until 05c it waited until something else moved: maybe never)
+        v.wobbled = wobbled || starved;
     }
     // the fundamental's ducking and the oscillators' coefficients (every block: they glide)
     void finish(Voice& v, double noteHz) {

@@ -7,10 +7,14 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-05b`, `sshaper.circle: 2026-12-05b`, `sshaper.line: 2026-12-05b`,
-`sshaper.eq: 2026-12-05b` and `patch 2026-12-05b`.
+The Max window should print `sshaper~ 2026-12-05c`, `sshaper.circle: 2026-12-05c`, `sshaper.line: 2026-12-05c`,
+`sshaper.eq: 2026-12-05c` and `patch 2026-12-05c`.
 
-## This build (2026-12-05b): what to check
+## This build (2026-12-05c): what to check
+1. Keep pressing + on a held note: new tones keep sounding (the loudest 256 play), also after pruning.
+2. Everything from 05b below.
+
+## 2026-12-05b: what to check
 1. SOUND +: along the arc is now where the new tones go: left low, middle anywhere (as before), right high. They
    still land at random around that place. The header reads "+ low", "+ wide" or "+ high". How much comes only from
    the distance from the centre. Moving back to a place while holding brings back the same tones.

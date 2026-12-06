@@ -29,6 +29,7 @@ struct Entry {
     float ratio = 1, lr = 0;        // the ratio and its log2 (the octaves above the note)
     float centsA = 0, centsB = 0, dbA = 0, dbB = 0, wA = 0, wB = 0;
     float u0 = 0, len = 0;          // equal-power fades: where on the way this block's fade starts, and its share
+    bool keep = true;               // among the loudest a voice can play (keepLoudest); the rest are not played
 };
 
 struct Plan {
@@ -56,6 +57,29 @@ inline float entryGain(const Entry& en, float t) {
 
 // builds the plan from A to B. fadeLen: the inharmonic fade's share of the way (0..1); seed: the way's own random
 // fade starts (the same way always fades the same)
+// a voice plays at most MAX_SINES sines and MAX_BANDS noise bands (synth.h). Fix (05c): which ones is decided here,
+// on the main thread, by their own level (the louder of their two ends): the loudest are kept. Until 05c the voice
+// gave its oscillators first come, first served in the plan's order, so once a sound held more tones than that, new
+// tones (the newest ids, last in the order) never sounded, even loud ones, and pruning only helped once the sound was
+// back under the limit.
+constexpr int MAX_SINES = 256;   // HAND-PICKED (04a): sines a voice plays at most
+constexpr int MAX_BANDS = 48;    // HAND-PICKED (04a): noise bands a voice plays at most
+inline void keepLoudest(Plan& p) {
+    std::vector<std::pair<float, int>> sines, bands;
+    for (int i = 0; i < (int)p.e.size(); i++) {
+        const Entry& en = p.e[i];
+        const float lv = en.key == 1 ? 1e9f : std::max(en.dbA, en.dbB);   // (the fundamental always plays)
+        (en.layer == NOISE ? bands : sines).push_back({lv, i});
+    }
+    auto keep = [&](std::vector<std::pair<float, int>>& v, int n) {
+        if ((int)v.size() <= n) return;
+        std::nth_element(v.begin(), v.begin() + n, v.end(), [](const std::pair<float, int>& a, const std::pair<float, int>& b) { return a.first > b.first; });
+        for (size_t j = (size_t)n; j < v.size(); j++) p.e[v[j].second].keep = false;
+    };
+    keep(sines, MAX_SINES);
+    keep(bands, MAX_BANDS);
+}
+
 inline Plan buildPlan(const Timbre& A, const Timbre& B, PlanKind kind, double fadeLen, uint32_t seed) {
     Plan p;
     p.sA = A.s; p.sB = B.s;
@@ -106,6 +130,7 @@ inline Plan buildPlan(const Timbre& A, const Timbre& B, PlanKind kind, double fa
     }
     for (const Block* a : leftA) make(a, nullptr, kind == ROAD && a->layer == INH ? A_EP : A_LIN);
     for (const Block* b : leftB) make(nullptr, b, kind == ROAD && b->layer == INH ? B_EP : B_LIN);
+    keepLoudest(p);
     return p;
 }
 

@@ -5,6 +5,7 @@
 
 #pragma GCC diagnostic ignored "-Wmismatched-new-delete"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -329,6 +330,35 @@ static double pitchTogether(Run& run, double& depth) {   // the tones' pitch mot
     depth = n ? dep / n : 0;
     return pairs ? corr / pairs : 0;
 }
+// 05c (the user's 05b report: "at some point it stopped adding", and pruning did not help): a voice plays the
+// loudest MAXS sines of a big sound, so a loud new tone always sounds
+static void testBigSound() {
+    Run run(7);
+    Controller& c = run.c;
+    for (int k = 0; k < 12; k++) { c.pull(SOUND, ADD, k % 3 * 0.5, 1); c.release(); }
+    c.engine.noteOn(45, 100);
+    auto check = [&](const char* what) {
+        run.play(0.4);
+        const Timbre t = c.brain.at(c.brain.cursor());
+        std::vector<std::pair<double, uint32_t>> s;
+        for (const Block& b : t.blocks) if (b.layer != NOISE) s.push_back({b.db, b.id});
+        std::sort(s.begin(), s.end(), [](const std::pair<double, uint32_t>& a, const std::pair<double, uint32_t>& b) { return a.first > b.first; });
+        const Voice& v = c.engine.voice(0);
+        int top = std::min((int)s.size(), MAXS - 16), missing = 0;
+        for (int i = 0; i < top; i++) { bool has = false; for (int j = 0; j < v.ns; j++) if (v.skey[j] == s[i].second) has = true; if (!has) missing++; }
+        std::printf("  big sound, %s: %d sines in the sound, %d playing; %d of the loudest %d without an oscillator\n", what, (int)s.size(), v.ns, missing, top);
+        CHECK(missing == 0, "%s: every one of the loudest sines plays (%d missing)", what, missing);
+    };
+    check("12 adds");
+    for (int k = 0; k < 3; k++) { c.pull(SOUND, ADD, 0.5, 1); c.release(); }
+    check("3 more adds, the note held");
+    for (int k = 0; k < 4; k++) { c.pull(SOUND, PRUNE, 0.5, 1); c.release(); }
+    for (int k = 0; k < 2; k++) { c.pull(SOUND, ADD, 1, 1); c.release(); }
+    check("pruned, then added high");
+    c.engine.noteOff(45); run.play(1.5);
+    CHECK(finite(run.out) && peakOf(run.out) <= LIMIT + 1e-4, "a big sound plays clean");
+}
+
 static void test05a() {
     // strength as audible change: any + pull takes its whole deal, EAR_TOP of audible change (05b: along is where);
     // the arc's left end leans low, its right end high, the middle anywhere
@@ -846,6 +876,7 @@ int main(int argc, char** argv) {
     testMovement();
     testDuck();
     test05a();
+    testBigSound();
     testTone();
     testEq();
     testState();
