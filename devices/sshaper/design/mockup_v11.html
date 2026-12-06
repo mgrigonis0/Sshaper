@@ -64,8 +64,8 @@ function CIRCLES(){
   if(s.held){const [px,py]=pt(SAFE+(R-SAFE)*s.str,mid(s.arc)-HALF+2*HALF*s.along);
    add(`<line x1="${CX}" y1="${CY}" x2="${px}" y2="${py}" stroke="${C.acc}" stroke-dasharray="2 1.5"/><circle cx="${px}" cy="${py}" r="9" fill="${C.acc}" opacity="0.14"/><circle cx="${px}" cy="${py}" r="4.2" fill="${C.text}" stroke="${C.acc}" stroke-width="1.4"/><circle cx="${CX}" cy="${CY}" r="2" fill="${C.label}"/>`);}
   else add(`<circle cx="${CX}" cy="${CY}" r="2.4" fill="${C.label}"/>`);
-  // the corner knob, drawn by the circle (v11): SOUND bottom-left SPREAD, MOVEMENT bottom-right SYNC (mirrored)
-  const kx=kind?WX+S-9:WX+9, ky=WY+S-22, anc=kind?'end':'start', tx2=kind?WX+S-3:WX+3;
+  // the corner knob, drawn by the circle (v11): SOUND SPREAD and MOVEMENT SYNC, both bottom-right
+  const kx=WX+S-9, ky=WY+S-22, anc='end', tx2=WX+S-3;   // (user 12-06: both bottom-right, the same place)
   dial(kx,ky,kind?0.4:(1-0.3)/(4-0.3),0,6.2);
   add(`<text class="l chkc" data-cx="${CX}" data-cy="${CY}" data-r="${R+3}" x="${tx2}" y="${WY+S-8.5}" text-anchor="${anc}" font-size="6.2">${kind?'SYNC':'SPREAD'}</text>`);
   add(`<text class="v chkc" data-cx="${CX}" data-cy="${CY}" data-r="${R+3}" x="${tx2}" y="${WY+S-2.5}" text-anchor="${anc}" font-size="6">${kind?'40 %':'1.0 oct'}</text>`);
