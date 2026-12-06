@@ -53,9 +53,13 @@ constexpr double EAR_TOP = 1.7;                  // measured: the median audible
 constexpr int ADD_ROLLS_MAX = 400;               // HAND-PICKED: an add deal stops rolling here even short of EAR_TOP
 constexpr double TOGETHER_MAX = 0.7;             // agreed (12-05, "about 70 %"): tones never move fully in lockstep
 constexpr int KMAP_N = 100;                      // HAND-PICKED: along is read in 1 % steps (the header shows the same K)
-constexpr int LEAN_STEPS = 20;                   // HAND-PICKED: the + arc's lean is read in 5 % steps (one deal each)
-constexpr double LEAN_LO = 0.5, LEAN_HI = 6;      // HAND-PICKED: where a full lean aims (octaves over the note)
-constexpr double LEAN_W = 1.5;                    // HAND-PICKED: how loosely (octaves either side, a Gaussian's width)
+constexpr int LEAN_STEPS = 20;                   // HAND-PICKED: the + arc's aim is read in 5 % steps (one deal each)
+constexpr double LEAN_LO = 0.5, LEAN_HI = 6.5;    // HAND-PICKED (agreed 12-06): the + arc aims from here (left) to here
+                                                 // (right), octaves over the note; the middle 3.5 = harmonic ~11
+constexpr double SPREAD_LO = 0.3, SPREAD_HI = 4;  // HAND-PICKED (agreed 12-06): the SPREAD dial, octaves around the aim
+constexpr double SPREAD_DEF = 1;                  // HAND-PICKED (agreed 12-06): SPREAD starts at 1 octave
+constexpr int ADD_TRIES_MAX = 4000;              // HAND-PICKED: rolls tried (kept or dropped) per + deal, so a tight
+                                                 // spread still finds its tones
 constexpr double TOGETHER_STEP = 0.15;           // HAND-PICKED: + or the wave at the arc's right end lowers it this much
 
 class Brain {
@@ -75,6 +79,12 @@ public:
     const MoveState& move(int i) const { return moves_[i]; }
     void setCursor(double p) { cursorT_ = std::max(0.0, std::min(p, (double)count() - 1)); }
     void setMCursor(double p) { cursorM_ = std::max(0.0, std::min(p, (double)mcount() - 1)); }
+    // the + arc's SPREAD (octaves around where it aims): the next pull deals again
+    void setSpread(double o) {
+        const double v = std::max(SPREAD_LO, std::min(SPREAD_HI, o));
+        if (v != spread_) { spread_ = v; leanAt_ = -1; }
+    }
+    double spread() const { return spread_; }
     void setFadeLen(double f) { fadeLen_ = std::max(0.0, std::min(1.0, f)); }
     double fadeLen() const { return fadeLen_; }
 
@@ -138,7 +148,7 @@ public:
         t_ = strength * strength;   // agreed (12-03, round 3): squared, so a small pull is near silent (10 % -> -40 dB)
         along = std::max(0.0, std::min(1.0, along));
         int q = circle == MOVE ? (int)std::lround(along * 20) : 0;   // (the together amount moves with along)
-        if (circle == SOUND && arc == ADD) {   // (05b: along = where the new tones lean; a deal for each place)
+        if (circle == SOUND && arc == ADD) {   // (06a: along = where the new tones aim; a deal for each place)
             q = (int)std::lround(along * LEAN_STEPS);
             if (q != leanAt_) buildAdd(q);
         }
@@ -255,7 +265,7 @@ public:
             cumS_[PRUNE].assign(1, 0.0);
             for (uint32_t id : prune_) { e.add(*baseT_.find(id), -1); cumS_[PRUNE].push_back(e.dist(base)); }
         }
-        // sound add: dealt for the middle of the arc (no lean) until a pull says where (buildAdd)
+        // sound add: dealt for the middle of the arc (the mids) until a pull says where (buildAdd)
         addSeed_ = r_.next();
         buildAdd(LEAN_STEPS / 2);
         // sound blend: a newly rolled timbre, its rolls in order (along: how much the ear hears of them, in their order)
@@ -270,26 +280,26 @@ public:
             }
         }
     }
-    // the sound + deal for a place along the arc (0 .. LEAN_STEPS; the middle: no lean): new rolls, each seeing the ones
-    // before it, until the ear hears EAR_TOP of change (agreed 12-05: "the roll keeps adding until it reaches that
-    // amount"). 05b: a roll far from where the arc leans is dropped more often (loose: tones still land at random
-    // around it). Each place has its own fixed seed in this deal, so going back to a place brings back its tones.
+    // the sound + deal for a place along the arc (0 .. LEAN_STEPS): new rolls, each seeing the ones before it, until
+    // the ear hears EAR_TOP of change (agreed 12-05: "the roll keeps adding until it reaches that amount"). 06a
+    // (agreed 12-06): the arc is a sliding aim, LEAN_LO octaves over the note at the left to LEAN_HI at the right; a
+    // roll is kept with a Gaussian chance around the aim, SPREAD octaves wide (no share lands anywhere). Each place has
+    // its own fixed seed in this deal, so going back to a place brings back its tones.
     void buildAdd(int at) {
         leanAt_ = at;
-        const double lean = std::max(-1.0, std::min(1.0, (2.0 * at - LEAN_STEPS) / LEAN_STEPS));
+        const double aim = LEAN_LO + (LEAN_HI - LEAN_LO) * at / LEAN_STEPS;
         Rng rr(addSeed_ ^ (0x9E3779B97F4A7C15ull * (uint64_t)(at + 1)));
         Timbre t = baseT_;
         Roller ro(t, rr, ids_, false);
         const EarProfile base = EarProfile::of(baseT_);
         EarProfile e = base;
         cumS_[ADD].assign(1, 0.0);
-        for (int tries = 0; tries < ADD_ROLLS_MAX && cumS_[ADD].back() < EAR_TOP; tries++) {
+        for (int tries = 0; tries < ADD_TRIES_MAX && (int)cumS_[ADD].size() <= ADD_ROLLS_MAX && cumS_[ADD].back() < EAR_TOP;
+             tries++) {
             if (!ro.roll()) continue;
             const Block& nb = t.blocks.back();
-            if (lean != 0) {
-                const double o = std::log2(std::max(1.0, (double)nb.ratio)), x = (o - (lean < 0 ? LEAN_LO : LEAN_HI)) / LEAN_W;
-                if (rr.uni() > 1 - std::fabs(lean) + std::fabs(lean) * std::exp(-x * x)) { t.blocks.pop_back(); continue; }
-            }
+            const double x = (std::log2(std::max(1.0, (double)nb.ratio)) - aim) / spread_;
+            if (rr.uni() > std::exp(-x * x)) { t.blocks.pop_back(); continue; }
             e.add(nb); cumS_[ADD].push_back(e.dist(base));
         }
         add_.assign(t.blocks.begin() + baseT_.blocks.size(), t.blocks.end());
@@ -367,6 +377,7 @@ private:
     double addS_ = 0;
     uint64_t addSeed_ = 1;   // the sound + deal's seed (each lean place rolls from it)
     int leanAt_ = LEAN_STEPS / 2;
+    double spread_ = SPREAD_DEF;   // the + arc's SPREAD dial, octaves
     Timbre blend_;
     std::vector<Wob> madd_;
     std::vector<std::pair<uint32_t, double>> mwave_;   // (tone, new turn)

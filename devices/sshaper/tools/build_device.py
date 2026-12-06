@@ -95,6 +95,7 @@ MOVE_R = (665, 0, 155, 169)         # sshaper.circle kind 1
 TONE_X, TONE_Y0, TONE_DY = 16, 29, 30       # the TONE dials' centres in the TONE box (sshaper.tone.js DIAL_X, ...)
 FOLLOW_X, FOLLOW_Y0, FOLLOW_DY = 24, 29, 32  # the EQ FOLLOW dial's centre in the SHAPE column (sshaper.follow.js)
 FOL_X, FOL_Y0, FOL_DY = 78, 27, 30          # the layers' FOLLOW dials' centres in the TONE box (sshaper.tone.js)
+SPREAD_X, SPREAD_Y = 24, 146               # the SPREAD dial's centre in the sound circle (circle.h SPX, SPY)
 DIAL, DIAL_S = 24, 16                       # the dials' size; the FOLLOW dials beside the TONE ones (mockup v10, r 6.2)
 STORES = 8                          # source/engine/state.h STORES
 
@@ -132,7 +133,7 @@ wire(tinit, 2, tprop, 0); wire(tprop, 0, lobs, 0); wire(lobs, 0, ptempo, 0); wir
 # --------------------------------------------------------------------------------------------- the displays and views
 INFO = ("Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND circle (left): drag from the centre into "
         "+ (add), the rings (blend into a newly rolled sound) or - (prune); along + , left to right, the new tones "
-        "lean low .. anywhere .. high; along the other arcs, a little .. a lot of change; the distance from the centre "
+        "aim low .. mids .. high, and the SPREAD dial (bottom-left) sets how far around the aim they land; along the other arcs, a little .. a lot of change; the distance from the centre "
         "is the strength. Let go to keep it: a new point on the TIMBRE "
         "line. MOVEMENT circle (right): + (tones start to wobble), the wave (a new wobble), - (tones gather, then "
         "stop): a new point on the MOVEMENT line. LINES: each line has Drag, Road and Seq; shift and stretch move a "
@@ -255,6 +256,9 @@ PARAMS = [
     ("eq3q", "Bump 3 Q", "B3 Q", 0, 0.3, 6, 0.83, 1, 1.0, None),
     ("eqfol", "EQ Follow", "EQ Follow", 0, 0, 100, 100, 5, 1.0, None),
     ("fslope", "Filter Slope", "Slope", 2, 0, 1, 0, 0, 1.0, ["12 dB", "24 dB"]),
+    # ---- 06a (agreed 12-06): SPREAD, how far around the sound + arc's aim new tones land (octaves; 0.3 .. 4, start 1,
+    # HAND-PICKED); its dial sits in the sound circle's well, bottom-left, on both pages
+    ("spread", "Spread", "Spread", 0, 0.3, 4, 1, 1, 1.0, None),
 ]
 NAMES = [p[0] for p in PARAMS]
 proute = obj("route " + " ".join(NAMES), (40, 760, 900, 22), ins=2, outs=len(NAMES) + 1)
@@ -277,15 +281,18 @@ for k, name in enumerate(("inh", "noise", "tilt", "mamt")):
 for k, name in enumerate(("finh", "fnoise")):   # 05a: beside the layers they belong to, smaller
     KNOBS[name] = dict(pres=at(TONE_R[0] + FOL_X, TONE_R[1] + FOL_Y0 + k * FOL_DY, DIAL_S), **LOOK)
 KNOBS["eqfol"] = dict(pres=at(FOLLOW_R[0] + FOLLOW_X, FOLLOW_R[1] + FOLLOW_Y0), hidden=1, **LOOK)
+KNOBS["spread"] = dict(pres=at(SOUND_R[0] + SPREAD_X, SOUND_R[1] + SPREAD_Y, DIAL_S), **LOOK)
+ALWAYS = ["sh_spread"]   # dials shown on both pages (06a), each in the view it belongs to
+ALWAYS_R = {"sh_spread": SOUND_R}
 # varnames: the old parameters keep theirs (their long names); new ones get sh_<name> (the page script uses them)
 VARNAME = {p[0]: (p[1] if i < 6 else "sh_" + p[0]) for i, p in enumerate(PARAMS)}
 LINE_PAGE += [VARNAME[n] for n in ("inh", "noise", "tilt", "mamt", "finh", "fnoise")]
 EQ_PAGE += [VARNAME["eqfol"]]
-EQ_NAMES = [n for n in NAMES[NAMES.index("eqlo"):] if n not in ("mamt", "eqfol", "fslope")]
+EQ_NAMES = [n for n in NAMES[NAMES.index("eqlo"):] if n not in ("mamt", "eqfol", "fslope", "spread")]
 TARGETS = {"mode": [eng, lin, hdr], "mmode": [eng, lin, hdr], "order": [eng, hdr], "fade": [eng, lin], "page": [hdr],
            "inh": [eng, tone], "noise": [eng, tone], "tilt": [eng, tone], "mamt": [eng, tone],
            "finh": [eng, tone], "fnoise": [eng, tone], "anchor": [eng, tone, eqv],
-           "eqfol": [eng, eqv, fol], "fslope": [eng, eqv, fol, hdr]}
+           "eqfol": [eng, eqv, fol], "fslope": [eng, eqv, fol, hdr], "spread": [eng, snd]}
 for n in EQ_NAMES:
     TARGETS[n] = [eng, eqv] + ([hdr] if n in ("eqfo", "eqfr") else [])
 assert set(TARGETS) == set(NAMES), set(NAMES) ^ set(TARGETS)
@@ -404,8 +411,8 @@ def check():
     for b in boxes:   # every visible dial sits on a page and inside its view
         bb = b["box"]
         if bb["maxclass"] == "live.dial" and bb.get("presentation_rect"):
-            assert bb["varname"] in LINE_PAGE + EQ_PAGE, bb["varname"]
-            host = TONE_R if bb["varname"] in LINE_PAGE else FOLLOW_R
+            assert bb["varname"] in LINE_PAGE + EQ_PAGE + ALWAYS, bb["varname"]
+            host = ALWAYS_R.get(bb["varname"]) or (TONE_R if bb["varname"] in LINE_PAGE else FOLLOW_R)
             r = bb["presentation_rect"]
             assert host[0] <= r[0] and r[0] + r[2] <= host[0] + host[2] and host[1] <= r[1] and r[1] + r[3] <= host[1] + host[3], bb["varname"]
     # the code agrees with the layout
@@ -425,6 +432,8 @@ def check():
     assert re.search(r"W = 400, H = 142", (ROOT / "source/display/line.h").read_text()), "line.h's box differs from LINE_R"
     assert re.search(r"W = 422, H = 142", (ROOT / "source/display/eq.h").read_text()), "eq.h's box differs from EQ_R"
     assert re.search(r"W = 155, H = 169", (ROOT / "source/display/circle.h").read_text()), "circle.h's box differs"
+    assert re.search(r"SPX = WX \+ 12, SPY = WY \+ S - 12", (ROOT / "source/display/circle.h").read_text()) and \
+        (SPREAD_X, SPREAD_Y) == (12 + 12, 27 + 131 - 12), "circle.h's SPREAD dial centre differs from the generator's"
     eh = (ROOT / "source/display/eq.h").read_text()
     for n in EQ_NAMES:
         assert f'"{n}"' in eh, f"eq.h doesn't know the parameter {n}"

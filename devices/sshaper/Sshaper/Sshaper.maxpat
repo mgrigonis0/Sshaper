@@ -70,7 +70,7 @@
 					"filename": "sshaper.header.js",
 					"parameter_enable": 0,
 					"border": 0,
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND circle (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along + , left to right, the new tones lean low .. anywhere .. high; along the other arcs, a little .. a lot of change; the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT circle (right): + (tones start to wobble), the wave (a new wobble), - (tones gather, then stop): a new point on the MOVEMENT line. LINES: each line has Drag, Road and Seq; shift and stretch move a road or a sequence. SHAPE: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER and AMP envelopes beside it. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND circle (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along + , left to right, the new tones aim low .. mids .. high, and the SPREAD dial (bottom-left) sets how far around the aim they land; along the other arcs, a little .. a lot of change; the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT circle (right): + (tones start to wobble), the wave (a new wobble), - (tones gather, then stop): a new point on the MOVEMENT line. LINES: each line has Drag, Road and Seq; shift and stretch move a road or a sequence. SHAPE: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER and AMP envelopes beside it. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"background": 1
 				}
@@ -101,7 +101,7 @@
 					"parameter_enable": 0,
 					"border": 0,
 					"varname": "sh_tone",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND circle (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along + , left to right, the new tones lean low .. anywhere .. high; along the other arcs, a little .. a lot of change; the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT circle (right): + (tones start to wobble), the wave (a new wobble), - (tones gather, then stop): a new point on the MOVEMENT line. LINES: each line has Drag, Road and Seq; shift and stretch move a road or a sequence. SHAPE: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER and AMP envelopes beside it. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND circle (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along + , left to right, the new tones aim low .. mids .. high, and the SPREAD dial (bottom-left) sets how far around the aim they land; along the other arcs, a little .. a lot of change; the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT circle (right): + (tones start to wobble), the wave (a new wobble), - (tones gather, then stop): a new point on the MOVEMENT line. LINES: each line has Drag, Road and Seq; shift and stretch move a road or a sequence. SHAPE: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER and AMP envelopes beside it. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"background": 1
 				}
@@ -132,7 +132,7 @@
 					"parameter_enable": 0,
 					"border": 0,
 					"varname": "sh_follow",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND circle (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along + , left to right, the new tones lean low .. anywhere .. high; along the other arcs, a little .. a lot of change; the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT circle (right): + (tones start to wobble), the wave (a new wobble), - (tones gather, then stop): a new point on the MOVEMENT line. LINES: each line has Drag, Road and Seq; shift and stretch move a road or a sequence. SHAPE: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER and AMP envelopes beside it. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND circle (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along + , left to right, the new tones aim low .. mids .. high, and the SPREAD dial (bottom-left) sets how far around the aim they land; along the other arcs, a little .. a lot of change; the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT circle (right): + (tones start to wobble), the wave (a new wobble), - (tones gather, then stop): a new point on the MOVEMENT line. LINES: each line has Drag, Road and Seq; shift and stretch move a road or a sequence. SHAPE: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER and AMP envelopes beside it. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"background": 1,
 					"hidden": 1
@@ -296,7 +296,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "patch 2026-12-05c"
+					"text": "patch 2026-12-06a"
 				}
 			},
 			{
@@ -466,7 +466,7 @@
 						169.0
 					],
 					"kind": 0,
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND circle (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along + , left to right, the new tones lean low .. anywhere .. high; along the other arcs, a little .. a lot of change; the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT circle (right): + (tones start to wobble), the wave (a new wobble), - (tones gather, then stop): a new point on the MOVEMENT line. LINES: each line has Drag, Road and Seq; shift and stretch move a road or a sequence. SHAPE: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER and AMP envelopes beside it. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND circle (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along + , left to right, the new tones aim low .. mids .. high, and the SPREAD dial (bottom-left) sets how far around the aim they land; along the other arcs, a little .. a lot of change; the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT circle (right): + (tones start to wobble), the wave (a new wobble), - (tones gather, then stop): a new point on the MOVEMENT line. LINES: each line has Drag, Road and Seq; shift and stretch move a road or a sequence. SHAPE: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER and AMP envelopes beside it. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper"
 				}
 			},
@@ -493,7 +493,7 @@
 						169.0
 					],
 					"kind": 1,
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND circle (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along + , left to right, the new tones lean low .. anywhere .. high; along the other arcs, a little .. a lot of change; the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT circle (right): + (tones start to wobble), the wave (a new wobble), - (tones gather, then stop): a new point on the MOVEMENT line. LINES: each line has Drag, Road and Seq; shift and stretch move a road or a sequence. SHAPE: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER and AMP envelopes beside it. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND circle (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along + , left to right, the new tones aim low .. mids .. high, and the SPREAD dial (bottom-left) sets how far around the aim they land; along the other arcs, a little .. a lot of change; the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT circle (right): + (tones start to wobble), the wave (a new wobble), - (tones gather, then stop): a new point on the MOVEMENT line. LINES: each line has Drag, Road and Seq; shift and stretch move a road or a sequence. SHAPE: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER and AMP envelopes beside it. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper"
 				}
 			},
@@ -520,7 +520,7 @@
 						142.0
 					],
 					"varname": "sh_line",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND circle (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along + , left to right, the new tones lean low .. anywhere .. high; along the other arcs, a little .. a lot of change; the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT circle (right): + (tones start to wobble), the wave (a new wobble), - (tones gather, then stop): a new point on the MOVEMENT line. LINES: each line has Drag, Road and Seq; shift and stretch move a road or a sequence. SHAPE: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER and AMP envelopes beside it. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND circle (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along + , left to right, the new tones aim low .. mids .. high, and the SPREAD dial (bottom-left) sets how far around the aim they land; along the other arcs, a little .. a lot of change; the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT circle (right): + (tones start to wobble), the wave (a new wobble), - (tones gather, then stop): a new point on the MOVEMENT line. LINES: each line has Drag, Road and Seq; shift and stretch move a road or a sequence. SHAPE: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER and AMP envelopes beside it. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper"
 				}
 			},
@@ -547,7 +547,7 @@
 						142.0
 					],
 					"varname": "sh_eq",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND circle (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along + , left to right, the new tones lean low .. anywhere .. high; along the other arcs, a little .. a lot of change; the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT circle (right): + (tones start to wobble), the wave (a new wobble), - (tones gather, then stop): a new point on the MOVEMENT line. LINES: each line has Drag, Road and Seq; shift and stretch move a road or a sequence. SHAPE: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER and AMP envelopes beside it. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND circle (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along + , left to right, the new tones aim low .. mids .. high, and the SPREAD dial (bottom-left) sets how far around the aim they land; along the other arcs, a little .. a lot of change; the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT circle (right): + (tones start to wobble), the wave (a new wobble), - (tones gather, then stop): a new point on the MOVEMENT line. LINES: each line has Drag, Road and Seq; shift and stretch move a road or a sequence. SHAPE: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER and AMP envelopes beside it. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"hidden": 1
 				}
@@ -1317,7 +1317,7 @@
 					"id": "obj-56",
 					"maxclass": "newobj",
 					"numinlets": 2,
-					"numoutlets": 50,
+					"numoutlets": 51,
 					"patching_rect": [
 						40.0,
 						760.0,
@@ -1374,9 +1374,10 @@
 						"",
 						"",
 						"",
+						"",
 						""
 					],
-					"text": "route mode order fade inh noise tilt mmode page finh fnoise anchor eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eqfo eqfr fes fea fed feh fer aa ad as ar mamt fep fee fca fcd fcr ai ap ae aca acd acr eq3o eq3g eq1q eq2q eq3q eqfol fslope"
+					"text": "route mode order fade inh noise tilt mmode page finh fnoise anchor eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eqfo eqfr fes fea fed feh fer aa ad as ar mamt fep fee fca fcd fcr ai ap ae aca acd acr eq3o eq3g eq1q eq2q eq3q eqfol fslope spread"
 				}
 			},
 			{
@@ -1394,7 +1395,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "defaults mode 0 order 0 fade 40 inh 0 noise 0 tilt 0 mmode 0 finh 100 fnoise 100 anchor 45 eqlo 0 eqlg 0 eq1o 2 eq1g 0 eq2o 4 eq2g 0 eqho 6 eqhg 0 eqfo 7.09 eqfr 0 fes 0 fea 5 fed 300 feh 0 fer 200 aa 5 ad 300 as 0 ar 80 mamt 100 fep 0 fee 0 fca 0 fcd 0 fcr 0 ai -60 ap 0 ae -60 aca 0 acd 0 acr 0 eq3o 5 eq3g 0 eq1q 0.83 eq2q 0.83 eq3q 0.83 eqfol 100 fslope 0"
+					"text": "defaults mode 0 order 0 fade 40 inh 0 noise 0 tilt 0 mmode 0 finh 100 fnoise 100 anchor 45 eqlo 0 eqlg 0 eq1o 2 eq1g 0 eq2o 4 eq2g 0 eqho 6 eqhg 0 eqfo 7.09 eqfr 0 fes 0 fea 5 fed 300 feh 0 fer 200 aa 5 ad 300 as 0 ar 80 mamt 100 fep 0 fee 0 fca 0 fcd 0 fcr 0 ai -60 ap 0 ae -60 aca 0 acd 0 acr 0 eq3o 5 eq3g 0 eq1q 0.83 eq2q 0.83 eq3q 0.83 eqfol 100 fslope 0 spread 1"
 				}
 			},
 			{
@@ -4335,6 +4336,109 @@
 			{
 				"box": {
 					"id": "obj-156",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						120.0,
+						1240.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						16.0,
+						138.0,
+						16.0,
+						16.0
+					],
+					"varname": "sh_spread",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Spread",
+							"parameter_shortname": "Spread",
+							"parameter_type": 0,
+							"parameter_mmin": 0.3,
+							"parameter_mmax": 4,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 1,
+							"parameter_initial": [
+								1
+							]
+						}
+					},
+					"showname": 0,
+					"shownumber": 0,
+					"panelcolor": [
+						0.12156862745098039,
+						0.12156862745098039,
+						0.12549019607843137,
+						1.0
+					],
+					"dialcolor": [
+						0.29411764705882354,
+						0.2980392156862745,
+						0.3058823529411765,
+						1.0
+					],
+					"activefgdialcolor": [
+						0.29411764705882354,
+						0.2980392156862745,
+						0.3058823529411765,
+						1.0
+					],
+					"activedialcolor": [
+						0.27450980392156865,
+						0.6078431372549019,
+						0.7725490196078432,
+						1.0
+					],
+					"needlecolor": [
+						0.9372549019607843,
+						0.9333333333333333,
+						0.9372549019607843,
+						1.0
+					],
+					"activeneedlecolor": [
+						0.9372549019607843,
+						0.9333333333333333,
+						0.9372549019607843,
+						1.0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-157",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						120.0,
+						1295.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend spread"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-158",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 3,
@@ -4354,7 +4458,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-157",
+					"id": "obj-159",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -4372,7 +4476,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-158",
+					"id": "obj-160",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -4390,7 +4494,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-159",
+					"id": "obj-161",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7868,6 +7972,54 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-56",
+						49
+					],
+					"destination": [
+						"obj-156",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-156",
+						0
+					],
+					"destination": [
+						"obj-157",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-157",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-157",
+						0
+					],
+					"destination": [
+						"obj-17",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-7",
 						1
 					],
@@ -8456,11 +8608,23 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-156",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-72",
 						0
 					],
 					"destination": [
-						"obj-156",
+						"obj-158",
 						0
 					]
 				}
@@ -8468,11 +8632,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-156",
+						"obj-158",
 						0
 					],
 					"destination": [
-						"obj-157",
+						"obj-159",
 						0
 					]
 				}
@@ -8480,11 +8644,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-156",
+						"obj-158",
 						1
 					],
 					"destination": [
-						"obj-158",
+						"obj-160",
 						0
 					]
 				}
@@ -8492,11 +8656,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-157",
+						"obj-159",
 						0
 					],
 					"destination": [
-						"obj-159",
+						"obj-161",
 						0
 					]
 				}
@@ -8504,11 +8668,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-158",
+						"obj-160",
 						0
 					],
 					"destination": [
-						"obj-159",
+						"obj-161",
 						0
 					]
 				}

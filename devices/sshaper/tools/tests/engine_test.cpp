@@ -96,13 +96,13 @@ static Pw layerPowers(Controller& c, const Voice& v) {
     auto db = [&](double x) { return 10 * std::log10(std::max(x, 1e-30) / f); };
     return Pw{db(in), db(lo), db(hi), db(h8), db(n)};
 }
-// a rich sound with blocks in every octave (seeded, repeatable)
 // the EQ's first eight numbers (low shelf, bumps 1 and 2, high shelf: place, gain); bump 3 flat at 5, every Q default
 static std::array<double, EQ_P> eq8(std::initializer_list<double> l) {
     std::array<double, EQ_P> e{0, 0, 2, 0, 4, 0, 6, 0, 5, 0, EQ_Q0, EQ_Q0, EQ_Q0};
     int i = 0; for (double x : l) e[i++] = x;
     return e;
 }
+// a rich sound (seeded, repeatable; 06a: the + pulls aim at the mids, around the 11th harmonic)
 static void rich(Controller& c) {
     for (int k = 0; k < 4; k++) { c.pull(SOUND, ADD, 0.5, 1); c.release(); }
     c.pull(SOUND, ARC2, 1, 0.9); c.release();
@@ -287,6 +287,7 @@ static void testDuck() {
     // a rich sound with harmonics 2..4 lifted (a wide +18 dB bump at 1.6 octaves): they imply the fundamental
     Run b(2);
     rich(b.c);
+    b.c.pull(SOUND, ADD, 0, 1); b.c.release();   // (06a: + at the arc's left end adds the low harmonics)
     const auto lift = eq8({0, 0, 1.6, 18, 4, 0, 6, 0});
     std::array<double, EQ_P> l = lift; l[10] = 0.3;
     b.c.setEq(l.data());
@@ -360,9 +361,14 @@ static void testBigSound() {
 }
 
 static void test05a() {
-    // strength as audible change: any + pull takes its whole deal, EAR_TOP of audible change (05b: along is where);
-    // the arc's left end leans low, its right end high, the middle anywhere
-    double change[3] = {0, 0, 0}, low[3] = {0, 0, 0}; int seeds = 0;
+    // strength as audible change: any + pull takes its whole deal, EAR_TOP of audible change. 06a (agreed 12-06): along
+    // is where the new tones aim (LEAN_LO .. LEAN_HI octaves over the note), SPREAD how far around it they land
+    double change[3] = {0, 0, 0}, mean[3] = {0, 0, 0}, near[3] = {0, 0, 0}; int seeds = 0;
+    auto newOct = [](const Brain& x, std::vector<double>& o) {
+        o.clear();
+        for (const Block& b : x.commit(1).blocks) if (!x.commit(0).find(b.id)) o.push_back(std::log2(std::max(1.0, (double)b.ratio)));
+    };
+    std::vector<double> o;
     for (uint64_t seed = 1; seed <= 20; seed++) {
         for (int w = 0; w < 3; w++) {
             Brain x(seed);
@@ -370,22 +376,46 @@ static void test05a() {
             CHECK(x.pullK() == x.dealSize(SOUND, ADD), "+ takes its whole deal (seed %llu)", (unsigned long long)seed);
             x.release();
             change[w] += earDistance(x.commit(0), x.commit(1));
-            int n = 0, lo = 0;
-            for (const Block& b : x.commit(1).blocks) if (!x.commit(0).find(b.id)) { n++; if (b.ratio < 8) lo++; }
-            low[w] += n ? (double)lo / n : 0;
+            newOct(x, o);
+            const double aim = LEAN_LO + (LEAN_HI - LEAN_LO) * w * 0.5;
+            double m = 0; int nr = 0;
+            for (double v : o) { m += v; if (std::fabs(v - aim) <= 1.5) nr++; }
+            mean[w] += o.empty() ? 0 : m / o.size(); near[w] += o.empty() ? 0 : (double)nr / o.size();
         }
-        Brain y(seed), z(seed);   // going back to a place brings back its tones
+        Brain y(seed);   // going back to a place brings back its tones
         y.pull(SOUND, ADD, 0.1, 1); const int a = y.dealSize(SOUND, ADD); y.pull(SOUND, ADD, 0.9, 1); y.pull(SOUND, ADD, 0.1, 1);
         CHECK(y.dealSize(SOUND, ADD) == a, "a place keeps its deal while held (seed %llu)", (unsigned long long)seed);
         seeds++;
         int mm[KMAP_N + 1]; y.kmap(MOVE, PRUNE, mm);
         CHECK(mm[0] == 0 && mm[KMAP_N / 2] == 0, "movement -: no tone calmed over the first half (seed %llu)", (unsigned long long)seed);
     }
-    for (int w = 0; w < 3; w++) { change[w] /= seeds; low[w] /= seeds; }
-    std::printf("  sound +: audible change left %.2f, middle %.2f, right %.2f (EAR_TOP %.1f); new tones under the 8th harmonic %.0f / %.0f / %.0f %%\n",
-                change[0], change[1], change[2], EAR_TOP, 100 * low[0], 100 * low[1], 100 * low[2]);
+    for (int w = 0; w < 3; w++) { change[w] /= seeds; mean[w] /= seeds; near[w] /= seeds; }
+    std::printf("  sound + (spread 1 oct): audible change left %.2f, middle %.2f, right %.2f (EAR_TOP %.1f); new tones' mean "
+                "octave %.1f / %.1f / %.1f, within 1.5 oct of the aim %.0f / %.0f / %.0f %%\n", change[0], change[1], change[2],
+                EAR_TOP, mean[0], mean[1], mean[2], 100 * near[0], 100 * near[1], 100 * near[2]);
     CHECK(change[1] > 0.8 * EAR_TOP && change[1] < 1.6 * EAR_TOP, "a full + pull changes the sound by about EAR_TOP (%.2f)", change[1]);
-    CHECK(low[0] > 0.8 && low[2] < 0.2 && low[1] > low[2] + 0.2 && low[1] < low[0] - 0.2, "left leans low, right high, the middle between");
+    CHECK(mean[0] < 1.5 && std::fabs(mean[1] - 3.5) < 0.8 && mean[2] > 5, "left aims low, the middle the mids, right high");
+    CHECK(near[0] > 0.8 && near[1] > 0.8 && near[2] > 0.8, "the new tones land around the aim");
+    {   // SPREAD: tight keeps the new tones close to the aim, wide lets them land far; a change deals the + again
+        double sd[2] = {0, 0}; int n = 0;
+        for (uint64_t seed = 1; seed <= 10; seed++, n++)
+            for (int k = 0; k < 2; k++) {
+                Brain x(seed);
+                x.setSpread(k ? SPREAD_HI : SPREAD_LO);
+                x.pull(SOUND, ADD, 0.5, 1); x.release();
+                newOct(x, o);
+                double s2 = 0; for (double v : o) s2 += (v - 3.5) * (v - 3.5);
+                sd[k] += o.empty() ? 0 : std::sqrt(s2 / o.size());
+            }
+        sd[0] /= n; sd[1] /= n;
+        std::printf("  SPREAD %.1f: new tones %.2f oct from the aim (rms); SPREAD %.0f: %.2f\n", SPREAD_LO, sd[0], SPREAD_HI, sd[1]);
+        CHECK(sd[0] < 0.5 && sd[1] > 1.2, "tight spread stays near the aim, wide spreads out");
+        Brain y(3);
+        y.pull(SOUND, ADD, 0.5, 1); const int before = y.dealSize(SOUND, ADD); y.release();
+        Brain z(3); z.setSpread(SPREAD_LO); z.pull(SOUND, ADD, 0.5, 1); z.release();
+        CHECK(z.commit(1).blocks.size() != y.commit(1).blocks.size() || before != z.dealSize(SOUND, ADD) ||
+              earDistance(y.commit(1), z.commit(1)) > 0.01, "a new SPREAD gives other tones");
+    }
 
     // glue: - over the first half raises "together"; + lowers it a little; the motion stays (not frozen)
     {
@@ -764,9 +794,9 @@ static void testCpu() {
 
 // the heaviest sound (04f, the user's 70 % in Live): as many tones as a voice plays (256 sines, 48 noise bands)
 static void richSound(Controller& c, bool move) {
-    for (int k = 0; k < 14; k++) { c.pull(SOUND, ADD, 0.5, 1); c.release(); }
+    for (int k = 0; k < 14; k++) { c.pull(SOUND, ADD, (k % 4) / 3.0, 1); c.release(); }   // (06a: low .. high)
     c.pull(SOUND, ARC2, 1, 1); c.release();
-    for (int k = 0; k < 6; k++) { c.pull(SOUND, ADD, 0.5, 1); c.release(); }
+    for (int k = 0; k < 6; k++) { c.pull(SOUND, ADD, (k % 4) / 3.0, 1); c.release(); }
     if (move) for (int k = 0; k < 4; k++) { c.pull(MOVE, ADD, 1, 1); c.release(); }
 }
 static void testCpuHeavy() {

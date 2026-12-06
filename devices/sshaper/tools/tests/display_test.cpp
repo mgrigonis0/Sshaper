@@ -118,10 +118,18 @@ int main(int argc, char** argv) {
         c.m[2] = 40; c.setKmap(2, k, 101);
         c.held = true; c.arc = 2; c.along = 0.6; c.safe = false; c.strength = 0.5;
         CHECK(c.header().find(std::string(MINUS) + "7") == 0, "the K map sets the header (%s)", c.header().c_str());
-        c.arc = 0; c.along = 0.1;   // 05b: the sound + arc says where its tones lean
+        c.arc = 0; c.along = 0.1;   // 06a: the sound + arc says where its tones aim
         const std::string lo = c.header(); c.along = 0.5; const std::string mid = c.header(); c.along = 0.9;
-        CHECK(lo.find("+ low") == 0 && mid.find("+ wide") == 0 && c.header().find("+ high") == 0, "+ low / wide / high (%s)", c.header().c_str());
+        CHECK(lo.find("+ low") == 0 && mid.find("+ mids") == 0 && c.header().find("+ high") == 0, "+ low / mids / high (%s)", c.header().c_str());
         c.held = false;
+    }
+    {   // 06a: the sound circle draws the SPREAD dial's label and value once it has one; the movement circle never
+        SvgPainter a; c.paint(a);
+        CHECK(a.o.str().find("oct") == std::string::npos, "no SPREAD value before one arrives");
+        c.spread = 1; SvgPainter b; c.paint(b);
+        CHECK(b.o.str().find("1.0 oct") != std::string::npos, "the SPREAD value is drawn");
+        CS m2; CircleView mv(&m2, 1); mv.spread = 1; SvgPainter d; mv.paint(d);
+        CHECK(d.o.str().find("oct") == std::string::npos, "the movement circle has no SPREAD");
     }
 
     // ---- the lines: two lanes, each with its own cursor, mode, road and steps
@@ -337,7 +345,7 @@ int main(int argc, char** argv) {
         CS c2; CircleView snd(&c2, 0), mov(&c2, 1);
         snd.m[0] = 22; snd.m[1] = 30; snd.m[2] = 9; snd.info = "+9 \xC2\xB7 60 %";
         mov.info = "14 wobbling"; mov.m[0] = 23; mov.m[1] = 14; mov.m[2] = 14;
-        snd.held = true; snd.arc = 0; snd.along = 0.28; snd.strength = 0.72;
+        snd.held = true; snd.arc = 0; snd.along = 0.28; snd.strength = 0.72; snd.spread = 1;
         snd.paint(ps); mov.paint(pm);
         LS s5; LineView v(&s5);
         v.setLine(0, 12, 6.6); v.setLine(1, 7, 3.3);

@@ -274,5 +274,11 @@ Extra lines: a 2nd and maybe a 3rd memory line, each built separately, combined 
   oscillator is tried again every block. Until 05c it gave oscillators first come, first served in id order (new tones
   last), and a held note stopped looking once nothing else moved, so on a big sound new tones never sounded. 05b made
   it show quickly (each + takes its whole deal: up to ~100-280 tones on a busy sound).
+- Built as 2026-12-06a (user, 12-06: "aiming for low really aims for lower, mid for mids, highs for highs ... a
+  little knob that governs how spread the selection is"; chose "SPREAD in SOUND corner"): the sound + arc is a sliding
+  aim, 0.5 octaves over the note at the left end, the mids in the middle (3.5 octaves, about the 11th harmonic), 6.5
+  octaves at the right end; no share lands anywhere. A roll is kept with a Gaussian chance around the aim, as wide as
+  the SPREAD dial (0.3 .. 4 octaves, starts at 1; all HAND-PICKED), which sits in the bottom-left corner of the SOUND
+  circle's well. The header reads "+ low / mids / high".
 - Next build note (user, 12-06; not built): the FILTER envelope like Operator's: by default it is not a flat line, and
   it gets an amount knob (how far the envelope moves the cutoff).

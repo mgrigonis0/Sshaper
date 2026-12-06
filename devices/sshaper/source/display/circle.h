@@ -9,10 +9,14 @@
 //   ring (agreed 12-03, mockup v05) commits nothing. The round arrow in the well's top-right corner deals this circle
 //   again (05a, mockup v10: it wraps about 330 degrees and flashes accent with a halo for 150 ms when clicked).
 //   Header: the counts at rest ("23 blocks"), the pull while held ("+9 · 60 %"; the sound + arc, 05b: where its new
-//   tones lean, "+ low · 60 %", low / wide / high), "safe" inside the safe ring. The K
+//   tones lean, "+ low · 60 %", low / mids / high, 06a), "safe" inside the safe ring. The K
 //   shown is the brain's own (by audible change, 05a: its K map per arc, 1 % steps).
 //
-// in:  deal <m0> <m1> <m2> (the deal's sizes, arcs 0..2), kmap <arc> <k0 .. k100>, info <text...> (the header at rest)
+//   The sound circle's well holds the SPREAD dial in its bottom-left corner (06a, agreed 12-06: how far around the +
+//   arc's aim new tones land); Live's own dial sits there and this view draws its label and value beside it.
+//
+// in:  deal <m0> <m1> <m2> (the deal's sizes, arcs 0..2), kmap <arc> <k0 .. k100>, info <text...> (the header at rest),
+//      spread <octaves> (the SPREAD dial's value, sound only)
 // out: Sink::pull(arc, along, strength), Sink::release(), Sink::redeal()
 #pragma once
 #include "draw.h"
@@ -49,6 +53,8 @@ public:
     static constexpr int KN = 100;
     int kmap[3][KN + 1] = {};     // the K a pull takes along each arc (the brain's, by audible change)
     bool haveMap[3] = {false, false, false};
+    double spread = -1;           // the SPREAD dial's value in octaves (06a; < 0: not shown)
+    static constexpr double SPX = WX + 12, SPY = WY + S - 12;          // the SPREAD dial's centre (build_device.py)
     bool flash = false;           // the re-deal arrow just clicked (the wrapper's clock clears it after 150 ms)
 
     CircleView(CircleSink* s, int k) : sink_(s) { kind = k; }
@@ -89,8 +95,8 @@ public:
         if (!held) return info;
         if (safe) return "safe";
         const char* signs[2][3] = {{"+", "blend ", MINUS}, {"+", "change ", MINUS}};
-        if (kind == 0 && arc == 0)   // 05b: the sound + arc says where the new tones lean (its whole deal is taken)
-            return std::string("+ ") + (along < 0.35 ? "low" : (along > 0.65 ? "high" : "wide")) + MIDDOT + pct(strength);
+        if (kind == 0 && arc == 0)   // 06a: the sound + arc says where the new tones aim (its whole deal is taken)
+            return std::string("+ ") + (along < 0.35 ? "low" : (along > 0.65 ? "high" : "mids")) + MIDDOT + pct(strength);
         return std::string(signs[kind][arc]) + std::to_string(kAt(arc, along)) + MIDDOT + pct(strength);
     }
 
@@ -193,6 +199,11 @@ private:
 
     void top() {
         redealArrow();
+        if (kind == 0 && spread >= 0) {   // the SPREAD dial's label and value, right of the dial
+            char b[16]; std::snprintf(b, sizeof b, "%.1f oct", spread);
+            d_.text("SPREAD", SPX + 10, SPY - 2, 6.8, C::label, SANS, 0, 1, 0.25);
+            d_.text(b, SPX + 10, SPY + 7, 6.5, C::text, MONOF, 0);
+        }
         // the header
         d_.text(header(), PX + PW - 8, PY + 15, 7.5, C::text, MONOF, 2);
         for (int a = 0; a < 3; a++) {
