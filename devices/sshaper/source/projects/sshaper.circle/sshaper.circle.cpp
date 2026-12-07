@@ -1,6 +1,6 @@
 // sshaper.circle: a shaping circle as a Max UI object (source/display/circle.h draws it and reads the mouse; this is
 // only the Max side). Attribute "kind": 0 sound, 1 movement.
-//   in:  deal <m0> <m1> <m2>, kmap <arc> <k0 .. k100>, info <text>, spread <octaves> / sync <%>
+//   in:  deal <m0> <m1> <m2>, kmap <arc> <k0 .. k100>, info <text>, spread <octaves> / sync <%> / adrift <dB>
 //   out: pull <circle> <arc> <along> <strength>, release <circle>, redeal <circle>  (to sshaper~)
 // The back (panel, well, ring) is a stored box layer, rebuilt only when it changes; each paint draws the top (the lit
 // arc, the puck, the header) live. A circle repaints only while it is dragged or when its counts change.
@@ -81,6 +81,8 @@ static void shc_anything(t_shcircle* x, t_symbol* s, long argc, t_atom* argv) {
         x->view->setKmap((int)atom_getlong(argv), k, n);
     } else if ((!std::strcmp(m, "spread") || !std::strcmp(m, "sync")) && argc >= 1) {   // 06b: the corner knob's parameter
         if ((x->view->kind == 0) == (m[1] == 'p')) { x->view->knobV = atom_getfloat(argv); jbox_redraw(&x->box); }
+    } else if (!std::strcmp(m, "adrift") && argc >= 1) {   // 06c: the movement circle's second knob (dB)
+        if (x->view->kind == 1) { x->view->knob2V = atom_getfloat(argv); jbox_redraw(&x->box); }
     } else if (!std::strcmp(m, "info")) {
         std::string t;
         for (long i = 0; i < argc; i++) {
@@ -115,7 +117,7 @@ static void* shc_new(t_symbol*, long argc, t_atom* argv) {
 static void shc_free(t_shcircle* x) { jbox_free(&x->box); object_free(x->flashClock); delete x->view; delete x->sink; }
 
 static void shc_assist(t_shcircle*, void*, long m, long, char* s) {
-    std::snprintf(s, 256, "%s", m == ASSIST_INLET ? "deal <m0 m1 m2>, kmap <arc k...>, info <text>, spread <oct> / sync <%>" : "pull / release / redeal (to sshaper~), p <name> <v> (the knob)");
+    std::snprintf(s, 256, "%s", m == ASSIST_INLET ? "deal <m0 m1 m2>, kmap <arc k...>, info <text>, spread <oct> / sync <%> / adrift <dB>" : "pull / release / redeal (to sshaper~), p <name> <v> (the knob)");
 }
 
 void ext_main(void*) {

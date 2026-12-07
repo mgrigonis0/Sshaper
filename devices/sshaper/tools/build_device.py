@@ -136,7 +136,7 @@ INFO = ("Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND circ
         "rings, a little .. a lot of change; the distance from the centre is the strength. Let go to keep it: a new "
         "point on the TIMBRE line. MOVEMENT circle (right): + (more tones wobble, or deeper), the third arc (a new "
         "speed, slow .. fast; the distance: how many tones take it), - (tones calm); the SYNC knob sets how much the "
-        "tones move together: a new point on the MOVEMENT line. LINES: each line has Drag, Road and Seq; shift and "
+        "tones move together, AMP DRIFT how deep each moving tone's loudness rises and falls over bars: a new point on the MOVEMENT line. LINES: each line has Drag, Road and Seq; shift and "
         "stretch move a road or a sequence. SHAPE: the EQ curve (alt-drag a bump: its width); F is the filter (drag up "
         "/ down: resonance); the FILTER envelope (its AMOUNT knob: how far it moves F) and the AMP envelope beside it. "
         "Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.")
@@ -268,6 +268,9 @@ PARAMS = [
     # of it; -6 .. +6 octaves, starts at +3: HAND-PICKED)
     ("sync", "Sync", "Sync", 0, 0, 70, 0, 5, 1.0, None),
     ("feamt", "Fenv Amount", "FE Amount", 0, -6, 6, 3, 1, 1.0, None),
+    # ---- 06c (user 12-07): AMP DRIFT, how deep a moving tone's loudness dips over its slow swell (0 .. 24 dB, starts 12:
+    # HAND-PICKED); the movement circle's second knob, bottom-left
+    ("adrift", "Amp Drift", "Amp Drift", 0, 0, 24, 12, 4, 1.0, None),
 ]
 NAMES = [p[0] for p in PARAMS]
 proute = obj("route " + " ".join(NAMES), (40, 760, 900, 22), ins=2, outs=len(NAMES) + 1)
@@ -294,11 +297,11 @@ KNOBS["eqfol"] = dict(pres=at(FOLLOW_R[0] + FOLLOW_X, FOLLOW_R[1] + FOLLOW_Y0), 
 VARNAME = {p[0]: (p[1] if i < 6 else "sh_" + p[0]) for i, p in enumerate(PARAMS)}
 LINE_PAGE += [VARNAME[n] for n in ("inh", "noise", "tilt", "mamt")]
 EQ_PAGE += [VARNAME["eqfol"]]
-EQ_NAMES = [n for n in NAMES[NAMES.index("eqlo"):] if n not in ("mamt", "eqfol", "fslope", "spread", "sync")]
+EQ_NAMES = [n for n in NAMES[NAMES.index("eqlo"):] if n not in ("mamt", "eqfol", "fslope", "spread", "sync", "adrift")]
 TARGETS = {"mode": [eng, lin, hdr], "mmode": [eng, lin, hdr], "order": [eng, hdr], "fade": [eng, lin], "page": [hdr],
            "inh": [eng, tone], "noise": [eng, tone], "tilt": [eng, tone], "mamt": [eng, tone],
            "finh": [eng, tone], "fnoise": [eng, tone], "anchor": [eng, tone, eqv],
-           "eqfol": [eng, eqv, fol], "fslope": [eng, eqv, fol, hdr], "spread": [eng, snd], "sync": [eng, mov]}
+           "eqfol": [eng, eqv, fol], "fslope": [eng, eqv, fol, hdr], "spread": [eng, snd], "sync": [eng, mov], "adrift": [eng, mov]}
 for n in EQ_NAMES:
     TARGETS[n] = [eng, eqv] + ([hdr] if n in ("eqfo", "eqfr") else [])
 assert set(TARGETS) == set(NAMES), set(NAMES) ^ set(TARGETS)

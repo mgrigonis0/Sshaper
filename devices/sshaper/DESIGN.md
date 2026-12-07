@@ -330,3 +330,9 @@ Extra lines: a 2nd and maybe a 3rd memory line, each built separately, combined 
   over 3 ms). FOLLOW knobs drawn by the TONE view, values beside them; LINES / SHAPE centred; dim group lines; the held
   slice glows 4 .. 18 %. HAND-PICKED: the AMOUNT range and start, the envelope's start shape, the glow, the knobs' drag
   rates (SPREAD doubles per 40 px, SYNC 0.5 % a px, AMOUNT 0.1 oct a px, FOLLOW 1 % a px).
+- Built as 2026-12-07a (user, 12-07: "there isnt enough over time tone amplitude movement"; chose a knob over a fourth
+  slice, named "amp drift"; mockup v12): AMP DRIFT, the MOVEMENT circle's second knob (bottom-left): each moving
+  tone's loudness dips by up to that much while its slow swell is low (1/2 .. 4 bars), so tones bloom and fade over
+  bars, each on its own timing; SYNC shares the note's swell like it shares the motion. 0 .. 24 dB, starts 12
+  (HAND-PICKED). The slowest cycle a tone has: its swell, 4 bars; the wobble itself turns every 0.05 .. 0.4 s.
+- Dropped (user, 12-07): a speed spread on the third arc (SYNC covers it).

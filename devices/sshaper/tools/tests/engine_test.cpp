@@ -949,6 +949,38 @@ static void render(const char* path) {
     std::printf("  wrote %s (%.1f s, %d + %d commits)\n", path, run.out.size() / SR, c.brain.count(), c.brain.mcount());
 }
 
+// AMP DRIFT (06c, user 12-07: "there isnt enough over time tone amplitude movement"): a moving tone's loudness dips over
+// its slow swell by up to the knob (synth.h swellDb); 0 is the old behaviour. Measured as the slow part: each tone's mean
+// level over 1 s windows, its range over 8 s (4 bars at 120 bpm), averaged over 12 moving tones
+static void testSwell() {
+    double range[2] = {0, 0};
+    for (int k = 0; k < 2; k++) {
+        Run r(31);
+        rich(r.c);
+        for (int i = 0; i < 2; i++) { r.c.pull(MOVE, ADD, 1, 1); r.c.release(); }
+        r.c.setSwell(k ? SWELL_DB_MAX : 0);
+        r.c.engine.noteOn(45, 100);
+        r.play(0.3);
+        const Voice& v = r.c.engine.voice(0);
+        std::vector<uint32_t> keys;
+        for (int i = 0; i < v.ns && keys.size() < 12; i++) if (v.skey[i] != 1 && v.sampT[i] > 0) keys.push_back(v.skey[i]);
+        std::vector<std::vector<double>> means(keys.size());
+        for (int w = 0; w < 8; w++) {
+            std::vector<double> sum(keys.size(), 0);
+            for (int t = 0; t < 20; t++) {
+                r.play(0.05);
+                for (size_t j = 0; j < keys.size(); j++)
+                    for (int i = 0; i < v.ns; i++) if (v.skey[i] == keys[j]) sum[j] += 20 * std::log10(std::max(1e-9f, v.sampT[i]));
+            }
+            for (size_t j = 0; j < keys.size(); j++) means[j].push_back(sum[j] / 20);
+        }
+        for (auto& m : means) range[k] += (*std::max_element(m.begin(), m.end()) - *std::min_element(m.begin(), m.end())) / means.size();
+        CHECK(finite(r.out) && peakOf(r.out) <= LIMIT + 1e-4, "AMP DRIFT %d plays clean", k);
+    }
+    std::printf("  AMP DRIFT: moving tones' slow loudness (1 s means) over 4 bars spans %.1f dB at 0, %.1f dB at %.0f dB\n", range[0], range[1], SWELL_DB_MAX);
+    CHECK(range[1] > range[0] + 8, "AMP DRIFT widens the tones' loudness over time");
+}
+
 int main(int argc, char** argv) {
     testModel();
     testPlans();
@@ -966,6 +998,7 @@ int main(int argc, char** argv) {
     testCpuHeavy();
     testQuiet();
     testEnv04f();
+    testSwell();
     if (argc > 1) render(argv[1]);
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails ? 1 : 0;

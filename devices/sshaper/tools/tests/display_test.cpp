@@ -147,6 +147,14 @@ int main(int argc, char** argv) {
         k.mouseDrag(CircleView::KX, CircleView::KY - 40); k.mouseUp();
         CHECK(std::fabs(k.knobV - 2) < 1e-9 && ks.lastParam == "spread" && std::fabs(ks.lastValue - 2) < 1e-9, "40 px up doubles SPREAD (%.2f)", k.knobV);
         CS m2; CircleView mv(&m2, 1); mv.knobV = 40; SvgPainter d; mv.paint(d);
+        mv.knob2V = 12; SvgPainter d2; mv.paint(d2);
+        CHECK(d2.o.str().find("12 dB") != std::string::npos, "06c: the movement circle shows AMP DRIFT");
+        const double lx = CircleView::WX + 3;
+        for (double x : {lx, lx + 33}) for (double y : {tb - 12, tb})   // ("AMP DRIFT" at 5.8: ~31 px)
+            CHECK(std::hypot(x - cx, y - cy) > R + 4, "AMP DRIFT text clears the ring (%.0f, %.0f: %.1f)", x, y, std::hypot(x - cx, y - cy));
+        CHECK(mv.mouseDown(CircleView::K2X, CircleView::KY) && !mv.held, "a click on AMP DRIFT grabs it");
+        mv.mouseDrag(CircleView::K2X, CircleView::KY - 30); mv.mouseUp();
+        CHECK(std::fabs(mv.knob2V - 18) < 1e-9 && m2.lastParam == "adrift", "30 px up: +6 dB (%.1f)", mv.knob2V);
         CHECK(d.o.str().find("40 %") != std::string::npos && d.o.str().find("oct") == std::string::npos, "the movement circle shows SYNC");
         c.held = true; c.safe = false; c.arc = 2; c.strength = 1;
         CHECK(std::fabs(c.sliceAlpha() - CircleView::SLICE_HI) < 1e-9, "the held slice lights up with the strength");
@@ -375,7 +383,7 @@ int main(int argc, char** argv) {
         CS c2; CircleView snd(&c2, 0), mov(&c2, 1);
         snd.m[0] = 22; snd.m[1] = 30; snd.m[2] = 9; snd.info = "+9 \xC2\xB7 60 %";
         mov.info = "14 wobbling"; mov.m[0] = 23; mov.m[1] = 14; mov.m[2] = 14;
-        snd.held = true; snd.arc = 0; snd.along = 0.28; snd.strength = 0.72; snd.knobV = 1; mov.knobV = 40;
+        snd.held = true; snd.arc = 0; snd.along = 0.28; snd.strength = 0.72; snd.knobV = 1; mov.knobV = 40; mov.knob2V = 12;
         snd.paint(ps); mov.paint(pm);
         LS s5; LineView v(&s5);
         v.setLine(0, 12, 6.6); v.setLine(1, 7, 3.3);

@@ -6,7 +6,7 @@
 //   note <pitch> <velocity>            MIDI (velocity 0 = off)
 //   tempo <bpm>                        Live's tempo (roads and short roads are tempo-synced)
 //   the Live parameters, by name:      mode, mmode, order, fade, inh, noise, tilt, mamt, finh, fnoise, anchor,
-//                                      eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eq3o eq3g eq1q eq2q eq3q, eqfo eqfr, eqfol, fslope, spread, sync, feamt,
+//                                      eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eq3o eq3g eq1q eq2q eq3q, eqfo eqfr, eqfol, fslope, spread, sync, feamt, adrift,
 //                                      fes fea fep fed feh fer fee fca fcd fcr, ai aa ap ad as ar ae aca acd acr
 //   defaults <name v name v ...>       every parameter's default (sent at load; Reset uses them)
 //   undo, reset                        the header's buttons (Reset, 05a: fresh lines, every parameter but the page to its
@@ -323,6 +323,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     if (is(n, "eqfol")) { c.setEqFollow(f(0) / 100); return; }   // EQ FOLLOW 0 .. 100 %
     if (is(n, "spread")) { c.setSpread(f(0)); return; }   // SPREAD 0.3 .. 4 octaves (06a)
     if (is(n, "sync")) { c.setSync(f(0) / 100); return; }  // SYNC 0 .. 70 % (06b)
+    if (is(n, "adrift")) { c.setSwell(f(0)); return; }      // SWELL 0 .. 24 dB (06c)
     if (is(n, "fslope")) { c.setSlope(f(0) >= 0.5 ? 24 : 12); return; }   // the Slope parameter: 0 = 12 dB, 1 = 24 dB
     if (is(n, "feamt")) x->feamt = f(0);
     for (int i = 0; i < 10; i++) if (is(n, FEN[i]) || (i == 0 && is(n, "feamt"))) {

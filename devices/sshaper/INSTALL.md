@@ -7,10 +7,15 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-06b`, `sshaper.circle: 2026-12-06b`, `sshaper.line: 2026-12-06b`,
-`sshaper.eq: 2026-12-06b` and `patch 2026-12-06b`.
+The Max window should print `sshaper~ 2026-12-07a`, `sshaper.circle: 2026-12-07a`, `sshaper.line: 2026-12-07a`,
+`sshaper.eq: 2026-12-07a` and `patch 2026-12-07a`.
 
-## This build (2026-12-06b): what to check
+## This build (2026-12-07a): what to check
+1. MOVEMENT's new AMP DRIFT knob (bottom-left): with tones wobbling, turn it up and hold a note for a few bars: each
+   moving tone gets quieter and louder again over 1/2 .. 4 bars, on its own timing (SYNC up: more together). 0 = 06b.
+2. Everything from 06b below.
+
+## 2026-12-06b: what to check
 1. SPREAD (SOUND circle) and SYNC (MOVEMENT circle) are small knobs in each circle's bottom-right corner: drag them
    up / down. Their text no longer touches the arcs.
 2. SOUND -: along the arc is where the removed tones sit (low, mids, high), like +.

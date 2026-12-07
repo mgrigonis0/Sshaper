@@ -19,7 +19,8 @@
 //   strength. Header words: sound + / - "low / mids / high", movement's third arc "slow / medium / fast".
 //
 // in:  deal <m0> <m1> <m2> (the deal's sizes, arcs 0..2), kmap <arc> <k0 .. k100>, info <text...> (the header at rest),
-//      spread <octaves> (sound) / sync <%> (movement): the knob's Live parameter
+//      spread <octaves> (sound) / sync <%> (movement): the knob's Live parameter; adrift <dB> (movement, 06c: its second
+//      knob, bottom-left: how deep a moving tone's loudness dips over its slow swell)
 // out: Sink::pull(arc, along, strength), Sink::release(), Sink::redeal(), Sink::param(name, value) (the knob)
 #pragma once
 #include "draw.h"
@@ -65,6 +66,8 @@ public:
         return kind ? knobV / SY_HI : std::log(knobV / SP_LO) / std::log(SP_HI / SP_LO);
     }
     const char* knobName() const { return kind ? "sync" : "spread"; }
+    double knob2V = -1;           // the movement circle's second knob (06c): SWELL dB; < 0: not shown
+    static constexpr double K2X = WX + 9, SW_HI = 24;                  // bottom-left (synth.h SWELL_DB_MAX)
     bool flash = false;           // the re-deal arrow just clicked (the wrapper's clock clears it after 150 ms)
 
     CircleView(CircleSink* s, int k) : sink_(s) { kind = k; }
@@ -86,11 +89,17 @@ public:
     bool mouseDown(double x, double y) {
         if (x < WX || x > WX + S || y < WY || y > WY + S) return false;
         if (std::hypot(x - RDX, y - RDY) <= RDR) { flash = true; if (sink_) sink_->redeal(); return true; }
-        if (knobV >= 0 && std::hypot(x - KX, y - KY) <= KR + 3) { knobGrab_ = true; ky_ = y; k0_ = knobV; return true; }
+        if (knobV >= 0 && std::hypot(x - KX, y - KY) <= KR + 3) { knobGrab_ = 1; ky_ = y; k0_ = knobV; return true; }
+        if (kind == 1 && knob2V >= 0 && std::hypot(x - K2X, y - KY) <= KR + 3) { knobGrab_ = 2; ky_ = y; k0_ = knob2V; return true; }
         held = true;
         return track(x, y);
     }
     bool mouseDrag(double x, double y) {
+        if (knobGrab_ == 2) {   // HAND-PICKED: SWELL 0.2 dB a pixel (0 .. 24 in 120 px)
+            const double v = std::round(std::max(0.0, std::min(SW_HI, k0_ + (ky_ - y) * 0.2)) * 2) / 2;
+            if (v != knob2V) { knob2V = v; if (sink_) sink_->param("adrift", v); }
+            return true;
+        }
         if (knobGrab_) {   // HAND-PICKED: SPREAD doubles every 40 px up; SYNC 0.5 % a pixel (0 .. 70 in 140 px)
             const double dy = ky_ - y;
             double v = kind ? std::round(std::max(0.0, std::min(SY_HI, k0_ + dy * 0.5))) :
@@ -101,7 +110,7 @@ public:
         return held && track(x, y);
     }
     bool mouseUp() {
-        if (knobGrab_) { knobGrab_ = false; return true; }
+        if (knobGrab_) { knobGrab_ = 0; return true; }
         if (!held) return false;
         held = false;
         if (sink_) sink_->release();
@@ -127,7 +136,7 @@ public:
 private:
     CircleSink* sink_;
     Draw d_;
-    bool knobGrab_ = false;
+    int knobGrab_ = 0;   // 1 the corner knob, 2 the movement circle's SWELL
     double ky_ = 0, k0_ = 0;
 
     bool track(double x, double y) {
@@ -255,6 +264,12 @@ private:
             if (kind) std::snprintf(b, sizeof b, "%d %%", (int)std::lround(knobV)); else std::snprintf(b, sizeof b, "%.1f oct", knobV);
             d_.text(kind ? "SYNC" : "SPREAD", WX + S - 3, WY + S - 8.5, 6.2, C::label, SANS, 2, 1, 0.25);
             d_.text(b, WX + S - 3, WY + S - 2.5, 6, C::text, MONOF, 2);
+        }
+        if (kind == 1 && knob2V >= 0) {   // SWELL (06c), bottom-left, its text left-aligned under it
+            d_.knob(K2X, KY, KR, knob2V / SW_HI);
+            char b[16]; std::snprintf(b, sizeof b, "%g dB", knob2V);
+            d_.text("AMP DRIFT", WX + 3, WY + S - 8.5, 5.8, C::label, SANS, 0);   // (smaller, no spacing: clear of the ring)
+            d_.text(b, WX + 3, WY + S - 2.5, 6, C::text, MONOF, 0);
         }
         // the header
         d_.text(header(), PX + PW - 8, PY + 15, 7.5, C::text, MONOF, 2);

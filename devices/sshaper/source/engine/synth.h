@@ -66,6 +66,7 @@ constexpr double FILTER_RES_DB = 12, FILTER_RES_W = 0.25;   // HAND-PICKED: full
 constexpr double FILTER_OFF = 10;         // a cutoff 10 octaves above the note (or more) = the filter is open
 constexpr double FILTER_DEFAULT = 7.09;   // agreed (12-05): 15 kHz at A2 (log2(15000 / 110)), following the note
 constexpr double GLUE_TURN = 0.14;        // the shared motion's turn, s: the middle (geometric) of the agreed 0.05-0.4 s
+constexpr double SWELL_DB_MAX = 24;      // HAND-PICKED (06c): the SWELL knob's top, dB (the wobble's own ceiling, AMP_CEIL)
 constexpr int GLUE_SWELL = 1;             // HAND-PICKED: the shared motion swells over SWELLS[1] = 1 bar
 // the tilt (user 12-04: the high end goes first): a slope of S dB per octave that starts at a corner, and the corner
 // comes down from 2^7 = the 128th harmonic toward the fundamental as |S| grows (at -12 dB/oct it starts at once)
@@ -211,6 +212,7 @@ public:
     std::atomic<float> inhDb{0}, noiseDb{0}, tiltDb{0}, stretchSt{0};
     // MOVE AMOUNT (user 12-04, build 04f; replaces the stretch dial): every tone's wobble depth scaled together, 0 .. 2
     std::atomic<float> moveAmount{1};
+    std::atomic<float> swellDb{12};   // SWELL (06c, user 12-07): how deep a moving tone's loudness dips over its slow swell
     // FOLLOW (agreed 12-04): how much the inharmonic and the noise layer follow the note (0.05 .. 1), toward the anchor
     std::atomic<float> followInh{1}, followNoise{1}, anchorHz{110};
     // EQ FOLLOW (agreed 12-05): how far the EQ curve and the filter slide with the note (0 .. 1; 0: fixed where they
@@ -341,6 +343,7 @@ private:
     double sr_ = 48000, beats_ = 0;
     float swCos_[4] = {1, 1, 1, 1}, swSin_[4] = {0, 0, 0, 0};   // the four swells' phases this block (cos, sin)
     float moveAmt_ = 1;                                        // the global movement amount this block
+    float swellDb_ = 12;
     float toneSig_[12] = {};                                   // the tone settings last block (a change: toneVersion_++)
     unsigned toneVersion_ = 1;
     unsigned eqVersion_ = 0, planVersion_ = 0, seenEq_ = 0, seenPlan_ = 0;                // counted up as a new EQ / line / preview arrives
@@ -434,6 +437,7 @@ private:
         { const double t = bpm.load(); beats_ += dt * (t > 1 ? t : 120) / 60; }
         for (int i = 0; i < 4; i++) { const double a = 2 * kPi * (beats_ / (4.0 * SWELLS[i]) - std::floor(beats_ / (4.0 * SWELLS[i]))); swCos_[i] = (float)std::cos(a); swSin_[i] = (float)std::sin(a); }
         moveAmt_ = std::max(0.f, std::min(2.f, moveAmount.load()));
+        swellDb_ = std::max(0.f, std::min((float)SWELL_DB_MAX, swellDb.load()));
         {   // the tone settings: any change and every voice works its targets out again
             const float sig[12] = {inhDb.load(), noiseDb.load(), tiltDb.load(), stretchSt.load(), followInh.load(), followNoise.load(),
                                    anchorHz.load(), filterOct.load(), filterRes.load(), moveAmt_, eqFollow.load(), filterSlope.load()};
@@ -527,6 +531,14 @@ private:
         }
         const float f = (float)(ph - fl), sm = f * f * (3 - 2 * f);
         const float a = moveAmt_;
+        // SWELL (06c, user 12-07: "there isnt enough over time tone amplitude movement"): the tone's loudness dips by up to
+        // swellDb_ while its slow swell is low (1/2 .. 4 bars: quiet and calm, then loud and wobbling); glue shares the
+        // note's swell as it shares the motion; it fades in with the tone's wobble (on: moving at A .. at B)
+        if (swellDb_ > 0) {
+            const float onA = (m->cA > 0 || m->dA > 0) ? 1.f : 0.f, onB = (m->cB > 0 || m->dB > 0) ? 1.f : 0.f;
+            const float csm = (1 - g) * cs + g * swCos_[GLUE_SWELL];
+            d -= swellDb_ * (0.5f + 0.5f * csm) * (onA + (onB - onA) * mt) * w * std::min(1.f, a);
+        }
         c += ((1 - g) * (k.c0 + (k.c1 - k.c0) * sm) * sw + g * gC) * rc * w * a;
         d += ((1 - g) * (k.d0 + (k.d1 - k.d0) * sm) * sw + g * gD) * rd * w * a;
         return a > 0;

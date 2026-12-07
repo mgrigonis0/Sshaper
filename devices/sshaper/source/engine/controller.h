@@ -112,6 +112,8 @@ public:
     void setSpread(double o) { brain.setSpread(o); }
     // SYNC (06b, agreed 12-06): the glue every movement pull moves toward, 0 .. TOGETHER_MAX
     void setSync(double g) { brain.setSync(g); }
+    // SWELL (06c, user 12-07): how deep a moving tone's loudness dips over its slow swell, dB
+    void setSwell(double db) { engine.swellDb = (float)std::max(0.0, std::min(SWELL_DB_MAX, db)); }
     // MOVE AMOUNT (04f): every wobble's depth together, 0 .. 2 (1 = as committed)
     void setMoveAmount(double a) { engine.moveAmount = (float)std::max(0.0, std::min(2.0, a)); }
     void setCursor(int line, double p) {

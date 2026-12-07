@@ -1,6 +1,6 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-06 (build 2026-12-06b)_
+_Last updated: 2026-12-07 (build 2026-12-07a)_
 
 ## What it does
 A Max for Live instrument that builds timbres sine by sine (harmonic, inharmonic and noise layers, each tone with its
@@ -61,6 +61,9 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   how many take it; FILTER envelope levels 0..1 of the new Fenv Amount (Operator-style, starts as a rise and fall);
   envelope times from 0 ms; FOLLOW knobs drawn in `sshaper.tone.js` with values beside; tabs centred; dim group lines;
   the held slice glows. `build_device.py` now fails if a Live control touches a C++ display (RULEBOOK).
+- Build **2026-12-07a** (user 12-07, mockup v12): AMP DRIFT, the MOVEMENT circle's bottom-left knob (Live parameter
+  "Amp Drift", 0..24 dB, 12): a moving tone's loudness dips over its slow swell (`synth.h wobble`, `swellDb`).
+  Measured: moving tones' 1 s mean level spans 6.1 dB over 4 bars at 0, 16.2 dB at 24.
 - Offline: worst case 8 voices x 326 blocks = ~52 % of one core (container); click probe 1.65 through a commit.
 - Render for listening: project files `shaper/prototype/engine-demo-01.wav`.
 
@@ -88,7 +91,7 @@ Filter (-1..10 oct, 10 = open), Resonance (0..1), Fenv Initial / Attack / Decay 
 Sustain / Release (ms 3..10000; dB), then (04f) Move Amount (0..200 %, 100), Fenv Peak / End (oct), Fenv Att / Dec /
 Rel Bend (-1..1), Amp Initial / Peak / End (dB), Amp Att / Dec / Rel Bend, then (05a) Bump 3 / Gain (5 oct, 0),
 Bump 1 / 2 / 3 Q (0.3..6, 0.83), EQ Follow (0..100 %, 100), Filter Slope (12 dB / 24 dB), then (06a) Spread (0.3..4 oct, 1), then (06b) Sync (0..70 %, 0),
-Fenv Amount (-6..+6 oct, +3). From 06b the Fenv Initial / Peak / Sustain / End levels are 0..1 of Fenv Amount (were
+Fenv Amount (-6..+6 oct, +3), then (07a) Amp Drift (0..24 dB, 12). From 06b the Fenv Initial / Peak / Sustain / End levels are 0..1 of Fenv Amount (were
 octaves; a set saved before 06b reads them differently) and every envelope time starts at 0 ms. Filter's default is 7.09
 oct (15 kHz at A2) from 05a; Page reads Lines / Shape. Harm Stretch was removed in 04f (the engine keeps it at 0;
 Later list). Plus 8 hidden stores State 0..7 (blobs).
@@ -113,5 +116,5 @@ Later list). Plus 8 hidden stores State 0..7 (blobs).
   (Live's own undo history gets an entry per parameter).
 
 ## Next step
-The user's Live test of 2026-12-06b (`INSTALL.md`'s list), then 2026-12-06a's, with 2026-12-05a's list (`INSTALL.md` lists what to check): the new strength feel on the circles, the
+The user's Live test of 2026-12-07a and 2026-12-06b (`INSTALL.md`'s list), then 2026-12-06a's, with 2026-12-05a's list (`INSTALL.md` lists what to check): the new strength feel on the circles, the
 missing fundamental, glue on movement -, Reset / Undo, the SHAPE page; then what 04f asked (CPU in Live, envelopes).
