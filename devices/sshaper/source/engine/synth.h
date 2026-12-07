@@ -24,6 +24,7 @@
 // a block that leaves fades out, one that arrives fades in (levels and cents are smoothed: 5 ms).
 #pragma once
 #include "brain.h"
+#include "limiter.h"
 #include "plan.h"
 #include "ring.h"
 
@@ -41,7 +42,13 @@ constexpr int MAXE = 1024;         // HAND-PICKED: plan entries a voice remember
 constexpr int BLOCK = 32;          // control block, samples
 constexpr double SMOOTH_S = 0.005;  // levels and cents glide over ~5 ms (RULEBOOK: fades >= 3 ms)
 constexpr double VOICE_LEVEL = 0.18;   // HAND-PICKED: the fundamental of one note at full velocity, -15 dBFS
-constexpr double LIMIT = 0.89, LIMIT_REL_S = 0.08;   // BUILD.md 1 (approved): -1 dBFS ceiling, instant attack, 80 ms release
+constexpr double LIMIT = 0.89, LIMIT_REL_S = 0.08;   // BUILD.md 1 (approved): -1 dBTP ceiling, 80 ms release; the attack is
+                                                     // the look-ahead's S over ~2 ms (limiter.h, build 07b)
+// headroom for chords (07b, audit item 1): past POLY_FREE voices at full envelope the sum is turned down by
+// (POLY_FREE / n)^POLY_EXP. POLY_FREE is HAND-PICKED (a note and its neighbour play as before); POLY_EXP is measured:
+// the heaviest sound (21 adds, 4 moves) as an 8-note chord peaked +3.0 dBFS before the limiter, so 8 voices need
+// about 4 dB: (2 / 8)^0.33 = -4.0 dB (4 voices -2.0 dB). It glides over DUCK_S like the missing fundamental.
+constexpr double POLY_FREE = 2, POLY_EXP = 0.33;
 constexpr double DUCK_S = 0.05;    // agreed (12-04): the fundamental's level glides over 50 ms
 // the missing fundamental (agreed 12-05 after the hearing demo, which used these numbers; they replace 04b's ducking):
 // harmonics 2..4 at r dB against the fundamental imply it; it steps back (r - MF_FROM) * MF_PER dB, at most MF_MAX
@@ -243,8 +250,11 @@ public:
         kSmooth_ = (float)(1 - std::exp(-BLOCK / (SMOOTH_S * sr_)));
         kDuck_ = (float)(1 - std::exp(-BLOCK / (DUCK_S * sr_)));
         kHold1_ = (float)(1 - std::exp(-1 / (SMOOTH_S * sr_)));
-        limRel_ = (float)(1 - std::exp(-1 / (LIMIT_REL_S * sr_)));
+        kPoly_ = (float)(1 - std::exp(-2 / (DUCK_S * sr_)));   // (two stages of half the time: about DUCK_S in all)
+        kPolyDown_ = (float)(1 - std::exp(-2 / (SMOOTH_S * sr_)));
+        limiter_.prepare(sr_, LIMIT, LIMIT_REL_S);
     }
+    static constexpr int latency() { return LIMIT_LATENCY; }   // samples; the patcher declares it (build_device.py)
 
     // ---- main thread
     void noteOn(int note, int vel) { events.push({1, (uint8_t)note, (uint8_t)vel}); }
@@ -293,11 +303,10 @@ public:
             done += m;
             clock_ += m;
         }
-        for (int i = 0; i < n; i++) {   // the safety limiter (BUILD.md 1)
-            const float a = std::fabs(outL[i]);
-            if (a * lim_ > LIMIT) lim_ = (float)LIMIT / a;
-            else lim_ += (1 - lim_) * limRel_;
-            const float y = outL[i] * lim_;
+        for (int i = 0; i < n; i++) {   // headroom for chords, then the safety limiter (BUILD.md 1; limiter.h)
+            const float kp = polyT_ < polyA_ ? kPolyDown_ : kPoly_;   // (down within SMOOTH_S, as fast as a note's attack;
+            polyA_ += (polyT_ - polyA_) * kp; polyG_ += (polyA_ - polyG_) * kp;   //  up over DUCK_S; two one-poles: S-shaped)
+            const float y = limiter_.process(outL[i] * polyG_);
             outL[i] = y; outR[i] = y;
         }
     }
@@ -348,7 +357,9 @@ private:
     unsigned toneVersion_ = 1;
     unsigned eqVersion_ = 0, planVersion_ = 0, seenEq_ = 0, seenPlan_ = 0;                // counted up as a new EQ / line / preview arrives
     float kDuck_ = 0.01f, kHold1_ = 0.004f;
-    float kSmooth_ = 0.1f, limRel_ = 0.0003f, lim_ = 1, curS_[2] = {0, 0};
+    float kSmooth_ = 0.1f, curS_[2] = {0, 0};
+    TruePeakLimiter limiter_;
+    float polyT_ = 1, polyA_ = 1, polyG_ = 1, kPoly_ = 0.001f, kPolyDown_ = 0.01f;   // headroom for chords: target, the two glide stages
     int phase_ = 0, leaked_ = 0, seqStep_[2] = {-1, -1}, jumpsSeen_[2] = {0, 0};
     uint64_t clock_ = 0, ages_ = 0, lastStepAt_ = 0;
     uint32_t rnd_ = 0xC0FFEEu;
@@ -453,6 +464,11 @@ private:
         fp.init = fStart.load(); fp.peak = fPeak.load(); fp.sus = fHold.load(); fp.end = fEnd.load();
         fp.ca = fCa.load(); fp.cd = fCd.load(); fp.cr = fCr.load();
         const float kHoldB = (float)(1 - std::exp(-BLOCK / (SMOOTH_S * sr_)));
+        {   // headroom for chords: how many voices sound, each counted by its volume envelope's power
+            double nEff = 0;
+            for (const Voice& v : voices_) if (v.sounding) nEff += (double)v.amp.val * v.amp.val;
+            polyT_ = nEff > POLY_FREE ? (float)std::pow(POLY_FREE / nEff, POLY_EXP) : 1.f;
+        }
         for (int vi = 0; vi < VOICES; vi++) {
             Voice& v = voices_[vi];
             voiceOn[vi] = v.sounding ? 1 : 0;

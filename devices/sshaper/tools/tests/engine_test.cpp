@@ -981,6 +981,58 @@ static void testSwell() {
     CHECK(range[1] > range[0] + 8, "AMP DRIFT widens the tones' loudness over time");
 }
 
+
+// ------------------------------------------------------------------------------------------------ the limiter (07b)
+// The audit (project files shaper/audit/AUDIT.md item 1): the old limiter cut in one sample on the sample peak. Now:
+// a true-peak look-ahead limiter (limiter.h) and headroom for chords (synth.h POLY_*).
+static double truePeak8(const std::vector<float>& x, size_t a, size_t b) {   // 8x windowed-sinc check (not the limiter's own 4x)
+    double tp = 0;
+    for (size_t i = std::max<size_t>(a, 32); i + 32 < b && i + 32 < x.size(); i++) {
+        tp = std::max(tp, (double)std::fabs(x[i]));
+        for (int k = 1; k < 8; k++) {
+            const double t = k / 8.0; double s = 0;
+            for (int j = -16; j <= 16; j++) { const double u = j - t; s += x[i + j] * std::sin(kPi * u) / (kPi * u) * (0.5 + 0.5 * std::cos(kPi * u / 17)); }
+            tp = std::max(tp, std::fabs(s));
+        }
+    }
+    return tp;
+}
+static void testLimiter() {
+    {   // 1. below the ceiling it is a pure delay of exactly LIMIT_LATENCY samples
+        TruePeakLimiter lim; lim.prepare(SR, LIMIT, LIMIT_REL_S);
+        std::vector<float> y;
+        for (int i = 0; i < 400; i++) y.push_back(lim.process(i == 10 ? 0.5f : 0.f));
+        int at = -1; for (int i = 0; i < 400; i++) if (y[i] != 0) { CHECK(at < 0, "one sample out"); at = i; }
+        CHECK(at == 10 + LIMIT_LATENCY && y[at] == 0.5f, "below the ceiling: the same sample %d samples later (got %d, %.3f)", LIMIT_LATENCY, at - 10, at >= 0 ? y[at] : 0.f);
+    }
+    {   // 2. hard material: bursts of a high, peaky tone up to +9 dBFS (inter-sample peaks over the samples)
+        TruePeakLimiter lim; lim.prepare(SR, LIMIT, LIMIT_REL_S);
+        std::vector<float> y, g;
+        for (int i = 0; i < (int)SR; i++) {
+            const double t = i / SR, env = (i / 4800) % 2 ? 2.8 : 0.3;
+            const float x = (float)(env * (0.6 * std::sin(2 * kPi * 11025.3 * t + 0.4) + 0.4 * std::sin(2 * kPi * 5512.7 * t)));
+            y.push_back(lim.process(x)); g.push_back(lim.gain());
+        }
+        const double tp = truePeak8(y, 0, y.size());
+        double bend = 0; for (size_t i = 2; i < g.size(); i++) bend = std::max(bend, (double)std::fabs(g[i] - 2 * g[i - 1] + g[i - 2]));
+        CHECK(20 * std::log10(tp / LIMIT) < 0.3, "true peak at most 0.3 dB over the ceiling on +9 dBFS bursts (%+.2f dB)", 20 * std::log10(tp / LIMIT));
+        CHECK(bend < 2e-3, "the gain bends smoothly (largest second difference %.5f)", bend);
+        std::printf("  limiter on +9 dBFS bursts: true peak %+.2f dB re the ceiling, gain's largest bend %.5f\n", 20 * std::log10(tp / LIMIT), bend);
+    }
+    {   // 3. the heaviest sound as an 8-note chord: headroom leaves the limiter (almost) idle, no allocation
+        Run run(3);
+        Controller& c = run.c;
+        richSound(c, true);
+        for (int n : {40, 47, 52, 56, 59, 64, 68, 71}) c.engine.noteOn(n, 100);
+        g_allocs = 0;
+        run.play(4.0);
+        const double tp = truePeak8(run.out, (size_t)(0.1 * SR), run.out.size());
+        CHECK(g_allocs == 0, "no allocation with the limiter (%ld)", g_allocs);
+        CHECK(20 * std::log10(tp / LIMIT) < 0.3, "8 heavy notes: true peak under the ceiling (%+.2f dB re it)", 20 * std::log10(tp / LIMIT));
+        std::printf("  8 notes of the heaviest sound: true peak %+.2f dB re the ceiling\n", 20 * std::log10(tp / LIMIT));
+    }
+}
+
 int main(int argc, char** argv) {
     testModel();
     testPlans();
@@ -999,6 +1051,7 @@ int main(int argc, char** argv) {
     testQuiet();
     testEnv04f();
     testSwell();
+    testLimiter();
     if (argc > 1) render(argv[1]);
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails ? 1 : 0;
