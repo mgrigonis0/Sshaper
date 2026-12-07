@@ -336,3 +336,29 @@ Extra lines: a 2nd and maybe a 3rd memory line, each built separately, combined 
   bars, each on its own timing; SYNC shares the note's swell like it shares the motion. 0 .. 24 dB, starts 12
   (HAND-PICKED). The slowest cycle a tone has: its swell, 4 bars; the wobble itself turns every 0.05 .. 0.4 s.
 - Dropped (user, 12-07): a speed spread on the third arc (SYNC covers it).
+- UI choices for the next mockup (user, 12-07, from the UI-only explore page `mockup/explore/ui5.html`): (1) words on
+  every arc (ADD, BLEND, PRUNE / WOBBLE, AMP, CALM), a read-out tag by the puck while pulling, and a dashed ghost point
+  where the pull lands; (4) shift and stretch as handles on the line itself (drag the bar under the marks to shift,
+  its end to stretch), but the point numbers under the lines go, to save height; (4) TONE and FOLLOW knobs become
+  value sliders with full words on them, and Undo / Reset get small icons (↶ / ⟲). Open: the wheel icons (options
+  in `mockup/explore/wheel_icons.html`; the + on MOVEMENT does not read as movement).
+- Wheel icons (user, 12-07): theme B, "a picture of the result" (`mockup/explore/wheel_themes.html`, row B):
+  ADD = more bars, PRUNE = fewer bars, BLEND = bars each with a dot where it was (each tone moves to a new height,
+  option 2 in `mockup/explore/wheel_blend.html`); WOBBLE = a wave, CALM = a still line, AMP = rising and falling bars.
+  Each with its word under it. Rejected: + / − / ∞ signs, scissors, a mixed set ("scattered, not one theme").
+- Next build, as mockup v14 (user, 12-07: "show me the mockup for a decided new build"): the v13 AMP arc and AMP line
+  (SPEED on a knob), the theme-B wheel icons with words, the read-out tag by the puck, the ghost point, shift / stretch
+  as the bar and end handle under each line (no point numbers), Drag / Road / Seq stacked at each line's left edge,
+  TONE / FOLLOW as value sliders with full words, Undo / Reset with icons. Open: whether CALM also calms amp movement.
+- Changes to v14 (user, 12-07; mockup v15; not built):
+  - Automation: the last control the user touches must show in clip / arrangement automation (now e.g. the release
+    can't be reached that way). Live only does that for its own controls, and Song.View.selected_parameter is
+    read-only (LOM docs), so every value gets a real Live control the user can click: the TONE column sliders, and the
+    envelope times and levels as Live number boxes under each envelope (A / D / S / R). Values only the views draw
+    (SPREAD, EQ handles) stay reachable from the clip's parameter chooser.
+  - SPEED and SYNC leave the MOVEMENT wheel ("semi-global parameters") for the TONE column under a MOVEMENT heading;
+    the wheel keeps no knobs; SPREAD stays on the SOUND wheel.
+  - The TONE column narrower (110 -> 92 px); ANCHOR on the TONE title row; FOLLOW sliders full width.
+  - Wheel words and end words 0.8x; end words moved in from the arcs (R-9 -> R-12) so "high" no longer nearly
+    touches its arc.
+  - No "let go to keep · centre = cancel" header hint and no "let go" word at the ghost point ("over the top").
