@@ -382,5 +382,5 @@ Extra lines: a 2nd and maybe a 3rd memory line, each built separately, combined 
   AMP shapes the sum, so "on top of" was dropped from the header. A / D / S / R boxes in two rows where an envelope is
   narrow.
 - v18 approved (user, 12-07: "mockup looks good"); one change, mockup v19 (not built): each line's order shown apart
-  from its Drag / Road / Seq: a small ORDER label and one rounded three-part control with icons (up, down, shuffle), the
+  from its Drag / Road / Seq: a small ORDER label and one square-cornered three-part control (user 12-07: "we dont really use rounded in this theme") with icons (up, down, shuffle), the
   chosen part tinted in the accent, its word (up / down / random) under it.

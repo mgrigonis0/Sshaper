@@ -19,7 +19,7 @@
 <svg id="dev" xmlns="http://www.w3.org/2000/svg"></svg>
 <script>
 // Sshaper mockup v19 (12-07): v18 with each line's order shown apart from its modes: a small ORDER label and one
-// joined three-part control with icons (up, down, shuffle), the chosen part outlined and lit in the accent, not filled.
+// joined three-part control (square corners, user 12-07) with icons (up, down, shuffle), the chosen part outlined and lit in the accent, not filled.
 // was v18 (12-07): v17 plus: page tabs SEQUENCE / FILTER / AMP (say what is under them); Up / Dn / Rnd
 // per line, under its Drag / Road / Seq; a stretch handle at both ends of the bar; thinner wheel icons; FOLLOW with
 // full words and ANCHOR; the FILTER page: a narrow left column, the EQ wide, the cutoff a sloped curve (dB/oct), the
@@ -186,9 +186,9 @@ if(page=='lines'){
   add(`<line x1="${lx+3}" y1="${y0+45.5}" x2="${lx+31}" y2="${y0+45.5}" stroke="${C.div}" stroke-width="0.8"/>`);
   {const ox=lx,oy=y0+57,ow=34,oh=13,sw3=ow/3,on=2;
    add(`<text class="d" x="${ox+ow/2}" y="${y0+53}" text-anchor="middle" fill="${C.label}" style="letter-spacing:.6px">ORDER</text>`);
-   add(`<rect x="${ox+.5}" y="${oy+.5}" width="${ow-1}" height="${oh-1}" rx="6" fill="${C.well}" stroke="${C.track}" stroke-width="0.8"/>`);
+   add(`<rect x="${ox+.5}" y="${oy+.5}" width="${ow-1}" height="${oh-1}" rx="1.5" fill="${C.well}" stroke="${C.track}" stroke-width="0.8"/>`);
    [1,2].forEach(k=>add(`<line x1="${ox+k*sw3}" y1="${oy+2.5}" x2="${ox+k*sw3}" y2="${oy+oh-2.5}" stroke="${C.div}" stroke-width="0.8"/>`));
-   add(`<rect x="${ox+on*sw3+1}" y="${oy+1.5}" width="${sw3-2}" height="${oh-3}" rx="5" fill="${C.acc}" opacity="0.22"/>`);
+   add(`<rect x="${ox+on*sw3+1}" y="${oy+1.5}" width="${sw3-2}" height="${oh-3}" rx="1" fill="${C.acc}" opacity="0.22"/>`);
    [0,1,2].forEach(k=>{const cx=ox+k*sw3+sw3/2,cy=oy+oh/2,c=k==on?C.acc:C.label;
     if(k<2){add(`<path d="M${cx},${cy+3} V${cy-3} M${cx-2.2},${cy-0.8} L${cx},${cy-3.2} L${cx+2.2},${cy-0.8}" fill="none" stroke="${c}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" transform="rotate(${k?180:0} ${cx} ${cy})"/>`);}
     else add(`<path d="M${cx-2.6},${cy-1.8} C${cx-0.8},${cy-1.8} ${cx+0.4},${cy+1.8} ${cx+2.6},${cy+1.8} M${cx-2.6},${cy+1.8} C${cx-0.8},${cy+1.8} ${cx+0.4},${cy-1.8} ${cx+2.6},${cy-1.8} M${cx+1.4},${cy-2.9} L${cx+2.7},${cy-1.8} L${cx+1.4},${cy-0.7} M${cx+1.4},${cy+0.7} L${cx+2.7},${cy+1.8} L${cx+1.4},${cy+2.9}" fill="none" stroke="${c}" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>`);});
