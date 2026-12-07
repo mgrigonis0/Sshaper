@@ -50,6 +50,9 @@ Max JS rules · Patching · gen~ rules
      size, frequency and the moment (which sound, which join) it happens.
   5. Never judge or fit on averages over a whole recording or across different material: they smear exactly what
      changes. A pooled number may summarise only after the over-time comparison, never replace it.
+  5b. A same-phrase comparison against one singer shows where and when we differ; how big a fault is (and which way to
+     fix it) is judged against the range of all real singers measured the same way (user agreed, 2026-12-07, "indeed":
+     speaker d107, where the d104 singer had the darkest ee of 14 men and the planned fix would have gone the wrong way).
   6. Then the fast loop: one change aimed at one named moment, re-measured the same way on the same phrases, with the
      user listening to ours against the real phrase and a same-notes man|woman pair.
   7. Order of work (user, 2026-12-07: "first do a deep analysis on all the singing you have and make some points, then
