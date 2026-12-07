@@ -367,3 +367,8 @@ Extra lines: a 2nd and maybe a 3rd memory line, each built separately, combined 
 - Changes to v15 (user, 12-07; mockup v16; not built): ANCHOR a small box the height of a slider, clear of the
   sliders. A third page, LAYERS: a level envelope for each layer (HARMONIC, INHARMONIC, NOISE), on top of the AMP
   envelope; times and levels as Live number boxes (automatable). Proposed: each starts flat (no change) until shaped.
+- Changes to v16 (user, 12-07; mockup v17; not built): a dimmer tint (5 %, HAND-PICKED) under every envelope curve and
+  the same under the EQ curve; envelope points as hollow squares; the A / D / S / R values as Live number boxes
+  (click-drag up / down, double-click to type; automatable) spread across the whole width of every envelope, on SHAPE
+  and LAYERS. LINES (user worried it gets crowded): proposed one line in focus, tall (85 px) with interval tags on up
+  to three rows, the other two as slim strips (points, marks, playhead); click a strip to focus it.
