@@ -362,3 +362,8 @@ Extra lines: a 2nd and maybe a 3rd memory line, each built separately, combined 
   - Wheel words and end words 0.8x; end words moved in from the arcs (R-9 -> R-12) so "high" no longer nearly
     touches its arc.
   - No "let go to keep · centre = cancel" header hint and no "let go" word at the ghost point ("over the top").
+- Next build (user, 12-07: "ok, make calm also calm amp"): CALM calms everything on the tones it picks, all by the
+  same amount: the pitch wobble, its fast loudness part, and the AMP arc's slow drift (full drag = still and steady).
+- Changes to v15 (user, 12-07; mockup v16; not built): ANCHOR a small box the height of a slider, clear of the
+  sliders. A third page, LAYERS: a level envelope for each layer (HARMONIC, INHARMONIC, NOISE), on top of the AMP
+  envelope; times and levels as Live number boxes (automatable). Proposed: each starts flat (no change) until shaped.
