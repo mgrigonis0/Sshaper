@@ -372,3 +372,12 @@ Extra lines: a 2nd and maybe a 3rd memory line, each built separately, combined 
   (click-drag up / down, double-click to type; automatable) spread across the whole width of every envelope, on SHAPE
   and LAYERS. LINES (user worried it gets crowded): proposed one line in focus, tall (85 px) with interval tags on up
   to three rows, the other two as slim strips (points, marks, playhead); click a strip to focus it.
+- Changes to v17 (user, 12-07; mockup v18; not built): LINES focus layout approved. Up / Dn / Rnd per line (was
+  global), under that line's Drag / Road / Seq. A stretch handle at both ends of the bar under a line. Thinner wheel
+  icons (strokes 1.5 -> 1 px, same size). Page tabs renamed to say what is under them (proposed: SEQUENCE / FILTER /
+  AMP). FOLLOW sliders with full words; ANCHOR moved to the FOLLOW row. FILTER page: the left column narrower (58 px,
+  hints dropped); the cutoff drawn as a real low-pass curve sloping at the chosen 12 / 24 dB per octave, with its
+  resonance bump; the FILTER envelope full height beside the EQ. AMP page: HARMONIC / INHARMONIC / NOISE envelopes,
+  then the master AMP envelope set a little apart. Layers are summed; each layer envelope multiplies its own layer and
+  AMP shapes the sum, so "on top of" was dropped from the header. A / D / S / R boxes in two rows where an envelope is
+  narrow.
