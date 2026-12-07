@@ -11,6 +11,10 @@ Max JS rules · Patching · gen~ rules
 
 ## Working with the user
 
+- **Never start a run until the user says "go"** (user, 2026-12-07 08:25: "i asked you about the aims, and you started the run after
+  answering. never start runs until I say go"). A question about a plan or its aims is answered and then waits; agreement
+  to write a plan ("sure") is not a go. This holds for overnight and scheduled runs too: no scheduled task is set before the go.
+
 - **Roles:** the user is the idea manager (what it's for, how it should feel, what sounds right, yes / no). Claude does
   the technical heavy lifting: research, measurement, processing design, how controls behave, the build. Bring one
   concrete recommendation with a one-line reason, not open questions; ask the user only about intent, feel and taste.
