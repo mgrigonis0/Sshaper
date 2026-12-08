@@ -165,13 +165,14 @@ function sidePanel(ox,kind,held,head){const S=137,SH=133,WX=ox+9,WY=27,CX=WX+S/2
 
 // v23 (proposed, user 12-08): a layer's LO / HI cut row: [LO 300 Hz] 12|24  [HI off] 12|24. Each box a Live number
 // box (drag or type, Hz, off at the ends); each switch a Live tab. lit when the cut is on.
-function cuts(x,y,w,v){const [lo,ls,hi,hs]=v,half=(w-8)/2;add(`<line x1="${x+4}" y1="${y-1}" x2="${x+w-4}" y2="${y-1}" stroke="${C.div}" stroke-width="0.6"/>`);
- [['LO',lo,ls],['HI',hi,hs]].forEach(([k,hz,sl],j)=>{const bx=x+4+j*(half+0),on=hz>0,bw=half-19.5,txt=on?(hz>=1000?(hz/1000).toFixed(1)+' kHz':hz+' Hz'):'off';
-  add(`<rect x="${bx}" y="${y+1}" width="${bw}" height="9.5" rx="1.2" fill="${C.panel}" stroke="${on?C.acc:C.track}" stroke-width="0.6"/><text class="s" x="${bx+2.5}" y="${y+7.9}" fill="${C.label}" style="font-size:5.6px">${k}</text><text x="${bx+bw-3}" y="${y+7.9}" text-anchor="end" fill="${on?C.text:C.dim}" style="font-family:Menlo,'DejaVu Sans Mono',monospace;font-size:5.6px">${txt}</text>`);
-  // two separate buttons, like FILTER's SLOPE 12 / 24: the chosen one filled (user 12-08: a choice, not a slider)
-  [[12,0],[24,1]].forEach(([t,q])=>{const px=bx+bw+1+q*9,sel=sl==t;
-   add(`<rect x="${px+.3}" y="${y+1.3}" width="8.4" height="8.9" rx="1.2" fill="${sel?C.acc:'none'}" opacity="${sel&&!on?0.55:1}" stroke="${sel?C.acc:C.track}" stroke-width="0.6"/>`);
-   add(`<text x="${px+4.5}" y="${y+7.6}" text-anchor="middle" fill="${sel?C.bg:C.label}" style="font-size:5px;font-weight:700">${t}</text>`);});});}
+function cuts(x,y,w,v){const [lo,ls,hi,hs]=v,g=3,cw=(w-8-g)/2;   // v23b: on the A / D / S / R grid (user 12-08: aligned)
+ [['LO',lo,ls],['HI',hi,hs]].forEach(([k,hz,sl],j)=>{const cx0=x+4+j*(cw+g),on=hz>0,bw=cw-2*8.4-2,txt=on?(hz>=1000?(hz/1000).toFixed(1)+' kHz':hz+' Hz'):'off';
+  add(`<rect x="${cx0}" y="${y}" width="${bw}" height="9.5" rx="1.2" fill="${C.panel}" stroke="${on?C.acc:C.track}" stroke-width="0.6"/><text class="s" x="${cx0+2.5}" y="${y+6.9}" fill="${C.label}">${k}</text><text x="${cx0+bw-2.5}" y="${y+6.9}" text-anchor="end" fill="${on?C.text:C.dim}" style="font-family:Menlo,'DejaVu Sans Mono',monospace;font-size:5.4px">${txt}</text>`);
+  // two separate buttons, like FILTER's SLOPE 12 / 24: the chosen one filled (user 12-08: a choice, not a slider); the
+  // pair ends on the column's right edge, the same height as the boxes
+  [[12,0],[24,1]].forEach(([t,q])=>{const px=cx0+cw-8.4*(2-q)-(1-q)*1,sel=sl==t;
+   add(`<rect x="${px}" y="${y}" width="8.4" height="9.5" rx="1.2" fill="${sel?C.acc:C.panel}" opacity="${sel&&!on?0.55:1}" stroke="${sel?C.acc:C.track}" stroke-width="0.6"/>`);
+   add(`<text x="${px+4.2}" y="${y+6.8}" text-anchor="middle" fill="${sel?C.bg:C.label}" style="font-size:5px;font-weight:700">${t}</text>`);});});}
 
 // ---- a line: points (no numbers under them), road legs with time tags or seq steps, the shift bar and stretch
 // handle under the marks, an optional dashed ghost point where a pull lands, and the playhead
@@ -310,7 +311,7 @@ if(page=='lines'){
   const wx=gx+i*(gw+6)+(i==3?14:0);
   if(i==3)add(`<line x1="${wx-10}" y1="31" x2="${wx-10}" y2="157" stroke="${C.div}" stroke-width="0.8"/>`);
   if(i==3){env(wx,27,gw,134,name,lv,bends,null,read,{master:true,ms});return;}
-  well(wx,27,gw,134);env(wx,27,gw,121,name,lv,bends,null,read,{ms});cuts(wx,27+122,gw,i==2?[300,24,0,12]:[0,12,0,12]);});
+  well(wx,27,gw,134);env(wx,27,gw,122,name,lv,bends,null,read,{ms});cuts(wx,27+134-13,gw,i==2?[300,24,0,12]:[0,12,0,12]);});
 }else{
  // FILTER page: a narrow left column, the EQ wide, the FILTER envelope full height
  add(`<text class="h" x="${gnx-8}" y="19" text-anchor="end">note A2 · F 8.6 kHz · res 30 % · 24 dB</text>`);
