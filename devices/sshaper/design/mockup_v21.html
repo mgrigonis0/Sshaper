@@ -75,8 +75,8 @@ function slider(x,y,w,frac,name,val,bi,h,col){h=h||13;const ty=y+h/2+2.4;
  add(`<text class="l" x="${x+4}" y="${ty}" fill="${C.text}" style="font-weight:${col?400:600}">${name}</text><text class="v" x="${x+w-4}" y="${ty}" text-anchor="end">${val}</text>`);}
 // Undo / Reset with small icons
 function iconBtn(x,y,w,txt,icon){add(`<rect x="${x+.5}" y="${y+.5}" width="${w-1}" height="11" rx="1.5" fill="none" stroke="${C.track}"/><text class="b" x="${x+w/2+4}" y="${y+8.6}" text-anchor="middle" fill="${C.label}">${txt}</text>`);
- const ix=x+w/2-txt.length*2.1-3,iy=y+6;
- if(icon=='undo')add(`<path d="M${ix+3},${iy+2.5} A2.6,2.6 0 1 0 ${ix-2.2},${iy+0.4}" fill="none" stroke="${C.label}" stroke-width="1"/><path d="M${ix-4.2},${iy-1.4} L${ix-2.2},${iy+1.4} L${ix+0.2},${iy-1}Z" fill="${C.label}"/>`);
+ const ix=x+w/2-txt.length*2.1-(icon=='undo'?4.2:3),iy=y+6;
+ if(icon=='undo')add(`<path d="M${ix-3.4},${iy-1.6} H${ix+1} A2.55,2.55 0 0 1 ${ix+1},${iy+3.5} H${ix-1.2} M${ix-1.6},${iy-3.4} L${ix-3.4},${iy-1.6} L${ix-1.6},${iy+0.2}" fill="none" stroke="${C.label}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>`);   // a clean hook arrow: no overlap (user 12-08)
  else add(`<path d="${arcPath(ix,iy,2.8,-40,250)}" fill="none" stroke="${C.label}" stroke-width="1"/><path d="M${ix+1.2},${iy-3.8} L${ix+3.4},${iy-1.9} L${ix+0.6},${iy-0.9}Z" fill="${C.label}"/>`);}
 
 // ---- the wheel icons, theme B: a picture of the result (user, 12-07)
