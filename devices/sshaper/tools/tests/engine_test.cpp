@@ -984,7 +984,7 @@ static void testSwell() {
 
 // ------------------------------------------------------------------------------------------------ the limiter (07b)
 // The audit (project files shaper/audit/AUDIT.md item 1): the old limiter cut in one sample on the sample peak. Now:
-// a true-peak look-ahead limiter (limiter.h) and headroom for chords (synth.h POLY_*).
+// a true-peak look-ahead safety limiter (limiter.h); voice levels unchanged (user 12-08: no turn-down by note count).
 static double truePeak8(const std::vector<float>& x, size_t a, size_t b) {   // 8x windowed-sinc check (not the limiter's own 4x)
     double tp = 0;
     for (size_t i = std::max<size_t>(a, 32); i + 32 < b && i + 32 < x.size(); i++) {
@@ -1019,7 +1019,7 @@ static void testLimiter() {
         CHECK(bend < 2e-3, "the gain bends smoothly (largest second difference %.5f)", bend);
         std::printf("  limiter on +9 dBFS bursts: true peak %+.2f dB re the ceiling, gain's largest bend %.5f\n", 20 * std::log10(tp / LIMIT), bend);
     }
-    {   // 3. the heaviest sound as an 8-note chord: headroom leaves the limiter (almost) idle, no allocation
+    {   // 3. the heaviest sound as an 8-note chord (the limiter works here: chords add up, user 12-08), no allocation
         Run run(3);
         Controller& c = run.c;
         richSound(c, true);

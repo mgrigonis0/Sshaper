@@ -44,11 +44,8 @@ constexpr double SMOOTH_S = 0.005;  // levels and cents glide over ~5 ms (RULEBO
 constexpr double VOICE_LEVEL = 0.18;   // HAND-PICKED: the fundamental of one note at full velocity, -15 dBFS
 constexpr double LIMIT = 0.89, LIMIT_REL_S = 0.08;   // BUILD.md 1 (approved): -1 dBTP ceiling, 80 ms release; the attack is
                                                      // the look-ahead's S over ~2 ms (limiter.h, build 07b)
-// headroom for chords (07b, audit item 1): past POLY_FREE voices at full envelope the sum is turned down by
-// (POLY_FREE / n)^POLY_EXP. POLY_FREE is HAND-PICKED (a note and its neighbour play as before); POLY_EXP is measured:
-// the heaviest sound (21 adds, 4 moves) as an 8-note chord peaked +3.0 dBFS before the limiter, so 8 voices need
-// about 4 dB: (2 / 8)^0.33 = -4.0 dB (4 voices -2.0 dB). It glides over DUCK_S like the missing fundamental.
-constexpr double POLY_FREE = 2, POLY_EXP = 0.33;
+// GAIN (user 12-08, mockup v20; the dial is not built yet): the player's level before the limiter, dB; off .. +6
+constexpr double GAIN_MAX_DB = 6;
 constexpr double DUCK_S = 0.05;    // agreed (12-04): the fundamental's level glides over 50 ms
 // the missing fundamental (agreed 12-05 after the hearing demo, which used these numbers; they replace 04b's ducking):
 // harmonics 2..4 at r dB against the fundamental imply it; it steps back (r - MF_FROM) * MF_PER dB, at most MF_MAX
@@ -219,6 +216,7 @@ public:
     std::atomic<float> inhDb{0}, noiseDb{0}, tiltDb{0}, stretchSt{0};
     // MOVE AMOUNT (user 12-04, build 04f; replaces the stretch dial): every tone's wobble depth scaled together, 0 .. 2
     std::atomic<float> moveAmount{1};
+    std::atomic<float> gainDb{0};     // GAIN (user 12-08, mockup v20): dB before the limiter; -90 or less = off
     std::atomic<float> swellDb{12};   // SWELL (06c, user 12-07): how deep a moving tone's loudness dips over its slow swell
     // FOLLOW (agreed 12-04): how much the inharmonic and the noise layer follow the note (0.05 .. 1), toward the anchor
     std::atomic<float> followInh{1}, followNoise{1}, anchorHz{110};
@@ -250,8 +248,7 @@ public:
         kSmooth_ = (float)(1 - std::exp(-BLOCK / (SMOOTH_S * sr_)));
         kDuck_ = (float)(1 - std::exp(-BLOCK / (DUCK_S * sr_)));
         kHold1_ = (float)(1 - std::exp(-1 / (SMOOTH_S * sr_)));
-        kPoly_ = (float)(1 - std::exp(-2 / (DUCK_S * sr_)));   // (two stages of half the time: about DUCK_S in all)
-        kPolyDown_ = (float)(1 - std::exp(-2 / (SMOOTH_S * sr_)));
+        kGain_ = (float)(1 - std::exp(-2 / (SMOOTH_S * sr_)));   // (two stages of half the time: about SMOOTH_S in all)
         limiter_.prepare(sr_, LIMIT, LIMIT_REL_S);
     }
     static constexpr int latency() { return LIMIT_LATENCY; }   // samples; the patcher declares it (build_device.py)
@@ -303,10 +300,13 @@ public:
             done += m;
             clock_ += m;
         }
-        for (int i = 0; i < n; i++) {   // headroom for chords, then the safety limiter (BUILD.md 1; limiter.h)
-            const float kp = polyT_ < polyA_ ? kPolyDown_ : kPoly_;   // (down within SMOOTH_S, as fast as a note's attack;
-            polyA_ += (polyT_ - polyA_) * kp; polyG_ += (polyA_ - polyG_) * kp;   //  up over DUCK_S; two one-poles: S-shaped)
-            const float y = limiter_.process(outL[i] * polyG_);
+        // the player's GAIN, then the safety limiter (BUILD.md 1; limiter.h). No level follows the number of notes (user
+        // 12-08: "dont do this automatically. I can always adjust manually"): like other synths, chords simply add up.
+        const float gDb = gainDb.load();
+        const float gT = gDb <= -90 ? 0.f : (float)std::pow(10.0, std::min((double)gDb, GAIN_MAX_DB) / 20);
+        for (int i = 0; i < n; i++) {
+            gainA_ += (gT - gainA_) * kGain_; gainG_ += (gainA_ - gainG_) * kGain_;   // (two one-poles over SMOOTH_S: S-shaped)
+            const float y = limiter_.process(outL[i] * gainG_);
             outL[i] = y; outR[i] = y;
         }
     }
@@ -359,7 +359,7 @@ private:
     float kDuck_ = 0.01f, kHold1_ = 0.004f;
     float kSmooth_ = 0.1f, curS_[2] = {0, 0};
     TruePeakLimiter limiter_;
-    float polyT_ = 1, polyA_ = 1, polyG_ = 1, kPoly_ = 0.001f, kPolyDown_ = 0.01f;   // headroom for chords: target, the two glide stages
+    float gainA_ = 1, gainG_ = 1, kGain_ = 0.01f;   // GAIN's two glide stages
     int phase_ = 0, leaked_ = 0, seqStep_[2] = {-1, -1}, jumpsSeen_[2] = {0, 0};
     uint64_t clock_ = 0, ages_ = 0, lastStepAt_ = 0;
     uint32_t rnd_ = 0xC0FFEEu;
@@ -464,11 +464,6 @@ private:
         fp.init = fStart.load(); fp.peak = fPeak.load(); fp.sus = fHold.load(); fp.end = fEnd.load();
         fp.ca = fCa.load(); fp.cd = fCd.load(); fp.cr = fCr.load();
         const float kHoldB = (float)(1 - std::exp(-BLOCK / (SMOOTH_S * sr_)));
-        {   // headroom for chords: how many voices sound, each counted by its volume envelope's power
-            double nEff = 0;
-            for (const Voice& v : voices_) if (v.sounding) nEff += (double)v.amp.val * v.amp.val;
-            polyT_ = nEff > POLY_FREE ? (float)std::pow(POLY_FREE / nEff, POLY_EXP) : 1.f;
-        }
         for (int vi = 0; vi < VOICES; vi++) {
             Voice& v = voices_[vi];
             voiceOn[vi] = v.sounding ? 1 : 0;

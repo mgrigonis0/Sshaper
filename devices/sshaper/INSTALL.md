@@ -11,14 +11,10 @@ The Max window should print `sshaper~ 2026-12-07b`, `sshaper.circle: 2026-12-07b
 `sshaper.eq: 2026-12-07b` and `patch 2026-12-07b`.
 
 ## This build (2026-12-07b): what to check
-1. Play big chords (6-8 notes) of a rich sound and hold them: no roughness or pumping; chords sit a little lower than
-   before (4 notes -2 dB, 8 notes -3 to -4 dB), single notes the same.
-2. Build a chord note by note, then let go one by one: the held notes dip a little as notes join and come back up
-   over ~50 ms as they leave; it should not sound like pumping.
-3. The device now reports 96 samples of latency (2 ms at 48 kHz): with Live's delay compensation on, Sshaper stays in
+1. Play big chords (6-8 notes) of a rich sound and hold them: no crackle or pumping; levels are the same as 07a.
+2. The device now reports 96 samples of latency (2 ms at 48 kHz): with Live's delay compensation on, Sshaper stays in
    time with other tracks.
-4. Everything from 07a below.
-
+3. Everything from 07a below.
 
 ## 2026-12-07a: what to check
 1. MOVEMENT's new AMP DRIFT knob (bottom-left): with tones wobbling, turn it up and hold a note for a few bars: each
