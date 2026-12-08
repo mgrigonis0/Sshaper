@@ -112,6 +112,7 @@ public:
     int note = 45;
     std::vector<double> partials;   // o, dB pairs (dB against the fundamental)
     unsigned backVersion = 1;
+    unsigned liveVersion = 1;       // (08b) the partials changed (kind 0: the layer between the grid and the curve)
 
     explicit EqView(EqSink* s, int k = 0) : kind(k), sink_(s) {}
     double W() const { return kind == 0 ? EQ_W : (kind == 1 ? FENV_W : AMP_W); }
@@ -131,7 +132,7 @@ public:
         return false;
     }
     void setNote(int n) { if (n != note) { note = n; backVersion++; } }
-    void setPartials(const std::vector<double>& p) { partials = p; backVersion++; }
+    void setPartials(const std::vector<double>& p) { partials = p; liveVersion++; }   // (08b: live, their own layer)
 
     // ---- where things are (the EQ)
     double noteHz() const { return 440.0 * std::pow(2.0, (note - 69) / 12.0); }
@@ -327,7 +328,10 @@ public:
         return false;
     }
 
-    void paint(Painter& p) { d_.P = &p; if (kind == 0) drawEq(); else drawEnvs(); d_.P = nullptr; }
+    void paint(Painter& p) { d_.P = &p; if (kind == 0) drawEq(7); else drawEnvs(); d_.P = nullptr; }
+    // (08b) the EQ in three layers: 1 the back (well, grid, labels), 2 the partials (live, ~25 a second), 4 the top (the
+    // note, the curve, the handles, the read-out); the other kinds draw everything in layer 1
+    void paintPart(Painter& p, int part) { d_.P = &p; if (kind == 0) drawEq(part); else if (part & 1) drawEnvs(); d_.P = nullptr; }
     int grabbed() const { return grab_; }
     static constexpr int KNOB = 30, NODE = 100;   // grab codes: 0 .. 5 the handles, KNOB, NODE + e * 20 + k (k >= 10: a bend)
 
@@ -352,31 +356,41 @@ private:
         return std::string(N[((n % 12) + 12) % 12]) + std::to_string(n / 12 - 1);   // scientific: A2 = 110 Hz
     }
 
-    void drawEq() {
+    void drawEq(int part) {
         const double w = EQ_W, h = EQ_H;
+        const double xl = GX + 4, xr = GX + GW - 4;   // the Hz grid slides with the note; the curve does not
+        if (part & 1) {
         d_.box(0, 0, w, h, 0, C::bg);
         d_.box(0, 0, w, PANEL_H, 0, C::panel);
         d_.line(0.4, 0, 0.4, PANEL_H - 5, C::divider, 0.8);   // after the left column
         d_.box(GX, GY, GW, GH, 1, C::well);
-        const double xl = GX + 4, xr = GX + GW - 4;   // the Hz grid slides with the note; the curve does not
         for (double f : {20.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0, 20000.0})
             if (xOfHz(f) > xl && xOfHz(f) < xr) d_.line(xOfHz(f), GY + 4, xOfHz(f), GY + GH - 14, C::grid, 0.6);
         for (double db : {-12.0, 0.0, 12.0}) d_.line(GX + 4, yOfDb(db), GX + GW - 4, yOfDb(db), db == 0 ? C::divider : C::grid, 0.6);
         static const double LF[9] = {20, 50, 200, 500, 1000, 2000, 5000, 10000, 20000};
         static const char* LT[9] = {"20", "50", "200", "500", "1k", "2k", "5k", "10k", "20k"};
-        const double nx = xOfO(shift());   // (08b: the note's marker moves, not the EQ)
+        const double nx = xOfO(shift());
         for (int i = 0; i < 9; i++) {
             const double x = xOfHz(LF[i]);
             if (std::fabs(x - nx) > 10 && x > xl + 6 && x < xr - 14) d_.text(LT[i], x, GY + GH - 4, 6, C::dim, SANS, 1);
         }
         d_.text("Hz", GX + GW - 4, GY + GH - 4, 6, C::dim, SANS, 2);
+        }
+        if (part & 2) {
         // the sound's partials, faintly (their level against the fundamental, -60 .. 0 dB up to the 0 dB line)
+        // (08b: while a note sounds, what it plays now; one stroke for all, RULEBOOK)
+        d_.col(C::track, 0.6); d_.P->lineWidth(0.7); d_.P->newPath();
+        bool any = false;
         for (size_t i = 0; i + 1 < partials.size(); i += 2) {
             const double x = xOfO(partials[i] + shift());
             if (x < GX + 4 || x > GX + GW - 4) continue;
             const double top = yOfDb(std::max(-DBR, partials[i + 1] * DBR / 60));
-            if (yOfDb(-DBR) - top > 0.5) d_.line(x, yOfDb(-DBR), x, top, C::track, 0.7, 0.6);
+            if (yOfDb(-DBR) - top > 0.5) { d_.P->moveTo(x, yOfDb(-DBR)); d_.P->lineTo(x, top); any = true; }
         }
+        if (any) d_.P->stroke();
+        }
+        if (!(part & 4)) return;
+        const double nx = xOfO(shift());   // (08b: the note's marker moves, not the EQ)
         // the played note (08b: it can leave the picture when EQ FOLLOW holds the EQ still)
         if (nx > xl && nx < xr) {
             d_.col(C::accent, 0.7); d_.P->dash(2, 2); d_.P->lineWidth(0.8); d_.P->newPath(); d_.P->moveTo(nx, GY + 14); d_.P->lineTo(nx, GY + GH - 14); d_.P->stroke(); d_.P->dash(0, 0);

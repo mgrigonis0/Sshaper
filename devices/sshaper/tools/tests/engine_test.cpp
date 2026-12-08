@@ -1062,6 +1062,26 @@ static void test08a() {
         double diff = 0; for (size_t i = 0; i < a.out.size(); i++) diff = std::max(diff, (double)std::fabs(a.out[i] - b.out[i]));
         CHECK(diff < 1e-6, "the default layer envelopes (08b: 0 ms up, 2 s down) change nothing against flat ones (%.1e)", diff);
     }
+    // 08b: the live partials (the EQ display's grey lines) are what the newest note plays now
+    {
+        Run r(44);
+        rich(r.c);
+        std::vector<double> lv; int ln = 0;
+        CHECK(r.c.engine.readLive(lv, ln) && ln == -1 && lv.empty(), "live partials: nothing sounds, none");
+        r.c.engine.noteOn(45, 100); r.play(0.2);
+        r.c.engine.noteOn(57, 100); r.play(0.2);
+        CHECK(r.c.engine.readLive(lv, ln) && ln == 57 && lv.size() >= 8, "live partials: the newest note's (%d, %d tones)", ln, (int)lv.size() / 2);
+        double top = -1e9, fund = -1e9;
+        for (size_t i = 0; i + 1 < lv.size(); i += 2) { top = std::max(top, lv[i + 1]); if (std::fabs(lv[i]) < 0.02) fund = std::max(fund, lv[i + 1]); }
+        CHECK(top <= 1e-6 && top > -1 && fund > -60, "live partials: the loudest at 0 dB, the fundamental there (%.1f dB)", fund);
+        // a layer envelope shows at once: the harmonic layer held at silence takes its tones off the picture
+        const int all = (int)lv.size() / 2;
+        r.c.setLayerEnv(HARM, 0, 0, -60, 0, -60, 0.08, -60, 0, 0, 0);
+        r.play(0.15);
+        CHECK(r.c.engine.readLive(lv, ln) && (int)lv.size() / 2 < all, "live partials: the harmonic layer's envelope at silence takes its tones away (%d -> %d)", all, (int)lv.size() / 2);
+        r.c.engine.noteOff(45); r.c.engine.noteOff(57); r.play(3);
+        CHECK(r.c.engine.readLive(lv, ln) && ln == -1, "live partials: none once the notes have ended");
+    }
     // each line its own order: timbre Up, AMP Down, both stepping on one note
     {
         Run sq(17);

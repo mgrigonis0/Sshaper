@@ -206,6 +206,7 @@ struct Voice {
     float duck = 0;                // the missing fundamental's step back, dB (glided)
     bool duckFresh = true;         // a new note starts at it (no bump from 0 dB on the attack)
     float h234 = 0;                // the power of harmonics 2..4 (as played) against which the fundamental steps back
+    float livePeak = 0;            // (08b) the loudest tone this note has played (the live partials' 0 dB)
     double gph = 0;                // the note's shared motion: its place on its curves (glue, 05a)
     float gC = 0, gD = 0;          // the shared motion this block (-1 .. 1, times its swell)
     uint32_t noise = 12345;
@@ -313,6 +314,7 @@ public:
         Ev e;
         while (events.pop(e)) e.on ? startNote(e.note, e.vel) : stopNote(e.note);
         for (int i = 0; i < n; i++) { outL[i] = 0; }
+        if ((clock_ + n) / LIVE_EVERY != clock_ / LIVE_EVERY) publishLive();
         int done = 0;
         while (done < n) {
             if (phase_ == 0) control();
@@ -333,6 +335,22 @@ public:
         }
     }
 
+    // ---- the live partials (08b, user 12-08: "check if the tones are represented correctly real time"): every
+    // LIVE_EVERY samples the audio thread writes what the newest sounding note plays (each sine and noise band: octaves
+    // over the note, dB against the loudest this note has played, after the EQ, the filter, TONE, the layer and AMP
+    // envelopes; before GAIN and the limiter) under a sequence count (odd while writing); the main thread copies it.
+    static constexpr int LIVE_N = MAXS + MAXN, LIVE_EVERY = 1024;
+    // a copy for the display: false when the audio thread was writing (try again next time); note -1: nothing sounds
+    bool readLive(std::vector<double>& out, int& note) const {
+        const uint32_t s0 = liveSeq_.load(std::memory_order_acquire);
+        if (s0 & 1) return false;
+        const int n = liveN_.load(std::memory_order_relaxed);
+        note = liveNote_.load(std::memory_order_relaxed);
+        out.clear();
+        for (int i = 0; i < n; i++) { out.push_back(liveO_[i].load(std::memory_order_relaxed)); out.push_back(liveDb_[i].load(std::memory_order_relaxed)); }
+        std::atomic_thread_fence(std::memory_order_acquire);
+        return liveSeq_.load(std::memory_order_relaxed) == s0;
+    }
     int leaked() const { return leaked_; }
     const Voice& voice(int i) const { return voices_[i]; }
 
@@ -393,6 +411,36 @@ private:
     uint64_t clock_ = 0, ages_ = 0, lastStepAt_ = 0;
     uint32_t rnd_ = 0xC0FFEEu;
 
+    std::atomic<uint32_t> liveSeq_{0};
+    std::atomic<int> liveN_{0}, liveNote_{-1};
+    std::atomic<float> liveO_[LIVE_N], liveDb_[LIVE_N];
+    void publishLive() {
+        const Voice* v = nullptr;
+        for (const Voice& x : voices_) if (x.sounding && (!v || x.age > v->age)) v = &x;
+        liveSeq_.fetch_add(1, std::memory_order_acq_rel);   // (odd: writing)
+        int k = 0;
+        if (v) {
+            const float env = std::max(0.f, v->amp.val);
+            float loud = 0;
+            for (int i = 0; i < v->ns; i++) loud = std::max(loud, v->samp[i]);
+            for (int i = 0; i < v->nn; i++) loud = std::max(loud, v->namp[i]);
+            Voice* w = const_cast<Voice*>(v);
+            w->livePeak = std::max(w->livePeak, loud * env);
+            const float ref = std::max(1e-9f, w->livePeak);
+            auto put = [&](float ratio, float a) {
+                const float g = a * env / ref;
+                if (g < 1e-3f || k >= LIVE_N) return;   // (under -60 dB: not drawn)
+                liveO_[k].store(std::log2(std::max(1e-3f, ratio)), std::memory_order_relaxed);
+                liveDb_[k].store(20 * std::log10(g), std::memory_order_relaxed);
+                k++;
+            };
+            for (int i = 0; i < v->ns; i++) if (v->sseen[i]) put(v->scur[i], v->samp[i]);
+            for (int i = 0; i < v->nn; i++) if (v->nseen[i]) put(v->ncur[i], v->namp[i]);
+        }
+        liveN_.store(k, std::memory_order_relaxed);
+        liveNote_.store(v ? v->note : -1, std::memory_order_relaxed);
+        liveSeq_.fetch_add(1, std::memory_order_release);
+    }
     uint32_t rnd() { rnd_ ^= rnd_ << 13; rnd_ ^= rnd_ >> 17; rnd_ ^= rnd_ << 5; return rnd_; }
     double beatsToSamples(double b) const { const double t = bpm.load(); return b * 60.0 / (t > 1 ? t : 120) * sr_; }
     float secs(float s) const { return (float)(std::max((double)s, ENV_MIN_S) * sr_); }
@@ -404,7 +452,7 @@ private:
         if (!v) { for (Voice& x : voices_) if (!x.held && (!v || x.age < v->age)) v = &x; }  // the oldest released
         if (!v) { for (Voice& x : voices_) if (!v || x.age < v->age) v = &x; }               // the oldest
         if (!v->sounding) {
-            v->ns = 0; v->nn = 0; v->duckFresh = true;
+            v->ns = 0; v->nn = 0; v->duckFresh = true; v->livePeak = 0;
             for (int i = 0; i < MAXE; i++) v->hint[i] = -1;
             v->amp = Env(); v->amp.val = 0;
             v->filt = Env(); v->filt.val = fStart.load();

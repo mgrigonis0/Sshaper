@@ -95,6 +95,8 @@ struct t_shaper {
     std::map<std::string, double>* resetParams;   // before the last Reset (with resetLanes; Undo straight after)
     LaneMarks* resetLanes;                     // [3]
     std::vector<std::pair<int, LaneMarks>>* clears;   // the lanes cleared by a double-click, in order (Undo)
+    std::vector<double>* lastLive;     // (08b) the live partials last sent to the EQ display
+    bool liveShown;                    // (08b) the display shows live partials (else the sound at the cursor)
 };
 
 static t_class* s_class = nullptr;
@@ -124,6 +126,7 @@ static void sendLine(t_shaper* x, int lane) {
 
 // the sound at the timbre cursor, for the EQ display: each block's octave over the note and its level
 static void sendPartials(t_shaper* x) {
+    if (x->liveShown) return;   // (08b: a note sounds: the live partials lead)
     const Timbre t = x->c->brain.at(x->c->brain.cursor());
     std::vector<double> v;
     for (const Block& b : t.blocks) {
@@ -266,9 +269,25 @@ static void loadChunk(t_shaper* x, long argc, t_atom* argv) {
 }
 
 // ---------------------------------------------------------------------------------------------------------- the clock
+// the live partials (08b): what the newest note plays, to the EQ display when it changed (a frame gate: 0.1 dB, 0.005
+// octaves; HAND-PICKED); when nothing sounds, the sound at the cursor again
+static void sendLive(t_shaper* x) {
+    std::vector<double> v;
+    int note = -1;
+    if (!x->c->engine.readLive(v, note)) return;   // (written just now: next tick)
+    if (note < 0) { if (x->liveShown) { x->liveShown = false; x->lastLive->clear(); sendPartials(x); } return; }
+    const std::vector<double>& o = *x->lastLive;
+    bool changed = !x->liveShown || o.size() != v.size();
+    for (size_t i = 0; !changed && i < v.size(); i++) changed = std::fabs(v[i] - o[i]) > (i % 2 ? 0.1 : 0.005);
+    if (!changed) return;
+    x->liveShown = true; *x->lastLive = v;
+    outList(x->out[4], "partials", v);
+}
+
 static void sh_q(t_shaper* x) {
     x->c->collect();
     stateTick(x);
+    sendLive(x);
     bool changed = false;
     for (int i = 0; i < VOICES; i++) {
         const int on = x->c->engine.voiceOn[i].load();
@@ -512,6 +531,7 @@ static void* sh_new(t_symbol*, long argc, t_atom* argv) {
     x->lanes = new LaneMarks[3];
     x->gather = new Gather();
     x->lastSaved = new std::vector<double>();
+    x->lastLive = new std::vector<double>(); x->liveShown = false;
     x->written = new std::vector<double>[STORES];
     x->saveId = (double)(1 + (seed >> 8) % 16000000);   // (under 2^24: exact as a 32-bit float)
     x->initAt = -1; x->asked = 0; x->decided = false; x->dirty = false; x->dirtyAt = 0;
@@ -536,7 +556,7 @@ static void sh_free(t_shaper* x) {
     delete x->play;
     delete[] x->lanes;
     delete x->gather;
-    delete x->lastSaved;
+    delete x->lastSaved; delete x->lastLive;
     delete[] x->written;
     delete x->defaults; delete x->params; delete x->resetParams; delete[] x->resetLanes; delete x->clears;
     delete[] x->bufL; delete[] x->bufR;
