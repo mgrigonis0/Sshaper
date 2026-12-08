@@ -1197,6 +1197,41 @@ static void testLimiter() {
 }
 
 // ------------------------------------------------------------------------------------------------ 08b: SWEEP
+// ROAD ORDER (08c, agreed 12-08): up = first marker to last; down = last to first, each leg keeping its time; random =
+// each note from a random marker, on to the last
+static void testRoadOrder() {
+    Run rd(41);
+    Controller& e = rd.c;
+    for (int k = 0; k < 4; k++) { e.pull(SOUND, ARC2, 1, 1); e.release(); }
+    PlayData pd; LanePlay& lp = pd.lane[TIMBRE];
+    lp.mode = ROADM; lp.nroad = 3; lp.road[0] = 0; lp.road[1] = 3; lp.road[2] = 1; lp.roadBeats[0] = 4; lp.roadBeats[1] = 2;   // 2 s, 1 s
+    lp.order = DOWN;
+    e.setPlay(pd);
+    e.engine.noteOn(45, 100);
+    rd.play(0.5); const float a = e.engine.voicePos[0];
+    rd.play(1.5); const float b = e.engine.voicePos[0];
+    rd.play(1.5); const float c = e.engine.voicePos[0];
+    CHECK(std::fabs(a - 2) < 0.06f && std::fabs(b - 1.5f) < 0.06f && std::fabs(c) < 1e-3f,
+          "road down: 1 -> 3 in 1 s, 3 -> 0 in 2 s (0.5 s %.2f (2), 2 s %.2f (1.5), 3.5 s %.2f (0))", a, b, c);
+    e.engine.noteOff(45); rd.play(1.0);
+    lp.order = RANDOM; e.setPlay(pd);
+    int seen[3] = {0, 0, 0}, repeats = 0, last = -1;
+    bool onRoad = true;
+    for (int n = 0; n < 24; n++) {
+        e.engine.noteOn(45 + (n % 5), 100); rd.play(0.02);
+        float p = -1; for (int i = 0; i < VOICES; i++) if (e.engine.voice(i).held) p = e.engine.voicePos[i];
+        int k = -1; for (int m = 0; m < 3; m++) if (std::fabs(p - lp.road[m]) < 0.1f) k = m;
+        if (k < 0) onRoad = false; else { seen[k]++; if (k == last) repeats++; last = k; }
+        e.engine.noteOff(45 + (n % 5)); rd.play(0.3);
+    }
+    CHECK(onRoad && seen[0] && seen[1] && seen[2] && repeats == 0, "road random: every note starts on a marker, each one met, never the same twice running (%d %d %d)", seen[0], seen[1], seen[2]);
+    lp.order = UP; e.setPlay(pd);
+    e.engine.noteOn(45, 100); rd.play(1.0);
+    float p = -1; for (int i = 0; i < VOICES; i++) if (e.engine.voice(i).held) p = e.engine.voicePos[i];
+    CHECK(std::fabs(p - 1.5f) < 0.06f, "road up as before: at 1 s %.2f (1.5)", p);
+    CHECK(finite(rd.out), "finite road orders");
+}
+
 static void testSweep() {
     auto oct = [](const Block& x) { return std::log2(std::max(1.0, (double)x.ratio)); };
     {   // ADD: the band picks among candidates dealt once at the press
@@ -1284,6 +1319,7 @@ int main(int argc, char** argv) {
     testLimiter();
     test08a();
     testSweep();
+    testRoadOrder();
     if (argc > 1) render(argv[1]);
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails ? 1 : 0;

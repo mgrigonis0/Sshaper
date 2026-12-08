@@ -407,7 +407,7 @@ private:
     float kSmooth_ = 0.1f, curS_[3] = {0, 0, 0};
     TruePeakLimiter limiter_;
     float gainA_ = 1, gainG_ = 1, kGain_ = 0.01f;   // GAIN's two glide stages
-    int phase_ = 0, leaked_ = 0, seqStep_[3] = {-1, -1, -1}, jumpsSeen_[3] = {0, 0, 0};
+    int phase_ = 0, leaked_ = 0, seqStep_[3] = {-1, -1, -1}, roadFrom_[3] = {-1, -1, -1}, jumpsSeen_[3] = {0, 0, 0};
     uint64_t clock_ = 0, ages_ = 0, lastStepAt_ = 0;
     uint32_t rnd_ = 0xC0FFEEu;
 
@@ -473,8 +473,21 @@ private:
             if (!pd) continue;
             const LanePlay& lp = pd->lane[l];
             if (lp.mode == ROADM && lp.nroad >= 1) {
-                ln.src = ROADM; ln.npath = lp.nroad;
-                for (int i = 0; i < lp.nroad; i++) { ln.path[i] = lp.road[i]; ln.beats[i] = lp.roadBeats[i]; }
+                // its ORDER (agreed 12-08, build 08c): up = first marker to last; down = last to first, each leg its
+                // own time still; random = each note from a random marker, on to the last
+                const int n = lp.nroad;
+                ln.src = ROADM;
+                if (lp.order == DOWN) {
+                    ln.npath = n;
+                    for (int i = 0; i < n; i++) ln.path[i] = lp.road[n - 1 - i];
+                    for (int i = 0; i + 1 < n; i++) ln.beats[i] = lp.roadBeats[n - 2 - i];
+                } else {
+                    int k = 0;
+                    if (lp.order == RANDOM && n > 1) { k = (int)(rnd() % n); if (k == roadFrom_[l]) k = (k + 1) % n; }
+                    roadFrom_[l] = k;
+                    ln.npath = n - k;
+                    for (int i = k; i < n; i++) { ln.path[i - k] = lp.road[i]; ln.beats[i - k] = lp.roadBeats[i]; }
+                }
             } else if (lp.mode == SEQ && lp.nsteps >= 1) {
                 int& st = seqStep_[l];
                 const int n = lp.nsteps;
