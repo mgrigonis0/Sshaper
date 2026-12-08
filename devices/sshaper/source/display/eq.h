@@ -176,20 +176,17 @@ public:
     double level(int e, int i) const { return env(e).db ? gainOf(v[i]) : std::max(0.0, std::min(1.0, v[i])); }
     double yOfLevel(int e, double l) const { return yBot(e) - l * (yBot(e) - yTop(e)); }
     // time, drawn: each segment's width grows with the log of its time (3 ms .. 10 s, as 08a), the sustain's stretch
-    // drawn flat; 08b (user 12-08, mockup v22): the whole shape is scaled to fill FILL of its well, whatever the times.
-    // The scale holds still while a point of that envelope is dragged and fits again when it is let go.
-    static constexpr double FILL = 0.85, HOLD_U = 0.5;   // HAND-PICKED (mockup v22: the user's FILTER picture)
+    // drawn flat. 08c (user 12-08: "make them static"): a fixed scale, the same in every envelope, that never rescales:
+    // A, D and R each have up to a unit (10 s), the sustain HOLD_U; together they fill the well
+    static constexpr double HOLD_U = 0.5;   // HAND-PICKED (mockup v22)
     static double segU(double ms) { return (4 + 32 * std::log(std::max(3.0, ms) / 3) / std::log(10000.0 / 3)) / 36; }
-    double fitPx(int e) const {
-        const EnvDef d = env(e);
-        return FILL * (d.w - 16) / (segU(v[d.A]) + segU(v[d.D]) + HOLD_U + segU(v[d.R]));
-    }
-    double pxU(int e) const { return frozen_[e] > 0 ? frozen_[e] : fitPx(e); }
+    double pxU(int e) const { return (env(e).w - 16) / (3 + HOLD_U); }
     double seg(int e, double ms) const { return pxU(e) * segU(ms); }
     double holdW(int e) const { return pxU(e) * HOLD_U; }
     // time, dragged (08b, user 12-08: "too sensitive"): its own scale, apart from the drawing. 3 ms .. 10 s over DRAG_PX
-    // (about 3 % a pixel); under 3 ms a short linear stretch down to 0 ms; Shift: FINE as much
-    static constexpr double DRAG_PX = 250, ZERO_T = 0.3, FINE = 0.1;   // HAND-PICKED (agreed 12-08)
+    // (about 5 % a pixel since 08c); under 3 ms a short linear stretch down to 0 ms; Shift: FINE as much
+    static constexpr double DRAG_PX = 150, ZERO_T = 0.3, FINE = 0.1;   // HAND-PICKED (agreed 12-08; 08c: 250 -> 150 px,
+                                                                       // "too conservative": 0 .. 100 ms in about 70 px)
     static constexpr double DB_PX = 0.5, LV_PX = 1 / 200.0;           // levels a pixel: dB (0 .. -60 in 120 px), FILTER 0 .. 1
                                                                        // in 200 px; HAND-PICKED (agreed 12-08)
     static double tPos(double ms) { return ms >= 3 ? std::log(ms / 3) : -ZERO_T * (1 - std::max(0.0, ms) / 3); }
@@ -200,7 +197,7 @@ public:
     // the nodes (k 0 initial, 1 peak, 2 sustain, 3 note off, 4 end)
     void point(int e, int k, double& x, double& y) const {
         const EnvDef d = env(e);
-        const double x0 = d.x + 8, xm = d.x + d.w - 4;   // (a frozen scale can run past the well: wait at its edge)
+        const double x0 = d.x + 8, xm = d.x + d.w - 4;
         const double x1 = x0 + seg(e, v[d.A]), x2 = x1 + seg(e, v[d.D]), x3 = x2 + holdW(e), x4 = x3 + seg(e, v[d.R]);
         const double X[5] = {x0, std::min(xm, x1), std::min(xm, x2), std::min(xm, x3), std::min(xm, x4)};
         const int L[5] = {d.I, d.Pk, d.S, d.S, d.E};
@@ -242,7 +239,6 @@ public:
         if (grab_ >= NODE) {   // an envelope's point: its drawing scale holds; the drag runs on its own scale (08b)
             const int e = (grab_ - NODE) / 20, k = (grab_ - NODE) % 20;
             const EnvDef d = env(e);
-            frozen_[e] = fitPx(e);
             const int TI[5] = {-1, d.A, d.D, -1, d.R}, LV[5] = {d.I, d.Pk, d.S, -1, d.E};
             if (k >= 10) { gL_ = v[bendParam(e, k - 10)]; gT_ = 0; }
             else { gT_ = TI[k] >= 0 ? tPos(v[TI[k]]) : 0; gL_ = LV[k] >= 0 ? v[LV[k]] : 0; }
@@ -304,7 +300,6 @@ public:
     bool mouseUp() {
         const bool was = grab_ >= 0;
         grab_ = -1; qGrab_ = false;
-        for (double& z : frozen_) z = 0;   // the envelopes fit their wells again
         return was;
     }
     bool doubleClick(double x, double y) {
@@ -344,7 +339,6 @@ private:
     bool qGrab_ = false;
     double gx_ = 0, gy_ = 0, g0_[NP] = {};
     double lx_ = 0, ly_ = 0, gT_ = 0, gL_ = 0;   // (08b) an envelope drag: the last mouse place, the time and level so far
-    double frozen_[4] = {0, 0, 0, 0};            // (08b) an envelope's drawing scale while one of its points is held
 
     static std::string hz(double f) {
         char b[24];

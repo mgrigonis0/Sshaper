@@ -493,15 +493,17 @@ int main(int argc, char** argv) {
             a.mouseUp();
             const double k = std::log(10000.0 / 3) / EqView::DRAG_PX;
             CHECK(std::fabs(fine - std::exp(2.5 * k)) < 0.01 && std::fabs(both - std::exp(27.5 * k)) < 0.03, "Shift-drag 10x finer, switchable mid-drag (%.3f, %.3f)", fine, both);
-            CHECK(ex2 == ex, "while a point is held its envelope's scale holds still");
+            CHECK(ex2 == ex, "while a point is held the rest of its envelope stays still");
             a.set("ar", r0);
         }
-        {   // 08b: every envelope fills 85 % of its well (a short one and a long one alike)
-            for (double rel : {20.0, 80.0, 3000.0}) {
-                a.set("ar", rel); double x0, y0, x4, y4; a.point(3, 0, x0, y0); a.point(3, 4, x4, y4);
-                CHECK(std::fabs((x4 - x0) / (a.env(3).w - 16) - EqView::FILL) < 1e-9, "release %.0f ms: the shape fills %.0f %% of the well", rel, 100 * (x4 - x0) / (a.env(3).w - 16));
-            }
-            a.set("ar", r0);
+        {   // 08c (user 12-08: "make them static"): a fixed scale; a longer release moves its end only, nothing rescales
+            a.set("ar", 80); double s0x, s0y, r0x, r0y; a.point(3, 3, s0x, s0y); a.point(3, 4, r0x, r0y);
+            a.set("ar", 3000); double s1x, s1y, r1x, r1y; a.point(3, 3, s1x, s1y); a.point(3, 4, r1x, r1y);
+            CHECK(s1x == s0x && r1x > r0x, "a longer release: only its end moves (%.1f -> %.1f), the rest stays", r0x, r1x);
+            a.set("aa", 10000); a.set("ad", 10000); a.set("ar", 10000);
+            double x0, y0, x4, y4; a.point(3, 0, x0, y0); a.point(3, 4, x4, y4);
+            CHECK(std::fabs((x4 - x0) - (a.env(3).w - 16)) < 1e-9, "10 s, 10 s and 10 s fill the well exactly");
+            a.set("aa", 5); a.set("ad", 300); a.set("ar", r0);
         }
         a.point(3, 2, px, py);
         const double HALF = (a.yBot(3) - a.yTop(3)) / 2;   // (half the level: -6 dB)
