@@ -28,11 +28,10 @@ var C = {
 
 // layout (1x, this box's own coordinates). tools/build_device.py checks W and H.
 var W = 510, H = 27;
-var TAB_X = [14, 77, 124], TAB_W = [60, 44, 32];   // SEQUENCE, FILTER, AMP (mockup v21)
+var TAB_X = [5, 68, 115], TAB_W = [60, 44, 32];   // SEQUENCE, FILTER, AMP (mockup v22: 5 px from the wall, as Drag / Road / Seq)
 var TAB_T = ["SEQUENCE", "FILTER", "AMP"];
 var BTN_Y = 9, BTN_H = 12;
 var UNDO_X = 398, RESET_X = 453, BTN_W = 52;      // two equal halves over the TONE column and GAIN (device 553 .. 660)
-var GAIN_CX = 498.5;                              // GAIN's word, centred over its slider (sshaper.tone.js GX + GW / 2)
 var RESET_MS = 400;                               // HAND-PICKED (user 12-05: "a short amount of time"): the double-click window
 
 var P = { page: 0, canundo: 0, note: 45, eqfo: 7.09, eqfr: 0, fslope: 0 };
@@ -94,7 +93,6 @@ function paint() {
     }
     hdiv(TAB_X[2] + TAB_W[2] + 5);
     hdiv(UNDO_X - 6);
-    if (page === 0) text("GAIN", GAIN_CX, 28.6, 5.6, C.accent, 0, 1, 0.2);   // (its upper part; the TONE view draws the rest)
     if (page === 1) text("note " + noteName(P.note) + DOT + filterText(), UNDO_X - 14, 19, 7, C.label, 0, 2);
     iconBtn(UNDO_X, "Undo", "undo", !(P.canundo > 0), false);
     iconBtn(RESET_X, armed ? "Again" : "Reset", "reset", false, armed);

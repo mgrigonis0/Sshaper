@@ -85,6 +85,9 @@ static void shl_mousedown(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->
 static void shl_mousedrag(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDrag(pt.x, pt.y)); }
 static void shl_mouseup(t_shline* x, t_object*, t_pt, long) { redraw(x, x->view->mouseUp()); }
 static void shl_mousedoubleclick(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->doubleClick(pt.x, pt.y)); }
+// 08b: the leg under the mouse lights up, and the open list of times follows it (only the live layer is drawn again)
+static void shl_mousemove(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseMove(pt.x, pt.y)); }
+static void shl_mouseleave(t_shline* x, t_object*, t_pt, long) { redraw(x, x->view->mouseLeave()); }
 
 static void shl_anything(t_shline* x, t_symbol* s, long argc, t_atom* argv) {
     const char* m = s->s_name;
@@ -146,6 +149,8 @@ void ext_main(void*) {
     class_addmethod(c, (method)shl_mousedrag, "mousedrag", A_CANT, 0);
     class_addmethod(c, (method)shl_mouseup, "mouseup", A_CANT, 0);
     class_addmethod(c, (method)shl_mousedoubleclick, "mousedoubleclick", A_CANT, 0);
+    class_addmethod(c, (method)shl_mousemove, "mousemove", A_CANT, 0);
+    class_addmethod(c, (method)shl_mouseleave, "mouseleave", A_CANT, 0);
     class_addmethod(c, (method)shl_anything, "anything", A_GIMME, 0);
     class_addmethod(c, (method)shl_assist, "assist", A_CANT, 0);
     CLASS_ATTR_DEFAULT(c, "patching_rect", 0, "0. 0. 392. 142.");

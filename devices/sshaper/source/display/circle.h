@@ -24,9 +24,17 @@
 //   While pulling, a read-out tag sits by the puck. The movement circle has no knobs (SPEED and SYNC are in the TONE
 //   column); its third arc is AMP (few .. all tones; the distance: how deep).
 //
+//   08b (user 12-08, mockup v22, gestures D and E): SOUND has two gesture modes, a WHEEL | SWEEP switch right of its
+//   title, so both can be tried. WHEEL is the above. SWEEP is one held press: press on ADD, BLEND or PRUNE and that
+//   arc's circle opens at once round the press (frequency round it: low at the lower left, mids at the top, high at
+//   the lower right); leave the middle toward where the band starts (further out = stronger, heard from the first
+//   pixel), swing round to widen the band, let go to commit (let go in the middle: nothing), and the wheel is back.
+//   The candidates are dealt once at the press (brain.h sweep), so the band only picks among them. No SPREAD in SWEEP.
+//
 // in:  deal <m0> <m1> <m2> (the deal's sizes, arcs 0..2), kmap <arc> <k0 .. k100>, info <text...> (the header at rest),
-//      spread <octaves> (sound): the knob's Live parameter (08a: the movement circle has none)
-// out: Sink::pull(arc, along, strength), Sink::release(), Sink::redeal(), Sink::param(name, value) (the knob)
+//      spread <octaves> (sound): the knob's Live parameter (08a: the movement circle has none), smode <0|1> (08b)
+// out: Sink::pull(arc, along, strength), Sink::sweep(arc, from, to, strength) (08b), Sink::release(), Sink::redeal(),
+//      Sink::param(name, value) (the knob; 08b: smode, the switch)
 #pragma once
 #include "draw.h"
 
@@ -41,14 +49,17 @@ struct CircleSink {
     virtual void release() = 0;
     virtual void redeal() = 0;
     virtual void param(const char*, double) {}
+    // 08b: a SWEEP pull: the band from .. to (0 low .. 1 high round the circle), the strength 0 .. 1
+    virtual void sweep(int, double, double, double) {}
 };
 
 class CircleView {
 public:
     static constexpr double W = 155, H = 169;
     static constexpr double PX = 4, PY = 4, PW = 147, PH = 161;
-    static constexpr double S = PW - 16, WX = PX + 8, WY = 27;          // the square well
-    static constexpr double CX = WX + S / 2, CY = WY + S / 2, R = S / 2 - 11;
+    // the well (08b, mockup v22: 5 px from the panel's walls, its bottom with the middle section's, 160)
+    static constexpr double S = PW - 10, SH = 133, WX = PX + 5, WY = 27;
+    static constexpr double CX = WX + S / 2, CY = WY + SH / 2, R = SH / 2 - 11;
     static constexpr double HALF = 54;                                  // each arc spans 108 degrees, 12 apart
     static constexpr double SAFE = 0.15 * R;                            // agreed (12-03): the safe ring, 15 % of the radius
     static constexpr double RDX = WX + S - 10, RDY = WY + 10, RDR = 8;  // the re-deal button: centre, click radius
@@ -64,7 +75,7 @@ public:
     int kmap[3][KN + 1] = {};     // the K a pull takes along each arc (the brain's, by audible change)
     bool haveMap[3] = {false, false, false};
     double knobV = -1;            // the corner knob's value: SPREAD octaves (sound), SYNC % (movement); < 0: not shown
-    static constexpr double KX = WX + S - 9, KY = WY + S - 22, KR = 6.2;   // the corner knob (mockup v11)
+    static constexpr double KX = WX + S - 9, KY = WY + SH - 22, KR = 6.2;   // the corner knob (mockup v11)
     static constexpr double SP_LO = 0.3, SP_HI = 4, SY_HI = 70;        // the knobs' ranges (brain.h SPREAD_LO/HI, TOGETHER_MAX)
     double knobFrac() const {
         if (knobV < 0) return 0;
@@ -72,6 +83,25 @@ public:
     }
     const char* knobName() const { return kind ? "sync" : "spread"; }
     bool flash = false;           // the re-deal arrow just clicked (the wrapper's clock clears it after 150 ms)
+    // 08b: SWEEP (sound only)
+    bool sweepMode = false;       // the switch (its Live parameter echoes back as setSweepMode)
+    bool sweeping = false;        // a SWEEP press is held
+    double bandLo = 0, bandHi = 0;   // the band, 0 low .. 1 high (what was sent)
+    static constexpr double SWX = 53, SWY = 11, SWW = 46, SWH = 10;      // the switch (mockup v22)
+    static constexpr double RS = 52, SAFE_S = 0.15 * RS;               // HAND-PICKED: the SWEEP circle's radius (its words
+                                                                       // fit in the well round any press), its middle
+    // 08c (user 12-08: "I can't select a point from where to draw without already starting"): the aim ring. Inside it
+    // the band's start follows the mouse round (a thin slice heard there, quietly); past it the start locks, further
+    // out is stronger and swinging round widens; back inside: aiming again; let go inside: nothing is kept
+    static constexpr double AIM = 0.4 * RS, AIM_STR = 0.35;             // HAND-PICKED: the ring (40 % of the radius); the
+                                                                       // aim's slice at 0.35 (0.12 squared, about -18 dB)
+    bool aiming() const { return sweeping && !out_ && aimed_; }
+    static constexpr double LO_DEG = 135, HI_DEG = 405;                // low .. high round it (gesture D)
+    static constexpr double BAND_MIN = 0.03;                           // HAND-PICKED: the band's least half-width
+    void setSweepMode(bool on) { if (on != sweepMode) { sweepMode = on; backVersion++; } }
+    // the SWEEP circle's centre: the press, kept far enough in for the circle and its words
+    double scx() const { return std::max(WX + RS + 10, std::min(WX + S - RS - 10, px_)); }
+    double scy() const { return std::max(WY + RS + 10, std::min(WY + SH - RS - 10, py_)); }
 
     CircleView(CircleSink* s, int k) : sink_(s) { kind = k; }
 
@@ -90,9 +120,22 @@ public:
 
     // the mouse: true when the view must repaint
     bool mouseDown(double x, double y) {
-        if (x < WX || x > WX + S || y < WY || y > WY + S) return false;
+        if (kind == 0 && x >= SWX && x <= SWX + SWW && y >= SWY - 2 && y <= SWY + SWH + 2) {   // the switch
+            const bool on = x >= SWX + SWW / 2;
+            if (on != sweepMode && sink_) sink_->param("smode", on ? 1 : 0);   // (it echoes back)
+            return false;
+        }
+        if (x < WX || x > WX + S || y < WY || y > WY + SH) return false;
         if (std::hypot(x - RDX, y - RDY) <= RDR) { flash = true; if (sink_) sink_->redeal(); return true; }
-        if (kind == 0 && knobV >= 0 && std::hypot(x - KX, y - KY) <= KR + 3) { knobGrab_ = 1; ky_ = y; k0_ = knobV; return true; }
+        if (kind == 0 && !sweepMode && knobV >= 0 && std::hypot(x - KX, y - KY) <= KR + 3) { knobGrab_ = 1; ky_ = y; k0_ = knobV; return true; }
+        if (kind == 0 && sweepMode) {   // SWEEP: the slice pressed opens its circle round the press, no pause
+            if (std::hypot(x - CX, y - CY) < SAFE) return false;
+            track(x, y, false);
+            held = sweeping = true; px_ = mx_ = x; py_ = my_ = y; out_ = aimed_ = false; cum_ = 0; strength = 0; safe = true;
+            bandLo = bandHi = 0.5;
+            if (sink_) sink_->sweep(arc, 0.5, 0.5, 0);   // (the brain deals its candidates once, now)
+            return true;
+        }
         held = true;
         return track(x, y);
     }
@@ -104,12 +147,14 @@ public:
             if (v != knobV) { knobV = v; if (sink_) sink_->param(knobName(), v); }
             return true;
         }
+        if (sweeping) return sweepTo(x, y);
         return held && track(x, y);
     }
     bool mouseUp() {
         if (knobGrab_) { knobGrab_ = 0; return true; }
         if (!held) return false;
-        held = false;
+        if (sweeping && !out_ && sink_) sink_->sweep(arc, bandLo, bandHi, 0);   // (let go while aiming: nothing kept)
+        held = false; sweeping = false;
         if (sink_) sink_->release();
         return true;
     }
@@ -120,9 +165,14 @@ public:
 
     static const char* word(int k, int a) { static const char* W[2][3] = {{"ADD", "BLEND", "PRUNE"}, {"WOBBLE", "AMP", "CALM"}}; return W[k][a]; }
     // the pull in words (the header and the tag by the puck): the arc, where / how many, how strong
+    static const char* bandWord(double f) { return f < 0.2 ? "low" : f < 0.4 ? "low mids" : f < 0.6 ? "mids" : f < 0.8 ? "high mids" : "high"; }
     std::string readout() const {
         static const char* LW[2][3] = {{"add", "blend", "prune"}, {"wobble", "amp", "calm"}};
         std::string s = LW[kind][arc];
+        if (sweeping) {
+            const std::string a = bandWord(bandLo), b = bandWord(bandHi);
+            return s + " " + (a == b ? a : a + " .. " + b) + MIDDOT + pct(strength);
+        }
         if (kind == 0) s += std::string(" ") + (along < 0.35 ? "low" : (along > 0.65 ? "high" : "mids"));
         else s += " " + std::to_string(kAt(arc, along));
         return s + MIDDOT + pct(strength);
@@ -138,8 +188,46 @@ private:
     Draw d_;
     int knobGrab_ = 0;   // 1 the corner knob, 2 the movement circle's SWELL
     double ky_ = 0, k0_ = 0;
+    double px_ = 0, py_ = 0, mx_ = 0, my_ = 0;   // SWEEP: the press, the mouse now
+    bool out_ = false;                  // SWEEP: past the aim ring (the band's first edge is locked)
+    bool aimed_ = false;                // SWEEP: out of the middle at least once (a start point is aimed)
+    double a0_ = 0, cum_ = 0, last_ = 0;   // SWEEP: the first edge's angle, how far round since, the last angle
 
-    bool track(double x, double y) {
+    static double ringDeg(double ang) {   // a screen angle onto the low .. high ring (the gap at the bottom: its nearer end)
+        while (ang < 90) ang += 360;
+        while (ang >= 450) ang -= 360;
+        return std::max(LO_DEG, std::min(HI_DEG, ang));
+    }
+    bool sweepTo(double x, double y) {
+        mx_ = x; my_ = y;
+        const double dx = x - px_, dy = y - py_, d = std::hypot(dx, dy), ang = std::atan2(dy, dx) * 180 / kPi;
+        safe = d < SAFE_S;
+        double sent = 0;
+        if (d < AIM) {   // aiming: the start follows the mouse round (in the very middle it stays)
+            out_ = false; strength = 0;
+            if (d >= SAFE_S) { aimed_ = true; a0_ = ringDeg(ang); }
+            if (aimed_) {
+                const double f = (a0_ - LO_DEG) / (HI_DEG - LO_DEG);
+                bandLo = std::max(0.0, f - BAND_MIN); bandHi = std::min(1.0, f + BAND_MIN);
+                sent = AIM_STR;
+            }
+        } else {
+            if (!out_) { const bool was = aimed_; out_ = aimed_ = true; if (!was) a0_ = ringDeg(ang); cum_ = 0; last_ = ang; }
+            double dd = ang - last_;   // swing round: the band widens from the locked start (unwrapped: it can go round)
+            while (dd > 180) dd -= 360;
+            while (dd < -180) dd += 360;
+            cum_ += dd; last_ = ang;
+            strength = std::min(1.0, (d - AIM) / (RS - AIM));
+            const double e = std::max(LO_DEG, std::min(HI_DEG, a0_ + cum_));
+            const double f0 = (a0_ - LO_DEG) / (HI_DEG - LO_DEG), f1 = (e - LO_DEG) / (HI_DEG - LO_DEG);
+            bandLo = std::max(0.0, std::min(f0, f1) - BAND_MIN); bandHi = std::min(1.0, std::max(f0, f1) + BAND_MIN);
+            sent = strength;
+        }
+        if (sink_) sink_->sweep(arc, bandLo, bandHi, sent);
+        return true;
+    }
+
+    bool track(double x, double y, bool send = true) {
         const double dx = x - CX, dy = y - CY;
         double ang = std::atan2(dy, dx) * 180 / kPi;   // screen: -90 = up
         // the nearest arc by angle; along = place within it, the gaps snap to the nearer end
@@ -154,7 +242,7 @@ private:
         const double d = std::sqrt(dx * dx + dy * dy);
         safe = d < SAFE;
         strength = safe ? 0 : std::min(1.0, (d - SAFE) / (R - SAFE));
-        if (sink_) sink_->pull(arc, along, strength);
+        if (send && sink_) sink_->pull(arc, along, strength);
         return true;
     }
 
@@ -206,9 +294,19 @@ private:
         d_.box(0, 0, W, H, 0, C::bg);
         d_.box(PX, PY, PW, PH, 1, C::panel);
         d_.title(PX, PY, kind == 0 ? "SOUND" : "MOVEMENT");
-        d_.box(WX, WY, S, S, 1, C::well);
+        if (kind == 0) {   // 08b: WHEEL | SWEEP (mockup v22)
+            d_.box(SWX + 0.5, SWY + 0.5, SWW - 1, SWH - 1, 1.5, C::well);
+            d_.frame(SWX + 0.5, SWY + 0.5, SWW - 1, SWH - 1, 1.5, C::track, 1, 0.7);
+            for (int k = 0; k < 2; k++) {
+                const double bx = SWX + k * SWW / 2;
+                const bool on = (k == 1) == sweepMode;
+                if (on) d_.box(bx + 1.2, SWY + 1.2, SWW / 2 - 2.4, SWH - 2.4, 1, C::accent, 0.25);
+                d_.text(k ? "SWEEP" : "WHEEL", bx + SWW / 4, SWY + 6.6, 5, on ? C::accent : C::label, BOLDF, 1, 1, 0.2);
+            }
+        }
+        d_.box(WX, WY, S, SH, 1, C::well);
         d_.line(WX, CY, WX + S, CY, C::grid, 0.6);
-        d_.line(CX, WY, CX, WY + S, C::grid, 0.6);
+        d_.line(CX, WY, CX, WY + SH, C::grid, 0.6);
         d_.ring(CX, CY, R * 0.5, C::grid, 0.6);
         d_.P->dash(1.5, 2); d_.ring(CX, CY, R * 0.75, C::grid, 0.6); d_.P->dash(0, 0);
         for (int a = 0; a < 3; a++) {
@@ -259,11 +357,49 @@ public:
         w = readout().size() * 4.2 + 8; h = 11;
         const bool left = px > CX;   // (toward the middle, so it stays in the well)
         x = left ? px - w - 8 : px + 8; y = py - 16;
-        x = std::max(WX + 2, std::min(WX + S - 2 - w, x)); y = std::max(WY + 2, std::min(WY + S - 2 - h, y));
+        x = std::max(WX + 2, std::min(WX + S - 2 - w, x)); y = std::max(WY + 2, std::min(WY + SH - 2 - h, y));
     }
 private:
+    // SWEEP (08b, mockup v22 #lines-sweep): the held arc's circle over the wheel: frequency round it, the band swept,
+    // the strength ring, the puck, the arc's word, the read-out tag at the bottom
+    void sweepTop() {
+        d_.box(WX, WY, S, SH, 1, C::well);
+        const double cx = scx(), cy = scy(), r = RS;
+        auto arcPath = [&](double rr, double b0, double b1) {
+            d_.P->newPath();
+            for (int i = 0; i <= 48; i++) { const double a = (b0 + (b1 - b0) * i / 48) * kPi / 180; const double x = cx + rr * std::cos(a), y = cy + rr * std::sin(a); if (i == 0) d_.P->moveTo(x, y); else d_.P->lineTo(x, y); }
+        };
+        d_.col(C::track); d_.P->lineWidth(2.6); arcPath(r, LO_DEG, HI_DEG); d_.P->stroke();
+        const char* LW[3] = {"low", "mids", "high"};
+        const double LA[3] = {LO_DEG, 270, HI_DEG}, LDX[3] = {-6, 0, 6};
+        for (int i = 0; i < 3; i++) d_.text(LW[i], cx + (r + 7) * std::cos(LA[i] * kPi / 180) + LDX[i], cy + (r + 7) * std::sin(LA[i] * kPi / 180) + 2, END_SIZE, C::dim, SANS, 1);
+        if (!out_) d_.disc(cx, cy, AIM, C::accent, 0.06);   // the aim ring (lit while aiming)
+        d_.P->dash(2, 2); d_.ring(cx, cy, AIM, out_ ? C::dim : C::accent, 0.8); d_.P->dash(0, 0);
+        if (aimed_) {   // the start point on the ring
+            double sx, sy; sx = cx + r * std::cos(a0_ * kPi / 180); sy = cy + r * std::sin(a0_ * kPi / 180);
+            if (!out_) { d_.col(C::accent, 0.8); d_.P->lineWidth(3); arcPath(r, a0_ - 4, a0_ + 4); d_.P->stroke(); }
+            d_.disc(sx, sy, 2.6, C::text);
+        }
+        if (out_) {
+            const double b0 = LO_DEG + (HI_DEG - LO_DEG) * bandLo, b1 = LO_DEG + (HI_DEG - LO_DEG) * bandHi, rd = AIM + (r - AIM) * strength;
+            {
+                d_.col(C::accent, 0.2); arcPath(rd, b0, b1); d_.P->lineTo(cx, cy); d_.P->closePath(); d_.P->fill();
+                d_.P->dash(2, 2); d_.ring(cx, cy, rd, C::accent, 0.6, 0.8); d_.P->dash(0, 0);
+            }
+            d_.col(C::accent); d_.P->lineWidth(3); arcPath(r, b0, b1); d_.P->stroke();
+        }
+        d_.text(word(kind, arc), cx, cy + 20, WORD_SIZE + 1.2, C::text, BOLDF, 1, 1, 0.64);
+        const double mx = cx + (mx_ - px_), my = cy + (my_ - py_);   // the puck: where the mouse is, from the press
+        d_.disc(cx, cy, 2, C::label);
+        d_.disc(mx, my, 4.4, C::well); d_.ring(mx, my, 4.4, C::text, 1.4); d_.disc(mx, my, 2, C::accent);
+        const std::string t = out_ ? readout() : aimed_ ? std::string("aim ") + bandWord((bandLo + bandHi) / 2) : std::string(word(kind, arc)) + MIDDOT + "aim";
+        const double tw = t.size() * 4.2 + 8, tx = std::max(WX + 2, std::min(WX + S - 2 - tw, cx - tw / 2)), ty = WY + SH - 13;
+        d_.box(tx, ty, tw, 11, 0, C::text);
+        d_.text(t, tx + 4, ty + 8, 6.5, C::bg, MONOF, 0);
+    }
     void top() {
         redealArrow();
+        if (sweeping) { sweepTop(); d_.text(info, PX + PW - 8, PY + 15, 7.5, C::text, MONOF, 2); return; }
         if (const double al = sliceAlpha()) {
             const double a0 = midOf(arc) - 60, a1 = midOf(arc) + 60;
             d_.col(C::accent, al); d_.P->newPath();
@@ -275,15 +411,16 @@ private:
             double x, y; endWordAt(a, e, x, y);
             d_.text(endWord(a, e), x, y + 1.6, END_SIZE, held && !safe && a == arc ? C::label : C::dim, SANS, 1);
         }
-        if (kind == 0 && knobV >= 0) {   // the corner knob, its name and value right-aligned under it
+        if (kind == 0 && knobV >= 0 && !sweepMode) {   // the corner knob (08b: not in SWEEP), its name and value right-aligned under it
             d_.knob(KX, KY, KR, knobFrac());
             char b[16];
             if (kind) std::snprintf(b, sizeof b, "%d %%", (int)std::lround(knobV)); else std::snprintf(b, sizeof b, "%.1f oct", knobV);
-            d_.text(kind ? "SYNC" : "SPREAD", WX + S - 3, WY + S - 8.5, 6.2, C::label, SANS, 2, 1, 0.25);
-            d_.text(b, WX + S - 3, WY + S - 2.5, 6, C::text, MONOF, 2);
+            d_.text(kind ? "SYNC" : "SPREAD", WX + S - 3, WY + SH - 8.5, 6.2, C::label, SANS, 2, 1, 0.25);
+            d_.text(b, WX + S - 3, WY + SH - 2.5, 6, C::text, MONOF, 2);
         }
         // the header
-        d_.text(header(), PX + PW - 8, PY + 15, 7.5, C::text, MONOF, 2);
+        d_.text(kind == 0 ? info : header(), PX + PW - 8, PY + 15, 7.5, C::text, MONOF, 2);   // (08b: SOUND's switch is there;
+                                                                                           // the tag by the puck reads the pull)
         for (int a = 0; a < 3; a++) {
             const bool on = held && a == arc;
             if (on && !safe && along > 0.002) band(midOf(a) - HALF, midOf(a) + HALF, along, C::accent);

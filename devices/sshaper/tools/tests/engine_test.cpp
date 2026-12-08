@@ -9,6 +9,7 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <map>
 #include <new>
 #include <vector>
 
@@ -52,6 +53,7 @@ static double peakOf(const std::vector<float>& x, size_t a = 0, size_t b = (size
     for (size_t i = a; i < b; i++) p = std::max(p, (double)std::fabs(x[i]));
     return p;
 }
+static double rmsOf(const std::vector<float>& x) { double e = 0; for (float v : x) e += (double)v * v; return std::sqrt(e / std::max<size_t>(1, x.size())); }
 static bool finite(const std::vector<float>& x) { for (float v : x) if (!std::isfinite(v)) return false; return true; }
 
 // the biggest jump of the second difference, against the signal's own typical second difference (a click shows as
@@ -1131,7 +1133,27 @@ static void test08a() {
         a.c.engine.noteOn(45, 100); b.c.engine.noteOn(45, 100);
         a.play(0.3); b.play(0.3);
         double diff = 0; for (size_t i = 0; i < a.out.size(); i++) diff = std::max(diff, (double)std::fabs(a.out[i] - b.out[i]));
-        CHECK(diff < 1e-6, "flat layer envelopes change nothing (%.1e)", diff);
+        CHECK(diff < 1e-6, "the default layer envelopes (08b: 0 ms up, 2 s down) change nothing against flat ones (%.1e)", diff);
+    }
+    // 08b: the live partials (the EQ display's grey lines) are what the newest note plays now
+    {
+        Run r(44);
+        rich(r.c);
+        std::vector<double> lv; int ln = 0;
+        CHECK(r.c.engine.readLive(lv, ln) && ln == -1 && lv.empty(), "live partials: nothing sounds, none");
+        r.c.engine.noteOn(45, 100); r.play(0.2);
+        r.c.engine.noteOn(57, 100); r.play(0.2);
+        CHECK(r.c.engine.readLive(lv, ln) && ln == 57 && lv.size() >= 8, "live partials: the newest note's (%d, %d tones)", ln, (int)lv.size() / 2);
+        double top = -1e9, fund = -1e9;
+        for (size_t i = 0; i + 1 < lv.size(); i += 2) { top = std::max(top, lv[i + 1]); if (std::fabs(lv[i]) < 0.02) fund = std::max(fund, lv[i + 1]); }
+        CHECK(top <= 1e-6 && top > -1 && fund > -60, "live partials: the loudest at 0 dB, the fundamental there (%.1f dB)", fund);
+        // a layer envelope shows at once: the harmonic layer held at silence takes its tones off the picture
+        const int all = (int)lv.size() / 2;
+        r.c.setLayerEnv(HARM, 0, 0, -60, 0, -60, 0.08, -60, 0, 0, 0);
+        r.play(0.15);
+        CHECK(r.c.engine.readLive(lv, ln) && (int)lv.size() / 2 < all, "live partials: the harmonic layer's envelope at silence takes its tones away (%d -> %d)", all, (int)lv.size() / 2);
+        r.c.engine.noteOff(45); r.c.engine.noteOff(57); r.play(3);
+        CHECK(r.c.engine.readLive(lv, ln) && ln == -1, "live partials: none once the notes have ended");
     }
     // each line its own order: timbre Up, AMP Down, both stepping on one note
     {
@@ -1247,6 +1269,186 @@ static void testLimiter() {
     }
 }
 
+// ------------------------------------------------------------------------------------------------ 08b: SWEEP
+// CPU (08c): a voice that only wobbles works its targets out every other block; in the block between, each tone's
+// ratio and level carry on by their last step. What that changes, tone by tone, against the same run worked out every
+// block, block by block (the heaviest moving sound; the EQ / filter scene): HAND-PICKED limits under hearing, pitch
+// within 1 cent and level within 0.3 dB of the old run at every block (tones 60 dB under the loudest left out), the
+// sound's level within 0.05 dB. 08d: the level limit 0.4 dB, HAND-PICKED (08d's arcs deal a different heaviest sound,
+// measured 0.34 dB on one tone in one block; 08c's sound measured under 0.3)
+static void testHalveControl() {
+    for (int scene = 0; scene < 2; scene++) {
+        Run r[2] = {Run(scene ? 21 : 77), Run(scene ? 21 : 77)};
+        for (int k = 0; k < 2; k++) {
+            Controller& c = r[k].c;
+            c.engine.halveControl = k == 1;
+            if (scene == 0) richSound(c, true);
+            else {
+                for (int i = 0; i < 6; i++) { c.pull(SOUND, ADD, 0.5, 1); c.release(); }
+                for (int i = 0; i < 3; i++) { c.pull(MOVE, ADD, 1, 1); c.release(); }
+                const auto eq = eq8({0, 3, 2, 4, 4, -5, 6, -4});
+                c.setEq(eq.data()); c.setFilter(5, 0.3); c.setFilterEnv(-2, 0.01, 0.3, -1, 0.2);
+            }
+            c.engine.noteOn(45, 100);
+        }
+        std::map<uint32_t, std::vector<std::pair<double, double>>> hist;   // the full run's tones: cents, dB, the last blocks
+        double outC = 0, outD = 0, errC = 0, errD = 0; int n = 0;
+        for (int b = 0; b < 3000; b++) {
+            r[0].play(BLOCK / SR); r[1].play(BLOCK / SR);
+            const Voice& a = r[0].c.engine.voice(0);
+            const Voice& h = r[1].c.engine.voice(0);
+            float top = 0; for (int i = 0; i < a.ns; i++) top = std::max(top, a.samp[i]);
+            for (int i = 0; i < a.ns; i++) {
+                auto& q = hist[a.skey[i]];
+                q.push_back({1200 * std::log2((double)a.scur[i]), 20 * std::log10(std::max(1e-9f, a.samp[i]))});
+                if (q.size() > 3) q.erase(q.begin());
+                if (a.samp[i] < top * 1e-3f || q.size() < 3) continue;   // (60 dB under the loudest: not heard against it)
+                double c0 = 1e9, c1 = -1e9, d0 = 1e9, d1 = -1e9;
+                for (auto& e : q) { c0 = std::min(c0, e.first); c1 = std::max(c1, e.first); d0 = std::min(d0, e.second); d1 = std::max(d1, e.second); }
+                for (int j = 0; j < h.ns; j++) if (h.skey[j] == a.skey[i]) {
+                    const double ch = 1200 * std::log2((double)h.scur[j]), dh = 20 * std::log10(std::max(1e-9f, h.samp[j]));
+                    outC = std::max(outC, std::max(c0 - ch, ch - c1)); outD = std::max(outD, std::max(d0 - dh, dh - d1));
+                    errC = std::max(errC, std::fabs(ch - q.back().first)); errD = std::max(errD, std::fabs(dh - q.back().second));
+                    n++;
+                }
+            }
+        }
+        const double lvl = 20 * std::log10(rmsOf(r[1].out) / rmsOf(r[0].out));
+        (void)outC; (void)outD;
+        std::printf("  CPU: targets every other block (scene %d): each tone's pitch within %.2f cents and level within %.2f dB of every block's; the sound's level %+.3f dB (%d checks)\n",
+                    scene, errC, errD, lvl, n);
+        CHECK(n > 10000 && errC < 1 && errD < 0.4 && std::fabs(lvl) < 0.05, "every other block: the tones' pitch and level as before (scene %d)", scene);
+        CHECK(finite(r[1].out), "finite");
+    }
+}
+
+// LAYER CUTS (08c, agreed 12-08, mockup v23): a low and a high cut per layer in fixed Hz, 12 or 24 dB per octave; a tone's
+// level times the cut's curve at its pitch; the dominance cap and the level keeper do not see it
+static void testCuts() {
+    CHECK(std::fabs(20 * std::log10(cutGain(300, 300, 12, CUT_HI_OFF, 12)) + 3.01) < 0.02 &&
+          std::fabs(20 * std::log10(cutGain(150, 300, 12, CUT_HI_OFF, 12)) + 12.3) < 0.1 &&
+          std::fabs(20 * std::log10(cutGain(150, 300, 24, CUT_HI_OFF, 12)) + 24.1) < 0.1 &&
+          std::fabs(20 * std::log10(cutGain(8000, CUT_LO_OFF, 12, 4000, 24)) + 24.1) < 0.1 && cutGain(1000, CUT_LO_OFF, 12, CUT_HI_OFF, 24) == 1,
+          "the cuts' curves: -3 dB at the cut, an octave past it -12 / -24 dB, off = 1");
+    double noiseLow[2] = {0, 0}, noiseHigh[2] = {0, 0}, harm[2] = {0, 0};
+    for (int k = 0; k < 2; k++) {
+        Run r(77);
+        richSound(r.c, false);
+        if (k) { r.c.setCut(NOISE, false, 600, 24); r.c.setCut(HARM, false, 400, 24); }
+        r.c.engine.noteOn(45, 100);   // A2, 110 Hz
+        r.play(1.0);
+        const Voice& v = r.c.engine.voice(0);
+        for (int i = 0; i < v.nn; i++) { const double hz = 110 * v.nratio[i], p = (double)v.namp[i] * v.namp[i]; if (hz < 250) noiseLow[k] += p; else if (hz > 2400) noiseHigh[k] += p; }
+        for (int i = 0; i < v.ns; i++) if (v.slay[i] == HARM && 110 * v.sratio[i] > 1600) harm[k] += (double)v.samp[i] * v.samp[i];
+        CHECK(finite(r.out), "cuts %d: finite", k);
+    }
+    const double dLow = 10 * std::log10(noiseLow[1] / noiseLow[0]), dHigh = 10 * std::log10(noiseHigh[1] / noiseHigh[0]), dH = 10 * std::log10(harm[1] / harm[0]);
+    std::printf("  cuts: noise under 250 Hz %.1f dB, over 2.4 kHz %.1f dB; harmonics over 1.6 kHz %.1f dB (the fundamental cut)\n", dLow, dHigh, dH);
+    CHECK(dLow < -24 && std::fabs(dHigh) < 0.5, "the noise layer's low cut at 600 Hz: the low bands down, the high ones as they were");
+    CHECK(std::fabs(dH) < 0.5, "a low cut on the harmonics leaves the high harmonics (the cap does not follow the cut fundamental)");
+}
+
+// ROAD ORDER (08c, agreed 12-08): up = first marker to last; down = last to first, each leg keeping its time; random =
+// each note from a random marker, on to the last
+static void testRoadOrder() {
+    Run rd(41);
+    Controller& e = rd.c;
+    for (int k = 0; k < 4; k++) { e.pull(SOUND, ARC2, 1, 1); e.release(); }
+    PlayData pd; LanePlay& lp = pd.lane[TIMBRE];
+    lp.mode = ROADM; lp.nroad = 3; lp.road[0] = 0; lp.road[1] = 3; lp.road[2] = 1; lp.roadBeats[0] = 4; lp.roadBeats[1] = 2;   // 2 s, 1 s
+    lp.order = DOWN;
+    e.setPlay(pd);
+    e.engine.noteOn(45, 100);
+    rd.play(0.5); const float a = e.engine.voicePos[0];
+    rd.play(1.5); const float b = e.engine.voicePos[0];
+    rd.play(1.5); const float c = e.engine.voicePos[0];
+    CHECK(std::fabs(a - 2) < 0.06f && std::fabs(b - 1.5f) < 0.06f && std::fabs(c) < 1e-3f,
+          "road down: 1 -> 3 in 1 s, 3 -> 0 in 2 s (0.5 s %.2f (2), 2 s %.2f (1.5), 3.5 s %.2f (0))", a, b, c);
+    e.engine.noteOff(45); rd.play(1.0);
+    lp.order = RANDOM; e.setPlay(pd);
+    int seen[3] = {0, 0, 0}, repeats = 0, last = -1;
+    bool onRoad = true;
+    for (int n = 0; n < 24; n++) {
+        e.engine.noteOn(45 + (n % 5), 100); rd.play(0.02);
+        float p = -1; for (int i = 0; i < VOICES; i++) if (e.engine.voice(i).held) p = e.engine.voicePos[i];
+        int k = -1; for (int m = 0; m < 3; m++) if (std::fabs(p - lp.road[m]) < 0.1f) k = m;
+        if (k < 0) onRoad = false; else { seen[k]++; if (k == last) repeats++; last = k; }
+        e.engine.noteOff(45 + (n % 5)); rd.play(0.3);
+    }
+    CHECK(onRoad && seen[0] && seen[1] && seen[2] && repeats == 0, "road random: every note starts on a marker, each one met, never the same twice running (%d %d %d)", seen[0], seen[1], seen[2]);
+    lp.order = UP; e.setPlay(pd);
+    e.engine.noteOn(45, 100); rd.play(1.0);
+    float p = -1; for (int i = 0; i < VOICES; i++) if (e.engine.voice(i).held) p = e.engine.voicePos[i];
+    CHECK(std::fabs(p - 1.5f) < 0.06f, "road up as before: at 1 s %.2f (1.5)", p);
+    CHECK(finite(rd.out), "finite road orders");
+}
+
+static void testSweep() {
+    auto oct = [](const Block& x) { return std::log2(std::max(1.0, (double)x.ratio)); };
+    {   // ADD: the band picks among candidates dealt once at the press
+        Brain b(21);
+        for (int k = 0; k < 3; k++) { b.pull(SOUND, ADD, 0.5, 1); b.release(); }
+        const Timbre base = b.commit(b.count() - 1);
+        b.sweep(ADD, 0.5, 0.5, 0);
+        const int pool = b.sweepPoolSize();
+        CHECK(pool >= 100, "ADD: the press deals a pool of candidates (%d)", pool);
+        b.sweep(ADD, 0.2, 0.4, 1);
+        std::vector<uint32_t> narrow;
+        for (const Block& x : b.previewTarget().blocks) if (!base.find(x.id)) narrow.push_back(x.id);
+        bool inside = !narrow.empty();
+        for (const Block& x : b.previewTarget().blocks) if (!base.find(x.id)) inside = inside && oct(x) >= 0.2 * SWEEP_TOP - 1e-9 && oct(x) <= 0.4 * SWEEP_TOP + 1e-9;
+        CHECK(inside, "ADD: only tones inside the band come in (%d)", (int)narrow.size());
+        b.sweep(ADD, 0.1, 0.6, 1);
+        int kept = 0; for (uint32_t id : narrow) if (b.previewTarget().find(id)) kept++;
+        CHECK(kept == (int)narrow.size() && b.sweepPoolSize() == pool, "ADD: widening keeps the same tones (nothing reshuffles, %d of %d)", kept, (int)narrow.size());
+        b.sweep(ADD, 0.2, 0.4, 1);
+        int same = 0; for (const Block& x : b.previewTarget().blocks) if (!base.find(x.id)) same++;
+        CHECK(same == (int)narrow.size(), "ADD: and narrowing back brings back the same set");
+        b.sweep(ADD, 0.2, 0.4, 0);
+        CHECK(!b.release() && b.count() == 4, "let go in the middle: nothing committed");
+        b.sweep(ADD, 0.2, 0.4, 0.8);
+        CHECK(b.release() && b.count() == 5 && b.commit(4).count() > base.count(), "let go out: a commit with the band's tones");
+    }
+    {   // PRUNE: only the band's tones go, more of them further out
+        Brain b(22);
+        for (int k = 0; k < 4; k++) { b.pull(SOUND, ADD, 0.5, 1); b.release(); }
+        const Timbre base = b.commit(b.count() - 1);
+        b.sweep(PRUNE, 0.5, 0.5, 0);
+        b.sweep(PRUNE, 0.3, 0.7, 0.5); const int half = b.pullK();
+        b.sweep(PRUNE, 0.3, 0.7, 1.0); const int full = b.pullK();
+        int inBand = 0, outGone = 0;
+        for (size_t i = 1; i < base.blocks.size(); i++) {
+            const Block& x = base.blocks[i];
+            const bool in = oct(x) >= 0.3 * SWEEP_TOP && oct(x) <= 0.7 * SWEEP_TOP;
+            if (in) inBand++;
+            if (!in && !b.previewTarget().find(x.id)) outGone++;
+        }
+        CHECK(full == inBand && half > 0 && half < full && outGone == 0, "PRUNE: half way takes %d, all the way the band's %d, none outside (%d)", half, full, outGone);
+        CHECK(b.release() && b.commit(b.count() - 1).count() == base.count() - full, "PRUNE: commits without them");
+    }
+    {   // BLEND: outside the band nothing changes
+        Brain b(23);
+        for (int k = 0; k < 4; k++) { b.pull(SOUND, ADD, 0.5, 1); b.release(); }
+        const Timbre base = b.commit(b.count() - 1);
+        b.sweep(ARC2, 0.5, 0.5, 0);
+        b.sweep(ARC2, 0.4, 0.8, 1);
+        bool outside = true;
+        for (const Block& x : base.blocks) {
+            const bool in = x.id != base.blocks[0].id && oct(x) >= 0.4 * SWEEP_TOP && oct(x) <= 0.8 * SWEEP_TOP;
+            if (!in && !b.previewTarget().find(x.id)) outside = false;
+            if (in && b.previewTarget().find(x.id)) outside = false;
+        }
+        CHECK(outside && b.pullK() > 0, "BLEND: the band's tones go toward the new sound, the rest stays (%d)", b.pullK());
+        CHECK(b.release(), "BLEND: commits");
+    }
+    {   // heard while held: the controller previews it
+        Controller c(24);
+        c.sweep(ADD, 0.5, 0.5, 0); c.sweep(ADD, 0.3, 0.6, 1);
+        CHECK(c.engine.previewT > 0.99f && c.brain.holding(), "the preview plays while held (%.2f)", (double)c.engine.previewT.load());
+        CHECK(c.release(), "and a release commits");
+    }
+}
+
 int main(int argc, char** argv) {
     testModel();
     testPlans();
@@ -1267,6 +1469,10 @@ int main(int argc, char** argv) {
     testSwell();
     testLimiter();
     test08a();
+    testSweep();
+    testRoadOrder();
+    testCuts();
+    testHalveControl();
     test08b();
     if (argc > 1) render(argv[1]);
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);

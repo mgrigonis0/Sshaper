@@ -43,6 +43,16 @@ public:
         }
         engine.previewT = (float)brain.strength();
     }
+    // a SWEEP pull (08b): the sound circle, arc, the band f0 .. f1 (0 low .. 1 high), the strength
+    void sweep(int arc, double f0, double f1, double strength) {
+        if (brain.sweep(arc, f0, f1, strength)) {
+            PreviewData* pd = new PreviewData(); pd->plan = brain.previewPlan();
+            engine.send(SET_MPREVIEW, nullptr);
+            engine.send(SET_APREVIEW, nullptr);
+            engine.send(SET_PREVIEW, pd);
+        }
+        engine.previewT = (float)brain.strength();
+    }
     // let go: commit what is heard; true when a commit was made
     bool release() {
         const bool made = brain.release();
@@ -118,6 +128,13 @@ public:
         engine.lInit[layer] = g(initDb); engine.lA[layer] = (float)a; engine.lPeak[layer] = g(peakDb); engine.lD[layer] = (float)d;
         engine.lSus[layer] = g(sDb); engine.lR[layer] = (float)r; engine.lEnd[layer] = g(endDb);
         engine.lCa[layer] = (float)ca; engine.lCd[layer] = (float)cd; engine.lCr[layer] = (float)cr;
+    }
+    // a layer's cuts (08c, agreed 12-08): layer HARM / INH / NOISE; hz (CUT_LO_OFF or less / CUT_HI_OFF or more: off), slope 12 or 24
+    void setCut(int layer, bool high, double hz, double slope) {
+        if (layer < 0 || layer > 2) return;
+        const float s = slope > 18 ? 24.f : 12.f;
+        if (high) { engine.cutHi[layer] = (float)std::max(CUT_LO_OFF, std::min(CUT_HI_OFF, hz)); engine.cutHiS[layer] = s; }
+        else { engine.cutLo[layer] = (float)std::max(CUT_LO_OFF, std::min(CUT_HI_OFF, hz)); engine.cutLoS[layer] = s; }
     }
     // GAIN (08a, user 12-08): dB before the limiter, -inf (-90 or less) .. +6
     void setGain(double db) { engine.gainDb = (float)std::min(GAIN_MAX_DB, db); }

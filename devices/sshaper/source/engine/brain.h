@@ -26,7 +26,13 @@
 //   third line, AMP (each tone's drift: depth, curve, swell), with its own road and steps. CALM (-) calms the tones it
 //   picks on both the movement and the AMP line by the same amount (a full pull: still and steady); one Undo takes
 //   both back. Wobble speed is no longer an arc: SPEED is a dial (synth.h speedS).
-//   08b (user 12-08: "seamless blendy when I'm choosing the area"; "spread to also govern the blend"): the sound arcs
+//   08b (user 12-08, gestures D and E): SWEEP, the sound circle's second mode: one held press picks ADD, BLEND or PRUNE
+//   and a band of the spectrum (0 low .. 1 high: SWEEP_TOP octaves over the note). The candidates are dealt once, at
+//   the press, so moving the band only picks among them (nothing reshuffles): ADD, a pool of new rolls (the band's
+//   come in, the strength fades them in); PRUNE, the tones there in an order set at the press (the strength says how
+//   many of the band's go); BLEND, a newly rolled sound (the band's tones go toward the band of it, as far as the
+//   strength).
+//   08d (user 12-08: "seamless blendy when I'm choosing the area"; "spread to also govern the blend"): the sound arcs
 //   glide. A hold deals each arc once (+: new rolls across the whole spectrum; -: the blocks that are there; blend: a
 //   newly rolled timbre); along any of the three arcs is where it aims, and each pick only takes a share, by how near
 //   it sits to the aim (a Gaussian, SPREAD octaves wide), so moving the dot slides the shares instead of swapping
@@ -78,6 +84,10 @@ constexpr double LEAN_LO = 0.5, LEAN_HI = 6.5;    // HAND-PICKED (agreed 12-06):
 constexpr double SPREAD_LO = 0.3, SPREAD_HI = 4;  // HAND-PICKED (agreed 12-06): the SPREAD dial, octaves around the aim
 constexpr double SHARE_SOFT = 0.4;                // HAND-PICKED (08b): how soft a tone's way in or out is, of its chance
 constexpr double SPREAD_DEF = 1;                  // HAND-PICKED (agreed 12-06): SPREAD starts at 1 octave
+constexpr double SWEEP_TOP = 7;                  // HAND-PICKED (08b): the SWEEP band's high end, octaves over the note
+                                                 // (harmonic 128; the low end is the note)
+constexpr int SWEEP_POOL = 240;                  // HAND-PICKED (08b): new rolls an ADD sweep deals at the press (about 4
+                                                 // add deals; a narrow band still finds some)
 constexpr int ADD_TRIES_MAX = 4000;              // HAND-PICKED: rolls tried (kept or dropped) per + deal, so a tight
                                                  // spread still finds its tones
 
@@ -210,7 +220,54 @@ public:
         havePlan_ = true;
         return true;
     }
+    // a SWEEP pull (08b): arc ADD / ARC2 (blend) / PRUNE, the band f0 .. f1 (0 .. 1), the strength; true when the
+    // preview's plan changed. The first one of a hold deals the candidates.
+    bool sweep(int arc, double f0, double f1, double strength) {
+        strength = std::max(0.0, std::min(1.0, strength));
+        if (!holding_) {
+            if (dealtT_ != cursorT_ || dealtM_ != cursorM_ || dealtA_ != cursorA_) deal();
+            else { baseT_ = at(cursorT_); baseM_ = atM(cursorM_); baseA_ = atA(cursorA_); }
+            holding_ = true;
+            dealSweep(arc);
+        } else if (arc != sweepArc_) dealSweep(arc);
+        const double o0 = std::min(f0, f1) * SWEEP_TOP, o1 = std::max(f0, f1) * SWEEP_TOP;
+        auto inBand = [&](const Block& b) { const double o = std::log2(std::max(1.0, (double)b.ratio)); return o >= o0 && o <= o1; };
+        Timbre t = baseT_;
+        int k = 0;
+        uint64_t key = 1469598103934665603ull;   // (what the band picks: the plan is built again only when it changes)
+        auto mix = [&](uint64_t v) { key = (key ^ v) * 1099511628211ull; };
+        if (arc == ADD) {
+            for (const Block& b : sweepAdd_) if (inBand(b)) { t.blocks.push_back(b); k++; mix(b.id); }
+            t.s = sweepS_;
+            t_ = strength * strength;   // (as the wheel: squared, the new tones fade in)
+        } else if (arc == PRUNE) {
+            std::vector<uint32_t> in;
+            for (uint32_t id : sweepPrune_) if (const Block* b = baseT_.find(id)) if (inBand(*b)) in.push_back(id);
+            k = (int)std::lround(strength * in.size());   // further out: more of the band's tones go, in the press's order
+            for (int i = 0; i < k; i++) {
+                const uint32_t id = in[i]; mix(id);
+                t.blocks.erase(std::remove_if(t.blocks.begin(), t.blocks.end(), [&](const Block& b) { return b.id == id; }), t.blocks.end());
+            }
+            t_ = k > 0 ? 1.0 : 0.0;
+        } else {   // blend: the band's tones toward the band of a newly rolled sound
+            const uint32_t fund = baseT_.blocks.empty() ? 0 : baseT_.blocks[0].id;
+            t.blocks.erase(std::remove_if(t.blocks.begin(), t.blocks.end(), [&](const Block& b) {
+                if (b.id == fund || !inBand(b)) return false;
+                k++; mix(b.id); return true; }), t.blocks.end());
+            for (size_t i = 1; i < blend_.blocks.size(); i++) if (inBand(blend_.blocks[i])) { t.blocks.push_back(blend_.blocks[i]); k++; mix(blend_.blocks[i].id); }
+            t_ = strength * strength;
+        }
+        mix((uint64_t)k);
+        const int q = (int)(key & 0x3fffffff);
+        if (havePlan_ && pc_ == SOUND && pa_ == arc && pk_ == k && pq_ == q) return false;
+        pc_ = SOUND; pa_ = arc; pk_ = k; pq_ = q;
+        target_ = t;
+        plan_ = buildPlan(baseT_, target_, arc == ARC2 ? ROAD : LINEAR, fadeLen_, 0x5EED);
+        havePlan_ = true;
+        return true;
+    }
     int pullCircle() const { return pc_; }
+    const Timbre& previewTarget() const { return target_; }   // (the tests: what a sound pull goes toward)
     const Plan& previewPlan() const { return plan_; }
     const MovePlan& previewMove() const { return mplan_; }
     const MovePlan& previewAmp() const { return aplan_; }
@@ -302,6 +359,25 @@ public:
         if (circle == SOUND) return dealSize(circle, arc);   // (08b: along is where; the shares say how much)
         return kAt(circle, arc, along);
     }
+
+    // SWEEP's candidates (08b), dealt once at the press: ADD a pool of new rolls over the whole spectrum; PRUNE the tones
+    // there (not the fundamental) in a shuffled order; BLEND the deal's newly rolled sound (blend_)
+    void dealSweep(int arc) {
+        sweepArc_ = arc;
+        sweepAdd_.clear(); sweepPrune_.clear();
+        Rng rr(r_.next());
+        if (arc == ADD) {
+            Timbre t = baseT_;
+            Roller ro(t, rr, ids_, false);
+            for (int tries = 0; tries < ADD_TRIES_MAX && (int)(t.blocks.size() - baseT_.blocks.size()) < SWEEP_POOL; tries++) ro.roll();
+            sweepAdd_.assign(t.blocks.begin() + baseT_.blocks.size(), t.blocks.end());
+            sweepS_ = t.s;
+        } else if (arc == PRUNE) {
+            for (size_t i = 1; i < baseT_.blocks.size(); i++) sweepPrune_.push_back(baseT_.blocks[i].id);
+            for (size_t i = sweepPrune_.size(); i > 1; i--) std::swap(sweepPrune_[i - 1], sweepPrune_[(size_t)rr.irange(0, (int)i - 1)]);
+        }
+    }
+    int sweepPoolSize() const { return sweepArc_ == ADD ? (int)sweepAdd_.size() : sweepArc_ == PRUNE ? (int)sweepPrune_.size() : (int)blend_.blocks.size() - 1; }
 
     // ---- the deal (after every commit and undo, and when a hold starts somewhere new)
     void deal() {
@@ -471,6 +547,11 @@ private:
     std::vector<Wob> madd_;
     std::vector<Wob> mdrift_;   // AMP (08a): every tone's drift at full depth, shuffled
     std::vector<uint32_t> mprune_;
+    // SWEEP (08b): this press's candidates
+    int sweepArc_ = -1;
+    std::vector<Block> sweepAdd_;
+    double sweepS_ = 0;
+    std::vector<uint32_t> sweepPrune_;
 
     template <typename T> void shuffle(std::vector<T>& v) {
         for (int i = (int)v.size() - 1; i > 0; i--) std::swap(v[i], v[r_.irange(0, i)]);

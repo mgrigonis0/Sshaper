@@ -1,7 +1,9 @@
 // sshaper.circle: a shaping circle as a Max UI object (source/display/circle.h draws it and reads the mouse; this is
 // only the Max side). Attribute "kind": 0 sound, 1 movement.
 //   in:  deal <m0> <m1> <m2>, kmap <arc> <k0 .. k100>, info <text>, spread <octaves> (08a: the movement circle has no knob)
-//   out: pull <circle> <arc> <along> <strength>, release <circle>, redeal <circle>  (to sshaper~)
+//   in (08b): smode <0|1> (SOUND's WHEEL | SWEEP switch)
+//   out: pull <circle> <arc> <along> <strength>, sweep <circle> <arc> <from> <to> <strength> (08b), release <circle>,
+//        redeal <circle>  (to sshaper~), p <name> <v> (the knob, the switch)
 // The back (panel, well, ring) is a stored box layer, rebuilt only when it changes; each paint draws the top (the lit
 // arc, the puck, the header) live. A circle repaints only while it is dragged or when its counts change.
 #include "ext.h"
@@ -25,6 +27,11 @@ struct OutSink : shd::CircleSink {
         t_atom a[4];
         atom_setlong(a, kind); atom_setlong(a + 1, arc); atom_setfloat(a + 2, along); atom_setfloat(a + 3, strength);
         outlet_anything(out, gensym("pull"), 4, a);
+    }
+    void sweep(int arc, double f0, double f1, double strength) override {   // 08b: a SWEEP pull
+        t_atom a[5];
+        atom_setlong(a, kind); atom_setlong(a + 1, arc); atom_setfloat(a + 2, f0); atom_setfloat(a + 3, f1); atom_setfloat(a + 4, strength);
+        outlet_anything(out, gensym("sweep"), 5, a);
     }
     void release() override { t_atom a; atom_setlong(&a, kind); outlet_anything(out, gensym("release"), 1, &a); }
     void redeal() override { t_atom a; atom_setlong(&a, kind); outlet_anything(out, gensym("redeal"), 1, &a); }
@@ -81,6 +88,8 @@ static void shc_anything(t_shcircle* x, t_symbol* s, long argc, t_atom* argv) {
         x->view->setKmap((int)atom_getlong(argv), k, n);
     } else if ((!std::strcmp(m, "spread") || !std::strcmp(m, "sync")) && argc >= 1) {   // 06b: the corner knob's parameter
         if (x->view->kind == 0 && m[1] == 'p') { x->view->knobV = atom_getfloat(argv); jbox_redraw(&x->box); }
+    } else if (!std::strcmp(m, "smode") && argc >= 1) {   // 08b: WHEEL | SWEEP (its Live parameter)
+        if (x->view->kind == 0) { x->view->setSweepMode(atom_getlong(argv) != 0); jbox_redraw(&x->box); }
     } else if (!std::strcmp(m, "adrift") && argc >= 1) {   // (07a's AMP DRIFT: unused since 08a)
     } else if (!std::strcmp(m, "info")) {
         std::string t;

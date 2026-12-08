@@ -32,24 +32,38 @@ struct t_sheq {
     OutSink* sink;
     shd::EqView* view;
     unsigned built;
+    unsigned builtLive;   // (08b)
     long kind;
 };
 
 static t_class* s_class = nullptr;
 static t_symbol* s_layer;
+static t_symbol* s_live;   // (08b)
+static t_symbol* s_top;    // (08b)
 
-static void sheq_paint(t_sheq* x, t_object* pv) {
-    if (x->view->backVersion != x->built) { jbox_invalidate_layer((t_object*)x, nullptr, s_layer); x->built = x->view->backVersion; }
-    if (t_jgraphics* lg = jbox_start_layer((t_object*)x, pv, s_layer, x->view->W(), x->view->H())) {
-        MaxPainter p; p.g = lg; x->view->paint(p);
-        jbox_end_layer((t_object*)x, pv, s_layer);
+// three stored layers (08b, RULEBOOK "Layers"): the back and the top rebuilt when a setting changes, the partials (live,
+// up to ~25 a second) on their own between them; the envelope kinds draw everything in the back layer
+static void layer(t_sheq* x, t_object* pv, t_symbol* name, int part) {
+    if (t_jgraphics* lg = jbox_start_layer((t_object*)x, pv, name, x->view->W(), x->view->H())) {
+        MaxPainter p; p.g = lg; x->view->paintPart(p, part);
+        jbox_end_layer((t_object*)x, pv, name);
     }
-    jbox_paint_layer((t_object*)x, pv, s_layer, 0, 0);
+    jbox_paint_layer((t_object*)x, pv, name, 0, 0);
+}
+static void sheq_paint(t_sheq* x, t_object* pv) {
+    if (x->view->backVersion != x->built) {
+        jbox_invalidate_layer((t_object*)x, nullptr, s_layer); jbox_invalidate_layer((t_object*)x, nullptr, s_top);
+        jbox_invalidate_layer((t_object*)x, nullptr, s_live);   // (the partials sit by the note: it may have moved)
+        x->built = x->view->backVersion;
+    }
+    if (x->view->liveVersion != x->builtLive) { jbox_invalidate_layer((t_object*)x, nullptr, s_live); x->builtLive = x->view->liveVersion; }
+    layer(x, pv, s_layer, 1);
+    if (x->kind == 0) { layer(x, pv, s_live, 2); layer(x, pv, s_top, 4); }
 }
 
 static void redraw(t_sheq* x, bool yes) { if (yes) jbox_redraw(&x->box); }
 static void sheq_mousedown(t_sheq* x, t_object*, t_pt pt, long mods) { redraw(x, x->view->mouseDown(pt.x, pt.y, (mods & eAltKey) != 0)); }   // (05a: alt on a bump = its Q)
-static void sheq_mousedrag(t_sheq* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDrag(pt.x, pt.y)); }
+static void sheq_mousedrag(t_sheq* x, t_object*, t_pt pt, long mods) { redraw(x, x->view->mouseDrag(pt.x, pt.y, (mods & eShiftKey) != 0)); }   // (08b: Shift = fine)
 static void sheq_mouseup(t_sheq* x, t_object*, t_pt, long) { redraw(x, x->view->mouseUp()); }
 static void sheq_mousedoubleclick(t_sheq* x, t_object*, t_pt pt, long) { redraw(x, x->view->doubleClick(pt.x, pt.y)); }
 
@@ -81,6 +95,7 @@ static void* sheq_new(t_symbol*, long argc, t_atom* argv) {
     x->sink = new OutSink(); x->sink->out = x->out;
     x->view = new shd::EqView(x->sink, (int)std::max(0L, std::min(2L, x->kind)));
     x->built = 0;
+    x->builtLive = 0;
     jbox_ready(&x->box);
     return x;
 }
@@ -106,6 +121,6 @@ void ext_main(void*) {
     CLASS_ATTR_DEFAULT(c, "patching_rect", 0, "0. 0. 299. 142.");
     class_register(CLASS_BOX, c);
     s_class = c;
-    s_layer = gensym("sshaper_eq_layer");
+    s_layer = gensym("sshaper_eq_layer"); s_live = gensym("sshaper_eq_live"); s_top = gensym("sshaper_eq_top");
     post("sshaper.eq: %s ready", sh::VERSION);
 }

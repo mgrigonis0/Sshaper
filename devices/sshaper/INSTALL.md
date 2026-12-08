@@ -7,15 +7,54 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-08b`, `sshaper.circle: 2026-12-08b`, `sshaper.line: 2026-12-08b`,
-`sshaper.eq: 2026-12-08b` and `patch 2026-12-08b`.
+The Max window should print `sshaper~ 2026-12-08d`, `sshaper.circle: 2026-12-08d`, `sshaper.line: 2026-12-08d`,
+`sshaper.eq: 2026-12-08d` and `patch 2026-12-08d`.
 
-## This build (2026-12-08b): what to check
+## This build (2026-12-08d): what to check
 1. SOUND wheel: hold a pull and slide along ADD, BLEND or PRUNE: the sound should glide, no jumps between places.
 2. BLEND now aims like ADD (left low, right high) and keeps to SPREAD: with SPREAD small, only that range changes.
 3. MOVEMENT AMP: each pull makes the slow loudness dips deeper (up to near silence after a few); half a pull is half
    as deep.
-4. Everything from 08a below.
+4. Everything from 08c below (SWEEP, cuts, Road ORDER, envelopes) should still be there.
+
+## 2026-12-08c: what to check
+1. SWEEP (switch SOUND to SWEEP): press on ADD, BLEND or PRUNE and hold. Inside the small lit ring the start dot follows
+   the mouse round and you hear a quiet thin slice there. Move out past the ring: the start locks; further out is
+   stronger; swing round to widen the slice. Go back inside the ring to aim again. Let go inside the ring: nothing is kept.
+2. A / D / S / R boxes: they should look neat again (box, frame and letter as before, the number in the theme's mono
+   font, times in whole ms, the FILTER sustain "0.85"). Click one and type: what you type should show.
+3. Envelopes: drag a release longer or shorter: the other envelopes and the rest of the shape no longer rescale. Time
+   drags are steeper (0 to 100 ms in about 70 px); an attack box reaches 100 ms about a quarter of the way up.
+4. Roads: the ORDER buttons now work on a Road. Up = first marker to last; down = last marker to first; random = each
+   note starts from a random marker and travels on to the last.
+5. AMP page: under HARMONIC, INHARMONIC and NOISE a LO and a HI cut. Drag or type a box (plain Hz; 20 and 20000 are off,
+   the box is framed blue while its cut is on); click 12 or 24 for its slope. E.g. NOISE LO at 300: the noise loses its
+   lows. They are in Live's parameter list (Noise Low Cut etc.) for automation.
+6. CPU: play the same moving sound as with 08b and compare Live's CPU meter (it should be clearly lower).
+7. An older set opens (its cuts start off).
+
+## 2026-12-08b: what to check
+1. A / D / S / R boxes: click one and type a number. The box should show only what you type, in place of the old value,
+   until Enter (and check what clicking away does: commit or cancel). The values now show in Live's own format
+   (e.g. "5.00 ms", the FILTER sustain as "0.85"). If the boxes show no value at all, tell me (the strip leaves their
+   insides open for Live to draw in).
+2. Envelopes: drag a point; the shape should fill most of the box and not rescale while you drag; short times move
+   finely, long ones faster; Shift-drag on a point is 10x finer. Also try Shift-drag on an A / D / S / R box (that one
+   is Live's own).
+3. SPEED: right is faster (1.00x in the middle).
+4. FILTER page: with EQ FOLLOW at 0 the EQ dots stay still while you play different notes. The grey lines should move
+   with what you hear (the newest note, after the envelopes and the filter).
+5. SEQUENCE: click MOVEMENT or AMP: it opens in its own place (TIMBRE stays on top, AMP at the bottom). FADE is the
+   slider at the TIMBRE box's right wall.
+6. Roads and Seq short roads: click a time tag, a list opens (1/32 .. 4 bars); click one. Hover a leg: it lights up
+   white with a red x; click its bracket (not the tag) to delete it. Overlapping legs share the height evenly.
+7. ANCHOR: click it, pick an octave, then a note. The anchor is no longer selected for automation by a click (it is
+   still in Live's parameter list as Anchor).
+8. SOUND: the WHEEL | SWEEP switch next to its title. In SWEEP press ADD, BLEND or PRUNE and keep holding: move out
+   toward where the band starts, swing round to widen it, let go to keep it (let go in the middle: nothing). You
+   should hear it while you hold. No SPREAD knob in SWEEP.
+9. Margins: 5 px from the walls on every page; GAIN's word level with TONE.
+10. An older set opens (its envelopes keep their saved values; its road times keep their meaning).
 
 ## 2026-12-08a: what to check
 1. Three pages: SEQUENCE, FILTER, AMP (tabs at the top left). Undo and Reset sit over the TONE column.
