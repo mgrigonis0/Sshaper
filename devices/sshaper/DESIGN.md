@@ -384,3 +384,6 @@ Extra lines: a 2nd and maybe a 3rd memory line, each built separately, combined 
 - v18 approved (user, 12-07: "mockup looks good"); one change, mockup v19 (not built): each line's order shown apart
   from its Drag / Road / Seq: a small ORDER label and one square-cornered three-part control (user 12-07: "we dont really use rounded in this theme") with icons (up, down, shuffle), the
   chosen part tinted in the accent, its word (up / down / random) under it.
+- Next build (user, 12-08: "what im missing is a master gain knob"; mockup v20, not built): a master GAIN in the
+  header row on every page, left of Undo / Reset, as a value slider like the TONE ones (a Live control, so
+  automatable), after the limiter's input; range -inf .. +6 dB, starts 0 dB (HAND-PICKED).
