@@ -392,3 +392,5 @@ Extra lines: a 2nd and maybe a 3rd memory line, each built separately, combined 
   accent label); the column moves 22 px left. Readability ideas for the column, same placement / order / controls:
   A group headers with an accent tick and a dim rule (recommended), B quiet fills (grey names, bold white values, the
   amount as a thin bar), C each group on a faint raised panel.
+- Picked (user, 12-08: "A is best"): column option A (accent tick + dim rule on the group headers). The words in the
+  value sliders in a thinner weight (400, was 600), same size.
