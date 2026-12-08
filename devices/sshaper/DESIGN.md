@@ -394,3 +394,5 @@ Extra lines: a 2nd and maybe a 3rd memory line, each built separately, combined 
   amount as a thin bar), C each group on a faint raised panel.
 - Picked (user, 12-08: "A is best"): column option A (accent tick + dim rule on the group headers). The words in the
   value sliders in a thinner weight (400, was 600), same size.
+- Approved (user, 12-08), with Undo / Reset as two equal halves spanning the whole column, from the sliders' left
+  edge to GAIN's right edge.

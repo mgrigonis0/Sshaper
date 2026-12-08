@@ -184,7 +184,8 @@ const mx=155,mw=510;panel(mx,4,mw,161);
 [['SEQUENCE',page=='lines',14,60],['FILTER',page=='shape',77,44],['AMP',page=='layers',124,32]].forEach(([t,on,x,w])=>{x+=mx;
  add(`<rect x="${x+.5}" y="9.5" width="${w-1}" height="11" rx="1.5" fill="${on?C.acc:'none'}" stroke="${on?C.acc:C.track}"/><text class="bb chkc" data-box="${x},9,${w},12" x="${x+w/2}" y="17.6" text-anchor="middle" fill="${on?C.bg:C.label}">${t}</text>`);});
 const hdiv=x=>add(`<line x1="${x}" y1="10" x2="${x}" y2="20" stroke="${C.div}" stroke-width="0.8"/>`);hdiv(mx+161);
-const ux=mx+mw-114;iconBtn(ux,9,42,'Undo','undo');iconBtn(ux+45,9,42,'Reset','reset');hdiv(ux-4);
+const ux=mx+mw-114;iconBtn(ux+2,9,52,'Undo','undo');iconBtn(ux+57,9,52,'Reset','reset');   // two equal halves across the column and GAIN (user 12-08)
+hdiv(ux-4);
 const gnx=ux;
 
 if(page=='lines'){
