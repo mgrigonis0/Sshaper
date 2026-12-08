@@ -6,7 +6,7 @@ const fs = require("fs");
 const vm = require("vm");
 
 const src = fs.readFileSync(process.argv[2], "utf8");
-const kind = (process.argv[2].match(/sshaper\.(header|follow|tone|adsr)\.js$/) || [])[1];
+const kind = (process.argv[2].match(/sshaper\.(header|follow|tone|adsr|anchor)\.js$/) || [])[1];
 if (!kind) { console.log("which view? " + process.argv[2]); process.exit(1); }
 let failures = 0;
 function expect(ok, what) { console.log(`  [${ok ? " ok " : "FAIL"}] ${what}`); if (!ok) failures++; }
@@ -30,7 +30,7 @@ expect(found.length === 0, "ES5 only (no " + (found.join(", ") || "later syntax"
 expect(!/[^\x00-\x7f]/.test(src), "plain ASCII");
 const INS = {header: ["page", "canundo", "note", "eqfo", "eqfr", "fslope"],
     tone: ["inh", "noise", "tilt", "mamt", "rate", "sync", "finh", "fnoise", "anchor", "gain"], follow: ["eqfol", "fslope"],
-    adsr: ["fea", "fed", "feh", "fer", "aa", "ad", "as", "ar", "ha", "hd", "hs", "hr", "ja", "jd", "js", "jr", "na", "nd", "ns", "nr"]}[kind];
+    anchor: ["anchor", "page"], adsr: ["fea", "fed", "feh", "fer", "aa", "ad", "as", "ar", "ha", "hd", "hs", "hr", "ja", "jd", "js", "jr", "na", "nd", "ns", "nr"]}[kind];
 for (const name of INS) expect(!new RegExp("function\\s+" + name + "\\s*\\(").test(code), `no function named ${name} (Max would call it instead of anything)`);
 
 const ops = [], sent = [];
@@ -104,6 +104,25 @@ if (kind === "follow") {
     ctx.onclick(8 + 14, 55);    // 12
     ctx.onclick(30, 18);        // (the EQ FOLLOW slider: the Live slider's) nothing
     expect(sent.join(", ") === "p fslope 1, p fslope 0", "SLOPE: 24, 24 again, 12; elsewhere nothing (" + sent.join(", ") + ")");
+    process.exit(failures ? 1 : 0);
+}
+if (kind === "anchor") {   // 08b: click ANCHOR, the menu opens; an octave, then a note: set, closed
+    send("anchor", 45);
+    ctx.bang();
+    expect(sent.join(", ") === "script show sh_amenu", "a click on ANCHOR shows the menu (" + sent.join(", ") + ")");
+    const s = texts().map(x => x[0]);
+    expect(["1", "2", "3", "4", "5"].every(o => s.indexOf(o) >= 0) && ["C", "C#", "A", "B"].every(n => s.indexOf(n) >= 0) && s.indexOf("OCTAVE") >= 0 && s.indexOf("NOTE") >= 0,
+        "OCTAVE 1..5 and the 12 notes, labelled (" + s.join(" | ") + ")");
+    sent.length = 0;
+    const bw = (94 - 4) / 5;
+    ctx.onclick(2 + 3 * bw + 5, 14);                   // octave 4
+    expect(sent.length === 0, "an octave: nothing set yet, the menu stays");
+    ctx.onclick(2 + 1 * 15 + 5, 31 + 10 + 5);           // the second row's second note: G
+    expect(sent.join(", ") === "p anchor 67, script hide sh_amenu", "then G: G4 (67) is set and the menu closes (" + sent.join(", ") + ")");
+    sent.length = 0; ctx.bang(); send("page", 1);
+    expect(sent.join(", ") === "script show sh_amenu, script hide sh_amenu", "a page change closes it (" + sent.join(", ") + ")");
+    sent.length = 0; ctx.bang(); ctx.bang();
+    expect(sent.join(", ") === "script show sh_amenu, script hide sh_amenu", "a second click on ANCHOR closes it");
     process.exit(failures ? 1 : 0);
 }
 if (kind === "adsr") {

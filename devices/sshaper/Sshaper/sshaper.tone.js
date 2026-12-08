@@ -5,8 +5,9 @@
 //   MOVEMENT  SPEED, SYNC                                       (08a: off the MOVEMENT wheel)
 //   FOLLOW    [ANCHOR]  INHARMONIC, NOISE
 //   GAIN      a vertical slider at the right, a little apart, marked in the accent (user 12-08)
-// Every slider (and ANCHOR) is a real Live control laid over this view, see-through (tools/build_device.py), so a click
-// selects it for clip and arrangement automation (user 12-07); this view only draws them, from the values Live echoes.
+// Every slider is a real Live control laid over this view, see-through (tools/build_device.py), so a click selects it
+// for clip and arrangement automation (user 12-07); this view only draws them, from the values Live echoes. 08b: a click
+// on ANCHOR opens its menu (sshaper.anchor.js, user 12-08).
 // Group headers: a 1.6 px accent tick and a dim rule after the word (option A, user 12-08); the sliders' words in the
 // lighter weight (user 12-08). 08b (user 12-08): GAIN's word on TONE's line, its value under it, the slider shorter.
 //
@@ -96,9 +97,8 @@ function paint() {
     rect(ANCHOR_X, ANCHOR_Y, ANCHOR_W, ANCHOR_H, C.well);
     frame(ANCHOR_X, ANCHOR_Y, ANCHOR_W, ANCHOR_H, C.track, 0.6);
     text(noteName(P.anchor), ANCHOR_X + 4, ANCHOR_Y + 7.4, 6, C.text, MONO, 0);
-    col(C.label); mgraphics.set_line_width(0.7);
-    mgraphics.move_to(ANCHOR_X + 15, ANCHOR_Y + 4.2); mgraphics.line_to(ANCHOR_X + 16.8, ANCHOR_Y + 2.4); mgraphics.line_to(ANCHOR_X + 18.6, ANCHOR_Y + 4.2);
-    mgraphics.move_to(ANCHOR_X + 15, ANCHOR_Y + 5.8); mgraphics.line_to(ANCHOR_X + 16.8, ANCHOR_Y + 7.6); mgraphics.line_to(ANCHOR_X + 18.6, ANCHOR_Y + 5.8);
+    col(C.label); mgraphics.set_line_width(0.7);   // (08b: a click opens the menu, sshaper.anchor.js)
+    mgraphics.move_to(ANCHOR_X + 15, ANCHOR_Y + 4); mgraphics.line_to(ANCHOR_X + 16.8, ANCHOR_Y + 5.8); mgraphics.line_to(ANCHOR_X + 18.6, ANCHOR_Y + 4);
     mgraphics.stroke();
     slider(6); slider(7);
     // GAIN: apart, behind a dim line, in the accent

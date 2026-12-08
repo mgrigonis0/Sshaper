@@ -116,6 +116,7 @@ def jsconst(src, k):
 TONE_JS = (OUT / "sshaper.tone.js").read_text()
 FOLLOW_JS = (OUT / "sshaper.follow.js").read_text()
 ADSR_JS = (OUT / "sshaper.adsr.js").read_text()
+ANCHOR_JS = (OUT / "sshaper.anchor.js").read_text()
 
 # --------------------------------------------------------------------------------------------- core
 eng = obj("sshaper~ ---shp", (40, 400, 160, 22), ins=1, outs=9, outtypes=["signal", "signal"] + [""] * 7)
@@ -161,6 +162,7 @@ INFO = ("Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND whee
         "envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the "
         "last point; Reset (click twice) starts everything over, and Undo right after brings it back.")
 SEQ = 0; FILTER = 1; AMP = 2
+CLEAR = c255(0, 0, 0, 0)
 PAGES = [[], [], []]   # each page's boxes, by varname (page 0 shown at first, the others hidden)
 
 
@@ -187,6 +189,23 @@ fstrip = view("jsui", (920, 820, 138, 34), FSTRIP_R, "sh_fstrip", FILTER, filena
 ampv = view("sshaper.eq", (1100, 700, 510, 108), AMP_R, "sh_amp", AMP, kind=2)
 astrip = view("jsui", (1100, 820, 510, 34), ASTRIP_R, "sh_astrip", AMP, filename="sshaper.adsr.js")
 CPP = {snd: SOUND_R, mov: MOVE_R, lin: LINE_R, eqv: EQ_R, fenv: FENV_R, ampv: AMP_R}   # the C++ displays
+# 08b (user 12-08): ANCHOR, click to open a menu (OCTAVE 1..5, the 12 notes), click to pick. The box is an invisible
+# Live button over the TONE view's ANCHOR box (no parameter: the anchor is no longer clicked into automation); the menu
+# a jsui in front, shown by [thispatcher] while open, just above the box (sshaper.anchor.js)
+ANCHOR_BTN_R = (TONE_R[0] + jsconst(TONE_JS, "ANCHOR_X"), TONE_R[1] + jsconst(TONE_JS, "ANCHOR_Y"),
+                jsconst(TONE_JS, "ANCHOR_W"), jsconst(TONE_JS, "ANCHOR_H"))
+AMENU_W, AMENU_H = jsconst(ANCHOR_JS, "W"), jsconst(ANCHOR_JS, "H")
+AMENU_R = (TONE_R[0] + max(0, ANCHOR_BTN_R[0] - TONE_R[0] + ANCHOR_BTN_R[2] - AMENU_W), ANCHOR_BTN_R[1] - AMENU_H - 2, AMENU_W, AMENU_H)
+abtn = box("live.text", (960, 680, 40, 15), ins=1, outs=2, pres=ANCHOR_BTN_R, varname="sh_anchorbtn", parameter_enable=0,
+           mode=0, text="", texton="", bgcolor=CLEAR, bgoncolor=CLEAR, activebgcolor=CLEAR, activebgoncolor=CLEAR,
+           bordercolor=CLEAR, focusbordercolor=CLEAR, textcolor=CLEAR, textoncolor=CLEAR, activetextcolor=CLEAR,
+           activetextoncolor=CLEAR, annotation=INFO, annotation_name="Sshaper")
+PAGES[SEQ].append("sh_anchorbtn")
+amenu = box("jsui", (1010, 680, AMENU_W, AMENU_H), ins=1, outs=1, pres=AMENU_R, varname="sh_amenu", filename="sshaper.anchor.js",
+            parameter_enable=0, border=0, background=0, hidden=1, annotation=INFO, annotation_name="Sshaper")
+wire(abtn, 0, amenu, 0)
+aroute = obj("route p", (1010, 760, 60, 22), ins=2, outs=2)
+wire(amenu, 0, aroute, 0)
 wire(eng, 2, snd, 0); wire(eng, 3, mov, 0); wire(eng, 4, lin, 0); wire(eng, 5, hdr, 0)
 for e in (eqv, fenv, ampv):
     wire(eng, 6, e, 0)   # (the note and the partials: the EQ uses them, the envelopes ignore them)
@@ -349,7 +368,6 @@ dflt = msg("defaults " + " ".join(f"{p[0]} {p[6]:g}" for p in PARAMS if p[0] != 
 wire(tinit, 2, dflt, 0); wire(dflt, 0, eng, 0)
 
 # ---- the visible Live controls (08a): see-through, over the jsui that draws them (their places from its constants)
-CLEAR = c255(0, 0, 0, 0)
 SLIDER = dict(showname=0, shownumber=0, relative=0, slidercolor=CLEAR, textcolor=CLEAR, tricolor=CLEAR, trioncolor=CLEAR,
               tribordercolor=CLEAR, focusbordercolor=CLEAR, modulationcolor=CLEAR)
 NUMBOX = dict(appearance=0, activebgcolor=CLEAR, activeslidercolor=CLEAR, bordercolor=CLEAR, focusbordercolor=CLEAR,
@@ -363,8 +381,6 @@ TONE_SLIDERS = re.findall(r'\["(\w+)", "[A-Z ]+", ', TONE_JS)
 SX, SW, SH, SY = (jsconst(TONE_JS, k) for k in ("SX", "SW", "SH", "SY"))
 for i, n in enumerate(TONE_SLIDERS):
     CONTROLS[n] = ("live.slider", (TONE_R[0] + SX, TONE_R[1] + SY[i], SW, SH), dict(orientation=1, **SLIDER), SEQ, TONE_R)
-CONTROLS["anchor"] = ("live.numbox", (TONE_R[0] + jsconst(TONE_JS, "ANCHOR_X"), TONE_R[1] + jsconst(TONE_JS, "ANCHOR_Y"),
-                                      jsconst(TONE_JS, "ANCHOR_W"), jsconst(TONE_JS, "ANCHOR_H")), NUMBOX, SEQ, TONE_R)
 GY0, GY1 = jsconst(TONE_JS, "GY0"), jsconst(TONE_JS, "GY1")
 CONTROLS["gain"] = ("live.slider", (TONE_R[0] + jsconst(TONE_JS, "GX"), TONE_R[1] + GY0, jsconst(TONE_JS, "GW"), GY1 - GY0),
                     dict(orientation=0, **SLIDER), SEQ, TONE_R)
@@ -389,9 +405,9 @@ for n, c in CONTROLS.items():
 EQ_NAMES = [n for n in NAMES[NAMES.index("eqlo"):NAMES.index("gain")]
             if n not in ("mamt", "eqfol", "fslope", "spread", "sync", "adrift", "speed")]
 TARGETS = {"mode": [eng, lin], "mmode": [eng, lin], "amode": [eng, lin], "order": [eng, lin], "morder": [eng, lin],
-           "aorder": [eng, lin], "fade": [eng, lin], "page": [hdr],
+           "aorder": [eng, lin], "fade": [eng, lin], "page": [hdr, amenu],
            "inh": [eng, tone], "noise": [eng, tone], "tilt": [eng, tone], "mamt": [eng, tone], "speed": [eng], "rate": [eng, tone],
-           "sync": [eng, tone], "gain": [eng, tone], "finh": [eng, tone], "fnoise": [eng, tone], "anchor": [eng, tone, eqv],
+           "sync": [eng, tone], "gain": [eng, tone], "finh": [eng, tone], "fnoise": [eng, tone], "anchor": [eng, tone, eqv, amenu],
            "eqfol": [eng, eqv, fol], "fslope": [eng, eqv, fol, hdr], "spread": [eng, snd], "adrift": [eng]}
 for n in EQ_NAMES:   # the EQ's, the FILTER envelope's and the master AMP envelope's
     TARGETS[n] = [eng, eqv if n.startswith("eq") else (fenv if n.startswith("fe") or n[0] == "f" else ampv)]
@@ -418,6 +434,10 @@ for i, (name, longn, short, ptype, lo, hi, init, ustyle, expo, enum) in enumerat
 for d in dials.values():
     wire(tinit, 1, d, 0)   # at load: every parameter's value to the engine, the displays and the views
 
+# the ANCHOR menu's box goes last, so it is in front of every Live control while shown
+boxes.append(boxes.pop(next(i for i, b in enumerate(boxes) if b["box"]["id"] == amenu)))
+wire(aroute, 0, proute, 0)
+
 # the page: show one page's boxes, hide the others' ([thispatcher] scripting by varname)
 psel = obj("sel 0 1 2", (1050, 1200, 60, 22), ins=2, outs=4)
 wire(dials["page"], 0, psel, 0)
@@ -426,6 +446,7 @@ for k in range(3):
     others = [v for j in range(3) if j != k for v in PAGES[j]]
     m = msg(", ".join([f"script show {v}" for v in PAGES[k]] + [f"script hide {v}" for v in others]), (1050 + k * 320, 1230, 300, 22))
     wire(psel, k, m, 0); wire(m, 0, tpat, 0)
+wire(aroute, 1, tpat, 0)   # the menu's "script show / hide sh_amenu"
 
 patcher = {
     "patcher": {
@@ -442,7 +463,7 @@ patcher = {
         "digest": "", "tags": "", "style": "", "subpatcher_template": "",
         "boxes": boxes, "lines": lines,
         "dependency_cache": [{"name": f"sshaper.{j}.js", "bootpath": ".", "patcherrelativepath": ".", "type": "TEXT", "implicit": 1}
-                             for j in ("header", "tone", "follow", "adsr")] +
+                             for j in ("header", "tone", "follow", "adsr", "anchor")] +
                             [{"name": f"{x}.mxo", "type": "iLaX"} for x in ("sshaper~", "sshaper.circle", "sshaper.line", "sshaper.eq")],
         "latency": LATENCY, "is_mpe": 0, "minimum_live_version": "", "minimum_max_version": "",
         "platform_compatibility": 0,
@@ -518,7 +539,7 @@ def check():
         mine = [by_var[v] for v in PAGES[k] if by_var[v]["maxclass"].startswith("live.")]
         for bb in mine:
             r = bb["presentation_rect"]
-            host = next(c[4] for n, c in CONTROLS.items() if VARNAME[n] == bb["varname"])
+            host = next((c[4] for n, c in CONTROLS.items() if VARNAME[n] == bb["varname"]), TONE_R if bb["varname"] == "sh_anchorbtn" else None)
             assert host[0] <= r[0] and r[0] + r[2] <= host[0] + host[2] + 1e-9 and host[1] <= r[1] and r[1] + r[3] <= host[1] + host[3] + 1e-9, bb["varname"]
             for c in cpp_on[k]:
                 assert not overlap(r, c), ("a Live control over a C++ display", bb["varname"], c)

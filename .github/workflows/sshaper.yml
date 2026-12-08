@@ -2,7 +2,7 @@ name: sshaper
 
 on:
   push:
-    branches: [main, claude/project-thread-n4v31z]
+    branches: [main, claude/project-thread-n4v31z, claude/project-thread-4l1avz]
     paths: ["devices/sshaper/**", ".github/workflows/sshaper.yml"]
   workflow_dispatch:
 
@@ -30,6 +30,7 @@ jobs:
           node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.tone.js
           node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.follow.js
           node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.adsr.js
+          node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.anchor.js
 
   mac:
     runs-on: macos-15
