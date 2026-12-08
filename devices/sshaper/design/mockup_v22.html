@@ -332,5 +332,27 @@ if(VAR=='anchor'&&ANC){const N=['C','C#','D','D#','E','F','F#','G','G#','A','A#'
  add(`<text class="d" x="${x+3}" y="${y+28}" fill="${C.label}" style="letter-spacing:.5px">NOTE</text>`);
  N.forEach((n,k)=>{const bx=x+2+(k%6)*cw,by=y+31+Math.floor(k/6)*ch,on=n=='A',sharp=n.length>1;
   add(`<rect x="${bx+.5}" y="${by+.5}" width="${cw-1}" height="${ch-1}" rx="1" fill="${on?C.acc:(sharp?C.well:'#2a2a2c')}" stroke="${C.track}" stroke-width="0.4"/><text class="s" x="${bx+cw/2}" y="${by+7}" text-anchor="middle" fill="${on?C.bg:C.text}" font-size="5.8">${n}</text>`);});}
+// v22 (user 12-08, "share space equally ... given the whole length of the history"): the stacking rule for legs
+// (Seq short roads, Road legs) that overlap anywhere. Legs that overlap, even partly, form a group; a group with at
+// most k legs over any one place splits the height (line .. top of the well) into k equal rows; each leg takes the
+// lowest row free along its whole span, its tag at the top of its row; its click area is its row x its span. A leg
+// that overlaps nothing keeps the full height. #lines-stack draws an example.
+if(VAR=='stack'){const lx=mx+5,X0=lx+50,X1=lx+(mw-127)-52,N=16,cx=i=>X0+(X1-X0)*(i-1)/(N-1),ly=27+64,top=27+16,y0=27;
+ // cover the focused line's legs with a fresh example
+ add(`<rect x="${lx+38}" y="${y0+12}" width="${(mw-127)-37-22}" height="${ly-y0-6}" fill="${C.well}"/>`);
+ add(`<line x1="${X0}" y1="${ly}" x2="${X1}" y2="${ly}" stroke="${C.second}" stroke-width="1.1"/>`);
+ for(let i=1;i<=N;i++)add(`<circle cx="${cx(i)}" cy="${ly}" r="2.2" fill="${C.label}"/>`);
+ const legs=[[1,4,'1/2'],[3,7,'1 bar'],[5,8,'1/4'],[2,6,'1/8'],[10,13,'2 bars'],[14,16,'1/16']];
+ // groups: legs joined by any overlap; rows: lowest free
+ const n=legs.length,g=legs.map((_,i)=>i),find=i=>g[i]==i?i:(g[i]=find(g[i]));
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(legs[i][0]<legs[j][1]&&legs[j][0]<legs[i][1])g[find(i)]=find(j);
+ const row=[],K={};legs.map((l,i)=>i).sort((i,j)=>legs[i][0]-legs[j][0]).forEach(i=>{let r=0;while(legs.some((l,j)=>row[j]===r&&find(j)==find(i)&&l[0]<legs[i][1]&&legs[i][0]<l[1]))r++;row[i]=r;K[find(i)]=Math.max(K[find(i)]||1,r+1);});
+ const H=ly-5-top,hov=1;
+ legs.forEach(([p,q,t],i)=>{const k=K[find(i)],rh=H/k,b0=ly-5-row[i]*rh,ty=b0-rh+6,a=cx(p),b=cx(q),on=i==hov;
+  add(`<rect x="${a-4}" y="${b0-rh}" width="${b-a+8}" height="${rh}" rx="2" fill="${on?C.text:'none'}" opacity="${on?0.08:0.5}" stroke="${on?'none':C.label}" stroke-width="0.4" stroke-dasharray="1.5 1.5"/>`);
+  add(`<path d="M${a},${ly-5} L${a},${ty} L${b},${ty} L${b},${ly-5}" fill="none" stroke="${on?C.text:C.acc}" stroke-width="${on?1.6:0.9}" opacity="${on?1:0.8}"/>`);});
+ legs.forEach(([p,q,t],i)=>{const k=K[find(i)],rh=H/k,ty=ly-5-row[i]*rh-rh+6;tag((cx(p)+cx(q))/2,ty,t,false);
+  if(i==hov){const xx=(cx(p)+cx(q))/2+t.length*2.15+3.5,yy=ty-6;add(`<circle cx="${xx}" cy="${yy}" r="4" fill="#c55046"/><path d="M${xx-1.6},${yy-1.6} l3.2,3.2 M${xx+1.6},${yy-1.6} l-3.2,3.2" stroke="${C.text}" stroke-width="0.9"/>`);}});
+ [[1,8,'4 legs overlap: 3 rows'],[10,13,'alone: full height'],[14,16,'alone']].forEach(([p,q,t])=>add(`<text class="d" x="${(cx(p)+cx(q))/2}" y="${ly+12}" text-anchor="middle" fill="${C.label}">${t}</text>`));}
 svg.innerHTML=out;
 </script></body></html>
