@@ -69,6 +69,7 @@ public:
     // the boxes (build_device.py checks): kind 0 the EQ, 1 the FILTER envelope, 2 the AMP page
     static constexpr double EQ_W = 305, EQ_H = 142, FENV_W = 138, ENV_H = 108, AMP_W = 510;
     static constexpr double PANEL_H = 138;
+    static constexpr double AMP_H = 96;                                 // (08c: the strip under it a row taller, the layers' cuts)
     static constexpr double GX = 4, GY = 0, GW = 296, GH = 134;         // the EQ well (kind 0; 08b: 5 px margins, mockup v22)
     static constexpr double DBR = 24, FOFF = 10, FDEF = 7.09;           // the curve's dB range; the filter's "open"; its
                                                                         // default (agreed 12-05: 15 kHz at A2)
@@ -116,7 +117,7 @@ public:
 
     explicit EqView(EqSink* s, int k = 0) : kind(k), sink_(s) {}
     double W() const { return kind == 0 ? EQ_W : (kind == 1 ? FENV_W : AMP_W); }
-    double H() const { return kind == 0 ? EQ_H : ENV_H; }
+    double H() const { return kind == 0 ? EQ_H : (kind == 1 ? ENV_H : AMP_H); }
 
     int envs() const { return kind == 1 ? 1 : (kind == 2 ? 4 : 0); }
     EnvDef env(int e) const {
@@ -171,7 +172,7 @@ public:
 
     // ---- the envelopes
     double yTop(int e) const { return env(e).amount ? 24 : 18; }
-    double yBot(int e) const { return ENV_WH - (env(e).w < 180 ? 32 : 20); }
+    double yBot(int e) const { return kind == 2 ? AMP_H - 6 : ENV_WH - (env(e).w < 180 ? 32 : 20); }   // (the same 6 px over the strip)
     static double gainOf(double db) { return db <= -60 ? 0 : std::pow(10.0, db / 20); }
     double level(int e, int i) const { return env(e).db ? gainOf(v[i]) : std::max(0.0, std::min(1.0, v[i])); }
     double yOfLevel(int e, double l) const { return yBot(e) - l * (yBot(e) - yTop(e)); }
@@ -425,7 +426,7 @@ private:
     }
 
     void drawEnvs() {
-        const double w = W(), h = ENV_H;
+        const double w = W(), h = H();
         d_.box(0, 0, w, h, 0, C::panel);
         if (kind == 1) d_.line(0.4, 0, 0.4, h, C::divider, 0.8);   // after the EQ
         if (kind == 2) d_.line(ampX(3) - 10, 4, ampX(3) - 10, h, C::divider, 0.8);   // the master, set apart

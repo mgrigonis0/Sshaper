@@ -102,8 +102,8 @@ FOLLOW_R = (155, 27, 67, 142)       # FILTER page: its narrow left column jsui (
 EQ_R = (222, 27, 305, 142)          # FILTER page: sshaper.eq kind 0 (the EQ)
 FENV_R = (527, 27, 138, 108)        # FILTER page: sshaper.eq kind 1 (the FILTER envelope)
 FSTRIP_R = (527, 135, 138, 34)      # FILTER page: its A / D / S / R strip (sshaper.adsr.js)
-AMP_R = (155, 27, 510, 108)         # AMP page: sshaper.eq kind 2 (the three layers' envelopes and the master's)
-ASTRIP_R = (155, 135, 510, 34)      # AMP page: their A / D / S / R strip (sshaper.adsr.js)
+AMP_R = (155, 27, 510, 96)          # AMP page: sshaper.eq kind 2 (the three layers' envelopes and the master's; 08c: 12 px shorter)
+ASTRIP_R = (155, 123, 510, 46)      # AMP page: their A / D / S / R strip and the layers' LO / HI cuts (sshaper.adsr.js; 08c: a row more)
 STORES = 8                          # source/engine/state.h STORES
 
 
@@ -188,8 +188,8 @@ fol = view("jsui", (500, 700, 67, 142), FOLLOW_R, "sh_follow", FILTER, filename=
 eqv = view("sshaper.eq", (600, 700, 305, 142), EQ_R, "sh_eq", FILTER, kind=0)
 fenv = view("sshaper.eq", (920, 700, 138, 108), FENV_R, "sh_fenv", FILTER, kind=1)
 fstrip = view("jsui", (920, 820, 138, 34), FSTRIP_R, "sh_fstrip", FILTER, filename="sshaper.adsr.js")
-ampv = view("sshaper.eq", (1100, 700, 510, 108), AMP_R, "sh_amp", AMP, kind=2)
-astrip = view("jsui", (1100, 820, 510, 34), ASTRIP_R, "sh_astrip", AMP, filename="sshaper.adsr.js")
+ampv = view("sshaper.eq", (1100, 700, 510, 96), AMP_R, "sh_amp", AMP, kind=2)
+astrip = view("jsui", (1100, 820, 510, 46), ASTRIP_R, "sh_astrip", AMP, filename="sshaper.adsr.js")
 CPP = {snd: SOUND_R, mov: MOVE_R, lin: LINE_R, eqv: EQ_R, fenv: FENV_R, ampv: AMP_R}   # the C++ displays
 # 08b (user 12-08): ANCHOR, click to open a menu (OCTAVE 1..5, the 12 notes), click to pick. The box is an invisible
 # Live button over the TONE view's ANCHOR box (no parameter: the anchor is no longer clicked into automation); the menu
@@ -226,6 +226,9 @@ wire(hdr, 0, hroute, 0); wire(hroute, 1, eng, 0)
 froute = obj("route p", (500, 860, 60, 22), ins=2, outs=2)
 wire(fol, 0, froute, 0)
 eroutes = []
+stroute = obj("route p", (1100, 880, 60, 22), ins=2, outs=2)   # 08c: the strip's 12 | 24 buttons
+wire(astrip, 0, stroute, 0)
+eroutes.append(stroute)
 for k, e in enumerate((eqv, fenv, ampv)):
     r = obj("route p", (600 + k * 300, 860, 60, 22), ins=2, outs=2)
     wire(e, 0, r, 0)
@@ -362,6 +365,17 @@ RATE_EXP = 1.914   # (1 - 0.35) / (2.8 - 0.35) = 0.5 ^ RATE_EXP: 1.00x at the sl
 PARAMS += [("rate", "Move Speed", "Rate", 0, 0.35, 2.8, 1.0, 1, RATE_EXP, None)]
 # 08b (user 12-08): SOUND's gesture mode, WHEEL | SWEEP (the circle draws the switch and sends "p smode"); hidden
 PARAMS += [("smode", "Sound Gesture", "Gesture", 2, 0, 1, 0, 0, 1.0, ["Wheel", "Sweep"])]
+# 08c (agreed 12-08, mockup v23): each layer's LO and HI cut, fixed Hz (20 Hz / 20 kHz: off, the engine's CUT_LO_OFF /
+# CUT_HI_OFF), each 12 or 24 dB per octave (hidden: the strip's buttons set them)
+CUT_EXP = 3.0   # HAND-PICKED: 300 Hz at a quarter of the box's travel, 2.5 kHz at half
+for pre, longp, shortp in (("h", "Harm", "H"), ("j", "Inh", "I"), ("n", "Noise", "N")):
+    PARAMS += [
+        (pre + "lc", f"{longp} Low Cut", f"{shortp} Lo Cut", 0, 20, 20000, 20, 3, CUT_EXP, None),
+        (pre + "hc", f"{longp} High Cut", f"{shortp} Hi Cut", 0, 20, 20000, 20000, 3, CUT_EXP, None),
+        (pre + "lcs", f"{longp} Low Cut Slope", f"{shortp} Lo Slope", 2, 0, 1, 0, 0, 1.0, ["12 dB", "24 dB"]),
+        (pre + "hcs", f"{longp} High Cut Slope", f"{shortp} Hi Slope", 2, 0, 1, 0, 0, 1.0, ["12 dB", "24 dB"]),
+    ]
+CUT_NAMES = [p[0] for p in PARAMS[-12:]]
 NAMES = [p[0] for p in PARAMS]
 proute = obj("route " + " ".join(NAMES), (40, 760, 1400, 22), ins=2, outs=len(NAMES) + 1)
 for r in [lroute, hroute, froute, croute, mroute] + eroutes:
@@ -400,10 +414,19 @@ BOX_Y, BOX_H, BOX_IN, BOX_GAP = (jsconst(ADSR_JS, k) for k in ("BOX_Y", "BOX_H",
 for envs, wxs, ww, strip, page in ((FILTER_ADSR, jsconst(ADSR_JS, "FILTER_WX"), jsconst(ADSR_JS, "FILTER_WW"), FSTRIP_R, FILTER),
                                    (AMP_ADSR, jsconst(ADSR_JS, "AMP_WX"), jsconst(ADSR_JS, "AMP_WW"), ASTRIP_R, AMP)):
     bw = (ww - 2 * BOX_IN - BOX_GAP) / 2
-    for names, wx in zip(envs, wxs):
+    for e, (names, wx) in enumerate(zip(envs, wxs)):
+        rows = BOX_Y if strip is FSTRIP_R else (jsconst(ADSR_JS, "AMP_BOX_Y") if e < 3 else jsconst(ADSR_JS, "MASTER_BOX_Y"))
         for k, n in enumerate(names):
-            CONTROLS[n] = ("live.numbox", (strip[0] + wx + BOX_IN + (k % 2) * (bw + BOX_GAP), strip[1] + BOX_Y[k // 2], bw, BOX_H),
+            CONTROLS[n] = ("live.numbox", (strip[0] + wx + BOX_IN + (k % 2) * (bw + BOX_GAP), strip[1] + rows[k // 2], bw, BOX_H),
                            ADSR_BOX, page, strip)
+# 08c: the layers' LO / HI cut boxes, on the A / D / S / R grid under S and R; the 12 | 24 buttons right of each (the strip
+# draws them and sends "p <name> 0|1")
+CUT_BW = jsconst(ADSR_JS, "CUT_BW")
+for l, wx in enumerate(jsconst(ADSR_JS, "AMP_WX")[:3]):
+    bw = (jsconst(ADSR_JS, "AMP_WW") - 2 * BOX_IN - BOX_GAP) / 2
+    for k, n in enumerate(CUT_NAMES[4 * l:4 * l + 2]):
+        CONTROLS[n] = ("live.numbox", (ASTRIP_R[0] + wx + BOX_IN + k * (bw + BOX_GAP), ASTRIP_R[1] + jsconst(ADSR_JS, "CUT_Y"), CUT_BW, BOX_H),
+                       ADSR_BOX, AMP, ASTRIP_R)
 
 # varnames: the old parameters keep theirs (their long names); new ones get sh_<name> (the page script uses them)
 VARNAME = {p[0]: (p[1] if i < 6 else "sh_" + p[0]) for i, p in enumerate(PARAMS)}
@@ -422,13 +445,17 @@ for n in EQ_NAMES:   # the EQ's, the FILTER envelope's and the master AMP envelo
         TARGETS[n].append(hdr)
 for n in NAMES[NAMES.index("aorder") + 1:NAMES.index("rate")]:   # the layers' envelopes
     TARGETS[n] = [eng, ampv]
+for n in CUT_NAMES:   # 08c: the cuts (the strip lights a cut that is on and its slope)
+    TARGETS[n] = [eng, astrip]
 assert set(TARGETS) == set(NAMES), set(NAMES) ^ set(TARGETS)
 dials = {}
 for i, (name, longn, short, ptype, lo, hi, init, ustyle, expo, enum) in enumerate(PARAMS):
     px, py = 40 + (i % 16) * 90, 800 + (i // 16) * 110
     cls, extra, units = "live.dial", {}, None
+    if name in CUT_NAMES and ustyle == 3:   # 08c: the cut boxes read plain whole Hz ("300", "20000": "20.0 kHz" does not fit)
+        ustyle, units = 9, "%.0f"
     if name in ADSR_NAMES and ustyle == 2:   # 08c (user 12-08): the boxes read whole ms ("5 ms", "1500 ms"), Custom units
-        ustyle, units = 7, "%.0f ms"
+        ustyle, units = 9, "%.0f ms"   # (Live's unit styles: 0 Int, 1 Float, 2 Time, 3 Hertz, 4 dB, 5 %, 6 Pan, 7 Semitones, 8 MIDI, 9 Custom)
     if name in CONTROLS:
         cls, pres, look, page, _ = CONTROLS[name]
         extra = dict(presentation=1, presentation_rect=[float(v) for v in pres], **look, **({"hidden": 1} if page else {}))
@@ -563,7 +590,8 @@ def check():
         js = (OUT / f"sshaper.{f}.js").read_text()
         assert (jsconst(js, "W"), jsconst(js, "H")) == (rr[2], rr[3]), f"sshaper.{f}.js's W, H differ"
     assert (jsconst(ADSR_JS, "FILTER_W"), jsconst(ADSR_JS, "H")) == (FSTRIP_R[2], FSTRIP_R[3]), "sshaper.adsr.js's FILTER box differs"
-    assert (jsconst(ADSR_JS, "AMP_W"), jsconst(ADSR_JS, "H")) == (ASTRIP_R[2], ASTRIP_R[3]), "sshaper.adsr.js's AMP box differs"
+    assert (jsconst(ADSR_JS, "AMP_W"), jsconst(ADSR_JS, "AMP_H")) == (ASTRIP_R[2], ASTRIP_R[3]), "sshaper.adsr.js's AMP box differs"
+    assert re.findall(r'"(\w+)"', re.search(r"var CUTS = \[(.*?)\];", ADSR_JS).group(1)) == CUT_NAMES, "sshaper.adsr.js's CUTS differ"
     assert TONE_SLIDERS == ["inh", "noise", "tilt", "mamt", "rate", "sync", "finh", "fnoise"], TONE_SLIDERS
     g = PARAMS[NAMES.index("gain")]
     assert (jsconst(TONE_JS, "GAIN_LO"), jsconst(TONE_JS, "GAIN_HI"), jsconst(TONE_JS, "GAIN_EXP")) == (g[4], g[5], g[8]), "GAIN's range differs"
@@ -573,13 +601,14 @@ def check():
         assert re.findall(r'"(\w+)"', js) == sum(envs, []), f"sshaper.adsr.js's {var} differs"
     eh = (ROOT / "source/display/eq.h").read_text()
     assert re.search(r"EQ_W = 305, EQ_H = 142, FENV_W = 138, ENV_H = 108, AMP_W = 510;", eh), "eq.h's boxes differ"
-    assert (EQ_R[2:], FENV_R[2:], AMP_R[2:]) == ((305, 142), (138, 108), (510, 108))
+    assert (EQ_R[2:], FENV_R[2:], AMP_R[2:]) == ((305, 142), (138, 108), (510, 96))
+    assert re.search(r"AMP_H = 96;", eh) and AMP_R[1] + AMP_R[3] == ASTRIP_R[1] and ASTRIP_R[1] + ASTRIP_R[3] == DEV_H
     # the strips' wells continue eq.h's: FENV_X, FENV_WW, ampX(i), AMP_GW; ENV_WH = ENV_H + the strip's WELL_H
     assert re.search(r"FENV_X = 5, FENV_WW = 128;", eh) and jsconst(ADSR_JS, "FILTER_WX") == [5] and jsconst(ADSR_JS, "FILTER_WW") == 128
     assert re.search(r"AMP_GW = \(AMP_W - 10 - 18 - 14\) / 4\.0;", eh) and re.search(r"5 \+ i \* \(AMP_GW \+ 6\) \+ \(i == 3 \? 14 : 0\)", eh)
     gw = (510 - 10 - 18 - 14) / 4
     assert jsconst(ADSR_JS, "AMP_WW") == gw and jsconst(ADSR_JS, "AMP_WX") == [5 + i * (gw + 6) + (14 if i == 3 else 0) for i in range(4)]
-    assert re.search(r"ENV_WH = 134;", eh) and 108 + jsconst(ADSR_JS, "WELL_H") == 134
+    assert re.search(r"ENV_WH = 134;", eh) and 108 + jsconst(ADSR_JS, "WELL_H") == 134 and 96 + jsconst(ADSR_JS, "AMP_WELL_H") == 134
     assert re.search(r"W = 392, H = 142", (ROOT / "source/display/line.h").read_text()), "line.h's box differs from LINE_R"
     assert re.search(r"W = 155, H = 169", (ROOT / "source/display/circle.h").read_text()), "circle.h's box differs"
     for n in EQ_NAMES + NAMES[NAMES.index("aorder") + 1:NAMES.index("rate")]:

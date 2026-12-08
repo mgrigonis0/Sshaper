@@ -486,7 +486,7 @@ int main(int argc, char** argv) {
             q.set("eqfol", 100); q.setNote(45); double a0, b0; q.handle(1, a0, b0); q.setNote(69); double a1, b1; q.handle(1, a1, b1);
             CHECK(a0 == a1, "EQ FOLLOW 100: the handles stay too (the picture follows the note)");
         }
-        CHECK(f.W() == 138 && f.H() == 108 && a.W() == 510 && a.H() == 108 && f.envs() == 1 && a.envs() == 4, "the boxes' sizes");
+        CHECK(f.W() == 138 && f.H() == 108 && a.W() == 510 && a.H() == 96 && f.envs() == 1 && a.envs() == 4, "the boxes' sizes");
         for (int i = 0; i < 4; i++) CHECK(a.env(i).x >= 4 && a.env(i).x + a.env(i).w <= a.W() - 1 && (i == 0 || a.env(i).x > a.env(i - 1).x + a.env(i - 1).w), "AMP well %d inside, apart", i);
         CHECK(a.env(3).master && !a.env(2).master && a.env(3).x - (a.env(2).x + a.env(2).w) > 15, "the master set apart");
         // the master's release dragged right gets longer; its sustain down; its initial up; its decay bend

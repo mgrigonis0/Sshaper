@@ -78,6 +78,7 @@ struct t_shaper {
     double feamt;
     double amp[10];        // initial dB, A ms, peak dB, D ms, sustain dB, R ms, end dB, the three bends
     double lenv[3][10];    // the layer envelopes (08a), as amp
+    double cut[3][4];      // the layer cuts (08c): low Hz, high Hz, low slope, high slope (0 = 12, 1 = 24 dB per octave)
     // saving
     LaneMarks* lanes;      // [3]: what the lines' markers and steps are (the line display tells us)
     Gather* gather;
@@ -381,6 +382,15 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         c.setLayerEnv(l, e[0], e[1] / 1000, e[2], e[3] / 1000, e[4], e[5] / 1000, e[6], e[7], e[8], e[9]);
         return;
     }
+    {   // the layer cuts (08c): hlc / hhc (Hz) and hlcs / hhcs (0 = 12 dB, 1 = 24 dB per octave); j inharmonic, n noise
+        static const char* CUT[3][4] = {{"hlc", "hhc", "hlcs", "hhcs"}, {"jlc", "jhc", "jlcs", "jhcs"}, {"nlc", "nhc", "nlcs", "nhcs"}};
+        for (int l = 0; l < 3; l++) for (int i = 0; i < 4; i++) if (is(n, CUT[l][i])) {
+            x->cut[l][i] = f(0);
+            c.setCut(l, false, x->cut[l][0], x->cut[l][2] >= 0.5 ? 24 : 12);
+            c.setCut(l, true, x->cut[l][1], x->cut[l][3] >= 0.5 ? 24 : 12);
+            return;
+        }
+    }
     if (is(n, "page")) return;   // (the generator shows the page; nothing here)
     if (is(n, "defaults")) {
         x->defaults->clear();
@@ -532,6 +542,7 @@ static void* sh_new(t_symbol*, long argc, t_atom* argv) {
     const double fe0[10] = {0, 5, 1, 600, 0.85, 200, 0, 0, 0, 0}, am0[10] = {-60, 5, 0, 300, 0, 80, -60, 0, 0, 0};   // (08b)
     const double le0[10] = {-60, 0, 0, 300, 0, 2000, -60, 0, 0, 0};   // (08b: 0 ms up, full, 2 s down: the sound as before)
     for (int i = 0; i < 10; i++) { x->fenv[i] = fe0[i]; x->amp[i] = am0[i]; for (int l = 0; l < 3; l++) x->lenv[l][i] = le0[i]; }
+    for (int l = 0; l < 3; l++) { x->cut[l][0] = sh::CUT_LO_OFF; x->cut[l][1] = sh::CUT_HI_OFF; x->cut[l][2] = 0; x->cut[l][3] = 0; }
     x->feamt = 0;   // (08b: AMOUNT starts at 0)
     x->lanes = new LaneMarks[3];
     x->gather = new Gather();

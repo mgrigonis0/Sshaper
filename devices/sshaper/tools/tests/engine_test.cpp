@@ -1197,6 +1197,32 @@ static void testLimiter() {
 }
 
 // ------------------------------------------------------------------------------------------------ 08b: SWEEP
+// LAYER CUTS (08c, agreed 12-08, mockup v23): a low and a high cut per layer in fixed Hz, 12 or 24 dB per octave; a tone's
+// level times the cut's curve at its pitch; the dominance cap and the level keeper do not see it
+static void testCuts() {
+    CHECK(std::fabs(20 * std::log10(cutGain(300, 300, 12, CUT_HI_OFF, 12)) + 3.01) < 0.02 &&
+          std::fabs(20 * std::log10(cutGain(150, 300, 12, CUT_HI_OFF, 12)) + 12.3) < 0.1 &&
+          std::fabs(20 * std::log10(cutGain(150, 300, 24, CUT_HI_OFF, 12)) + 24.1) < 0.1 &&
+          std::fabs(20 * std::log10(cutGain(8000, CUT_LO_OFF, 12, 4000, 24)) + 24.1) < 0.1 && cutGain(1000, CUT_LO_OFF, 12, CUT_HI_OFF, 24) == 1,
+          "the cuts' curves: -3 dB at the cut, an octave past it -12 / -24 dB, off = 1");
+    double noiseLow[2] = {0, 0}, noiseHigh[2] = {0, 0}, harm[2] = {0, 0};
+    for (int k = 0; k < 2; k++) {
+        Run r(77);
+        richSound(r.c, false);
+        if (k) { r.c.setCut(NOISE, false, 600, 24); r.c.setCut(HARM, false, 400, 24); }
+        r.c.engine.noteOn(45, 100);   // A2, 110 Hz
+        r.play(1.0);
+        const Voice& v = r.c.engine.voice(0);
+        for (int i = 0; i < v.nn; i++) { const double hz = 110 * v.nratio[i], p = (double)v.namp[i] * v.namp[i]; if (hz < 250) noiseLow[k] += p; else if (hz > 2400) noiseHigh[k] += p; }
+        for (int i = 0; i < v.ns; i++) if (v.slay[i] == HARM && 110 * v.sratio[i] > 1600) harm[k] += (double)v.samp[i] * v.samp[i];
+        CHECK(finite(r.out), "cuts %d: finite", k);
+    }
+    const double dLow = 10 * std::log10(noiseLow[1] / noiseLow[0]), dHigh = 10 * std::log10(noiseHigh[1] / noiseHigh[0]), dH = 10 * std::log10(harm[1] / harm[0]);
+    std::printf("  cuts: noise under 250 Hz %.1f dB, over 2.4 kHz %.1f dB; harmonics over 1.6 kHz %.1f dB (the fundamental cut)\n", dLow, dHigh, dH);
+    CHECK(dLow < -24 && std::fabs(dHigh) < 0.5, "the noise layer's low cut at 600 Hz: the low bands down, the high ones as they were");
+    CHECK(std::fabs(dH) < 0.5, "a low cut on the harmonics leaves the high harmonics (the cap does not follow the cut fundamental)");
+}
+
 // ROAD ORDER (08c, agreed 12-08): up = first marker to last; down = last to first, each leg keeping its time; random =
 // each note from a random marker, on to the last
 static void testRoadOrder() {
@@ -1320,6 +1346,7 @@ int main(int argc, char** argv) {
     test08a();
     testSweep();
     testRoadOrder();
+    testCuts();
     if (argc > 1) render(argv[1]);
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails ? 1 : 0;

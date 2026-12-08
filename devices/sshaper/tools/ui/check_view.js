@@ -30,7 +30,8 @@ expect(found.length === 0, "ES5 only (no " + (found.join(", ") || "later syntax"
 expect(!/[^\x00-\x7f]/.test(src), "plain ASCII");
 const INS = {header: ["page", "canundo", "note", "eqfo", "eqfr", "fslope"],
     tone: ["inh", "noise", "tilt", "mamt", "rate", "sync", "finh", "fnoise", "anchor", "gain"], follow: ["eqfol", "fslope"],
-    anchor: ["anchor", "page"], adsr: ["fea", "fed", "feh", "fer", "aa", "ad", "as", "ar", "ha", "hd", "hs", "hr", "ja", "jd", "js", "jr", "na", "nd", "ns", "nr"]}[kind];
+    anchor: ["anchor", "page"], adsr: ["fea", "fed", "feh", "fer", "aa", "ad", "as", "ar", "ha", "hd", "hs", "hr", "ja", "jd", "js", "jr", "na", "nd", "ns", "nr",
+        "hlc", "hhc", "hlcs", "hhcs", "jlc", "jhc", "jlcs", "jhcs", "nlc", "nhc", "nlcs", "nhcs"]}[kind];
 for (const name of INS) expect(!new RegExp("function\\s+" + name + "\\s*\\(").test(code), `no function named ${name} (Max would call it instead of anything)`);
 
 const ops = [], sent = [];
@@ -126,17 +127,34 @@ if (kind === "anchor") {   // 08b: click ANCHOR, the menu opens; an octave, then
     process.exit(failures ? 1 : 0);
 }
 if (kind === "adsr") {
-    expect(typeof ctx.onclick !== "function", "no mouse here: the Live number boxes over it take every click");
     // 08c: the number boxes draw their own values over this view; it draws each box and letter, no value
-    const bare = (w) => { mg.size = [w, 34]; ops.length = 0; ctx.paint(); return ctx.HOLES.length; };
+    const bare = (w, h) => { mg.size = [w, h]; ops.length = 0; ctx.paint(); return ctx.HOLES.length; };
     let s = texts().map(x => x[0]);
-    expect(bare(138) === 4, "FILTER: four boxes");
+    expect(bare(138, 34) === 4, "FILTER: four boxes");
     mg.size = [138, 34]; s = texts().map(x => x[0]);
     expect(["A", "D", "S", "R"].every(l => s.filter(x => x === l).length === 1) && s.every(x => x.length === 1),
         "FILTER: the letters only, no values (" + s.join(" | ") + ")");
-    expect(bare(510) === 16, "AMP: sixteen boxes");
-    mg.size = [510, 34]; s = texts().map(x => x[0]);
-    expect(s.filter(x => x === "A").length === 4 && s.filter(x => x === "R").length === 4, "AMP: four envelopes' A D S R");
+    sent.length = 0; ctx.onclick(100, 28);
+    expect(sent.length === 0, "FILTER: no buttons (a click does nothing)");
+    expect(bare(510, 46) === 22, "AMP: sixteen A / D / S / R boxes and six cut boxes");
+    mg.size = [510, 46]; s = texts().map(x => x[0]);
+    expect(s.filter(x => x === "A").length === 4 && s.filter(x => x === "R").length === 4 && s.filter(x => x === "LO").length === 3 &&
+        s.filter(x => x === "24").length === 6 && !s.some(x => /Hz|off/.test(x)), "AMP: four envelopes' A D S R, three layers' LO / HI and 12 | 24, no values");
+    // the buttons: NOISE's low cut to 24 dB, then a click on the chosen one does nothing
+    const bx = ctx.btnX(2, 0, 1);
+    sent.length = 0; ctx.onclick(bx + 4, ctx.CUT_Y + 5);
+    expect(sent.join(", ") === "p nlcs 1", "a click on NOISE's LO 24 asks for 24 dB (" + sent.join(", ") + ")");
+    send("nlcs", 1); sent.length = 0; ctx.onclick(bx + 4, ctx.CUT_Y + 5);
+    expect(sent.length === 0, "the chosen one again: nothing");
+    sent.length = 0; ctx.onclick(ctx.btnX(0, 1, 0) + 4, ctx.CUT_Y + 5); ctx.onclick(ctx.btnX(0, 1, 0) - 6, ctx.CUT_Y + 5);
+    expect(sent.join(", ") === "", "HARMONIC's HI 12 is already chosen; the box beside it is the number box's (" + sent.join(", ") + ")");
+    // a cut that is on is framed in the accent
+    const accentFrames = () => { ops.length = 0; ctx.paint(); let n = 0, c = null; for (const o of ops) { if (o[0] === "set_source_rgba") c = o.slice(1, 4).map(v => Math.round(v * 255)).join(); if (o[0] === "stroke" && c === "70,155,197") n++; } return n; };
+    const before = accentFrames(); send("nlc", 300);
+    expect(accentFrames() === before + 1, "NOISE's LO at 300 Hz: its box framed in the accent");
+    // the boxes sit inside the wells and on the grid
+    expect(ctx.btnX(0, 0, 1) + ctx.BTN_W <= ctx.boxX(5, 117, 0) + ctx.boxW(117) + 1e-9 && ctx.boxX(5, 117, 0) + ctx.CUT_BW < ctx.btnX(0, 0, 0),
+        "a cut's box, then its two buttons, ending on the column's right edge");
     process.exit(failures ? 1 : 0);
 }
 let painted = 0, total = 0;

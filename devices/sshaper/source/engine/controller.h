@@ -129,6 +129,13 @@ public:
         engine.lSus[layer] = g(sDb); engine.lR[layer] = (float)r; engine.lEnd[layer] = g(endDb);
         engine.lCa[layer] = (float)ca; engine.lCd[layer] = (float)cd; engine.lCr[layer] = (float)cr;
     }
+    // a layer's cuts (08c, agreed 12-08): layer HARM / INH / NOISE; hz (CUT_LO_OFF or less / CUT_HI_OFF or more: off), slope 12 or 24
+    void setCut(int layer, bool high, double hz, double slope) {
+        if (layer < 0 || layer > 2) return;
+        const float s = slope > 18 ? 24.f : 12.f;
+        if (high) { engine.cutHi[layer] = (float)std::max(CUT_LO_OFF, std::min(CUT_HI_OFF, hz)); engine.cutHiS[layer] = s; }
+        else { engine.cutLo[layer] = (float)std::max(CUT_LO_OFF, std::min(CUT_HI_OFF, hz)); engine.cutLoS[layer] = s; }
+    }
     // GAIN (08a, user 12-08): dB before the limiter, -inf (-90 or less) .. +6
     void setGain(double db) { engine.gainDb = (float)std::min(GAIN_MAX_DB, db); }
     // SPEED (08a): the wobble's turn in seconds (SPEED_LO .. SPEED_HI; GLUE_TURN = as committed)
