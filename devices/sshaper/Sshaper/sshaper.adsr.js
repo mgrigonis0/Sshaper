@@ -5,12 +5,11 @@
 // Which one it is comes from its width (mgraphics.size). Each envelope's well runs on from the display above (its last
 // 26 px), with four boxes in two rows:   [A  5 ms ] [D 300 ms]
 //                                        [S  0 dB ] [R  80 ms]
-// Every box is a real Live number box laid over this view, see-through (tools/build_device.py), so a click selects it
-// for clip and arrangement automation (user 12-07); this view only draws them, from the values Live echoes.
+// Every box is a real Live number box (tools/build_device.py), so a click selects it for clip and arrangement automation
+// (user 12-07). 08b: the number box draws its own value (so typing shows, user 12-08); this view draws the rest.
 //
-// in:  fea, fed, feh, fer, aa, ad, as, ar, ha .. hr, ja .. jr, na .. nr (ms; dB; feh 0 .. 1)
+// in:  nothing (08b: the number boxes show their own values)
 // out: none (the Live number boxes send their own values)
-// Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
 inlets = 1;
 outlets = 1;
@@ -37,9 +36,6 @@ var FILTER_ENV = [["fea", "fed", "feh", "fer", 0]];
 var AMP_ENV = [["ha", "hd", "hs", "hr", 1], ["ja", "jd", "js", "jr", 1], ["na", "nd", "ns", "nr", 1], ["aa", "ad", "as", "ar", 1]];
 var LETTER = ["A", "D", "S", "R"];
 
-var P = { fea: 5, fed: 600, feh: 0.85, fer: 200, aa: 5, ad: 300, as: 0, ar: 80,
-          ha: 0, hd: 300, hs: 0, hr: 2000, ja: 0, jd: 300, js: 0, jr: 2000, na: 0, nd: 300, ns: 0, nr: 2000 };   // (08b defaults)
-
 function col(c, a) { mgraphics.set_source_rgba(c[0], c[1], c[2], a === undefined ? 1 : a); }
 function rect(x, y, w, h, c, a) { col(c, a); mgraphics.rectangle(x, y, w, h); mgraphics.fill(); }
 function frame(x, y, w, h, c, lw) { col(c); mgraphics.set_line_width(lw); mgraphics.rectangle(x + lw / 2, y + lw / 2, w - lw, h - lw); mgraphics.stroke(); }
@@ -49,41 +45,47 @@ function text(s, x, y, size, c, face, align) {
     var w = mgraphics.text_measure(s)[0], xx = align === 1 ? x - w / 2 : (align === 2 ? x - w : x);
     col(c); mgraphics.move_to(xx, y); mgraphics.show_text(s);
 }
-function ms(v) { return v < 1000 ? Math.round(v) + " ms" : (Math.round(v / 10) / 100).toFixed(2) + " s"; }
-function fmt(k, v, db) {
-    if (k !== 2) return ms(v);
-    if (!db) return Math.round(v * 100) + " %";
-    return v <= -60 ? "off" : (Math.round(v * 10) / 10).toFixed(1) + " dB";
-}
 // the strip's wells and envelopes, from its width
 function amp() { var s = mgraphics.size; return s && s[0] > (FILTER_W + AMP_W) / 2; }
 // a number box's place: k 0 A, 1 D, 2 S, 3 R
 function boxW(ww) { return (ww - 2 * BOX_IN - BOX_GAP) / 2; }
 function boxX(wx, ww, k) { return wx + BOX_IN + (k % 2) * (boxW(ww) + BOX_GAP); }
 
-function paint() {
-    var a = amp(), W = a ? AMP_W : FILTER_W, WX = a ? AMP_WX : FILTER_WX, WW = a ? AMP_WW : FILTER_WW, E = a ? AMP_ENV : FILTER_ENV;
-    rect(0, 0, W, H, C.bg);
-    rect(0, 0, W, PANEL_H, C.panel);
-    if (!a) { col(C.divider); mgraphics.set_line_width(0.8); mgraphics.move_to(0.4, 0); mgraphics.line_to(0.4, PANEL_H - 5); mgraphics.stroke(); }
-    else { col(C.divider); mgraphics.set_line_width(0.8); mgraphics.move_to(WX[3] - 10, 0); mgraphics.line_to(WX[3] - 10, PANEL_H - 5); mgraphics.stroke(); }
-    for (var e = 0; e < E.length; e++) {
-        var wx = WX[e], bw = boxW(WW);
-        rect(wx, 0, WW, WELL_H, C.well);
-        for (var k = 0; k < 4; k++) {
-            var x = boxX(wx, WW, k), y = BOX_Y[k >> 1], v = P[E[e][k]];
-            frame(x, y, bw, BOX_H, C.track, 0.6);
-            text(LETTER[k], x + 3, y + 7, 6, C.label, FONT, 0);
-            text(fmt(k, v, E[e][4]), x + bw - 3, y + 7, 6, C.text, MONO, 2);
-        }
+// 08b (user 12-08: what is typed must show in the box): the view leaves each box's inside unpainted, so the Live number
+// box under it shows its own value (and what is being typed) on its own well-coloured ground; the view draws the frame
+// and the letter over it. fillMinus: a rectangle filled around the holes, band by band.
+function fillMinus(x, y, w, h, c, holes) {
+    var ys = [y, y + h], i, j;
+    for (i = 0; i < holes.length; i++) { var a = holes[i][1], b = holes[i][1] + holes[i][3]; if (a > y && a < y + h) ys.push(a); if (b > y && b < y + h) ys.push(b); }
+    ys.sort(function (p, q) { return p - q; });
+    for (j = 0; j + 1 < ys.length; j++) {
+        var y0 = ys[j], y1 = ys[j + 1], xs = [];
+        if (y1 - y0 < 1e-6) continue;
+        for (i = 0; i < holes.length; i++) if (holes[i][1] <= y0 + 1e-6 && holes[i][1] + holes[i][3] >= y1 - 1e-6 && holes[i][0] < x + w && holes[i][0] + holes[i][2] > x) xs.push(holes[i]);
+        xs.sort(function (p, q) { return p[0] - q[0]; });
+        var cx = x;
+        for (i = 0; i < xs.length; i++) { if (xs[i][0] > cx) rect(cx, y0, xs[i][0] - cx, y1 - y0, c); cx = Math.max(cx, xs[i][0] + xs[i][2]); }
+        if (x + w > cx) rect(cx, y0, x + w - cx, y1 - y0, c);
     }
 }
-
-function anything() {
-    var a = arrayfromargs(arguments), name = messagename;
-    if (P.hasOwnProperty(name) && a.length > 0 && P[name] !== a[0]) {   // an echo of the same value: no repaint
-        P[name] = a[0];
-        mgraphics.redraw();
+var HOLES = [];   // (the last paint's, for the view check)
+function paint() {
+    var a = amp(), W = a ? AMP_W : FILTER_W, WX = a ? AMP_WX : FILTER_WX, WW = a ? AMP_WW : FILTER_WW, E = a ? AMP_ENV : FILTER_ENV;
+    var holes = [], e, k, bw = boxW(WW);
+    for (e = 0; e < E.length; e++) for (k = 0; k < 4; k++) holes.push([boxX(WX[e], WW, k) + 0.6, BOX_Y[k >> 1] + 0.6, bw - 1.2, BOX_H - 1.2]);
+    HOLES = holes;
+    fillMinus(0, 0, W, H, C.bg, holes);
+    fillMinus(0, 0, W, PANEL_H, C.panel, holes);
+    if (!a) { col(C.divider); mgraphics.set_line_width(0.8); mgraphics.move_to(0.4, 0); mgraphics.line_to(0.4, PANEL_H - 5); mgraphics.stroke(); }
+    else { col(C.divider); mgraphics.set_line_width(0.8); mgraphics.move_to(WX[3] - 10, 0); mgraphics.line_to(WX[3] - 10, PANEL_H - 5); mgraphics.stroke(); }
+    for (e = 0; e < E.length; e++) {
+        var wx = WX[e];
+        fillMinus(wx, 0, WW, WELL_H, C.well, holes);
+        for (k = 0; k < 4; k++) {
+            var x = boxX(wx, WW, k), y = BOX_Y[k >> 1];
+            frame(x, y, bw, BOX_H, C.track, 0.6);
+            text(LETTER[k], x + 3, y + 7, 6, C.label, FONT, 0);
+        }
     }
 }
 

@@ -108,26 +108,24 @@ if (kind === "follow") {
 }
 if (kind === "adsr") {
     expect(typeof ctx.onclick !== "function", "no mouse here: the Live number boxes over it take every click");
-    mg.size = [138, 34];
-    let t = texts(), s = t.map(x => x[0]);
-    expect(["A", "D", "S", "R"].every(l => s.filter(x => x === l).length === 1) && ["5 ms", "600 ms", "85 %", "200 ms"].every(v => s.indexOf(v) >= 0),
-        "FILTER: one envelope's A D S R, its values (" + s.join(" | ") + ")");
-    send("fea", 1500); send("feh", 1);
-    s = texts().map(x => x[0]);
-    expect(s.indexOf("1.50 s") >= 0 && s.indexOf("100 %") >= 0, "1500 ms reads 1.50 s; the FILTER sustain in %");
-    mg.size = [510, 34];
-    send("as", -6); send("ns", -60); send("hr", 10000);
-    t = texts(); s = t.map(x => x[0]);
+    // 08b (user 12-08): the number boxes draw their own values (so typing shows); this view leaves their insides bare
+    const bare = (w) => {
+        mg.size = [w, 34]; ops.length = 0; ctx.paint();
+        const holes = ctx.HOLES; let ok = holes.length > 0;
+        for (let i = 0; i + 1 < ops.length; i++) if (ops[i][0] === "rectangle" && ops[i + 1][0] === "fill") {
+            const [, x, y, rw, rh] = ops[i];
+            for (const h of holes) if (x < h[0] + h[2] - 1e-6 && x + rw > h[0] + 1e-6 && y < h[1] + h[3] - 1e-6 && y + rh > h[1] + 1e-6) ok = false;
+        }
+        return ok;
+    };
+    let s = texts().map(x => x[0]);
+    expect(bare(138) && ctx.HOLES.length === 4, "FILTER: four boxes, nothing painted inside them");
+    mg.size = [138, 34]; s = texts().map(x => x[0]);
+    expect(["A", "D", "S", "R"].every(l => s.filter(x => x === l).length === 1) && s.every(x => x.length === 1),
+        "FILTER: the letters only, no values (" + s.join(" | ") + ")");
+    expect(bare(510) && ctx.HOLES.length === 16, "AMP: sixteen boxes, nothing painted inside them");
+    mg.size = [510, 34]; s = texts().map(x => x[0]);
     expect(s.filter(x => x === "A").length === 4 && s.filter(x => x === "R").length === 4, "AMP: four envelopes' A D S R");
-    expect(s.indexOf("-6.0 dB") >= 0 && s.indexOf("off") >= 0 && s.indexOf("10.00 s") >= 0, "sustains in dB, -60 reads off; 10 s (" + s.join(" | ") + ")");
-    // each value ends inside its box and after its letter
-    const bw = (117 - 8 - 3) / 2;
-    let fits = true;
-    for (const v of t.filter(x => x[0].length > 1)) {
-        const l = t.filter(x => x[0].length === 1 && Math.abs(x[2] - v[2]) < 0.01 && x[1] < v[1]).sort((a, b) => b[1] - a[1])[0];
-        if (!l || l[1] + W(l) > v[1] - 2 || v[1] + W(v) > l[1] - 3 + bw - 2) fits = false;
-    }
-    expect(fits, "every value inside its box, clear of its letter");
     process.exit(failures ? 1 : 0);
 }
 let painted = 0, total = 0;

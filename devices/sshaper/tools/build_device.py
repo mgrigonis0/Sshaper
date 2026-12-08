@@ -355,6 +355,9 @@ SLIDER = dict(showname=0, shownumber=0, relative=0, slidercolor=CLEAR, textcolor
 NUMBOX = dict(appearance=0, activebgcolor=CLEAR, activeslidercolor=CLEAR, bordercolor=CLEAR, focusbordercolor=CLEAR,
               textcolor=CLEAR, tricolor=CLEAR, tricolor2=CLEAR, activetricolor=CLEAR, activetricolor2=CLEAR,
               lcdcolor=CLEAR, lcdbgcolor=CLEAR, inactivelcdcolor=CLEAR)
+# 08b (user 12-08: what is typed must show): the A / D / S / R boxes draw their own value, in the views' text colour
+# on the well's colour, in Live's own format; sshaper.adsr.js leaves their insides bare (its jsui would cover them)
+ADSR_BOX = dict(NUMBOX, textcolor=c255(0xef, 0xee, 0xef), activebgcolor=c255(0x10, 0x0f, 0x11), fontsize=7.0)
 CONTROLS = {}   # name -> (maxclass, presentation rect, attributes, page, host rect)
 TONE_SLIDERS = re.findall(r'\["(\w+)", "[A-Z ]+", ', TONE_JS)
 SX, SW, SH, SY = (jsconst(TONE_JS, k) for k in ("SX", "SW", "SH", "SY"))
@@ -377,7 +380,7 @@ for envs, wxs, ww, strip, page in ((FILTER_ADSR, jsconst(ADSR_JS, "FILTER_WX"), 
     for names, wx in zip(envs, wxs):
         for k, n in enumerate(names):
             CONTROLS[n] = ("live.numbox", (strip[0] + wx + BOX_IN + (k % 2) * (bw + BOX_GAP), strip[1] + BOX_Y[k // 2], bw, BOX_H),
-                           NUMBOX, page, strip)
+                           ADSR_BOX, page, strip)
 
 # varnames: the old parameters keep theirs (their long names); new ones get sh_<name> (the page script uses them)
 VARNAME = {p[0]: (p[1] if i < 6 else "sh_" + p[0]) for i, p in enumerate(PARAMS)}
@@ -396,10 +399,6 @@ for n in EQ_NAMES:   # the EQ's, the FILTER envelope's and the master AMP envelo
         TARGETS[n].append(hdr)
 for n in NAMES[NAMES.index("aorder") + 1:NAMES.index("rate")]:   # the layers' envelopes
     TARGETS[n] = [eng, ampv]
-for n in sum(FILTER_ADSR, []):
-    TARGETS[n].append(fstrip)
-for n in sum(AMP_ADSR, []):
-    TARGETS[n].append(astrip)
 assert set(TARGETS) == set(NAMES), set(NAMES) ^ set(TARGETS)
 dials = {}
 for i, (name, longn, short, ptype, lo, hi, init, ustyle, expo, enum) in enumerate(PARAMS):
