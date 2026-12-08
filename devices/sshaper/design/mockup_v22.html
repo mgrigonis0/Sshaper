@@ -239,7 +239,7 @@ if(page=='lines'){
   // v22 (user 12-08): FADE as a vertical slider like GAIN, hugging the TIMBRE well's right wall (the space past the
   // ghost point was always empty: the line ends early to leave room for where the next commit lands)
   {const fw=11,fx2=lx+lw-fw-3,fy0=y0+19,fy1=y0+h-3,fr=0.4,ey=fy1-(fy1-fy0)*fr;
-   add(`<text class="l" x="${fx2+fw/2}" y="${y0+9}" text-anchor="middle" fill="${C.label}" font-size="5.4">FADE</text><text class="v" x="${fx2+fw/2}" y="${y0+16}" text-anchor="middle" font-size="5.4">40</text>`);
+   add(`<text class="l" x="${fx2+fw}" y="${y0+9}" text-anchor="end" fill="${C.label}" font-size="5.4">FADE</text><text class="v" x="${fx2+fw}" y="${y0+16}" text-anchor="end" font-size="5.4">40</text>`);
    add(`<rect x="${fx2+.4}" y="${fy0}" width="${fw-.8}" height="${fy1-fy0}" rx="1.2" fill="${C.well}" stroke="${C.track}" stroke-width="0.8"/><rect x="${fx2+1.2}" y="${ey}" width="${fw-2.4}" height="${fy1-ey-0.8}" fill="${C.acc}" opacity="0.45"/><path d="M${fx2},${ey}h${fw}" stroke="${C.text}" stroke-width="1.4"/>`);}
   line({x0:lx+50,x1:lx+lw-52,ly:y0+64,top:y0+14,N:16,ghost:' ',
    road:[[1,3,4,6,8,9,11,13,14,16],['1 bar','1/4','1/2','2 bars','1/8','1 bar','1/2','1/4','1 bar'],[0,1,2,0,1,2,0,1,2],3,[6,8,0.9]],bracket:[1,16,'1.00×']});}
