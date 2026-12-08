@@ -23,7 +23,7 @@
 // the well (frozen while a point is dragged, settling after release). Defaults: the three layer envelopes match the
 // master AMP (rise from silence, 5 / 300 / 80 ms, sustain 0 dB, fall to silence); FILTER (user 12-08 picture): 0 ->
 // peak in 5 ms, decay 600 ms to 85 %, release 200 ms to 0, AMOUNT 0. Variants: #layers, #shape, #layers-edit
-// (edited times: the shape still fills the box). FADE a visible slider; #lines-sweep: SOUND's WHEEL | SWEEP switch on SWEEP (ADD mid-sweep, no SPREAD knob); #lines-road and #lines-anchor: click to open a menu, click to pick. SPEED as a rate (user 12-08: right = faster): 0.35x .. 2.8x of
+// (edited times: the shape still fills the box). FADE a visible slider; #lines-sweep: SOUND's WHEEL | SWEEP switch on SWEEP (ADD mid-sweep, no SPREAD knob); #lines-road and #lines-anchor: click to open a list, click to pick; #lines-hover: a road leg under the mouse lights up (hit area: its whole bracket) with a delete x. SPEED as a rate (user 12-08: right = faster): 0.35x .. 2.8x of
 // today's wobble, 1.00x in the middle (the same range as 0.4 .. 0.05 s), log scale.
 // was v21 (12-08): master GAIN as a vertical slider at the right of the TONE column, set a little apart,
 // marked in the accent (outlined track, brighter fill, accent label). Readability ideas for the column, same
@@ -160,7 +160,10 @@ function line(o){const {x0,x1,ly,top,N}=o,cx=i=>x0+(x1-x0)*(i-1)/(N-1);
  for(let i=1;i<=N;i++)add(`<line x1="${cx(i)}" y1="${top}" x2="${cx(i)}" y2="${ly}" stroke="${C.grid}" stroke-width="0.6"/><circle cx="${cx(i)}" cy="${ly}" r="2.2" fill="${C.label}"/>`);
  const marker=i=>add(`<circle cx="${cx(i)}" cy="${ly}" r="4.5" fill="none" stroke="${C.acc}" stroke-width="1.3"/>`);let head;
  if(o.road){const [m,times,rows,lit,at]=o.road;for(let k=0;k<m.length-1;k++){const a=cx(m[k]),b=cx(m[k+1]),ty=ly-10-rows[k]*10;
-   add(`<path d="M${a},${ly-5} L${a},${ty} L${b},${ty} L${b},${ly-5}" fill="none" stroke="${C.acc}" stroke-width="0.9" opacity="0.8"/>`);tag((a+b)/2,ty,times[k],k==lit);if(k==lit)LIT=[(a+b)/2,ty,times[k]];}
+   add(`<path d="M${a},${ly-5} L${a},${ty} L${b},${ty} L${b},${ly-5}" fill="none" stroke="${C.acc}" stroke-width="0.9" opacity="0.8"/>`);if(VAR=='hover'&&o.N==16&&k==5){add(`<rect x="${a-4}" y="${ty-6}" width="${b-a+8}" height="${ly-ty+2}" rx="2" fill="${C.text}" opacity="0.06"/><path d="M${a},${ly-5} L${a},${ty} L${b},${ty} L${b},${ly-5}" fill="none" stroke="${C.text}" stroke-width="1.8"/>`);}
+   tag((a+b)/2,ty,times[k],k==lit);if(k==lit)LIT=[(a+b)/2,ty,times[k]];
+   if(VAR=='hover'&&o.N==16&&k==5){const xx=(a+b)/2+times[k].length*2.15+3.5,yy=ty-6;add(`<circle cx="${xx}" cy="${yy}" r="4" fill="#c55046"/><path d="M${xx-1.6},${yy-1.6} l3.2,3.2 M${xx+1.6},${yy-1.6} l-3.2,3.2" stroke="${C.text}" stroke-width="0.9"/>`);
+    add(`<path d="M${(a+b)/2+4},${ty+8} l0,6 l1.6,-1.4 l1.4,2.6 l1,-0.5 l-1.4,-2.5 l2,-0.3z" fill="${C.text}" stroke="${C.bg}" stroke-width="0.4"/>`);}}
   m.forEach(i=>marker(i));head=cx(at[0])+(cx(at[1])-cx(at[0]))*at[2];}
  if(o.seq){const [steps,pl]=o.seq;steps.forEach((s,k)=>{marker(s);add(`<text class="n" x="${cx(s)}" y="${ly-8}" text-anchor="middle" fill="${C.text}">${k+1}</text>`);});head=cx(steps[pl]);}
  if(o.ghost){const gx=x1+(x1-x0)/(N-1);add(`<circle cx="${gx}" cy="${ly}" r="3.6" fill="none" stroke="${C.acc}" stroke-width="1" stroke-dasharray="1.5 1.2"/>`);
@@ -307,16 +310,18 @@ if(page=='lines'){
 }
 // v22 (user 12-08): click a tag or ANCHOR to open its menu, click again on the choice (no press-hold-release)
 function menuBox(x,y,w,h){add(`<rect x="${x+1}" y="${y+1.5}" width="${w}" height="${h}" rx="2" fill="#000" opacity="0.45"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${C.panel}" stroke="${C.acc}" stroke-width="0.8"/>`);}
-if(VAR=='road'&&LIT){const T=['1/16','1/8','1/4','1/2','1 bar','2 bars'],iw=30,ih=11,w=iw*3+4,h=ih*2+4,x=LIT[0]-w/2,y=LIT[1]+6;
- menuBox(x,y,w,h);T.forEach((t,k)=>{const bx=x+2+(k%3)*iw,by=y+2+Math.floor(k/3)*ih,on=t==LIT[2],hv=t=='1 bar';
-  if(on)add(`<rect x="${bx+.5}" y="${by+.5}" width="${iw-1}" height="${ih-1}" rx="1.2" fill="${C.acc}"/>`);
-  else if(hv)add(`<rect x="${bx+.5}" y="${by+.5}" width="${iw-1}" height="${ih-1}" rx="1.2" fill="none" stroke="${C.text}" stroke-width="0.7"/>`);
-  add(`<text class="s" x="${bx+iw/2}" y="${by+7.6}" text-anchor="middle" fill="${on?C.bg:C.text}">${t}</text>`);});
- add(`<path d="M${x+2+iw*1.5+6},${y+2+ih+8} l0,6 l1.6,-1.4 l1.4,2.6 l1,-0.5 l-1.4,-2.5 l2,-0.3z" fill="${C.text}" stroke="${C.bg}" stroke-width="0.4"/>`);}
-if(VAR=='anchor'&&ANC){const N=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],cw=15,ch=10,w=cw*6+4,x=ANC[0]+22-w,y=ANC[1]-2-(ch*2+4+12)-2;
- menuBox(x,y,w,ch*2+4+12);
- [1,2,3,4,5].forEach((o,k)=>{const bx=x+2+k*(w-4)/5,on=o==2;add(`<rect x="${bx+.5}" y="${y+2.5}" width="${(w-4)/5-1}" height="8" rx="1" fill="${on?C.acc:'none'}" stroke="${on?C.acc:C.track}" stroke-width="0.6"/><text class="s" x="${bx+(w-4)/10}" y="${y+8.6}" text-anchor="middle" fill="${on?C.bg:C.label}" font-size="6">${o}</text>`);});
- N.forEach((n,k)=>{const bx=x+2+(k%6)*cw,by=y+14+Math.floor(k/6)*ch,on=n=='A',sharp=n.length>1;
-  add(`<rect x="${bx+.5}" y="${by+.5}" width="${cw-1}" height="${ch-1}" rx="1" fill="${on?C.acc:(sharp?C.well:'#2a2a2c')}" stroke="${C.track}" stroke-width="0.4"/><text class="s" x="${bx+cw/2}" y="${by+7}" text-anchor="middle" fill="${on?C.bg:C.text}" font-size="5.8">${n}</text>`);});}
+if(VAR=='road'&&LIT){const T=['1/16','1/8','1/4','1/2','1 bar','2 bars'],iw=34,ih=10,w=iw+4,h=ih*T.length+4,x=LIT[0]-w/2,y=LIT[1]+6;
+ menuBox(x,y,w,h);T.forEach((t,k)=>{const by=y+2+k*ih,on=t==LIT[2],hv=t=='1 bar';
+  if(on)add(`<rect x="${x+2}" y="${by}" width="${iw}" height="${ih}" rx="1.2" fill="${C.acc}"/>`);
+  else if(hv)add(`<rect x="${x+2}" y="${by}" width="${iw}" height="${ih}" rx="1.2" fill="${C.text}" opacity="0.12"/>`);
+  add(`<text class="s" x="${x+6}" y="${by+7}" fill="${on?C.bg:C.text}">${t}</text>`);});
+ add(`<path d="M${x+iw-4},${y+2+4*ih+3} l0,6 l1.6,-1.4 l1.4,2.6 l1,-0.5 l-1.4,-2.5 l2,-0.3z" fill="${C.text}" stroke="${C.bg}" stroke-width="0.4"/>`);}
+if(VAR=='anchor'&&ANC){const N=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],L=[];for(let m=36;m<=52;m++)L.push(N[m%12]+(Math.floor(m/12)-1));
+ const ih=8.5,vis=13,first=3,iw=30,w=iw+8,h=ih*vis+4,x=ANC[0]-w-3,y=30;
+ menuBox(x,y,w,h);L.slice(first,first+vis).forEach((t,k)=>{const by=y+2+k*ih,on=t=='A2',hv=t=='D3';
+  if(on)add(`<rect x="${x+2}" y="${by}" width="${iw}" height="${ih}" rx="1.2" fill="${C.acc}"/>`);
+  else if(hv)add(`<rect x="${x+2}" y="${by}" width="${iw}" height="${ih}" rx="1.2" fill="${C.text}" opacity="0.12"/>`);
+  add(`<text class="s" x="${x+6}" y="${by+6.2}" fill="${on?C.bg:(t.length>2?C.label:C.text)}">${t}</text>`);});
+ add(`<rect x="${x+w-4.5}" y="${y+3}" width="2" height="${h-6}" rx="1" fill="${C.well}"/><rect x="${x+w-4.5}" y="${y+3+(h-6)*0.35}" width="2" height="${(h-6)*0.12}" rx="1" fill="${C.label}"/>`);}
 svg.innerHTML=out;
 </script></body></html>
