@@ -137,7 +137,11 @@ public:
     double noteHz() const { return 440.0 * std::pow(2.0, (note - 69) / 12.0); }
     static double xOfO(double o) { return GX + 6 + (GW - 12) * (o - O_LO) / (O_HI - O_LO); }
     static double oOfX(double x) { return O_LO + (x - GX - 6) / (GW - 12) * (O_HI - O_LO); }
-    double xOfHz(double f) const { return xOfO(std::log2(std::max(1.0, f) / noteHz())); }
+    // 08b (user 12-08: "when EQ FOLLOW is 0 the dots start moving"): the picture is pinned to where the EQ sits, not to the
+    // note. Its 0 is the note moved toward the anchor as far as EQ FOLLOW holds the EQ back (100 %: the note, as before;
+    // 0 %: the anchor), so the handles stay still from note to note and the note's marker and partials move instead.
+    double refHz() const { return noteHz() / std::pow(2.0, shift()); }
+    double xOfHz(double f) const { return xOfO(std::log2(std::max(1.0, f) / refHz())); }
     static double yOfDb(double d) { return GY + GH / 2 - 6 - (GH / 2 - 16) * d / DBR; }
     void eqp(double* p) const {
         const int I[13] = {LO, LG, B1O, B1G, B2O, B2G, HO, HG, B3O, B3G, Q1, Q2, Q3};
@@ -159,8 +163,8 @@ public:
     static int hG(int h) { static const int G[NH] = {LG, B1G, B2G, B3G, HG, -1}; return G[h]; }
     static int hQ(int h) { static const int Q[NH] = {-1, Q1, Q2, Q3, -1, -1}; return Q[h]; }
     void handle(int h, double& x, double& y) const {
-        const double o = v[hO(h)] - shift();
-        x = xOfO(std::max(O_LO, std::min(O_HI, o)));   // (EQ FOLLOW can push one past the picture's edge: it waits there)
+        const double o = v[hO(h)] - shift();          // (from the note, for the curve)
+        x = xOfO(std::max(O_LO, std::min(O_HI, v[hO(h)])));   // (08b: the picture is the EQ's own, so a handle sits at its setting)
         y = yOfDb(h == 5 ? std::max(-DBR, std::min(DBR, curve(o))) : v[hG(h)]);
     }
 
@@ -360,7 +364,7 @@ private:
         for (double db : {-12.0, 0.0, 12.0}) d_.line(GX + 4, yOfDb(db), GX + GW - 4, yOfDb(db), db == 0 ? C::divider : C::grid, 0.6);
         static const double LF[9] = {20, 50, 200, 500, 1000, 2000, 5000, 10000, 20000};
         static const char* LT[9] = {"20", "50", "200", "500", "1k", "2k", "5k", "10k", "20k"};
-        const double nx = xOfO(0);
+        const double nx = xOfO(shift());   // (08b: the note's marker moves, not the EQ)
         for (int i = 0; i < 9; i++) {
             const double x = xOfHz(LF[i]);
             if (std::fabs(x - nx) > 10 && x > xl + 6 && x < xr - 14) d_.text(LT[i], x, GY + GH - 4, 6, C::dim, SANS, 1);
@@ -368,19 +372,21 @@ private:
         d_.text("Hz", GX + GW - 4, GY + GH - 4, 6, C::dim, SANS, 2);
         // the sound's partials, faintly (their level against the fundamental, -60 .. 0 dB up to the 0 dB line)
         for (size_t i = 0; i + 1 < partials.size(); i += 2) {
-            const double x = xOfO(partials[i]);
+            const double x = xOfO(partials[i] + shift());
             if (x < GX + 4 || x > GX + GW - 4) continue;
             const double top = yOfDb(std::max(-DBR, partials[i + 1] * DBR / 60));
             if (yOfDb(-DBR) - top > 0.5) d_.line(x, yOfDb(-DBR), x, top, C::track, 0.7, 0.6);
         }
-        // the played note
-        d_.col(C::accent, 0.7); d_.P->dash(2, 2); d_.P->lineWidth(0.8); d_.P->newPath(); d_.P->moveTo(nx, GY + 14); d_.P->lineTo(nx, GY + GH - 14); d_.P->stroke(); d_.P->dash(0, 0);
-        d_.text(noteName(note), nx, GY + GH - 4, 6.5, C::text, MONOF, 1);
+        // the played note (08b: it can leave the picture when EQ FOLLOW holds the EQ still)
+        if (nx > xl && nx < xr) {
+            d_.col(C::accent, 0.7); d_.P->dash(2, 2); d_.P->lineWidth(0.8); d_.P->newPath(); d_.P->moveTo(nx, GY + 14); d_.P->lineTo(nx, GY + GH - 14); d_.P->stroke(); d_.P->dash(0, 0);
+            d_.text(noteName(note), nx, GY + GH - 4, 6.5, C::text, MONOF, 1);
+        }
         // the curve, a faint tint under it (user 12-07: as under the envelopes), clipped to the plot
         const int N = 240;
         double ys[N + 1], xs[N + 1];
         const double yLo = yOfDb(-DBR - 2);
-        for (int i = 0; i <= N; i++) { xs[i] = GX + 6 + (GW - 12) * i / (double)N; ys[i] = std::min(yLo, yOfDb(std::max(-DBR - 2, std::min(DBR, curve(oOfX(xs[i])))))); }
+        for (int i = 0; i <= N; i++) { xs[i] = GX + 6 + (GW - 12) * i / (double)N; ys[i] = std::min(yLo, yOfDb(std::max(-DBR - 2, std::min(DBR, curve(oOfX(xs[i]) - shift()))))); }
         d_.col(C::accent, 0.05); d_.P->newPath(); d_.P->moveTo(xs[0], yLo);
         for (int i = 0; i <= N; i++) d_.P->lineTo(xs[i], ys[i]);
         d_.P->lineTo(xs[N], yLo); d_.P->closePath(); d_.P->fill();

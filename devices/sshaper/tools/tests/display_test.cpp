@@ -365,7 +365,7 @@ int main(int argc, char** argv) {
             CHECK(q.v[EqView::B3G] == 0 && q.v[EqView::Q3] == EqView::Q0, "double-click: flat, Q back");
             double ex0, ey0, ex1, ey1; q.handle(1, ex0, ey0);
             q.set("eqfol", 0); q.setNote(57); q.handle(1, ex1, ey1);
-            CHECK(std::fabs(q.oOfX(ex1) - (q.oOfX(ex0) - 1)) < 1e-6, "EQ FOLLOW 0: an octave up, the bump sits an octave lower from the note");
+            CHECK(std::fabs(ex1 - ex0) < 1e-9 && std::fabs(q.xOfO(q.shift()) - q.xOfO(1)) < 1e-9, "EQ FOLLOW 0 (08b): an octave up, the bump stays and the note's marker moves an octave right");
             q.set("eqfol", 100); q.handle(1, ex1, ey1);
             CHECK(std::fabs(ex1 - ex0) < 1e-9, "EQ FOLLOW 100 %%: pinned to the note");
         }
@@ -380,6 +380,17 @@ int main(int argc, char** argv) {
     {
         ES ef; EqView f(&ef, 1);
         ES ea; EqView a(&ea, 2);
+        {   // 08b: at EQ FOLLOW 0 the handles stay still from note to note; the note's marker moves instead
+            ES e0; EqView q(&e0);
+            q.set("eqfol", 0); q.set("anchor", 45);
+            double hx[2][6], hy[2][6];
+            int k = 0;
+            for (int n : {45, 69}) { q.setNote(n); for (int h = 0; h < 6; h++) q.handle(h, hx[k][h], hy[k][h]); k++; }
+            double moved = 0; for (int h = 0; h < 6; h++) moved = std::max(moved, std::fabs(hx[1][h] - hx[0][h]) + std::fabs(hy[1][h] - hy[0][h]));
+            CHECK(moved < 1e-9, "EQ FOLLOW 0: no handle moves when the note changes (%.2g px)", moved);
+            q.set("eqfol", 100); q.setNote(45); double a0, b0; q.handle(1, a0, b0); q.setNote(69); double a1, b1; q.handle(1, a1, b1);
+            CHECK(a0 == a1, "EQ FOLLOW 100: the handles stay too (the picture follows the note)");
+        }
         CHECK(f.W() == 141 && f.H() == 108 && a.W() == 510 && a.H() == 108 && f.envs() == 1 && a.envs() == 4, "the boxes' sizes");
         for (int i = 0; i < 4; i++) CHECK(a.env(i).x >= 4 && a.env(i).x + a.env(i).w <= a.W() - 1 && (i == 0 || a.env(i).x > a.env(i - 1).x + a.env(i - 1).w), "AMP well %d inside, apart", i);
         CHECK(a.env(3).master && !a.env(2).master && a.env(3).x - (a.env(2).x + a.env(2).w) > 15, "the master set apart");
