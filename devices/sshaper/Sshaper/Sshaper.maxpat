@@ -3184,11 +3184,12 @@
 							"parameter_mmin": 0,
 							"parameter_mmax": 10000,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 2,
+							"parameter_unitstyle": 7,
 							"parameter_initial": [
 								5
 							],
-							"parameter_exponent": 5.0
+							"parameter_exponent": 3.5,
+							"parameter_units": "%.0f ms"
 						}
 					},
 					"presentation": 1,
@@ -3200,10 +3201,10 @@
 					],
 					"appearance": 0,
 					"activebgcolor": [
-						0.06274509803921569,
-						0.058823529411764705,
-						0.06666666666666667,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"activeslidercolor": [
 						0.0,
@@ -3271,7 +3272,8 @@
 						0.0,
 						0
 					],
-					"fontsize": 7.0,
+					"fontname": "Menlo",
+					"fontsize": 6.0,
 					"hidden": 1
 				}
 			},
@@ -3319,11 +3321,12 @@
 							"parameter_mmin": 0,
 							"parameter_mmax": 10000,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 2,
+							"parameter_unitstyle": 7,
 							"parameter_initial": [
 								600
 							],
-							"parameter_exponent": 5.0
+							"parameter_exponent": 3.5,
+							"parameter_units": "%.0f ms"
 						}
 					},
 					"presentation": 1,
@@ -3335,10 +3338,10 @@
 					],
 					"appearance": 0,
 					"activebgcolor": [
-						0.06274509803921569,
-						0.058823529411764705,
-						0.06666666666666667,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"activeslidercolor": [
 						0.0,
@@ -3406,7 +3409,8 @@
 						0.0,
 						0
 					],
-					"fontsize": 7.0,
+					"fontname": "Menlo",
+					"fontsize": 6.0,
 					"hidden": 1
 				}
 			},
@@ -3469,10 +3473,10 @@
 					],
 					"appearance": 0,
 					"activebgcolor": [
-						0.06274509803921569,
-						0.058823529411764705,
-						0.06666666666666667,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"activeslidercolor": [
 						0.0,
@@ -3540,7 +3544,8 @@
 						0.0,
 						0
 					],
-					"fontsize": 7.0,
+					"fontname": "Menlo",
+					"fontsize": 6.0,
 					"hidden": 1
 				}
 			},
@@ -3588,11 +3593,12 @@
 							"parameter_mmin": 0,
 							"parameter_mmax": 10000,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 2,
+							"parameter_unitstyle": 7,
 							"parameter_initial": [
 								200
 							],
-							"parameter_exponent": 5.0
+							"parameter_exponent": 3.5,
+							"parameter_units": "%.0f ms"
 						}
 					},
 					"presentation": 1,
@@ -3604,10 +3610,10 @@
 					],
 					"appearance": 0,
 					"activebgcolor": [
-						0.06274509803921569,
-						0.058823529411764705,
-						0.06666666666666667,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"activeslidercolor": [
 						0.0,
@@ -3675,7 +3681,8 @@
 						0.0,
 						0
 					],
-					"fontsize": 7.0,
+					"fontname": "Menlo",
+					"fontsize": 6.0,
 					"hidden": 1
 				}
 			},
@@ -3723,11 +3730,12 @@
 							"parameter_mmin": 0,
 							"parameter_mmax": 10000,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 2,
+							"parameter_unitstyle": 7,
 							"parameter_initial": [
 								5
 							],
-							"parameter_exponent": 5.0
+							"parameter_exponent": 3.5,
+							"parameter_units": "%.0f ms"
 						}
 					},
 					"presentation": 1,
@@ -3739,10 +3747,10 @@
 					],
 					"appearance": 0,
 					"activebgcolor": [
-						0.06274509803921569,
-						0.058823529411764705,
-						0.06666666666666667,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"activeslidercolor": [
 						0.0,
@@ -3810,7 +3818,8 @@
 						0.0,
 						0
 					],
-					"fontsize": 7.0,
+					"fontname": "Menlo",
+					"fontsize": 6.0,
 					"hidden": 1
 				}
 			},
@@ -3858,11 +3867,12 @@
 							"parameter_mmin": 0,
 							"parameter_mmax": 10000,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 2,
+							"parameter_unitstyle": 7,
 							"parameter_initial": [
 								300
 							],
-							"parameter_exponent": 5.0
+							"parameter_exponent": 3.5,
+							"parameter_units": "%.0f ms"
 						}
 					},
 					"presentation": 1,
@@ -3874,10 +3884,10 @@
 					],
 					"appearance": 0,
 					"activebgcolor": [
-						0.06274509803921569,
-						0.058823529411764705,
-						0.06666666666666667,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"activeslidercolor": [
 						0.0,
@@ -3945,7 +3955,8 @@
 						0.0,
 						0
 					],
-					"fontsize": 7.0,
+					"fontname": "Menlo",
+					"fontsize": 6.0,
 					"hidden": 1
 				}
 			},
@@ -4008,10 +4019,10 @@
 					],
 					"appearance": 0,
 					"activebgcolor": [
-						0.06274509803921569,
-						0.058823529411764705,
-						0.06666666666666667,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"activeslidercolor": [
 						0.0,
@@ -4079,7 +4090,8 @@
 						0.0,
 						0
 					],
-					"fontsize": 7.0,
+					"fontname": "Menlo",
+					"fontsize": 6.0,
 					"hidden": 1
 				}
 			},
@@ -4127,11 +4139,12 @@
 							"parameter_mmin": 0,
 							"parameter_mmax": 10000,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 2,
+							"parameter_unitstyle": 7,
 							"parameter_initial": [
 								80
 							],
-							"parameter_exponent": 5.0
+							"parameter_exponent": 3.5,
+							"parameter_units": "%.0f ms"
 						}
 					},
 					"presentation": 1,
@@ -4143,10 +4156,10 @@
 					],
 					"appearance": 0,
 					"activebgcolor": [
-						0.06274509803921569,
-						0.058823529411764705,
-						0.06666666666666667,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"activeslidercolor": [
 						0.0,
@@ -4214,7 +4227,8 @@
 						0.0,
 						0
 					],
-					"fontsize": 7.0,
+					"fontname": "Menlo",
+					"fontsize": 6.0,
 					"hidden": 1
 				}
 			},
@@ -6003,11 +6017,12 @@
 							"parameter_mmin": 0,
 							"parameter_mmax": 10000,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 2,
+							"parameter_unitstyle": 7,
 							"parameter_initial": [
 								0
 							],
-							"parameter_exponent": 5.0
+							"parameter_exponent": 3.5,
+							"parameter_units": "%.0f ms"
 						}
 					},
 					"presentation": 1,
@@ -6019,10 +6034,10 @@
 					],
 					"appearance": 0,
 					"activebgcolor": [
-						0.06274509803921569,
-						0.058823529411764705,
-						0.06666666666666667,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"activeslidercolor": [
 						0.0,
@@ -6090,7 +6105,8 @@
 						0.0,
 						0
 					],
-					"fontsize": 7.0,
+					"fontname": "Menlo",
+					"fontsize": 6.0,
 					"hidden": 1
 				}
 			},
@@ -6190,11 +6206,12 @@
 							"parameter_mmin": 0,
 							"parameter_mmax": 10000,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 2,
+							"parameter_unitstyle": 7,
 							"parameter_initial": [
 								300
 							],
-							"parameter_exponent": 5.0
+							"parameter_exponent": 3.5,
+							"parameter_units": "%.0f ms"
 						}
 					},
 					"presentation": 1,
@@ -6206,10 +6223,10 @@
 					],
 					"appearance": 0,
 					"activebgcolor": [
-						0.06274509803921569,
-						0.058823529411764705,
-						0.06666666666666667,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"activeslidercolor": [
 						0.0,
@@ -6277,7 +6294,8 @@
 						0.0,
 						0
 					],
-					"fontsize": 7.0,
+					"fontname": "Menlo",
+					"fontsize": 6.0,
 					"hidden": 1
 				}
 			},
@@ -6340,10 +6358,10 @@
 					],
 					"appearance": 0,
 					"activebgcolor": [
-						0.06274509803921569,
-						0.058823529411764705,
-						0.06666666666666667,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"activeslidercolor": [
 						0.0,
@@ -6411,7 +6429,8 @@
 						0.0,
 						0
 					],
-					"fontsize": 7.0,
+					"fontname": "Menlo",
+					"fontsize": 6.0,
 					"hidden": 1
 				}
 			},
@@ -6459,11 +6478,12 @@
 							"parameter_mmin": 0,
 							"parameter_mmax": 10000,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 2,
+							"parameter_unitstyle": 7,
 							"parameter_initial": [
 								2000
 							],
-							"parameter_exponent": 5.0
+							"parameter_exponent": 3.5,
+							"parameter_units": "%.0f ms"
 						}
 					},
 					"presentation": 1,
@@ -6475,10 +6495,10 @@
 					],
 					"appearance": 0,
 					"activebgcolor": [
-						0.06274509803921569,
-						0.058823529411764705,
-						0.06666666666666667,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"activeslidercolor": [
 						0.0,
@@ -6546,7 +6566,8 @@
 						0.0,
 						0
 					],
-					"fontsize": 7.0,
+					"fontname": "Menlo",
+					"fontsize": 6.0,
 					"hidden": 1
 				}
 			},
@@ -6854,11 +6875,12 @@
 							"parameter_mmin": 0,
 							"parameter_mmax": 10000,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 2,
+							"parameter_unitstyle": 7,
 							"parameter_initial": [
 								0
 							],
-							"parameter_exponent": 5.0
+							"parameter_exponent": 3.5,
+							"parameter_units": "%.0f ms"
 						}
 					},
 					"presentation": 1,
@@ -6870,10 +6892,10 @@
 					],
 					"appearance": 0,
 					"activebgcolor": [
-						0.06274509803921569,
-						0.058823529411764705,
-						0.06666666666666667,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"activeslidercolor": [
 						0.0,
@@ -6941,7 +6963,8 @@
 						0.0,
 						0
 					],
-					"fontsize": 7.0,
+					"fontname": "Menlo",
+					"fontsize": 6.0,
 					"hidden": 1
 				}
 			},
@@ -7041,11 +7064,12 @@
 							"parameter_mmin": 0,
 							"parameter_mmax": 10000,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 2,
+							"parameter_unitstyle": 7,
 							"parameter_initial": [
 								300
 							],
-							"parameter_exponent": 5.0
+							"parameter_exponent": 3.5,
+							"parameter_units": "%.0f ms"
 						}
 					},
 					"presentation": 1,
@@ -7057,10 +7081,10 @@
 					],
 					"appearance": 0,
 					"activebgcolor": [
-						0.06274509803921569,
-						0.058823529411764705,
-						0.06666666666666667,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"activeslidercolor": [
 						0.0,
@@ -7128,7 +7152,8 @@
 						0.0,
 						0
 					],
-					"fontsize": 7.0,
+					"fontname": "Menlo",
+					"fontsize": 6.0,
 					"hidden": 1
 				}
 			},
@@ -7191,10 +7216,10 @@
 					],
 					"appearance": 0,
 					"activebgcolor": [
-						0.06274509803921569,
-						0.058823529411764705,
-						0.06666666666666667,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"activeslidercolor": [
 						0.0,
@@ -7262,7 +7287,8 @@
 						0.0,
 						0
 					],
-					"fontsize": 7.0,
+					"fontname": "Menlo",
+					"fontsize": 6.0,
 					"hidden": 1
 				}
 			},
@@ -7310,11 +7336,12 @@
 							"parameter_mmin": 0,
 							"parameter_mmax": 10000,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 2,
+							"parameter_unitstyle": 7,
 							"parameter_initial": [
 								2000
 							],
-							"parameter_exponent": 5.0
+							"parameter_exponent": 3.5,
+							"parameter_units": "%.0f ms"
 						}
 					},
 					"presentation": 1,
@@ -7326,10 +7353,10 @@
 					],
 					"appearance": 0,
 					"activebgcolor": [
-						0.06274509803921569,
-						0.058823529411764705,
-						0.06666666666666667,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"activeslidercolor": [
 						0.0,
@@ -7397,7 +7424,8 @@
 						0.0,
 						0
 					],
-					"fontsize": 7.0,
+					"fontname": "Menlo",
+					"fontsize": 6.0,
 					"hidden": 1
 				}
 			},
@@ -7705,11 +7733,12 @@
 							"parameter_mmin": 0,
 							"parameter_mmax": 10000,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 2,
+							"parameter_unitstyle": 7,
 							"parameter_initial": [
 								0
 							],
-							"parameter_exponent": 5.0
+							"parameter_exponent": 3.5,
+							"parameter_units": "%.0f ms"
 						}
 					},
 					"presentation": 1,
@@ -7721,10 +7750,10 @@
 					],
 					"appearance": 0,
 					"activebgcolor": [
-						0.06274509803921569,
-						0.058823529411764705,
-						0.06666666666666667,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"activeslidercolor": [
 						0.0,
@@ -7792,7 +7821,8 @@
 						0.0,
 						0
 					],
-					"fontsize": 7.0,
+					"fontname": "Menlo",
+					"fontsize": 6.0,
 					"hidden": 1
 				}
 			},
@@ -7892,11 +7922,12 @@
 							"parameter_mmin": 0,
 							"parameter_mmax": 10000,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 2,
+							"parameter_unitstyle": 7,
 							"parameter_initial": [
 								300
 							],
-							"parameter_exponent": 5.0
+							"parameter_exponent": 3.5,
+							"parameter_units": "%.0f ms"
 						}
 					},
 					"presentation": 1,
@@ -7908,10 +7939,10 @@
 					],
 					"appearance": 0,
 					"activebgcolor": [
-						0.06274509803921569,
-						0.058823529411764705,
-						0.06666666666666667,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"activeslidercolor": [
 						0.0,
@@ -7979,7 +8010,8 @@
 						0.0,
 						0
 					],
-					"fontsize": 7.0,
+					"fontname": "Menlo",
+					"fontsize": 6.0,
 					"hidden": 1
 				}
 			},
@@ -8042,10 +8074,10 @@
 					],
 					"appearance": 0,
 					"activebgcolor": [
-						0.06274509803921569,
-						0.058823529411764705,
-						0.06666666666666667,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"activeslidercolor": [
 						0.0,
@@ -8113,7 +8145,8 @@
 						0.0,
 						0
 					],
-					"fontsize": 7.0,
+					"fontname": "Menlo",
+					"fontsize": 6.0,
 					"hidden": 1
 				}
 			},
@@ -8161,11 +8194,12 @@
 							"parameter_mmin": 0,
 							"parameter_mmax": 10000,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 2,
+							"parameter_unitstyle": 7,
 							"parameter_initial": [
 								2000
 							],
-							"parameter_exponent": 5.0
+							"parameter_exponent": 3.5,
+							"parameter_units": "%.0f ms"
 						}
 					},
 					"presentation": 1,
@@ -8177,10 +8211,10 @@
 					],
 					"appearance": 0,
 					"activebgcolor": [
-						0.06274509803921569,
-						0.058823529411764705,
-						0.06666666666666667,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"activeslidercolor": [
 						0.0,
@@ -8248,7 +8282,8 @@
 						0.0,
 						0
 					],
-					"fontsize": 7.0,
+					"fontname": "Menlo",
+					"fontsize": 6.0,
 					"hidden": 1
 				}
 			},

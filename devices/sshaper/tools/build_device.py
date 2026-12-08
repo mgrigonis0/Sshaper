@@ -69,7 +69,7 @@ def wire(src, so, dst, di):
     lines.append({"patchline": {"source": [src, so], "destination": [dst, di]}})
 
 
-def valueof(longname, short, ptype, lo, hi, init, unitstyle=1, exponent=1.0, enum=None, invisible=0, initial_enable=1):
+def valueof(longname, short, ptype, lo, hi, init, unitstyle=1, exponent=1.0, enum=None, invisible=0, initial_enable=1, units=None):
     """initial_enable=0: no initial value (the stores: an initial value would wipe a stored state on load)."""
     v = {"parameter_longname": longname, "parameter_shortname": short, "parameter_type": ptype,
          "parameter_mmin": lo, "parameter_mmax": hi, "parameter_initial_enable": 1 if initial_enable else 0,
@@ -82,6 +82,8 @@ def valueof(longname, short, ptype, lo, hi, init, unitstyle=1, exponent=1.0, enu
         v["parameter_enum"] = enum
     if invisible:
         v["parameter_invisible"] = invisible
+    if units:
+        v["parameter_units"] = units
     return {"valueof": v}
 
 
@@ -252,8 +254,8 @@ for k in range(STORES):
 # New parameters go at the END of this list (old sets keep opening).
 # (message name, long name, short name, type 0 float / 1 int / 2 enum, min, max, initial, unit style, exponent, enum)
 # unit styles: 0 int, 1 float, 2 ms, 4 dB, 5 %, 8 MIDI note
-MS = 5.0   # exponent of the ms parameters (finer at the short end), HAND-PICKED; 08b (user 12-08: "finer toward small
-           # numbers, faster toward long"): 3 -> 5, about half the jump per pixel at 5 ms in the A / D / S / R boxes
+MS = 3.5   # exponent of the ms parameters (finer at the short end), HAND-PICKED; 08b (user 12-08: "finer toward small
+           # numbers, faster toward long"): 3 -> 5; 08c (user 12-08: "too conservative"): 3.5, 100 ms at 27 % of the travel
 GAIN_EXP = 0.5   # GAIN's slider taper (finer near 0 dB), HAND-PICKED (sshaper.tone.js GAIN_EXP draws the same)
 PARAMS = [
     ("mode", "Mode", "Mode", 2, 0, 2, 0, 0, 1.0, ["Drag", "Road", "Seq"]),
@@ -377,7 +379,9 @@ NUMBOX = dict(appearance=0, activebgcolor=CLEAR, activeslidercolor=CLEAR, border
               lcdcolor=CLEAR, lcdbgcolor=CLEAR, inactivelcdcolor=CLEAR)
 # 08b (user 12-08: what is typed must show): the A / D / S / R boxes draw their own value, in the views' text colour
 # on the well's colour, in Live's own format; sshaper.adsr.js leaves their insides bare (its jsui would cover them)
-ADSR_BOX = dict(NUMBOX, textcolor=c255(0xef, 0xee, 0xef), activebgcolor=c255(0x10, 0x0f, 0x11), fontsize=7.0)
+# 08c (user 12-08: "lopsided"): Live draws the box in front of the jsui, so it stays see-through apart from its text
+# (Menlo 6 as the views), and the jsui under it draws the box and its letter
+ADSR_BOX = dict(NUMBOX, textcolor=c255(0xef, 0xee, 0xef), fontname="Menlo", fontsize=6.0)
 CONTROLS = {}   # name -> (maxclass, presentation rect, attributes, page, host rect)
 TONE_SLIDERS = re.findall(r'\["(\w+)", "[A-Z ]+", ', TONE_JS)
 SX, SW, SH, SY = (jsconst(TONE_JS, k) for k in ("SX", "SW", "SH", "SY"))
@@ -391,6 +395,7 @@ CONTROLS["eqfol"] = ("live.slider", tuple(FOLLOW_R[k] + jsconst(FOLLOW_JS, n) fo
 # the A / D / S / R boxes (sshaper.adsr.js): two rows of two in each envelope's well
 FILTER_ADSR = [["fea", "fed", "feh", "fer"]]
 AMP_ADSR = [["ha", "hd", "hs", "hr"], ["ja", "jd", "js", "jr"], ["na", "nd", "ns", "nr"], ["aa", "ad", "as", "ar"]]
+ADSR_NAMES = set(sum(FILTER_ADSR + AMP_ADSR, []))
 BOX_Y, BOX_H, BOX_IN, BOX_GAP = (jsconst(ADSR_JS, k) for k in ("BOX_Y", "BOX_H", "BOX_IN", "BOX_GAP"))
 for envs, wxs, ww, strip, page in ((FILTER_ADSR, jsconst(ADSR_JS, "FILTER_WX"), jsconst(ADSR_JS, "FILTER_WW"), FSTRIP_R, FILTER),
                                    (AMP_ADSR, jsconst(ADSR_JS, "AMP_WX"), jsconst(ADSR_JS, "AMP_WW"), ASTRIP_R, AMP)):
@@ -421,12 +426,14 @@ assert set(TARGETS) == set(NAMES), set(NAMES) ^ set(TARGETS)
 dials = {}
 for i, (name, longn, short, ptype, lo, hi, init, ustyle, expo, enum) in enumerate(PARAMS):
     px, py = 40 + (i % 16) * 90, 800 + (i // 16) * 110
-    cls, extra = "live.dial", {}
+    cls, extra, units = "live.dial", {}, None
+    if name in ADSR_NAMES and ustyle == 2:   # 08c (user 12-08): the boxes read whole ms ("5 ms", "1500 ms"), Custom units
+        ustyle, units = 7, "%.0f ms"
     if name in CONTROLS:
         cls, pres, look, page, _ = CONTROLS[name]
         extra = dict(presentation=1, presentation_rect=[float(v) for v in pres], **look, **({"hidden": 1} if page else {}))
     d = box(cls, (px, py, 44, 48), ins=1, outs=2, outtypes=["", "float"], varname=VARNAME[name], parameter_enable=1,
-            saved_attribute_attributes=valueof(longn, short, ptype, lo, hi, init, ustyle, exponent=expo, enum=enum), **extra)
+            saved_attribute_attributes=valueof(longn, short, ptype, lo, hi, init, ustyle, exponent=expo, enum=enum, units=units), **extra)
     wire(proute, i, d, 0)
     pre = obj(f"prepend {name}", (px, py + 55, 80, 22))
     wire(d, 0, pre, 0)

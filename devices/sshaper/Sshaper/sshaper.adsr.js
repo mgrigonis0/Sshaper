@@ -51,38 +51,23 @@ function amp() { var s = mgraphics.size; return s && s[0] > (FILTER_W + AMP_W) /
 function boxW(ww) { return (ww - 2 * BOX_IN - BOX_GAP) / 2; }
 function boxX(wx, ww, k) { return wx + BOX_IN + (k % 2) * (boxW(ww) + BOX_GAP); }
 
-// 08b (user 12-08: what is typed must show in the box): the view leaves each box's inside unpainted, so the Live number
-// box under it shows its own value (and what is being typed) on its own well-coloured ground; the view draws the frame
-// and the letter over it. fillMinus: a rectangle filled around the holes, band by band.
-function fillMinus(x, y, w, h, c, holes) {
-    var ys = [y, y + h], i, j;
-    for (i = 0; i < holes.length; i++) { var a = holes[i][1], b = holes[i][1] + holes[i][3]; if (a > y && a < y + h) ys.push(a); if (b > y && b < y + h) ys.push(b); }
-    ys.sort(function (p, q) { return p - q; });
-    for (j = 0; j + 1 < ys.length; j++) {
-        var y0 = ys[j], y1 = ys[j + 1], xs = [];
-        if (y1 - y0 < 1e-6) continue;
-        for (i = 0; i < holes.length; i++) if (holes[i][1] <= y0 + 1e-6 && holes[i][1] + holes[i][3] >= y1 - 1e-6 && holes[i][0] < x + w && holes[i][0] + holes[i][2] > x) xs.push(holes[i]);
-        xs.sort(function (p, q) { return p[0] - q[0]; });
-        var cx = x;
-        for (i = 0; i < xs.length; i++) { if (xs[i][0] > cx) rect(cx, y0, xs[i][0] - cx, y1 - y0, c); cx = Math.max(cx, xs[i][0] + xs[i][2]); }
-        if (x + w > cx) rect(cx, y0, x + w - cx, y1 - y0, c);
-    }
-}
-var HOLES = [];   // (the last paint's, for the view check)
+// 08b (user 12-08: what is typed must show): the Live number boxes draw their own values; 08c: Live draws them in front
+// of this view, see-through but for the number, so this view draws each box (its well, frame and letter) under them.
+var HOLES = [];   // (each box's inside, for the view check: no value is drawn there)
 function paint() {
     var a = amp(), W = a ? AMP_W : FILTER_W, WX = a ? AMP_WX : FILTER_WX, WW = a ? AMP_WW : FILTER_WW, E = a ? AMP_ENV : FILTER_ENV;
-    var holes = [], e, k, bw = boxW(WW);
-    for (e = 0; e < E.length; e++) for (k = 0; k < 4; k++) holes.push([boxX(WX[e], WW, k) + 0.6, BOX_Y[k >> 1] + 0.6, bw - 1.2, BOX_H - 1.2]);
-    HOLES = holes;
-    fillMinus(0, 0, W, H, C.bg, holes);
-    fillMinus(0, 0, W, PANEL_H, C.panel, holes);
+    var e, k, bw = boxW(WW);
+    HOLES = [];
+    rect(0, 0, W, H, C.bg);
+    rect(0, 0, W, PANEL_H, C.panel);
     if (!a) { col(C.divider); mgraphics.set_line_width(0.8); mgraphics.move_to(0.4, 0); mgraphics.line_to(0.4, PANEL_H - 5); mgraphics.stroke(); }
     else { col(C.divider); mgraphics.set_line_width(0.8); mgraphics.move_to(WX[3] - 10, 0); mgraphics.line_to(WX[3] - 10, PANEL_H - 5); mgraphics.stroke(); }
     for (e = 0; e < E.length; e++) {
         var wx = WX[e];
-        fillMinus(wx, 0, WW, WELL_H, C.well, holes);
+        rect(wx, 0, WW, WELL_H, C.well);
         for (k = 0; k < 4; k++) {
             var x = boxX(wx, WW, k), y = BOX_Y[k >> 1];
+            HOLES.push([x + 0.6, y + 0.6, bw - 1.2, BOX_H - 1.2]);
             frame(x, y, bw, BOX_H, C.track, 0.6);
             text(LETTER[k], x + 3, y + 7, 6, C.label, FONT, 0);
         }

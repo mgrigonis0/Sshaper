@@ -127,22 +127,14 @@ if (kind === "anchor") {   // 08b: click ANCHOR, the menu opens; an octave, then
 }
 if (kind === "adsr") {
     expect(typeof ctx.onclick !== "function", "no mouse here: the Live number boxes over it take every click");
-    // 08b (user 12-08): the number boxes draw their own values (so typing shows); this view leaves their insides bare
-    const bare = (w) => {
-        mg.size = [w, 34]; ops.length = 0; ctx.paint();
-        const holes = ctx.HOLES; let ok = holes.length > 0;
-        for (let i = 0; i + 1 < ops.length; i++) if (ops[i][0] === "rectangle" && ops[i + 1][0] === "fill") {
-            const [, x, y, rw, rh] = ops[i];
-            for (const h of holes) if (x < h[0] + h[2] - 1e-6 && x + rw > h[0] + 1e-6 && y < h[1] + h[3] - 1e-6 && y + rh > h[1] + 1e-6) ok = false;
-        }
-        return ok;
-    };
+    // 08c: the number boxes draw their own values over this view; it draws each box and letter, no value
+    const bare = (w) => { mg.size = [w, 34]; ops.length = 0; ctx.paint(); return ctx.HOLES.length; };
     let s = texts().map(x => x[0]);
-    expect(bare(138) && ctx.HOLES.length === 4, "FILTER: four boxes, nothing painted inside them");
+    expect(bare(138) === 4, "FILTER: four boxes");
     mg.size = [138, 34]; s = texts().map(x => x[0]);
     expect(["A", "D", "S", "R"].every(l => s.filter(x => x === l).length === 1) && s.every(x => x.length === 1),
         "FILTER: the letters only, no values (" + s.join(" | ") + ")");
-    expect(bare(510) && ctx.HOLES.length === 16, "AMP: sixteen boxes, nothing painted inside them");
+    expect(bare(510) === 16, "AMP: sixteen boxes");
     mg.size = [510, 34]; s = texts().map(x => x[0]);
     expect(s.filter(x => x === "A").length === 4 && s.filter(x => x === "R").length === 4, "AMP: four envelopes' A D S R");
     process.exit(failures ? 1 : 0);
