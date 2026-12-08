@@ -1,6 +1,6 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-08 (build 2026-12-08a)_
+_Last updated: 2026-12-08 (build 2026-12-08b)_
 
 ## What it does
 A Max for Live instrument that builds timbres sine by sine (harmonic, inharmonic and noise layers, each tone with its
@@ -86,6 +86,15 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   shift bar with two stretch handles. Every TONE slider, GAIN, ANCHOR, EQ FOLLOW and every A / D / S / R box is a
   see-through Live control over the jsui that draws it, so a click selects it for automation (user 12-07). Saved
   state format 3 (the AMP line). CPU offline: 8 voices all wobbling 36.2 % of one core (container).
+- Build **2026-12-08b** (user 12-08: "seamless blendy when I'm choosing the area"; "I need spread to also govern the
+  blend"; the AMP slice "doesn't go far"): the sound arcs glide. A hold deals each arc once (+: rolls across the whole
+  spectrum, `Brain::dealAdd`; -: the blocks there; blend: a new timbre); along every arc is the aim, and each tone takes
+  a share by its distance (06a's Gaussian, SPREAD wide, against its own fixed draw, SHARE_SOFT soft), so the dot
+  sliding fades tones in and out (`Brain::soundTarget`; plan entries carry their end amplitude, `Entry::ga/gb`). + and
+  - take shares until EAR_TOP as before; blend moves the tones in its range toward the new timbre and leaves the rest.
+  Measured: a 0.5 % slide changes the sound at most a tenth of a 30 -> 70 % move; new tones' mean octave 1.0 / 3.3 /
+  6.2 (left / middle / right, as 06a). AMP pulls stack (+24 dB each, up to DRIFT_CEIL 60 dB), and the AMP arc's
+  strength is straight (half a pull = 12 dB), the other arcs stay squared.
 - Offline: worst case 8 voices x 326 blocks = ~52 % of one core (container); click probe 1.65 through a commit.
 - Render for listening: project files `shaper/prototype/engine-demo-01.wav`.
 

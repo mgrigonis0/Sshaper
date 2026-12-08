@@ -123,7 +123,7 @@ public:
     std::string readout() const {
         static const char* LW[2][3] = {{"add", "blend", "prune"}, {"wobble", "amp", "calm"}};
         std::string s = LW[kind][arc];
-        if (kind == 0 && arc != 1) s += std::string(" ") + (along < 0.35 ? "low" : (along > 0.65 ? "high" : "mids"));
+        if (kind == 0) s += std::string(" ") + (along < 0.35 ? "low" : (along > 0.65 ? "high" : "mids"));
         else s += " " + std::to_string(kAt(arc, along));
         return s + MIDDOT + pct(strength);
     }
@@ -247,7 +247,7 @@ public:
     double sliceAlpha() const { return held && !safe ? SLICE_LO + (SLICE_HI - SLICE_LO) * strength : 0; }
     // the arcs' end words (06b): along's meaning at each end
     const char* endWord(int a, int end) const {
-        static const char* W[2][3][2] = {{{"low", "high"}, {"less", "more"}, {"low", "high"}},
+        static const char* W[2][3][2] = {{{"low", "high"}, {"low", "high"}, {"low", "high"}},   // (08b: blend aims too)
                                          {{"few", "all"}, {"few", "all"}, {"few", "all"}}};
         return W[kind][a][end];
     }

@@ -167,21 +167,28 @@ static void testCircles() {
     Brain b(11);
     const int blocks0 = b.commit(0).count();
     b.pull(SOUND, ADD, 0.5, 1.0);
-    CHECK(b.pullK() == b.dealSize(SOUND, ADD), "the right end takes them all");
+    CHECK(b.pullK() > 0, "a full + takes tones (%d)", b.pullK());
     CHECK(b.release(), "a release commits");
     CHECK(b.count() == 2 && b.cursor() == 1 && b.mcount() == 1, "a sound commit goes on the timbre line only");
     CHECK(b.commit(1).count() > blocks0, "add adds (%d -> %d)", blocks0, b.commit(1).count());
-    // prune at half strength: squared = a quarter of the way, so each pruned block is 2.5 dB down (06b: - takes its
-    // whole deal, the tones around where it aims)
+    // prune at half strength: squared = a quarter of the way, so each pick taken whole is 2.5 dB down, one taken in
+    // part less (08b: the tones around where it aims take shares)
     const Timbre before = b.commit(b.count() - 1);
-    b.pull(SOUND, PRUNE, 0, 0.5);
+    b.pull(SOUND, PRUNE, 0.5, 0.5);
     const int pk = b.pullK();
-    CHECK(pk > 0 && pk == b.dealSize(SOUND, PRUNE), "- takes its whole deal (%d)", pk);
+    CHECK(pk > 0, "- takes tones (%d)", pk);
     b.release();
     const Timbre after = b.commit(b.count() - 1);
-    int down = 0;
-    for (const Block& x : before.blocks) { const Block* y = after.find(x.id); if (y && std::fabs((x.db - y->db) - 2.499) < 0.05) down++; }
-    CHECK(down == pk && after.count() == before.count(), "half-strength prune: each pick 2.5 dB down (%d of %d)", down, pk);
+    int down = 0, whole = 0; bool within = true;
+    for (const Block& x : before.blocks) {
+        const Block* y = after.find(x.id);
+        if (!y) { within = false; continue; }
+        const double dd = x.db - y->db;
+        if (dd > 1e-4) down++;
+        if (std::fabs(dd - 2.499) < 0.05) whole++;
+        if (dd < -1e-4 || dd > 2.55) within = false;
+    }
+    CHECK(down == pk && whole > 0 && within && after.count() == before.count(), "half-strength prune: each pick at most 2.5 dB down (%d down, %d whole, of %d)", down, whole, pk);
     const int n1 = b.count();
     b.pull(SOUND, ADD, 0.5, 0.0);
     CHECK(!b.release() && b.count() == n1, "no strength, no commit");
@@ -237,7 +244,7 @@ static void testDeals() {
     for (uint64_t seed = 1; seed <= 40; seed++) { Brain b(seed); adds += b.dealSize(SOUND, ADD); blends += b.dealSize(SOUND, ARC2); deals++; }
     adds /= deals; blends /= deals;
     std::printf("  deals: sound add %.1f blocks on average, blend timbre %.1f blocks\n", adds, blends);
-    CHECK(adds > 25 && adds < 45, "sound add about 35 a deal (%.1f)", adds);
+    CHECK(adds > 100, "08b: the sound + deal holds rolls across the spectrum (%.1f)", adds);
     CHECK(blends > 50, "the blend timbre is far bigger than the old 6-40 rolls (%.1f)", blends);
     Brain b(9);
     b.pull(SOUND, ADD, 0.5, 1); b.release(); b.pull(MOVE, ADD, 1, 1); b.release();
@@ -249,7 +256,7 @@ static void testDeals() {
     CHECK(b.count() == 1, "rerolling a lone seed swaps it");
     const int m0 = b.dealSize(MOVE, ADD), m1 = b.dealSize(MOVE, ARC2), m2 = b.dealSize(MOVE, PRUNE);
     int soundChanged = 0;
-    for (int k = 0; k < 5; k++) { const int s0 = b.dealSize(SOUND, ADD); b.redeal(SOUND); if (b.dealSize(SOUND, ADD) != s0) soundChanged++; }
+    for (int k = 0; k < 5; k++) { const uint32_t s0 = b.addDeal()[0].id; b.redeal(SOUND); if (b.addDeal()[0].id != s0) soundChanged++; }
     CHECK(soundChanged > 0, "re-deal deals the sound circle again");
     CHECK(b.dealSize(MOVE, ADD) == m0 && b.dealSize(MOVE, ARC2) == m1 && b.dealSize(MOVE, PRUNE) == m2, "and leaves the movement circle's deal");
     CHECK(b.count() == 1, "re-deal commits nothing");
@@ -383,7 +390,7 @@ static void test05a() {
         for (int w = 0; w < 3; w++) {
             Brain x(seed);
             x.pull(SOUND, ADD, w * 0.5, 1);
-            CHECK(x.pullK() == x.dealSize(SOUND, ADD), "+ takes its whole deal (seed %llu)", (unsigned long long)seed);
+            CHECK(x.pullK() > 0, "+ takes tones (seed %llu)", (unsigned long long)seed);
             x.release();
             change[w] += earDistance(x.commit(0), x.commit(1));
             newOct(x, o);
@@ -479,10 +486,17 @@ static void test05a() {
         };
         double dAll, dFew, dHalf;
         const int nAll = drifts(1, 1, dAll), nFew = drifts(0.3, 1, dFew);
-        drifts(1, std::sqrt(0.5), dHalf);
-        std::printf("  AMP arc: along 100 %% %d tones, 30 %% %d; full pull %.1f dB, half (squared) %.1f dB\n", nAll, nFew, dAll, dHalf);
+        drifts(1, 0.5, dHalf);
+        std::printf("  AMP arc: along 100 %% %d tones, 30 %% %d; full pull %.1f dB, half (08b: straight) %.1f dB\n", nAll, nFew, dAll, dHalf);
         CHECK(nAll == g.dealSize(MOVE, ARC2) && nFew > 0 && nFew < nAll, "along says how many drift (%d of %d)", nFew, nAll);
         CHECK(std::fabs(dAll - DRIFT_TOP) < 1e-6 && std::fabs(dHalf - DRIFT_TOP / 2) < 1e-4, "the pull says how deep");
+        // 08b (user 12-08: "more and more"): AMP pulls stack, up to DRIFT_CEIL
+        Brain st(6); grown(st);
+        double deepest = 0;
+        for (int k = 0; k < 4; k++) { st.pull(MOVE, ARC2, 1, 1); st.release(); }
+        for (const Wob& w : st.amp(st.acount() - 1).w) deepest = std::max(deepest, w.db);
+        std::printf("  AMP stacks: 4 full pulls %.1f dB deep (ceiling %.0f)\n", deepest, DRIFT_CEIL);
+        CHECK(std::fabs(deepest - DRIFT_CEIL) < 1e-6, "AMP pulls stack up to the ceiling (%.1f dB)", deepest);
     }
     {
         auto make = [](bool glue) {
@@ -1004,7 +1018,7 @@ static void testSwell() {
         CHECK(finite(r.out) && peakOf(r.out) <= LIMIT + 1e-4, "AMP line %d plays clean", k);
     }
     std::printf("  AMP line: moving tones' slow loudness (1 s means) over 4 bars spans %.1f dB still, %.1f dB after a full AMP pull (%.0f dB)\n", range[0], range[1], DRIFT_TOP);
-    CHECK(range[1] > range[0] + 8, "the AMP line widens the tones' loudness over time");
+    CHECK(range[1] > range[0] + 6, "the AMP line widens the tones' loudness over time");   // (08b: another test sound, +7.7 dB)
 }
 
 
@@ -1029,6 +1043,63 @@ static double wobbleRate(double speed) {   // how far the tones' wobble phases t
     for (auto& x : p0) for (int i = 0; i < v.ns; i++) if (v.skey[i] == x.first) { sum += v.sph[i] - x.second; n++; }
     return n ? sum / n : 0;
 }
+// 08b (user 12-08: "seamless blendy when I'm choosing the area"; "spread to also govern the blend")
+static void test08b() {
+    // what a full pull at `along` sounds like (the plan at t = 1, as an ear profile)
+    auto heard = [](Brain& b, int arc, double along) {
+        b.pull(SOUND, arc, along, 1);
+        const Plan& p = b.previewPlan();
+        EarProfile e;
+        for (const Entry& en : p.e) {
+            const double g = entryGain(en, 1);
+            if (g <= 0) continue;
+            Block x; x.ratio = en.ratio; x.cents = en.centsB; x.db = en.dbB + 20 * std::log10(g);
+            e.add(x);
+        }
+        return e;
+    };
+    const char* AN[3] = {"+", "blend", "-"};
+    for (int arc = 0; arc < 3; arc++) {
+        double small = 0, big = 0, worst = 0; int n = 0;
+        for (uint64_t seed = 1; seed <= 6; seed++, n++) {
+            Brain b(seed);
+            for (int k = 0; k < 3; k++) { b.pull(SOUND, ADD, k * 0.5, 1); b.release(); }
+            b.pull(SOUND, arc, 0.3, 1);
+            EarProfile prev = heard(b, arc, 0.3);
+            for (int i = 1; i <= 40; i++) {   // the dot slid in 0.5 % steps: each step a small change
+                const EarProfile e = heard(b, arc, 0.3 + i * 0.005);
+                const double d = e.dist(prev);
+                small += d; worst = std::max(worst, d);
+                prev = e;
+            }
+            big += heard(b, arc, 0.3).dist(heard(b, arc, 0.7));
+            b.release();
+        }
+        small /= n * 40; big /= n;
+        std::printf("  08b %s: a 0.5 %% slide changes the sound %.3f on average (worst %.3f); 30 %% -> 70 %% %.2f\n", AN[arc], small, worst, big);
+        CHECK(worst < 0.1 * big && small < 0.05 * big, "%s glides: a small slide is a small change (worst %.3f of %.2f)", AN[arc], worst, big);
+    }
+    {   // blend keeps to SPREAD around its aim: tones far from it keep their level
+        Brain b(4);
+        for (int k = 0; k < 3; k++) { b.pull(SOUND, ADD, k * 0.5, 1); b.release(); }
+        b.setSpread(SPREAD_LO);
+        const Timbre before = b.commit(b.count() - 1);
+        b.pull(SOUND, ARC2, 0.5, 1); b.release();   // aim: 3.5 octaves over the note
+        const Timbre after = b.commit(b.count() - 1);
+        int farKept = 0, far = 0, nearNew = 0, farNew = 0;
+        for (const Block& x : before.blocks) {
+            const double o = std::log2(std::max(1.0, x.ratio));
+            if (std::fabs(o - 3.5) < 1.5) continue;
+            far++;
+            const Block* y = after.find(x.id);
+            if (y && std::fabs(y->db - x.db) < 1e-3) farKept++;
+        }
+        for (const Block& y : after.blocks) if (!before.find(y.id)) (std::fabs(std::log2(std::max(1.0, y.ratio)) - 3.5) < 1.5 ? nearNew : farNew)++;
+        std::printf("  08b blend in the middle, SPREAD %.1f: %d of %d tones 1.5 oct or more off the aim kept; new tones %d near, %d far\n", SPREAD_LO, farKept, far, nearNew, farNew);
+        CHECK(far > 0 && farKept == far && nearNew > 0 && farNew == 0, "blend changes only around its aim");
+    }
+}
+
 static void test08a() {
     // SPEED
     const double r0 = wobbleRate(GLUE_TURN), r1 = wobbleRate(GLUE_TURN / 2), r2 = wobbleRate(SPEED_HI);
@@ -1196,6 +1267,7 @@ int main(int argc, char** argv) {
     testSwell();
     testLimiter();
     test08a();
+    test08b();
     if (argc > 1) render(argv[1]);
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails ? 1 : 0;

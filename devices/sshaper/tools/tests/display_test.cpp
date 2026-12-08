@@ -155,6 +155,8 @@ int main(int argc, char** argv) {
         CHECK(std::fabs(c.sliceAlpha() - CircleView::SLICE_HI) < 1e-9, "the held slice lights up with the strength");
         c.strength = 0; CHECK(std::fabs(c.sliceAlpha() - CircleView::SLICE_LO) < 1e-9, "faintly at no strength");
         c.along = 0.9; CHECK(c.header().find("prune high") == 0, "prune reads where it aims (%s)", c.header().c_str());
+        c.arc = 1; c.along = 0.1; CHECK(c.header().find("blend low") == 0, "08b: blend reads where it aims (%s)", c.header().c_str());
+        c.arc = 2;
         mv.held = true; mv.safe = false; mv.arc = 1; mv.along = 0.1; mv.strength = 0.5;
         CHECK(mv.header().find("amp ") == 0, "the AMP arc reads out (%s)", mv.header().c_str());
         for (int ar = 0; ar < 3; ar++) for (double al : {0.0, 0.5, 1.0}) for (double st : {0.05, 0.5, 1.0}) {

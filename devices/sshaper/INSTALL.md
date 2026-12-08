@@ -7,10 +7,17 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-08a`, `sshaper.circle: 2026-12-08a`, `sshaper.line: 2026-12-08a`,
-`sshaper.eq: 2026-12-08a` and `patch 2026-12-08a`.
+The Max window should print `sshaper~ 2026-12-08b`, `sshaper.circle: 2026-12-08b`, `sshaper.line: 2026-12-08b`,
+`sshaper.eq: 2026-12-08b` and `patch 2026-12-08b`.
 
-## This build (2026-12-08a): what to check
+## This build (2026-12-08b): what to check
+1. SOUND wheel: hold a pull and slide along ADD, BLEND or PRUNE: the sound should glide, no jumps between places.
+2. BLEND now aims like ADD (left low, right high) and keeps to SPREAD: with SPREAD small, only that range changes.
+3. MOVEMENT AMP: each pull makes the slow loudness dips deeper (up to near silence after a few); half a pull is half
+   as deep.
+4. Everything from 08a below.
+
+## 2026-12-08a: what to check
 1. Three pages: SEQUENCE, FILTER, AMP (tabs at the top left). Undo and Reset sit over the TONE column.
 2. SEQUENCE: three lines, TIMBRE, MOVEMENT and AMP. The one in focus is tall; click a slim strip under it to bring it
    up. Each line has Drag / Road / Seq and its own ORDER (up, down, shuffle). The bar under a road shifts it; its two

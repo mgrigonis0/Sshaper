@@ -150,10 +150,10 @@ wire(tinit, 2, tprop, 0); wire(tprop, 0, lobs, 0); wire(lobs, 0, ptempo, 0); wir
 
 # --------------------------------------------------------------------------------------------- the displays and views
 INFO = ("Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into "
-        "+ (add), the rings (blend into a newly rolled sound) or - (prune); along + and -, left to right, the tones aim "
-        "low .. mids .. high, and the SPREAD knob sets how far around the aim they land; the distance from the centre "
-        "is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT wheel (right): ADD (more tones "
-        "wobble, or deeper), AMP (tones' loudness rises and falls over bars: a point on the AMP line), CALM (tones "
+        "+ (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims "
+        "low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you "
+        "slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT wheel (right): ADD (more tones "
+        "wobble, or deeper), AMP (tones' loudness rises and falls over bars, deeper with every pull: a point on the AMP line), CALM (tones "
         "steady, on both lines). SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has "
         "Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: "
         "the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F "

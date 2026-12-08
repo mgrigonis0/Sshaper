@@ -30,6 +30,8 @@ struct Entry {
     float centsA = 0, centsB = 0, dbA = 0, dbB = 0, wA = 0, wB = 0;
     float u0 = 0, len = 0;          // equal-power fades: where on the way this block's fade starts, and its share
     bool keep = true;               // among the loudest a voice can play (keepLoudest); the rest are not played
+    float ga = 1, gb = 1;           // 08b: the linear fades' amplitude at A and at B (A_LIN 1 -> 0, B_LIN 0 -> 1, BOTH 1 -> 1;
+                                    // the sound circle sets a share in between: a tone partly added, pruned or blended)
 };
 
 struct Plan {
@@ -42,8 +44,8 @@ inline float lerpf(float a, float b, float t) { return a + (b - a) * t; }
 // the fade gain of an entry at t (0..1)
 inline float entryGain(const Entry& en, float t) {
     switch (en.kind) {
-    case A_LIN: return 1 - t;
-    case B_LIN: return t;
+    case A_LIN:
+    case B_LIN: return en.ga + (en.gb - en.ga) * t;
     case A_EP:
     case B_EP: {
         float x;
@@ -51,7 +53,7 @@ inline float entryGain(const Entry& en, float t) {
         else x = t >= en.u0 ? 1.f : 0.f;   // 0 % fade length: a switch at its own point (agreed: allowed on purpose)
         return en.kind == A_EP ? std::cos(x * 1.5707963f) : std::sin(x * 1.5707963f);
     }
-    default: return 1;
+    default: return en.ga + (en.gb - en.ga) * t;
     }
 }
 
@@ -87,6 +89,8 @@ inline Plan buildPlan(const Timbre& A, const Timbre& B, PlanKind kind, double fa
         Entry en;
         const Block* any = a ? a : b;
         en.layer = any->layer; en.kind = k;
+        if (k == A_LIN) en.gb = 0;
+        if (k == B_LIN) en.ga = 0;
         en.idA = a ? a->id : 0; en.idB = b ? b->id : 0;
         en.key = a ? a->id : b->id;
         en.ratio = (float)any->ratio;
