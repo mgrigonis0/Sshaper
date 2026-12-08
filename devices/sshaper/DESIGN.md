@@ -387,3 +387,8 @@ Extra lines: a 2nd and maybe a 3rd memory line, each built separately, combined 
 - Next build (user, 12-08: "what im missing is a master gain knob"; mockup v20, not built): a master GAIN in the
   header row on every page, left of Undo / Reset, as a value slider like the TONE ones (a Live control, so
   automatable), placed before the output limiter so turning it up can't clip; range -inf .. +6 dB, starts 0 dB (HAND-PICKED).
+- Change to v20 (user, 12-08; mockup v21, not built): master GAIN as a vertical slider at the right of the TONE column
+  (it was in the header), a little apart behind a dim line, marked in the accent (outlined track, brighter fill,
+  accent label); the column moves 22 px left. Readability ideas for the column, same placement / order / controls:
+  A group headers with an accent tick and a dim rule (recommended), B quiet fills (grey names, bold white values, the
+  amount as a thin bar), C each group on a faint raised panel.
