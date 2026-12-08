@@ -1,7 +1,9 @@
 // The before / after null test (build 08c, the CPU work): renders fixed scenes with the engine as it is and either
 // writes them (the reference, made with the engine before a change) or compares them against a reference: the
 // difference must stay far under the sound (DIFF_MAX_DB below the scene's own level), so a change that should not
-// change the sound did not.
+// change the sound did not. The one change made to move the sound a hair (the wobbling voices' targets every other
+// block) is turned off here: a waveform null can't judge it (the phases part ways); engine_test's testHalveControl
+// measures it tone by tone instead.
 //   g++ -std=c++17 -O2 -o null_test null_test.cpp
 //   ./null_test write ref.raw      (with the old engine)
 //   ./null_test compare ref.raw    (with the new one)
@@ -12,14 +14,15 @@
 
 static constexpr double DIFF_MAX_DB = -60;   // HAND-PICKED: the difference at least 60 dB under the scene (rms)
 
+static void exact(Run& r) { r.c.engine.halveControl = false; }
 static std::vector<float> scene(int k) {
     switch (k) {
     case 0: {   // the heaviest sound, 8 notes, every tone wobbling
-        Run r(77); richSound(r.c, true);
+        Run r(77); exact(r); richSound(r.c, true);
         for (int n = 0; n < 8; n++) r.c.engine.noteOn(36 + n * 5, 100);
         r.play(3.0); for (int n = 0; n < 8; n++) r.c.engine.noteOff(36 + n * 5); r.play(1.0); return r.out; }
     case 1: {   // EQ, filter and its envelope, movement, notes coming and going
-        Run r(21); Controller& c = r.c;
+        Run r(21); exact(r); Controller& c = r.c;
         for (int i = 0; i < 6; i++) { c.pull(SOUND, ADD, 0.5, 1); c.release(); }
         c.pull(SOUND, ARC2, 1, 0.5); c.release();
         for (int i = 0; i < 3; i++) { c.pull(MOVE, ADD, 1, 1); c.release(); }
@@ -28,14 +31,14 @@ static std::vector<float> scene(int k) {
         for (int n = 0; n < 6; n++) { c.engine.noteOn(40 + n * 4, 90); r.play(0.4); if (n % 2) c.engine.noteOff(40 + (n - 1) * 4); }
         r.play(1.0); for (int n = 0; n < 6; n++) c.engine.noteOff(40 + n * 4); r.play(1.0); return r.out; }
     case 2: {   // the AMP line's drift, glue, a road on the timbre line
-        Run r(31); Controller& c = r.c; rich(c);
+        Run r(31); exact(r); Controller& c = r.c; rich(c);
         for (int i = 0; i < 2; i++) { c.pull(MOVE, ADD, 1, 1); c.release(); }
         c.pull(MOVE, ARC2, 1, 1); c.release();
         PlayData pd; LanePlay& lp = pd.lane[TIMBRE]; lp.mode = ROADM; lp.nroad = 2; lp.road[0] = 0; lp.road[1] = 3; lp.roadBeats[0] = 4; lp.roadBeats[1] = 4;
         c.setPlay(pd);
         c.engine.noteOn(45, 100); c.engine.noteOn(52, 80); r.play(3.0); c.engine.noteOff(45); c.engine.noteOff(52); r.play(1.0); return r.out; }
     default: {   // a still sound (nothing wobbling)
-        Run r(77); richSound(r.c, false);
+        Run r(77); exact(r); richSound(r.c, false);
         for (int n = 0; n < 4; n++) r.c.engine.noteOn(40 + n * 7, 100);
         r.play(2.0); return r.out; }
     }

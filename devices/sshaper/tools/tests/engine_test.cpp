@@ -9,6 +9,7 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <map>
 #include <new>
 #include <vector>
 
@@ -52,6 +53,7 @@ static double peakOf(const std::vector<float>& x, size_t a = 0, size_t b = (size
     for (size_t i = a; i < b; i++) p = std::max(p, (double)std::fabs(x[i]));
     return p;
 }
+static double rmsOf(const std::vector<float>& x) { double e = 0; for (float v : x) e += (double)v * v; return std::sqrt(e / std::max<size_t>(1, x.size())); }
 static bool finite(const std::vector<float>& x) { for (float v : x) if (!std::isfinite(v)) return false; return true; }
 
 // the biggest jump of the second difference, against the signal's own typical second difference (a click shows as
@@ -1197,6 +1199,57 @@ static void testLimiter() {
 }
 
 // ------------------------------------------------------------------------------------------------ 08b: SWEEP
+// CPU (08c): a voice that only wobbles works its targets out every other block; in the block between, each tone's
+// ratio and level carry on by their last step. What that changes, tone by tone, against the same run worked out every
+// block, block by block (the heaviest moving sound; the EQ / filter scene): HAND-PICKED limits under hearing, pitch
+// within 1 cent and level within 0.3 dB of the old run at every block (tones 60 dB under the loudest left out), the
+// sound's level within 0.05 dB
+static void testHalveControl() {
+    for (int scene = 0; scene < 2; scene++) {
+        Run r[2] = {Run(scene ? 21 : 77), Run(scene ? 21 : 77)};
+        for (int k = 0; k < 2; k++) {
+            Controller& c = r[k].c;
+            c.engine.halveControl = k == 1;
+            if (scene == 0) richSound(c, true);
+            else {
+                for (int i = 0; i < 6; i++) { c.pull(SOUND, ADD, 0.5, 1); c.release(); }
+                for (int i = 0; i < 3; i++) { c.pull(MOVE, ADD, 1, 1); c.release(); }
+                const auto eq = eq8({0, 3, 2, 4, 4, -5, 6, -4});
+                c.setEq(eq.data()); c.setFilter(5, 0.3); c.setFilterEnv(-2, 0.01, 0.3, -1, 0.2);
+            }
+            c.engine.noteOn(45, 100);
+        }
+        std::map<uint32_t, std::vector<std::pair<double, double>>> hist;   // the full run's tones: cents, dB, the last blocks
+        double outC = 0, outD = 0, errC = 0, errD = 0; int n = 0;
+        for (int b = 0; b < 3000; b++) {
+            r[0].play(BLOCK / SR); r[1].play(BLOCK / SR);
+            const Voice& a = r[0].c.engine.voice(0);
+            const Voice& h = r[1].c.engine.voice(0);
+            float top = 0; for (int i = 0; i < a.ns; i++) top = std::max(top, a.samp[i]);
+            for (int i = 0; i < a.ns; i++) {
+                auto& q = hist[a.skey[i]];
+                q.push_back({1200 * std::log2((double)a.scur[i]), 20 * std::log10(std::max(1e-9f, a.samp[i]))});
+                if (q.size() > 3) q.erase(q.begin());
+                if (a.samp[i] < top * 1e-3f || q.size() < 3) continue;   // (60 dB under the loudest: not heard against it)
+                double c0 = 1e9, c1 = -1e9, d0 = 1e9, d1 = -1e9;
+                for (auto& e : q) { c0 = std::min(c0, e.first); c1 = std::max(c1, e.first); d0 = std::min(d0, e.second); d1 = std::max(d1, e.second); }
+                for (int j = 0; j < h.ns; j++) if (h.skey[j] == a.skey[i]) {
+                    const double ch = 1200 * std::log2((double)h.scur[j]), dh = 20 * std::log10(std::max(1e-9f, h.samp[j]));
+                    outC = std::max(outC, std::max(c0 - ch, ch - c1)); outD = std::max(outD, std::max(d0 - dh, dh - d1));
+                    errC = std::max(errC, std::fabs(ch - q.back().first)); errD = std::max(errD, std::fabs(dh - q.back().second));
+                    n++;
+                }
+            }
+        }
+        const double lvl = 20 * std::log10(rmsOf(r[1].out) / rmsOf(r[0].out));
+        (void)outC; (void)outD;
+        std::printf("  CPU: targets every other block (scene %d): each tone's pitch within %.2f cents and level within %.2f dB of every block's; the sound's level %+.3f dB (%d checks)\n",
+                    scene, errC, errD, lvl, n);
+        CHECK(n > 10000 && errC < 1 && errD < 0.3 && std::fabs(lvl) < 0.05, "every other block: the tones' pitch and level as before (scene %d)", scene);
+        CHECK(finite(r[1].out), "finite");
+    }
+}
+
 // LAYER CUTS (08c, agreed 12-08, mockup v23): a low and a high cut per layer in fixed Hz, 12 or 24 dB per octave; a tone's
 // level times the cut's curve at its pitch; the dominance cap and the level keeper do not see it
 static void testCuts() {
@@ -1347,6 +1400,7 @@ int main(int argc, char** argv) {
     testSweep();
     testRoadOrder();
     testCuts();
+    testHalveControl();
     if (argc > 1) render(argv[1]);
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails ? 1 : 0;
