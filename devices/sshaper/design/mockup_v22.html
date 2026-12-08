@@ -23,7 +23,7 @@
 // the well (frozen while a point is dragged, settling after release). Defaults: the three layer envelopes match the
 // master AMP (rise from silence, 5 / 300 / 80 ms, sustain 0 dB, fall to silence); FILTER (user 12-08 picture): 0 ->
 // peak in 5 ms, decay 600 ms to 85 %, release 200 ms to 0, AMOUNT 0. Variants: #layers, #shape, #layers-edit
-// (edited times: the shape still fills the box). FADE a visible slider; #lines-road and #lines-anchor: click to open a menu, click to pick. SPEED as a rate (user 12-08: right = faster): 0.35x .. 2.8x of
+// (edited times: the shape still fills the box). FADE a visible slider; #lines-sweep: SOUND's WHEEL | SWEEP switch on SWEEP (ADD mid-sweep, no SPREAD knob); #lines-road and #lines-anchor: click to open a menu, click to pick. SPEED as a rate (user 12-08: right = faster): 0.35x .. 2.8x of
 // today's wobble, 1.00x in the middle (the same range as 0.4 .. 0.05 s), log scale.
 // was v21 (12-08): master GAIN as a vertical slider at the right of the TONE column, set a little apart,
 // marked in the accent (outlined track, brighter fill, accent label). Readability ideas for the column, same
@@ -134,6 +134,20 @@ function cornerKnob(x,y,lab,val,frac,anchor,ck){dial(x,y,frac,0,6.2);const tx=an
 function sidePanel(ox,kind,held,head){const S=131,WX=ox+12,WY=27,CX=WX+S/2,CY=WY+S/2,R=S/2-11,ck=`data-cx="${CX}" data-cy="${CY}" data-r="${R+3}"`;
  add(`<rect x="${ox}" y="0" width="155" height="169" fill="${C.bg}"/><rect x="${ox+4}" y="4" width="147" height="161" rx="1" fill="${C.panel}"/>`);title(ox+12,19,kind?'MOVEMENT':'SOUND');
  add(`<text class="h" x="${ox+143}" y="19" text-anchor="end" fill="${C.text}">${head}</text>`);
+ // v22 (user 12-08): SOUND's gesture mode, a two-part switch right of the title: WHEEL (today) | SWEEP (one held press)
+ const sweep=VAR=='sweep';
+ if(!kind){const sx=ox+56,sy=11,sw=46,sh=10;add(`<rect x="${sx+.5}" y="${sy+.5}" width="${sw-1}" height="${sh-1}" rx="1.5" fill="${C.well}" stroke="${C.track}" stroke-width="0.7"/>`);
+  [['WHEEL',!sweep],['SWEEP',sweep]].forEach(([t,on],k)=>{const bx=sx+k*sw/2;if(on)add(`<rect x="${bx+1.2}" y="${sy+1.2}" width="${sw/2-2.4}" height="${sh-2.4}" rx="1" fill="${C.acc}" opacity="0.25"/>`);
+   add(`<text class="w" x="${bx+sw/4}" y="${sy+6.6}" text-anchor="middle" fill="${on?C.acc:C.label}" style="font-size:5px;letter-spacing:.2px">${t}</text>`);});}
+ if(!kind&&sweep){well(WX,WY,S,S);   // the ADD circle mid-sweep: frequency round it, the swept slice, the strength ring
+  const r=R-2,a0=200,a1=262,d=0.78,arcP=(rr,b0,b1)=>{const[x0,y0]=P(CX,CY,rr,b0),[x1,y1]=P(CX,CY,rr,b1);return `M${x0},${y0} A${rr},${rr} 0 ${b1-b0>180?1:0} 1 ${x1},${y1}`;};
+  add(`<path d="${arcP(r,135,405)}" fill="none" stroke="${C.track}" stroke-width="2.6"/><path d="${arcP(r,a0,a1)}" fill="none" stroke="${C.acc}" stroke-width="3"/>`);
+  const[p0x,p0y]=P(CX,CY,r*d,a0),[p1x,p1y]=P(CX,CY,r*d,a1);add(`<path d="M${CX},${CY} L${p0x},${p0y} ${arcP(r*d,a0,a1).replace('M','L')}Z" fill="${C.acc}" opacity="0.2"/>`);
+  add(`<circle cx="${CX}" cy="${CY}" r="${r*d}" fill="none" stroke="${C.acc}" stroke-width="0.6" stroke-dasharray="2 2"/><circle cx="${CX}" cy="${CY}" r="7" fill="none" stroke="${C.dim}" stroke-dasharray="1.5 1.5"/>`);
+  [[135,'low',-6],[270,'mids',0],[405,'high',6]].forEach(([a,t,dx])=>{const[x,y]=P(CX,CY,r+7,a);add(`<text class="d" x="${x+dx}" y="${y+2}" text-anchor="middle">${t}</text>`);});
+  add(`<circle cx="${p1x}" cy="${p1y}" r="4.4" fill="${C.well}" stroke="${C.text}" stroke-width="1.4"/><circle cx="${p1x}" cy="${p1y}" r="2" fill="${C.acc}"/>`);
+  add(`<text class="w" x="${CX}" y="${CY+20}" text-anchor="middle" fill="${C.text}" style="font-size:6px">ADD</text>`);
+  tag(CX,WY+S-8,'add · low mids · 61 %',true);return;}
  well(WX,WY,S,S);circle({kind,cx:CX,cy:CY,R,held,redeal:[WX+S-10,WY+10]});
  if(!kind)cornerKnob(WX+S-9,WY+S-22,'SPREAD','1.0 oct',0.19,'end',ck);
  }
@@ -188,7 +202,7 @@ const svg=document.getElementById('dev');
 const W=820,H=169;svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
 add(`<rect width="${W}" height="${H}" fill="${C.bg}"/>`);
 const page=['shape','layers'].includes(mode)?mode:'lines';
-if(page=='lines'){sidePanel(0,0,{arc:0,along:0.2,str:0.72,read:'add · low · 72 %'},'add low · 72 %');sidePanel(665,1,null,'14 wobbling');}
+if(page=='lines'){sidePanel(0,0,{arc:0,along:0.2,str:0.72,read:'add · low · 72 %'},'38 tones');sidePanel(665,1,null,'14 wobbling');}
 else if(page=='layers'){sidePanel(0,0,null,'38 tones');sidePanel(665,1,null,'14 wobbling');}
 else{sidePanel(0,0,null,'38 tones');sidePanel(665,1,{arc:0,along:0.3,str:0.65,read:'wobble · 65 %'},'wobble · 65 %');}
 const mx=155,mw=510;panel(mx,4,mw,161);
