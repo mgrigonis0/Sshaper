@@ -17,6 +17,7 @@ public:
     explicit Controller(uint64_t seed) : brain(seed) {
         engine.send(SET_LINE, brain.makeLine().release());
         engine.send(SET_MLINE, brain.makeMoveLine().release());
+        engine.send(SET_ALINE, brain.makeAmpLine().release());
         engine.send(SET_PLAY, new PlayData());
         setEq(eq_);
     }
@@ -28,11 +29,16 @@ public:
             if (circle == SOUND) {
                 PreviewData* pd = new PreviewData(); pd->plan = brain.previewPlan();
                 engine.send(SET_MPREVIEW, nullptr);
+                engine.send(SET_APREVIEW, nullptr);
                 engine.send(SET_PREVIEW, pd);
-            } else {
-                MovePreviewData* pd = new MovePreviewData(); pd->plan = brain.previewMove();
+            } else {   // (08a: + previews the movement, AMP the drift, CALM both)
                 engine.send(SET_PREVIEW, nullptr);
-                engine.send(SET_MPREVIEW, pd);
+                MovePreviewData* pm = nullptr;
+                MovePreviewData* pa = nullptr;
+                if (brain.previewsMove()) { pm = new MovePreviewData(); pm->plan = brain.previewMove(); }
+                if (brain.previewsAmp()) { pa = new MovePreviewData(); pa->plan = brain.previewAmp(); }
+                engine.send(SET_MPREVIEW, pm);
+                engine.send(SET_APREVIEW, pa);
             }
         }
         engine.previewT = (float)brain.strength();
@@ -41,8 +47,7 @@ public:
     bool release() {
         const bool made = brain.release();
         if (made) sendLines(brain.lastLine());   // (before the preview goes: no gap)
-        engine.send(SET_PREVIEW, nullptr);
-        engine.send(SET_MPREVIEW, nullptr);
+        dropPreviews();
         return made;
     }
     bool undo() {
@@ -55,14 +60,12 @@ public:
     void reroll() {
         brain.reroll();
         sendLines(-1);
-        engine.send(SET_PREVIEW, nullptr);
-        engine.send(SET_MPREVIEW, nullptr);
+        dropPreviews();
     }
     // a circle's re-deal button (nothing is committed; a hold in progress is dropped)
     void redeal(int circle) {
         brain.redeal(circle);
-        engine.send(SET_PREVIEW, nullptr);
-        engine.send(SET_MPREVIEW, nullptr);
+        dropPreviews();
     }
     // the TONE dials (agreed 12-03, mockup v05; stretch 12-04)
     void setTone(double inhDb, double noiseDb, double tiltDbOct, double stretchSt) {
@@ -108,17 +111,28 @@ public:
     }
     // (the 04d form: from silence to 0 dB, release to silence)
     void setAmpEnv(double a, double d, double sDb, double r) { setAmpEnv(-60, a, 0, d, sDb, r, -60, 0, 0, 0); }
+    // a layer envelope (08a): layer HARM / INH / NOISE; the AMP envelope's form (dB, -60 or less: silence; s; bends)
+    void setLayerEnv(int layer, double initDb, double a, double peakDb, double d, double sDb, double r, double endDb, double ca, double cd, double cr) {
+        if (layer < 0 || layer > 2) return;
+        auto g = [](double db) { return (float)(db <= -60 ? 0 : std::pow(10.0, std::min(0.0, db) / 20)); };
+        engine.lInit[layer] = g(initDb); engine.lA[layer] = (float)a; engine.lPeak[layer] = g(peakDb); engine.lD[layer] = (float)d;
+        engine.lSus[layer] = g(sDb); engine.lR[layer] = (float)r; engine.lEnd[layer] = g(endDb);
+        engine.lCa[layer] = (float)ca; engine.lCd[layer] = (float)cd; engine.lCr[layer] = (float)cr;
+    }
+    // GAIN (08a, user 12-08): dB before the limiter, -inf (-90 or less) .. +6
+    void setGain(double db) { engine.gainDb = (float)std::min(GAIN_MAX_DB, db); }
+    // SPEED (08a): the wobble's turn in seconds (SPEED_LO .. SPEED_HI; GLUE_TURN = as committed)
+    void setSpeed(double s) { engine.speedS = (float)std::max(SPEED_LO, std::min(SPEED_HI, s)); }
     // SPREAD (06a, agreed 12-06): how far around the + arc's aim new tones land, octaves
     void setSpread(double o) { brain.setSpread(o); }
     // SYNC (06b, agreed 12-06): the glue every movement pull moves toward, 0 .. TOGETHER_MAX
     void setSync(double g) { brain.setSync(g); }
-    // SWELL (06c, user 12-07): how deep a moving tone's loudness dips over its slow swell, dB
-    void setSwell(double db) { engine.swellDb = (float)std::max(0.0, std::min(SWELL_DB_MAX, db)); }
     // MOVE AMOUNT (04f): every wobble's depth together, 0 .. 2 (1 = as committed)
     void setMoveAmount(double a) { engine.moveAmount = (float)std::max(0.0, std::min(2.0, a)); }
     void setCursor(int line, double p) {
         if (line == TIMBRE) { brain.setCursor(p); engine.cursor = (float)brain.cursor(); }
-        else { brain.setMCursor(p); engine.mcursor = (float)brain.mcursor(); }
+        else if (line == MOTION) { brain.setMCursor(p); engine.mcursor = (float)brain.mcursor(); }
+        else { brain.setACursor(p); engine.acursor = (float)brain.acursor(); }
     }
     void setFadeLen(double share) {
         if (std::fabs(share - brain.fadeLen()) < 1e-9) return;
@@ -138,12 +152,19 @@ private:
     double eq_[EQ_P] = {0, 0, 2, 0, 4, 0, 6, 0, 5, 0, EQ_Q0, EQ_Q0, EQ_Q0};
     bool haveEq_ = false;
 
-    // the line(s) a commit / undo changed, and the cursors (a jump, no glide); -1: both
+    void dropPreviews() {
+        engine.send(SET_PREVIEW, nullptr);
+        engine.send(SET_MPREVIEW, nullptr);
+        engine.send(SET_APREVIEW, nullptr);
+    }
+    // the line(s) a commit / undo changed, and the cursors (a jump, no glide); -1: all (HIST_CALM: movement and AMP)
     void sendLines(int which) {
-        if (which != MOTION) engine.send(SET_LINE, brain.makeLine().release());
-        if (which != TIMBRE) engine.send(SET_MLINE, brain.makeMoveLine().release());
-        engine.cursor = (float)brain.cursor(); engine.mcursor = (float)brain.mcursor();
-        engine.cursorJumps++; engine.mcursorJumps++;
+        const bool all = which < 0;
+        if (all || which == TIMBRE) engine.send(SET_LINE, brain.makeLine().release());
+        if (all || which == MOTION || which == HIST_CALM) engine.send(SET_MLINE, brain.makeMoveLine().release());
+        if (all || which == AMPL || which == HIST_CALM) engine.send(SET_ALINE, brain.makeAmpLine().release());
+        engine.cursor = (float)brain.cursor(); engine.mcursor = (float)brain.mcursor(); engine.acursor = (float)brain.acursor();
+        engine.cursorJumps++; engine.mcursorJumps++; engine.acursorJumps++;
     }
 };
 

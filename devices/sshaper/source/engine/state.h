@@ -9,6 +9,8 @@
 //   movement line: n, per commit: wobbles, per wobble: id (hi, lo), cents, dB, turn, seed (hi, lo), swell,
 //   per line (timbre, movement): markers: n, marker...; legs: n, time index...; steps: n, (a, b, time index)...,
 //   (format 2) per movement commit: its "together" (glue)
+//   (format 3, 08a) the AMP line: n, per commit: drifts, per drift: id (hi, lo), dB, seed (hi, lo), swell; cursor A;
+//   the AMP lane's markers, legs and steps (as above). The undo order may then hold AMPL and HIST_CALM too.
 // The undo order keeps no lane clears (what they cleared is not saved): an undo after a reload skips them.
 // Each store holds: CHUNK_MAGIC, save id, its index, how many stores this save uses, then its part of the list.
 // Numbers may come back as 32-bit floats: whole numbers above 2^24 are split in two (hi * 4096 + lo).
@@ -22,7 +24,7 @@
 namespace sh {
 
 constexpr double STATE_MAGIC = 5150, CHUNK_MAGIC = 5151;
-constexpr int STATE_FORMAT = 2;
+constexpr int STATE_FORMAT = 3;
 constexpr int STORES = 8;          // pattrs in the device
 constexpr int STORE_MAX = 29000;   // numbers each (RULEBOOK: under 30000)
 
@@ -38,7 +40,7 @@ inline std::vector<double> encodeState(const Brain& b, const LaneMarks* lanes) {
     putId(v, b.idsNext());
     v.push_back(f32(b.cursor())); v.push_back(f32(b.mcursor()));
     std::vector<int> hist;
-    for (int h : b.history()) if (h == TIMBRE || h == MOTION) hist.push_back(h);
+    for (int h : b.history()) if (h == TIMBRE || h == MOTION || h == AMPL || h == HIST_CALM) hist.push_back(h);
     v.push_back((double)hist.size());
     for (int h : hist) v.push_back(h);
     v.push_back((double)b.timbres().size());
@@ -57,13 +59,20 @@ inline std::vector<double> encodeState(const Brain& b, const LaneMarks* lanes) {
             put32(v, w.seed); v.push_back(f32(w.swell));
         }
     }
-    for (int l = 0; l < 2; l++) {
-        const LaneMarks& L = lanes[l];
+    auto lane = [&](const LaneMarks& L) {
         v.push_back((double)L.marks.size()); for (int x : L.marks) v.push_back(x);
         v.push_back((double)L.legs.size()); for (int x : L.legs) v.push_back(x);
         v.push_back((double)(L.steps.size() / 3)); for (int x : L.steps) v.push_back(x);
-    }
+    };
+    lane(lanes[0]); lane(lanes[1]);
     for (const MoveState& m : b.moves()) v.push_back(f32(m.together));
+    v.push_back((double)b.amps().size());
+    for (const MoveState& m : b.amps()) {
+        v.push_back((double)m.w.size());
+        for (const Wob& w : m.w) { putId(v, w.id); v.push_back(f32(w.db)); put32(v, w.seed); v.push_back(f32(w.swell)); }
+    }
+    v.push_back(f32(b.acursor()));
+    lane(lanes[2]);
     return v;
 }
 
@@ -81,7 +90,10 @@ inline bool decodeState(const std::vector<double>& v, Brain& b, LaneMarks* lanes
     const uint32_t next = id();
     const double cT = num(), cM = num();
     std::vector<int> hist(cnt(1e6));
-    for (int& h : hist) h = (int)std::lround(num()) == MOTION ? MOTION : TIMBRE;
+    for (int& h : hist) {
+        const int x = (int)std::lround(num());
+        h = x == MOTION ? MOTION : (fmt >= 3 && (x == AMPL || x == HIST_CALM)) ? x : TIMBRE;
+    }
     std::vector<Timbre> ts(cnt(1e5));
     for (Timbre& t : ts) {
         t.s = num();
@@ -100,16 +112,30 @@ inline bool decodeState(const std::vector<double>& v, Brain& b, LaneMarks* lanes
         if (!ok) return false;
         std::sort(m.w.begin(), m.w.end(), [](const Wob& a, const Wob& c) { return a.id < c.id; });
     }
-    LaneMarks L[2];
-    for (int l = 0; l < 2; l++) {
-        L[l].marks.resize(cnt(32)); for (int& x : L[l].marks) x = (int)std::lround(num());
-        L[l].legs.resize(cnt(32)); for (int& x : L[l].legs) x = (int)std::lround(num());
-        L[l].steps.resize(cnt(64) * 3); for (int& x : L[l].steps) x = (int)std::lround(num());
-    }
+    LaneMarks L[3];
+    auto lane = [&](LaneMarks& M) {
+        M.marks.resize(cnt(32)); for (int& x : M.marks) x = (int)std::lround(num());
+        M.legs.resize(cnt(32)); for (int& x : M.legs) x = (int)std::lround(num());
+        M.steps.resize(cnt(64) * 3); for (int& x : M.steps) x = (int)std::lround(num());
+    };
+    lane(L[0]); lane(L[1]);
     if (fmt >= 2) for (MoveState& m : ms) m.together = std::max(0.0, std::min(1.0, num()));
-    if (!ok || ts.empty() || ms.empty()) return false;
-    b.restore(std::move(ts), std::move(ms), std::move(hist), next, cT, cM);
-    if (lanes) { lanes[0] = L[0]; lanes[1] = L[1]; }
+    std::vector<MoveState> as;
+    double cA = 0;
+    if (fmt >= 3) {
+        as.resize(cnt(1e5));
+        for (MoveState& m : as) {
+            m.w.resize(cnt(1e5));
+            for (Wob& w : m.w) { w.id = id(); w.cents = 0; w.db = std::max(0.0, num()); w.seed = u32() | 1u; w.swell = std::max(0.25, num()); }
+            if (!ok) return false;
+            std::sort(m.w.begin(), m.w.end(), [](const Wob& a, const Wob& c) { return a.id < c.id; });
+        }
+        cA = num();
+        lane(L[2]);
+    }
+    if (!ok || ts.empty() || ms.empty() || (fmt >= 3 && as.empty())) return false;
+    b.restore(std::move(ts), std::move(ms), std::move(hist), next, cT, cM, std::move(as), cA);
+    if (lanes) { lanes[0] = L[0]; lanes[1] = L[1]; lanes[2] = L[2]; }
     return true;
 }
 

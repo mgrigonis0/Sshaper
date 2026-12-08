@@ -21,6 +21,11 @@
 //   Glue (agreed 12-05): every movement point also holds a "together" amount: that share of each tone's motion is one
 //   motion all the note's tones share. 06b: the SYNC dial says what it should be; every movement pull moves the new
 //   point's glue toward SYNC, as far as the pull's strength.
+//   08a (agreed 12-08, mockups v13-v21): the movement circle's third arc is AMP: along = how many tones (few .. all, by
+//   how much the ear hears them), the pull's distance = how deep their slow loudness drift goes. It commits onto a
+//   third line, AMP (each tone's drift: depth, curve, swell), with its own road and steps. CALM (-) calms the tones it
+//   picks on both the movement and the AMP line by the same amount (a full pull: still and steady); one Undo takes
+//   both back. Wobble speed is no longer an arc: SPEED is a dial (synth.h speedS).
 //   Releasing a pull commits what is heard, unless the strength was ~0. Every commit goes at the end of its line
 //   (agreed), and both circles are dealt again (agreed).
 #pragma once
@@ -39,9 +44,13 @@ struct LineData { std::vector<Plan> segs; int n = 1; };
 struct MoveLineData { std::vector<MovePlan> segs; int n = 1; };
 
 enum Circle { SOUND = 0, MOVE = 1 };
-enum Arc { ADD = 0, ARC2 = 1, PRUNE = 2 };   // ARC2: blend (sound), change (movement); clockwise from the top
-enum LineId { TIMBRE = 0, MOTION = 1, CLEARED = 3 };   // CLEARED: an undo brought a lane's cleared road or steps back
+enum Arc { ADD = 0, ARC2 = 1, PRUNE = 2 };   // ARC2: blend (sound), AMP (movement, 08a); clockwise from the top
+enum LineId { TIMBRE = 0, MOTION = 1, AMPL = 2, CLEARED = 3 };   // CLEARED: an undo brought a lane's cleared road or steps back
+constexpr int NLINES = 3;       // the memory lines (08a: timbre, movement, AMP)
 constexpr int HIST_CLEAR = 3;   // in the undo order: a lane's road or steps cleared by a double-click (the wrapper keeps them)
+constexpr int HIST_CALM = 4;    // in the undo order (08a): a CALM, one point on the movement and one on the AMP line
+constexpr int UNDO_RESET = 5;   // undoWhat(): an Undo would bring back the lines a Reset replaced
+constexpr double DRIFT_TOP = 24;   // HAND-PICKED (08a): an AMP pull's full depth, dB (the 07a AMP DRIFT knob's top, AMP_CEIL)
 
 // HAND-PICKED deal sizes (RULES.md only says "a random number of elements"): enough room to go from a touch to a
 // big change in one pull, without one add drowning the sound
@@ -76,12 +85,18 @@ public:
     // ---- the memory lines
     int count() const { return (int)commits_.size(); }
     int mcount() const { return (int)moves_.size(); }
+    int acount() const { return (int)amps_.size(); }
+    int countOf(int line) const { return line == TIMBRE ? count() : line == MOTION ? mcount() : acount(); }
     double cursor() const { return cursorT_; }
     double mcursor() const { return cursorM_; }
+    double acursor() const { return cursorA_; }
+    double cursorOf(int line) const { return line == TIMBRE ? cursorT_ : line == MOTION ? cursorM_ : cursorA_; }
+    const MoveState& amp(int i) const { return amps_[i]; }
     const Timbre& commit(int i) const { return commits_[i]; }
     const MoveState& move(int i) const { return moves_[i]; }
     void setCursor(double p) { cursorT_ = std::max(0.0, std::min(p, (double)count() - 1)); }
     void setMCursor(double p) { cursorM_ = std::max(0.0, std::min(p, (double)mcount() - 1)); }
+    void setACursor(double p) { cursorA_ = std::max(0.0, std::min(p, (double)acount() - 1)); }
     // the + arc's SPREAD (octaves around where it aims): the next pull deals again
     void setSpread(double o) {
         const double v = std::max(SPREAD_LO, std::min(SPREAD_HI, o));
@@ -108,6 +123,15 @@ public:
         for (int i = 0; i + 1 < L->n; i++) L->segs.push_back(buildMovePlan(moves_[i], moves_[i + 1]));
         return L;
     }
+    // the AMP line (08a): each point is every tone's slow loudness drift (Wob: db = depth, seed, swell), played like
+    // the movement line
+    std::unique_ptr<MoveLineData> makeAmpLine() const {
+        auto L = std::make_unique<MoveLineData>();
+        L->n = acount();
+        if (L->n == 1) L->segs.push_back(buildMovePlan(amps_[0], amps_[0]));
+        for (int i = 0; i + 1 < L->n; i++) L->segs.push_back(buildMovePlan(amps_[i], amps_[i + 1]));
+        return L;
+    }
 
     // the timbre / the movement at a position on its line (the shaping bases)
     Timbre at(double p) const {
@@ -129,11 +153,20 @@ public:
         if (f < 1e-9) return moves_[i];
         return materialiseMove(buildMovePlan(moves_[i], moves_[i + 1]), f);
     }
+    MoveState atA(double p) const {
+        const int n = acount();
+        p = std::max(0.0, std::min(p, (double)n - 1));
+        int i = (int)std::floor(p);
+        if (i >= n - 1) return amps_[n - 1];
+        const double f = p - i;
+        if (f < 1e-9) return amps_[i];
+        return materialiseMove(buildMovePlan(amps_[i], amps_[i + 1]), f);
+    }
 
     // ---- the circles
     int dealSize(int circle, int arc) const {
         if (circle == SOUND) return arc == PRUNE ? (int)prune_.size() : (arc == ADD ? (int)add_.size() : (int)blend_.blocks.size() - 1);
-        return arc == PRUNE ? (int)mprune_.size() : (arc == ADD ? (int)madd_.size() : (int)mwave_.size());
+        return arc == PRUNE ? (int)mprune_.size() : (arc == ADD ? (int)madd_.size() : (int)mdrift_.size());
     }
     static int kFor(double along, int m) { return m <= 0 ? 0 : std::max(1, std::min(m, (int)std::ceil(along * m - 1e-9))); }
     // how many picks a pull at `along` takes (by audible change, ear.h)
@@ -147,8 +180,8 @@ public:
     bool pull(int circle, int arc, double along, double strength) {
         strength = std::max(0.0, std::min(1.0, strength));
         if (!holding_) {   // a new hold: the bases are the sound and the movement at the cursors; deal again if they moved
-            if (dealtT_ != cursorT_ || dealtM_ != cursorM_) deal();
-            else { baseT_ = at(cursorT_); baseM_ = atM(cursorM_); }
+            if (dealtT_ != cursorT_ || dealtM_ != cursorM_ || dealtA_ != cursorA_) deal();
+            else { baseT_ = at(cursorT_); baseM_ = atM(cursorM_); baseA_ = atA(cursorA_); }
             holding_ = true;
         }
         t_ = strength * strength;   // agreed (12-03, round 3): squared, so a small pull is near silent (10 % -> -40 dB)
@@ -159,20 +192,15 @@ public:
             if (arc == ADD && q != leanAt_) buildAdd(q);
             if (arc == PRUNE && q != pruneAt_) buildPrune(q);
         }
-        if (circle == MOVE && arc == ARC2) {   // (06b: along = the speed, in 5 % steps; the reach = how many take it)
-            q = (int)std::lround(along * 20) * 32 + (int)std::lround(strength * 20);
-            t_ = strength > 0 ? 1 : 0;
-        }
-        const double kAlong = circle == MOVE && arc == ARC2 ? strength : along;
-        const int k = kOf(circle, arc, std::round(kAlong * KMAP_N) / KMAP_N);   // (on the circle's K map: 1 % steps)
+        const int k = kOf(circle, arc, std::round(along * KMAP_N) / KMAP_N);   // (on the circle's K map: 1 % steps)
         if (havePlan_ && circle == pc_ && arc == pa_ && k == pk_ && q == pq_) return false;
         pc_ = circle; pa_ = arc; pk_ = k; pq_ = q;
         if (circle == SOUND) {
             target_ = targetFor(arc, k);
             plan_ = buildPlan(baseT_, target_, arc == ARC2 ? ROAD : LINEAR, fadeLen_, 0x5EED);
         } else {
-            mtarget_ = mtargetFor(arc, k, along, strength);
-            mplan_ = buildMovePlan(baseM_, mtarget_);
+            if (arc != ARC2) { mtarget_ = mtargetFor(arc, k); mplan_ = buildMovePlan(baseM_, mtarget_); }
+            if (arc != ADD) { atarget_ = atargetFor(arc, k); aplan_ = buildMovePlan(baseA_, atarget_); }
         }
         havePlan_ = true;
         return true;
@@ -180,6 +208,10 @@ public:
     int pullCircle() const { return pc_; }
     const Plan& previewPlan() const { return plan_; }
     const MovePlan& previewMove() const { return mplan_; }
+    const MovePlan& previewAmp() const { return aplan_; }
+    // what a movement pull previews (08a): + the movement, AMP the drift, CALM both
+    bool previewsMove() const { return pc_ == MOVE && pa_ != ARC2; }
+    bool previewsAmp() const { return pc_ == MOVE && pa_ != ADD; }
     double strength() const { return t_; }
     int pullK() const { return havePlan_ ? pk_ : 0; }
     bool holding() const { return holding_; }
@@ -189,17 +221,21 @@ public:
         const bool wasHolding = holding_;
         holding_ = false;
         const bool commit = wasHolding && havePlan_ && t_ >= COMMIT_MIN &&
-                            (pk_ > 0 || (pc_ == MOVE && std::fabs(mtarget_.together - baseM_.together) > 1e-6));
+                            (pk_ > 0 || (pc_ == MOVE && pa_ != ARC2 && std::fabs(mtarget_.together - baseM_.together) > 1e-6));
         havePlan_ = false;
         if (!commit) return false;
-        if (pc_ == SOUND) { commits_.push_back(materialise(plan_, t_, baseT_, target_)); cursorT_ = count() - 1; hist_.push_back(TIMBRE); }
-        else { moves_.push_back(materialiseMove(mplan_, t_)); cursorM_ = mcount() - 1; hist_.push_back(MOTION); }
-        lastLine_ = pc_ == SOUND ? TIMBRE : MOTION;
+        if (pc_ == SOUND) { commits_.push_back(materialise(plan_, t_, baseT_, target_)); cursorT_ = count() - 1; lastLine_ = TIMBRE; }
+        else {
+            if (pa_ != ARC2) { moves_.push_back(materialiseMove(mplan_, t_)); cursorM_ = mcount() - 1; }
+            if (pa_ != ADD) { amps_.push_back(materialiseMove(aplan_, t_)); cursorA_ = acount() - 1; }
+            lastLine_ = pa_ == ADD ? MOTION : pa_ == ARC2 ? AMPL : HIST_CALM;
+        }
+        hist_.push_back(lastLine_);
         before_.reset();
         deal();
         return true;
     }
-    int lastLine() const { return lastLine_; }   // the line the last commit or undo changed
+    int lastLine() const { return lastLine_; }   // the line the last commit or undo changed (HIST_CALM: movement and AMP)
     void cancel() { holding_ = false; havePlan_ = false; }
 
     // undo: the last commit, on whichever line it went (an undo straight after a reroll brings the old lines back)
@@ -210,8 +246,9 @@ public:
             return true;
         }
         if (before_) {
-            commits_.swap(before_->commits); moves_.swap(before_->moves); hist_.swap(before_->hist);
+            commits_.swap(before_->commits); moves_.swap(before_->moves); amps_.swap(before_->amps); hist_.swap(before_->hist);
             cursorT_ = std::min(before_->cT, (double)count() - 1); cursorM_ = std::min(before_->cM, (double)mcount() - 1);
+            cursorA_ = std::min(before_->cA, (double)acount() - 1);
             before_.reset();
             lastLine_ = -1;
             deal();
@@ -221,14 +258,15 @@ public:
         const int line = hist_.back();
         hist_.pop_back();
         if (line == TIMBRE && count() > 1) { commits_.pop_back(); cursorT_ = std::min(cursorT_, (double)count() - 1); }
-        else if (line == MOTION && mcount() > 1) { moves_.pop_back(); cursorM_ = std::min(cursorM_, (double)mcount() - 1); }
+        if ((line == MOTION || line == HIST_CALM) && mcount() > 1) { moves_.pop_back(); cursorM_ = std::min(cursorM_, (double)mcount() - 1); }
+        if ((line == AMPL || line == HIST_CALM) && acount() > 1) { amps_.pop_back(); cursorA_ = std::min(cursorA_, (double)acount() - 1); }
         lastLine_ = line;
         deal();
         return true;
     }
     bool canUndo() const { return !hist_.empty() || (bool)before_; }
-    // what an undo would take away: TIMBRE / MOTION, -1 nothing, 2 a reroll (the old lines come back)
-    int undoWhat() const { return before_ ? 2 : (hist_.empty() ? -1 : hist_.back()); }
+    // what an undo would take away: TIMBRE / MOTION / AMPL / HIST_CALM / HIST_CLEAR, -1 nothing, UNDO_RESET a reroll
+    int undoWhat() const { return before_ ? UNDO_RESET : (hist_.empty() ? -1 : hist_.back()); }
 
     // a lane's road or steps cleared by a double-click (build 05a, user 12-05: Undo brings them back; the wrapper keeps
     // what was cleared, this keeps its place in the undo order)
@@ -237,24 +275,24 @@ public:
     // an Undo straight after brings the lines from before back (the wrapper also puts the parameters back)
     void reroll() {
         cancel();
-        before_.reset(new Before{commits_, moves_, hist_, cursorT_, cursorM_});
+        before_.reset(new Before{commits_, moves_, amps_, hist_, cursorT_, cursorM_, cursorA_});
         commits_.assign(1, rollTimbre(r_, ids_, r_.irange(START_LO, START_HI)));
         moves_.assign(1, MoveState());
+        amps_.assign(1, MoveState());
         hist_.clear();
-        cursorT_ = cursorM_ = 0;
+        cursorT_ = cursorM_ = cursorA_ = 0;
         lastLine_ = -1;
         deal();
     }
     // one circle dealt again (its re-deal button); the other keeps its deal
     void redeal(int circle) {
         cancel();
-        baseT_ = at(cursorT_); baseM_ = atM(cursorM_);
-        dealtT_ = cursorT_; dealtM_ = cursorM_;
+        baseT_ = at(cursorT_); baseM_ = atM(cursorM_); baseA_ = atA(cursorA_);
+        dealtT_ = cursorT_; dealtM_ = cursorM_; dealtA_ = cursorA_;
         if (circle == SOUND) dealSound(); else dealMove();
     }
     // the K a pull takes at KMAP_N + 1 places along an arc (0, 1 % .. 100 %), for the circle's header
     void kmap(int circle, int arc, int* out) const { for (int i = 0; i <= KMAP_N; i++) out[i] = kOf(circle, arc, (double)i / KMAP_N); }
-    // (the movement third arc's K comes from the strength: the caller passes it as along)
     int kOf(int circle, int arc, double along) const {
         if (circle == SOUND && arc == ADD) return (int)add_.size();     // (05b: + takes its whole deal; along is where)
         if (circle == SOUND && arc == PRUNE) return (int)prune_.size(); // (06b: so does -)
@@ -263,8 +301,8 @@ public:
 
     // ---- the deal (after every commit and undo, and when a hold starts somewhere new)
     void deal() {
-        baseT_ = at(cursorT_); baseM_ = atM(cursorM_);
-        dealtT_ = cursorT_; dealtM_ = cursorM_;
+        baseT_ = at(cursorT_); baseM_ = atM(cursorM_); baseA_ = atA(cursorA_);
+        dealtT_ = cursorT_; dealtM_ = cursorM_; dealtA_ = cursorA_;
         dealSound();
         dealMove();
     }
@@ -337,21 +375,24 @@ public:
     }
     void dealMove() {
         // agreed (12-04): along an arc = how many of the deal's picks, one .. all
-        madd_.clear(); mwave_.clear(); mprune_.clear();
+        madd_.clear(); mdrift_.clear(); mprune_.clear();
         for (const Block& b : baseT_.blocks) {
             madd_.push_back(Roller::rollWob(r_, b.id));   // + : every tone, each with its own rolled wobble
+            // AMP (08a): every tone, each with its own drift curve and swell (a tone already drifting keeps its own)
+            Wob d; d.id = b.id; d.db = DRIFT_TOP; d.cents = 0;
+            d.seed = (uint32_t)(r_.next() >> 32) | 1u; d.swell = SWELLS[r_.irange(0, 3)];
+            if (const Wob* a = baseA_.find(b.id)) if (a->moving()) { d.seed = a->seed; d.swell = a->swell; }
+            mdrift_.push_back(d);
             const Wob* w = baseM_.find(b.id);
-            if (w && w->moving()) {
-                mwave_.push_back({b.id, 0.0});   // the third arc: a new speed (06b: from along, mtargetFor)
-                mprune_.push_back(b.id);                                  // - : calmed
-            }
+            const Wob* a = baseA_.find(b.id);
+            if ((w && w->moving()) || (a && a->moving())) mprune_.push_back(b.id);   // CALM: wobbling or drifting
         }
-        shuffle(madd_); shuffle(mwave_); shuffle(mprune_);
+        shuffle(madd_); shuffle(mdrift_); shuffle(mprune_);
         // along: by how much the ear hears the tones (their own loudness, ear.h), not by their count (agreed 12-05)
         auto w = [&](uint32_t id) { const Block* b = baseT_.find(id); return b ? earWeight(*b) : 0.0; };
         for (int a = 0; a < 3; a++) cumM_[a].assign(1, 0.0);
         for (const Wob& x : madd_) cumM_[ADD].push_back(cumM_[ADD].back() + w(x.id));
-        for (const auto& x : mwave_) cumM_[ARC2].push_back(cumM_[ARC2].back() + w(x.first));
+        for (const Wob& x : mdrift_) cumM_[ARC2].push_back(cumM_[ARC2].back() + w(x.id));
         for (uint32_t id : mprune_) cumM_[PRUNE].push_back(cumM_[PRUNE].back() + w(id));
     }
 
@@ -368,35 +409,40 @@ public:
     // ---- saving (state.h)
     const std::vector<Timbre>& timbres() const { return commits_; }
     const std::vector<MoveState>& moves() const { return moves_; }
+    const std::vector<MoveState>& amps() const { return amps_; }
     const std::vector<int>& history() const { return hist_; }
     uint32_t idsNext() const { return ids_.next; }
-    void restore(std::vector<Timbre> t, std::vector<MoveState> m, std::vector<int> h, uint32_t next, double cT, double cM) {
+    void restore(std::vector<Timbre> t, std::vector<MoveState> m, std::vector<int> h, uint32_t next, double cT, double cM,
+                 std::vector<MoveState> a = {}, double cA = 0) {
         if (t.empty() || m.empty()) return;
         cancel();
-        commits_ = std::move(t); moves_ = std::move(m); hist_ = std::move(h);
+        if (a.empty()) a.assign(1, MoveState());   // (a set saved before 08a: the AMP line starts still)
+        commits_ = std::move(t); moves_ = std::move(m); amps_ = std::move(a); hist_ = std::move(h);
         ids_.next = std::max(ids_.next, next);
         for (const Timbre& x : commits_) for (const Block& b : x.blocks) ids_.next = std::max(ids_.next, b.id + 1);
         before_.reset();
         lastLine_ = -1;
         cursorT_ = std::max(0.0, std::min(cT, (double)count() - 1));
         cursorM_ = std::max(0.0, std::min(cM, (double)mcount() - 1));
+        cursorA_ = std::max(0.0, std::min(cA, (double)acount() - 1));
         deal();
     }
 
 private:
-    struct Before { std::vector<Timbre> commits; std::vector<MoveState> moves; std::vector<int> hist; double cT, cM; };
+    struct Before { std::vector<Timbre> commits; std::vector<MoveState> moves, amps; std::vector<int> hist; double cT, cM, cA; };
     Rng r_;
     Ids ids_;
     std::vector<Timbre> commits_;
     std::vector<MoveState> moves_;
+    std::vector<MoveState> amps_ = std::vector<MoveState>(1);   // the AMP line (08a)
     std::vector<int> hist_;                  // which line each commit went on, in order (for undo)
     std::unique_ptr<Before> before_;         // the lines a reroll replaced (until the next commit)
-    double cursorT_ = 0, cursorM_ = 0, dealtT_ = -1, dealtM_ = -1, fadeLen_ = 0.4;   // agreed: fade length default 40 %
+    double cursorT_ = 0, cursorM_ = 0, cursorA_ = 0, dealtT_ = -1, dealtM_ = -1, dealtA_ = -1, fadeLen_ = 0.4;   // agreed: fade length default 40 %
     int lastLine_ = -1;
     Timbre baseT_, target_;
-    MoveState baseM_, mtarget_;
+    MoveState baseM_, mtarget_, baseA_, atarget_;
     Plan plan_;
-    MovePlan mplan_;
+    MovePlan mplan_, aplan_;
     bool holding_ = false, havePlan_ = false;
     int pc_ = -1, pa_ = -1, pk_ = -1, pq_ = -1;
     std::vector<double> cumS_[3], cumM_[3];   // each arc's summed audible change after 0 .. all of its deal's picks
@@ -413,7 +459,7 @@ private:
     double spread_ = SPREAD_DEF;   // the + arc's SPREAD dial, octaves
     Timbre blend_;
     std::vector<Wob> madd_;
-    std::vector<std::pair<uint32_t, double>> mwave_;   // (tone, new turn)
+    std::vector<Wob> mdrift_;   // AMP (08a): every tone's drift at full depth, shuffled
     std::vector<uint32_t> mprune_;
 
     template <typename T> void shuffle(std::vector<T>& v) {
@@ -435,13 +481,10 @@ private:
         return t;
     }
     // agreed (12-04): + adds a rolled wobble on top of any wobble already there, up to +-600 cents and +-24 dB; - calms
-    // picks (full strength = still). 06b (agreed 12-06): the third arc gives its picks the speed at along (slow at the
-    // left, TURN_HI, to fast at the right, TURN_LO; the picks come from the strength, the change is taken whole). Glue:
-    // every arc moves "together" toward SYNC (the strength fades it like the rest; on the third arc by the strength,
-    // squared, itself)
-    MoveState mtargetFor(int arc, int k, double along, double strength) const {
+    // picks (full strength = still). Glue: + and - move "together" toward SYNC (the strength fades it like the rest)
+    MoveState mtargetFor(int arc, int k) const {
         MoveState t = baseM_;
-        t.together = arc == ARC2 ? baseM_.together + (sync_ - baseM_.together) * strength * strength : sync_;
+        t.together = sync_;
         if (arc == ADD) {
             for (int i = 0; i < k && i < (int)madd_.size(); i++) {
                 const Wob& a = madd_[i];
@@ -450,11 +493,22 @@ private:
                 w.cents = std::min(PITCH_CEIL, w.cents + a.cents);
                 w.db = std::min(AMP_CEIL, w.db + a.db);
             }
-        } else if (arc == ARC2) {
-            const double turn = TURN_HI * std::pow(TURN_LO / TURN_HI, std::max(0.0, std::min(1.0, along)));
-            for (int i = 0; i < k && i < (int)mwave_.size(); i++) t.at(mwave_[i].first).turn = turn;
         } else {
-            for (int i = 0; i < k && i < (int)mprune_.size(); i++) { Wob& w = t.at(mprune_[i]); w.cents = 0; w.db = 0; }
+            for (int i = 0; i < k && i < (int)mprune_.size(); i++) if (baseM_.find(mprune_[i])) { Wob& w = t.at(mprune_[i]); w.cents = 0; w.db = 0; }
+        }
+        return t;
+    }
+    // AMP (08a): the first k tones drift DRIFT_TOP deep (the strength fades it in); CALM: the picks' drift goes still
+    MoveState atargetFor(int arc, int k) const {
+        MoveState t = baseA_;
+        if (arc == ARC2) {
+            for (int i = 0; i < k && i < (int)mdrift_.size(); i++) {
+                const Wob& d = mdrift_[i];
+                Wob& w = t.at(d.id);
+                w.seed = d.seed; w.swell = d.swell; w.cents = 0; w.db = std::max(w.db, DRIFT_TOP);
+            }
+        } else {
+            for (int i = 0; i < k && i < (int)mprune_.size(); i++) if (baseA_.find(mprune_[i])) t.at(mprune_[i]).db = 0;
         }
         return t;
     }

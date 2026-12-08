@@ -188,7 +188,7 @@ static void testCircles() {
     // movement: + on every tone at full strength goes on the movement line
     const int tones = b.commit(b.count() - 1).count();
     CHECK(b.dealSize(MOVE, ADD) == tones, "movement + deals every tone (%d of %d)", b.dealSize(MOVE, ADD), tones);
-    CHECK(b.dealSize(MOVE, ARC2) == 0 && b.dealSize(MOVE, PRUNE) == 0, "nothing wobbles yet: nothing to change or calm");
+    CHECK(b.dealSize(MOVE, ARC2) == tones && b.dealSize(MOVE, PRUNE) == 0, "nothing wobbles or drifts yet: nothing to calm; AMP deals every tone");
     b.pull(MOVE, ADD, 1, 1); b.release();
     CHECK(b.mcount() == 2 && b.count() == n1, "a movement commit goes on the movement line only");
     int moving = 0;
@@ -200,22 +200,30 @@ static void testCircles() {
     double mc = 0, md = 0;
     for (const Wob& w : b.move(b.mcount() - 1).w) { mc = std::max(mc, w.cents); md = std::max(md, w.db); }
     CHECK(mc > 300 && mc <= PITCH_CEIL + 1e-9 && md <= AMP_CEIL + 1e-9, "wobbles grow on top, up to the ceilings (%.0f cents, %.1f dB)", mc, md);
-    // the wave: a new speed for the picks, depths kept
-    const MoveState m0 = b.move(b.mcount() - 1);
+    // AMP (08a): every tone drifts, full depth at full strength, on the AMP line only
+    const int mBefore = b.mcount();
+    CHECK(b.dealSize(MOVE, ARC2) == tones, "AMP deals every tone (%d of %d)", b.dealSize(MOVE, ARC2), tones);
     b.pull(MOVE, ARC2, 1, 1); b.release();
-    int newSpeed = 0, sameDepth = 0;
-    for (const Wob& w : b.move(b.mcount() - 1).w) { const Wob* o = m0.find(w.id); if (o && std::fabs(o->turn - w.turn) > 1e-9) newSpeed++; if (o && std::fabs(o->cents - w.cents) < 1e-6) sameDepth++; }
-    CHECK(newSpeed > tones / 2 && sameDepth == tones, "the wave: new speeds (%d), the same depths (%d)", newSpeed, sameDepth);
-    // - at full strength: still
+    int deep = 0;
+    for (const Wob& w : b.amp(b.acount() - 1).w) if (std::fabs(w.db - DRIFT_TOP) < 1e-6 && w.cents == 0) deep++;
+    CHECK(b.acount() == 2 && b.mcount() == mBefore && deep == tones, "AMP goes on the AMP line only, every tone %.0f dB deep (%d)", DRIFT_TOP, deep);
+    CHECK(b.lastLine() == AMPL, "and says so");
+    // CALM at full strength: still and steady, one point on each line
+    const int a1 = b.acount();
     b.pull(MOVE, PRUNE, 1, 1); b.release();
-    CHECK(b.movingAt(b.cursor(), b.mcursor()) == 0, "full calm: every tone still (%d)", b.movingAt(b.cursor(), b.mcursor()));
-    // undo goes back through both lines in commit order
+    int drifting = 0; for (const Wob& w : b.atA(b.acursor()).w) if (w.moving()) drifting++;
+    CHECK(b.movingAt(b.cursor(), b.mcursor()) == 0 && drifting == 0, "full calm: every tone still and steady (%d, %d)",
+          b.movingAt(b.cursor(), b.mcursor()), drifting);
+    CHECK(b.mcount() == mBefore + 1 && b.acount() == a1 + 1 && b.lastLine() == HIST_CALM, "CALM: a point on both lines");
+    CHECK(b.undo() && b.mcount() == mBefore && b.acount() == a1 && b.lastLine() == HIST_CALM, "one Undo takes both back");
+    CHECK(b.undo() && b.acount() == a1 - 1 && b.lastLine() == AMPL, "then the AMP commit");
+    // undo goes back through the lines in commit order
     const int t0 = b.count(), mm0 = b.mcount();
     CHECK(b.undo() && b.mcount() == mm0 - 1 && b.count() == t0, "undo takes the last commit (a movement one) back");
     b.pull(SOUND, ADD, 0.5, 1); b.release();
     CHECK(b.undo() && b.count() == t0, "then the sound one");
     while (b.undo()) {}
-    CHECK(b.count() == 1 && b.mcount() == 1, "undo stops at the first commits");
+    CHECK(b.count() == 1 && b.mcount() == 1 && b.acount() == 1, "undo stops at the first commits");
     // a commit made from an earlier place goes at the end
     b.pull(SOUND, ADD, 0.5, 1); b.release(); b.pull(SOUND, ADD, 0.5, 1); b.release();
     b.setCursor(0.5);
@@ -458,27 +466,23 @@ static void test05a() {
         g.pull(MOVE, PRUNE, 1, 1); g.release();
         CHECK(g.movingAt(g.cursor(), g.mcursor()) == 0, "- at its right end, full strength: every tone still");
     }
-    // the third arc (06b): along = the speed (slow .. fast), the strength = how many of the moving tones take it
+    // the AMP arc (08a): along = how many tones (by how much the ear hears them), the strength = how deep
     {
-        auto grown = [](Brain& b) {
-            for (int k = 0; k < 3; k++) { b.pull(SOUND, ADD, 0.5, 1); b.release(); }
-            for (int k = 0; k < 3; k++) { b.pull(MOVE, ADD, 1, 1); b.release(); }
-        };
+        auto grown = [](Brain& b) { for (int k = 0; k < 3; k++) { b.pull(SOUND, ADD, 0.5, 1); b.release(); } };
         Brain g(6); grown(g);
-        auto turns = [&](double along, double strength, int& n) {
+        auto drifts = [&](double along, double strength, double& depth) {
             Brain h(6); grown(h);
             h.pull(MOVE, ARC2, along, strength); h.release();
-            const MoveState& m = h.move(h.mcount() - 1);
-            n = 0; double t = 0;
-            for (const Wob& w : m.w) if (std::fabs(w.turn - TURN_HI) < 1e-6 || std::fabs(w.turn - TURN_LO) < 1e-6) { n++; t = w.turn; }
-            return t;
+            int n = 0; depth = 0;
+            for (const Wob& w : h.amp(h.acount() - 1).w) if (w.moving()) { n++; depth = std::max(depth, w.db); }
+            return n;
         };
-        int nSlow, nFast, nFew;
-        const double slow = turns(0, 1, nSlow), fast = turns(1, 1, nFast);
-        turns(1, 0.3, nFew);
-        std::printf("  third arc: left %.2f s, right %.2f s a turn; full reach %d tones, 30 %% reach %d\n", slow, fast, nFast, nFew);
-        CHECK(std::fabs(slow - TURN_HI) < 1e-6 && std::fabs(fast - TURN_LO) < 1e-6, "left = slow, right = fast");
-        CHECK(nFast == g.dealSize(MOVE, ARC2) && nFew > 0 && nFew < nFast, "the reach says how many take it (%d of %d)", nFew, nFast);
+        double dAll, dFew, dHalf;
+        const int nAll = drifts(1, 1, dAll), nFew = drifts(0.3, 1, dFew);
+        drifts(1, std::sqrt(0.5), dHalf);
+        std::printf("  AMP arc: along 100 %% %d tones, 30 %% %d; full pull %.1f dB, half (squared) %.1f dB\n", nAll, nFew, dAll, dHalf);
+        CHECK(nAll == g.dealSize(MOVE, ARC2) && nFew > 0 && nFew < nAll, "along says how many drift (%d of %d)", nFew, nAll);
+        CHECK(std::fabs(dAll - DRIFT_TOP) < 1e-6 && std::fabs(dHalf - DRIFT_TOP / 2) < 1e-4, "the pull says how deep");
     }
     {
         auto make = [](bool glue) {
@@ -504,7 +508,7 @@ static void test05a() {
         Run sq(17);
         Controller& s = sq.c;
         for (int k = 0; k < 3; k++) { s.pull(SOUND, ADD, 0.5, 1); s.release(); }
-        PlayData ps; ps.order = order;
+        PlayData ps; ps.lane[TIMBRE].order = order;
         ps.lane[TIMBRE].mode = SEQ; ps.lane[TIMBRE].nsteps = 4;
         for (int i = 0; i < 4; i++) ps.lane[TIMBRE].steps[i] = {(float)i, -1, 1};
         s.setPlay(ps);
@@ -555,10 +559,10 @@ static void test05a() {
         for (int k = 0; k < 2; k++) { b.pull(MOVE, ADD, 1, 1); b.release(); }
         b.pull(MOVE, PRUNE, 0.4, 1); b.release();
         b.markClear();
-        LaneMarks L[2];
+        LaneMarks L[3];
         const std::vector<double> v = encodeState(b, L);
-        Brain c(1); LaneMarks M[2];
-        CHECK(decodeState(v, c, M), "format 2 reads back");
+        Brain c(1); LaneMarks M[3];
+        CHECK(decodeState(v, c, M), "format 3 reads back");
         CHECK(c.mcount() == b.mcount() && std::fabs(c.move(c.mcount() - 1).together - b.move(b.mcount() - 1).together) < 1e-6, "together comes back (%.3f)", c.move(c.mcount() - 1).together);
         bool noClear = true; for (int h : c.history()) noClear = noClear && h != HIST_CLEAR;
         CHECK(noClear && c.history().size() + 1 == b.history().size(), "a lane clear is not saved");
@@ -574,7 +578,7 @@ static void test05a() {
         b.reroll();
         const uint32_t first = b.commit(0).blocks.back().id;
         b.reroll();
-        CHECK(b.undoWhat() == 2 && b.undo() && b.count() == 1 && b.commit(0).blocks.back().id == first, "Reset twice, undo: the first Reset's lines");
+        CHECK(b.undoWhat() == UNDO_RESET && b.undo() && b.count() == 1 && b.commit(0).blocks.back().id == first, "Reset twice, undo: the first Reset's lines");
     }
 }
 
@@ -692,9 +696,11 @@ static void testState() {
     for (int k = 0; k < 3; k++) { b.pull(SOUND, ADD, 0.5, 1); b.release(); }
     for (int k = 0; k < 2; k++) { b.pull(MOVE, ADD, 1, 1); b.release(); }
     b.pull(SOUND, ARC2, 0.7, 0.8); b.release();
-    b.setCursor(1.5); b.setMCursor(1);
-    LaneMarks L[2];
-    L[0].marks = {0, 3, 1}; L[0].legs = {4, 2}; L[1].steps = {0, -1, 2, 1, 2, 3};
+    for (int k = 0; k < 2; k++) { b.pull(MOVE, ARC2, 0.8, 0.9); b.release(); }
+    b.pull(MOVE, PRUNE, 0.5, 0.7); b.release();
+    b.setCursor(1.5); b.setMCursor(1); b.setACursor(1.25);
+    LaneMarks L[3];
+    L[0].marks = {0, 3, 1}; L[0].legs = {4, 2}; L[1].steps = {0, -1, 2, 1, 2, 3}; L[2].marks = {0, 2}; L[2].legs = {3}; L[2].steps = {1, -1, 0};
     std::vector<double> v = encodeState(b, L);
     for (double& x : v) x = (float)x;   // Live may hand back 32-bit floats
     const auto chunks = splitState(v, 41);
@@ -702,7 +708,7 @@ static void testState() {
     for (int k = (int)chunks.size() - 1; k >= 0; k--) got = g.take(k, chunks[k], whole);
     CHECK(got && whole == v, "the stores put back together (%d store(s), %d numbers)", (int)chunks.size(), (int)v.size());
     Brain c(1);
-    LaneMarks M[2];
+    LaneMarks M[3];
     CHECK(decodeState(whole, c, M), "a saved state reads back");
     bool same = c.count() == b.count() && c.mcount() == b.mcount() && std::fabs(c.cursor() - 1.5) < 1e-6 && c.mcursor() == 1;
     for (int i = 0; same && i < b.count(); i++) {
@@ -717,8 +723,19 @@ static void testState() {
         for (size_t j = 0; same && j < x.w.size(); j++) same = x.w[j].id == y.w[j].id && x.w[j].seed == (y.w[j].seed) && std::fabs(x.w[j].cents - y.w[j].cents) < 1e-3;
     }
     CHECK(same, "the lines, cursors and wobbles come back");
-    CHECK(M[0].marks == L[0].marks && M[0].legs == L[0].legs && M[1].steps == L[1].steps, "the road and steps come back");
-    CHECK(c.history() == b.history() && c.undo() && c.count() == b.count() - 1, "the undo order comes back");
+    bool sameA = c.acount() == b.acount() && std::fabs(c.acursor() - 1.25) < 1e-6;
+    for (int i = 0; sameA && i < b.acount(); i++) {
+        const MoveState &x = b.amp(i), &y = c.amp(i);
+        sameA = x.w.size() == y.w.size();
+        for (size_t j = 0; sameA && j < x.w.size(); j++)
+            sameA = x.w[j].id == y.w[j].id && x.w[j].seed == y.w[j].seed && x.w[j].swell == y.w[j].swell && std::fabs(x.w[j].db - y.w[j].db) < 1e-4;
+    }
+    CHECK(sameA && b.acount() == 4, "the AMP line and its cursor come back (%d points)", c.acount());
+    CHECK(M[0].marks == L[0].marks && M[0].legs == L[0].legs && M[1].steps == L[1].steps && M[2].marks == L[2].marks &&
+          M[2].legs == L[2].legs && M[2].steps == L[2].steps, "the road and steps come back (all three lanes)");
+    CHECK(c.history() == b.history(), "the undo order comes back (CALM and AMP too)");
+    CHECK(c.undo() && c.lastLine() == HIST_CALM && c.undo() && c.lastLine() == AMPL && c.undo() && c.undo() &&
+          c.lastLine() == TIMBRE && c.count() == b.count() - 1, "and undoes in order");
     // a new commit after a restore never reuses an id
     c.setCursor(c.count() - 1);
     c.pull(SOUND, ADD, 0.5, 1); c.release();
@@ -958,7 +975,7 @@ static void testSwell() {
         Run r(31);
         rich(r.c);
         for (int i = 0; i < 2; i++) { r.c.pull(MOVE, ADD, 1, 1); r.c.release(); }
-        r.c.setSwell(k ? SWELL_DB_MAX : 0);
+        if (k) { r.c.pull(MOVE, ARC2, 1, 1); r.c.release(); }
         r.c.engine.noteOn(45, 100);
         r.play(0.3);
         const Voice& v = r.c.engine.voice(0);
@@ -975,16 +992,133 @@ static void testSwell() {
             for (size_t j = 0; j < keys.size(); j++) means[j].push_back(sum[j] / 20);
         }
         for (auto& m : means) range[k] += (*std::max_element(m.begin(), m.end()) - *std::min_element(m.begin(), m.end())) / means.size();
-        CHECK(finite(r.out) && peakOf(r.out) <= LIMIT + 1e-4, "AMP DRIFT %d plays clean", k);
+        CHECK(finite(r.out) && peakOf(r.out) <= LIMIT + 1e-4, "AMP line %d plays clean", k);
     }
-    std::printf("  AMP DRIFT: moving tones' slow loudness (1 s means) over 4 bars spans %.1f dB at 0, %.1f dB at %.0f dB\n", range[0], range[1], SWELL_DB_MAX);
-    CHECK(range[1] > range[0] + 8, "AMP DRIFT widens the tones' loudness over time");
+    std::printf("  AMP line: moving tones' slow loudness (1 s means) over 4 bars spans %.1f dB still, %.1f dB after a full AMP pull (%.0f dB)\n", range[0], range[1], DRIFT_TOP);
+    CHECK(range[1] > range[0] + 8, "the AMP line widens the tones' loudness over time");
 }
 
 
 // ------------------------------------------------------------------------------------------------ the limiter (07b)
 // The audit (project files shaper/audit/AUDIT.md item 1): the old limiter cut in one sample on the sample peak. Now:
 // a true-peak look-ahead safety limiter (limiter.h); voice levels unchanged (user 12-08: no turn-down by note count).
+// ------------------------------------------------------------------------------------------------ build 08a
+// SPEED scales every wobble's rate; layer envelopes shape their own layer; each line its own Seq order; CALM steadies
+// the AMP drift in the sound; GAIN before the limiter.
+static double wobbleRate(double speed) {   // how far the tones' wobble phases travel in 1 s
+    Run r(41);
+    rich(r.c);
+    r.c.pull(MOVE, ADD, 1, 1); r.c.release();
+    r.c.setSpeed(speed);
+    r.c.engine.noteOn(45, 100);
+    r.play(0.2);
+    const Voice& v = r.c.engine.voice(0);
+    std::vector<std::pair<uint32_t, double>> p0;
+    for (int i = 0; i < v.ns; i++) p0.push_back({v.skey[i], v.sph[i]});
+    r.play(1.0);
+    double sum = 0; int n = 0;
+    for (auto& x : p0) for (int i = 0; i < v.ns; i++) if (v.skey[i] == x.first) { sum += v.sph[i] - x.second; n++; }
+    return n ? sum / n : 0;
+}
+static void test08a() {
+    // SPEED
+    const double r0 = wobbleRate(GLUE_TURN), r1 = wobbleRate(GLUE_TURN / 2), r2 = wobbleRate(SPEED_HI);
+    std::printf("  SPEED: wobble turns a second %.2f at %.2f s, %.2f at %.2f s, %.2f at %.2f s\n", r0, GLUE_TURN, r1, GLUE_TURN / 2, r2, SPEED_HI);
+    CHECK(r0 > 0 && std::fabs(r1 / r0 - 2) < 0.02 && std::fabs(r2 / r0 - GLUE_TURN / SPEED_HI) < 0.02, "SPEED scales every wobble's rate");
+    // layer envelopes: flat at the start (no change); the noise layer's sustain at -60 dB takes the noise away
+    {
+        auto noisePow = [](bool shaped, double& harm) {
+            Run r(43);
+            rich(r.c);
+            if (shaped) r.c.setLayerEnv(NOISE, 0, 0.005, 0, 0.05, -60, 0.08, -60, 0, 0, 0);
+            r.c.engine.noteOn(45, 100);
+            r.play(0.5);
+            const Voice& v = r.c.engine.voice(0);
+            double n = 0; harm = 0;
+            for (int i = 0; i < v.nn; i++) n += (double)v.namp[i] * v.namp[i];
+            for (int i = 0; i < v.ns; i++) harm += (double)v.samp[i] * v.samp[i];
+            CHECK(finite(r.out), "layer envelope run is clean");
+            return n;
+        };
+        double h0, h1;
+        const double n0 = noisePow(false, h0), n1 = noisePow(true, h1);
+        std::printf("  layer envelopes: the noise layer %.1f dB -> %.1f dB at a -60 dB sustain; the sines %.2f dB\n",
+                    10 * std::log10(n0 + 1e-30), 10 * std::log10(n1 + 1e-30), 10 * std::log10(h1 / h0));
+        CHECK(n0 > 0 && n1 < n0 * 1e-5 && std::fabs(10 * std::log10(h1 / h0)) < 0.01, "a layer envelope shapes its own layer only");
+        Run a(43), b(43);
+        rich(a.c); rich(b.c);
+        b.c.setLayerEnv(HARM, 0, 0.005, 0, 0.3, 0, 0.08, 0, 0, 0, 0);   // (flat: the start)
+        a.c.engine.noteOn(45, 100); b.c.engine.noteOn(45, 100);
+        a.play(0.3); b.play(0.3);
+        double diff = 0; for (size_t i = 0; i < a.out.size(); i++) diff = std::max(diff, (double)std::fabs(a.out[i] - b.out[i]));
+        CHECK(diff < 1e-6, "flat layer envelopes change nothing (%.1e)", diff);
+    }
+    // each line its own order: timbre Up, AMP Down, both stepping on one note
+    {
+        Run sq(17);
+        Controller& s = sq.c;
+        for (int k = 0; k < 3; k++) { s.pull(SOUND, ADD, 0.5, 1); s.release(); }
+        for (int k = 0; k < 3; k++) { s.pull(MOVE, ARC2, 1, 0.5 + 0.1 * k); s.release(); }
+        PlayData ps;
+        ps.lane[TIMBRE].mode = SEQ; ps.lane[TIMBRE].nsteps = 4; ps.lane[TIMBRE].order = UP;
+        ps.lane[AMPL].mode = SEQ; ps.lane[AMPL].nsteps = 4; ps.lane[AMPL].order = DOWN;
+        for (int i = 0; i < 4; i++) { ps.lane[TIMBRE].steps[i] = {(float)i, -1, 1}; ps.lane[AMPL].steps[i] = {(float)i, -1, 1}; }
+        s.setPlay(ps);
+        std::vector<float> t, a;
+        for (int k = 0; k < 3; k++) {
+            s.engine.noteOn(48, 100); sq.play(0.05);
+            for (int i = 0; i < VOICES; i++) if (s.engine.voice(i).held) { t.push_back(s.engine.voicePos[i]); a.push_back(s.engine.voiceAPos[i]); }
+            s.engine.noteOff(48); sq.play(0.05);
+        }
+        CHECK(t == std::vector<float>({0, 1, 2}) && a == std::vector<float>({3, 2, 1}), "each line its own order (timbre %.0f %.0f %.0f, AMP %.0f %.0f %.0f)",
+              t.size() > 2 ? t[0] : -1.f, t.size() > 2 ? t[1] : -1.f, t.size() > 2 ? t[2] : -1.f, a.size() > 2 ? a[0] : -1.f, a.size() > 2 ? a[1] : -1.f, a.size() > 2 ? a[2] : -1.f);
+    }
+    // CALM steadies the drift in the sound: a tone's 1 s loudness means spread less after a full CALM
+    {
+        auto spread = [](bool calm) {
+            Run r(31);
+            rich(r.c);
+            r.c.pull(MOVE, ARC2, 1, 1); r.c.release();
+            if (calm) { r.c.pull(MOVE, PRUNE, 1, 1); r.c.release(); }
+            r.c.engine.noteOn(45, 100);
+            r.play(0.3);
+            const Voice& v = r.c.engine.voice(0);
+            std::vector<uint32_t> keys;
+            for (int i = 0; i < v.ns && keys.size() < 12; i++) if (v.skey[i] != 1 && v.sampT[i] > 0) keys.push_back(v.skey[i]);
+            double range = 0;
+            std::vector<std::vector<double>> means(keys.size());
+            for (int w = 0; w < 8; w++) {
+                std::vector<double> sum(keys.size(), 0);
+                for (int t = 0; t < 20; t++) {
+                    r.play(0.05);
+                    for (size_t j = 0; j < keys.size(); j++)
+                        for (int i = 0; i < v.ns; i++) if (v.skey[i] == keys[j]) sum[j] += 20 * std::log10(std::max(1e-9f, v.sampT[i]));
+                }
+                for (size_t j = 0; j < keys.size(); j++) means[j].push_back(sum[j] / 20);
+            }
+            for (auto& m : means) range += (*std::max_element(m.begin(), m.end()) - *std::min_element(m.begin(), m.end())) / means.size();
+            return range;
+        };
+        const double d0 = spread(false), d1 = spread(true);
+        std::printf("  CALM: drifting tones' slow loudness spans %.1f dB, after a full CALM %.1f dB\n", d0, d1);
+        CHECK(d0 > 8 && d1 < 1, "a full CALM makes the drift steady");
+    }
+    // GAIN: -inf is silence, +6 dB is twice as loud (under the limiter)
+    {
+        auto peak = [](double db) {
+            Run r(5);
+            r.c.setGain(db);
+            r.c.setAmpEnv(0.005, 0.3, -12, 0.08);
+            r.c.engine.noteOn(45, 60);
+            r.play(0.5);
+            return peakOf(r.out, (size_t)(0.3 * SR));
+        };
+        const double p0 = peak(0), p6 = peak(6), pOff = peak(-100);
+        std::printf("  GAIN: 0 dB peak %.3f, +6 dB %.3f, off %.6f\n", p0, p6, pOff);
+        CHECK(std::fabs(p6 / p0 - 2) < 0.05 && pOff < 1e-6, "GAIN: +6 dB doubles, off is silence");
+    }
+}
+
 static double truePeak8(const std::vector<float>& x, size_t a, size_t b) {   // 8x windowed-sinc check (not the limiter's own 4x)
     double tp = 0;
     for (size_t i = std::max<size_t>(a, 32); i + 32 < b && i + 32 < x.size(); i++) {
@@ -1052,6 +1186,7 @@ int main(int argc, char** argv) {
     testEnv04f();
     testSwell();
     testLimiter();
+    test08a();
     if (argc > 1) render(argv[1]);
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails ? 1 : 0;

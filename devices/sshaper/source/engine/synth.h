@@ -5,7 +5,10 @@
 //   main -> audio: notes (a ring of events), plans (the two lines, the previews, the EQ curve: handed over by pointer
 //   in a command ring; the old pointer comes back through the trash ring and is freed on the main thread: collect()),
 //   and continuous values as atomics (cursors, preview strength, tempo, the dials).
-//   audio -> main: each voice's positions on the two lines (atomics), for the line display.
+//   audio -> main: each voice's positions on the three lines (atomics), for the line display.
+// 08a (agreed 12-08, mockups v13-v21): a third line, AMP (each tone's slow loudness drift), played like the movement
+// line; SPEED scales every wobble's rate; each line its own Seq order; three layer envelopes (harmonic, inharmonic,
+// noise: each multiplies its layer, before the AMP envelope).
 //
 // What a voice hears, every control block (32 samples):
 //   a circle is held          -> the preview at the pull's strength, both lines at their cursors (everyone hears
@@ -70,7 +73,9 @@ constexpr double FILTER_RES_DB = 12, FILTER_RES_W = 0.25;   // HAND-PICKED: full
 constexpr double FILTER_OFF = 10;         // a cutoff 10 octaves above the note (or more) = the filter is open
 constexpr double FILTER_DEFAULT = 7.09;   // agreed (12-05): 15 kHz at A2 (log2(15000 / 110)), following the note
 constexpr double GLUE_TURN = 0.14;        // the shared motion's turn, s: the middle (geometric) of the agreed 0.05-0.4 s
-constexpr double SWELL_DB_MAX = 24;      // HAND-PICKED (06c): the SWELL knob's top, dB (the wobble's own ceiling, AMP_CEIL)
+constexpr double SWELL_DB_MAX = 24;      // HAND-PICKED (06c): the old AMP DRIFT knob's top, dB (08a: unused; the AMP line)
+constexpr double SPEED_LO = TURN_LO, SPEED_HI = TURN_HI;   // agreed (12-08, mockup v15): SPEED, the wobble's turn in s, over
+                                                           // the agreed turn range; GLUE_TURN (0.14 s) = as committed
 constexpr int GLUE_SWELL = 1;             // HAND-PICKED: the shared motion swells over SWELLS[1] = 1 bar
 // the tilt (user 12-04: the high end goes first): a slope of S dB per octave that starts at a corner, and the corner
 // comes down from 2^7 = the 128th harmonic toward the fundamental as |S| grows (at -12 dB/oct it starts at once)
@@ -82,15 +87,17 @@ enum Order { UP = 0, DOWN = 1, RANDOM = 2 };
 
 struct LanePlay {   // how notes travel one line (the line display's markers and steps)
     int mode = DRAG;
+    int order = UP;    // its Seq order (08a, agreed 12-08: each line its own)
     float road[32]; float roadBeats[32]; int nroad = 0;            // markers (positions) and each leg's time
     struct Step { float a, b, beats; } steps[64]; int nsteps = 0;  // b < 0: a point
 };
-struct PlayData { LanePlay lane[2]; int order = UP; };   // immutable once sent
+struct PlayData { LanePlay lane[3]; };   // timbre, movement, AMP; immutable once sent
 
 struct EqTable { float db[EQ_N]; };   // the EQ curve (without the filter), dB at EQ_LO + i / 32 octaves from the note
 
 struct Cmd { int type; void* ptr; };
-enum CmdType { SET_LINE = 1, SET_PREVIEW = 2, SET_PLAY = 3, SET_MLINE = 4, SET_MPREVIEW = 5, SET_EQ = 6, NCMD = 7 };
+enum CmdType { SET_LINE = 1, SET_PREVIEW = 2, SET_PLAY = 3, SET_MLINE = 4, SET_MPREVIEW = 5, SET_EQ = 6, SET_ALINE = 7,
+               SET_APREVIEW = 8, NCMD = 9 };
 constexpr uintptr_t EMPTY = 1;   // a mailbox with nothing new (no real pointer is odd)
 struct PreviewData { Plan plan; };
 struct MovePreviewData { MovePlan plan; };
@@ -172,14 +179,18 @@ struct Voice {
     float vel = 0;
     uint64_t age = 0, start = 0;   // start: the sample the note began on
     Env amp, filt;                 // the volume envelope (per sample) and the filter's (per control block)
-    Lane lane[2];
-    float pos[2] = {0, 0};
+    Env lenv[3];                   // the layer envelopes (08a; per control block): harmonic, inharmonic, noise
+    float lg[3] = {1, 1, 1};       // their gains this block
+    Lane lane[3];
+    float pos[3] = {0, 0, 0};
     // sines (structure of arrays)
     int ns = 0;
+    uint8_t slay[MAXS];            // each sine's layer (HARM / INH: its layer envelope)
     uint32_t skey[MAXS]; float sre[MAXS], sim[MAXS], sc[MAXS], ss[MAXS], samp[MAXS], sampT[MAXS], scents[MAXS], sratio[MAXS], scur[MAXS];
     double sph[MAXS];              // each tone's place on its wobble curves (turns)
     bool sseen[MAXS];
     WobCache swc[MAXS][2];
+    WobCache sdc[MAXS][2];         // the AMP drift's (08a)
     float scurUsed[MAXS];          // the ratio sc, ss were made for         // (two: a glide between two paired tones carries both wobbles)
     // noise bands
     int nn = 0;
@@ -188,6 +199,7 @@ struct Voice {
     double nph[MAXN];
     bool nseen[MAXN];
     WobCache nwc[MAXN][2];
+    WobCache ndc[MAXN][2];
     float nwPrev[MAXN], ncurUsed[MAXN];   // the width and ratio the band's coefficients were made for
     int16_t hint[MAXE];            // plan entry -> its oscillator last time (sines and bands; -1: none)
     float norm = 1, normPrev = 1;  // the level keeper (normPrev: where the last stretch ended; the gain ramps from there)
@@ -198,7 +210,8 @@ struct Voice {
     float gC = 0, gD = 0;          // the shared motion this block (-1 .. 1, times its swell)
     uint32_t noise = 12345;
     // reuse (CPU, build 04f): what the targets were worked out from last block; still = nothing wobbled then
-    const void* lastPlan = nullptr; const void* lastMPlan = nullptr; float lastT = -1, lastMT = -1, lastFc = 1e9f;
+    const void* lastPlan = nullptr; const void* lastMPlan = nullptr; const void* lastAPlan = nullptr;
+    float lastT = -1, lastMT = -1, lastAT = -1, lastFc = 1e9f;
     unsigned lastTone = 0;         // the engine's tone settings' version they were made with
     bool wobbled = true;
     float fundRaw = 0;             // the fundamental's target before its ducking
@@ -208,8 +221,8 @@ class Engine {
 public:
     Ring<Ev, 512> events;
     Ring<Cmd, 64> trash;
-    std::atomic<float> cursor{0}, mcursor{0}, previewT{0}, bpm{120};
-    std::atomic<int> cursorJumps{0}, mcursorJumps{0};   // counted up when a cursor moves by a commit or an undo: no glide then
+    std::atomic<float> cursor{0}, mcursor{0}, acursor{0}, previewT{0}, bpm{120};
+    std::atomic<int> cursorJumps{0}, mcursorJumps{0}, acursorJumps{0};   // counted up when a cursor moves by a commit or an undo: no glide then
     // TONE (agreed 12-03, mockup v05; round 3: the first dial is the inharmonic layer's level): the inharmonic and the
     // noise layer's level, the tilt across the harmonics (dB per octave, past its corner), the harmonic stretch
     // (semitones at the 8th harmonic); the fundamental itself is never moved
@@ -217,7 +230,7 @@ public:
     // MOVE AMOUNT (user 12-04, build 04f; replaces the stretch dial): every tone's wobble depth scaled together, 0 .. 2
     std::atomic<float> moveAmount{1};
     std::atomic<float> gainDb{0};     // GAIN (user 12-08, mockup v20): dB before the limiter; -90 or less = off
-    std::atomic<float> swellDb{12};   // SWELL (06c, user 12-07): how deep a moving tone's loudness dips over its slow swell
+    std::atomic<float> speedS{(float)GLUE_TURN};   // SPEED (08a): the wobble's turn, s; every tone's rate scaled by GLUE_TURN / it
     // FOLLOW (agreed 12-04): how much the inharmonic and the noise layer follow the note (0.05 .. 1), toward the anchor
     std::atomic<float> followInh{1}, followNoise{1}, anchorHz{110};
     // EQ FOLLOW (agreed 12-05): how far the EQ curve and the filter slide with the note (0 .. 1; 0: fixed where they
@@ -231,17 +244,23 @@ public:
     // the volume envelope (AMP, agreed 12-04): seconds, and the sustain as a gain (0..1)
     std::atomic<float> aA{0.005f}, aD{0.3f}, aS{1}, aR{0.08f};
     std::atomic<float> aInit{0}, aPeak{1}, aEnd{0}, aCa{0}, aCd{0}, aCr{0};   // (04f: gains 0..1, the bends)
-    std::atomic<float> voicePos[VOICES], voiceMPos[VOICES];
+    // the layer envelopes (08a, agreed 12-08: harmonic, inharmonic, noise; they start flat): gains 0..1, seconds, bends
+    std::atomic<float> lInit[3], lA[3], lPeak[3], lD[3], lSus[3], lR[3], lEnd[3], lCa[3], lCd[3], lCr[3];
+    std::atomic<float> voicePos[VOICES], voiceMPos[VOICES], voiceAPos[VOICES];
     std::atomic<int> voiceOn[VOICES];
     bool quietSkip = true;   // (the engine test turns it off to hear what the quiet tones' skipping changes)
 
     Engine() {
-        for (int i = 0; i < VOICES; i++) { voicePos[i] = 0; voiceMPos[i] = 0; voiceOn[i] = 0; voices_[i].noise = 0x1234567u + 77777u * i; }
+        for (int i = 0; i < VOICES; i++) { voicePos[i] = 0; voiceMPos[i] = 0; voiceAPos[i] = 0; voiceOn[i] = 0; voices_[i].noise = 0x1234567u + 77777u * i; }
+        for (int l = 0; l < 3; l++) {
+            lInit[l] = 1; lPeak[l] = 1; lSus[l] = 1; lEnd[l] = 1; lA[l] = 0.005f; lD[l] = 0.3f; lR[l] = 0.08f;
+            lCa[l] = 0; lCd[l] = 0; lCr[l] = 0;
+        }
     }
     ~Engine() {
         for (int t = 1; t < NCMD; t++) { const uintptr_t m = mail_[t].exchange(EMPTY); if (m != EMPTY && m) dispose(t, (void*)m); }
         collect();
-        delete line_; delete preview_; delete play_; delete mline_; delete mpreview_; delete eq_; }
+        delete line_; delete preview_; delete play_; delete mline_; delete mpreview_; delete eq_; delete aline_; delete apreview_; }
 
     void prepare(double sr) {
         sr_ = sr > 0 ? sr : 48000;
@@ -268,7 +287,8 @@ public:
         else if (type == SET_PREVIEW) delete (PreviewData*)p;
         else if (type == SET_PLAY) delete (PlayData*)p;
         else if (type == SET_MLINE) delete (MoveLineData*)p;
-        else if (type == SET_MPREVIEW) delete (MovePreviewData*)p;
+        else if (type == SET_MPREVIEW || type == SET_APREVIEW) delete (MovePreviewData*)p;
+        else if (type == SET_ALINE) delete (MoveLineData*)p;
         else if (type == SET_EQ) delete (EqTable*)p;
     }
 
@@ -281,12 +301,14 @@ public:
             void* old = nullptr;
             if (type == SET_LINE) { old = line_; line_ = (LineData*)p; }
             else if (type == SET_PREVIEW) { old = preview_; preview_ = (PreviewData*)p; }
-            else if (type == SET_PLAY) { old = play_; play_ = (PlayData*)p; seqStep_[0] = seqStep_[1] = -1; }
+            else if (type == SET_PLAY) { old = play_; play_ = (PlayData*)p; seqStep_[0] = seqStep_[1] = seqStep_[2] = -1; }
             else if (type == SET_MLINE) { old = mline_; mline_ = (MoveLineData*)p; }
             else if (type == SET_MPREVIEW) { old = mpreview_; mpreview_ = (MovePreviewData*)p; }
+            else if (type == SET_ALINE) { old = aline_; aline_ = (MoveLineData*)p; }
+            else if (type == SET_APREVIEW) { old = apreview_; apreview_ = (MovePreviewData*)p; }
             else if (type == SET_EQ) { old = eq_; eq_ = (EqTable*)p; }
             if (type == SET_EQ) eqVersion_++; else if (type != SET_PLAY) planVersion_++;
-            if (old && !trash.push({type, old})) leaked_++;   // (never: at most 6 a block, drained every 40 ms)
+            if (old && !trash.push({type, old})) leaked_++;   // (never: at most 8 a block, drained every 40 ms)
         }
         Ev e;
         while (events.pop(e)) e.on ? startNote(e.note, e.vel) : stopNote(e.note);
@@ -342,25 +364,27 @@ public:
 
 private:
     Voice voices_[VOICES];
-    std::atomic<uintptr_t> mail_[NCMD] = {{EMPTY}, {EMPTY}, {EMPTY}, {EMPTY}, {EMPTY}, {EMPTY}, {EMPTY}};
+    std::atomic<uintptr_t> mail_[NCMD] = {{EMPTY}, {EMPTY}, {EMPTY}, {EMPTY}, {EMPTY}, {EMPTY}, {EMPTY}, {EMPTY}, {EMPTY}};
     LineData* line_ = nullptr;
     PreviewData* preview_ = nullptr;
     PlayData* play_ = nullptr;
     MoveLineData* mline_ = nullptr;
     MovePreviewData* mpreview_ = nullptr;
+    MoveLineData* aline_ = nullptr;          // the AMP line (08a)
+    MovePreviewData* apreview_ = nullptr;
     EqTable* eq_ = nullptr;
     double sr_ = 48000, beats_ = 0;
     float swCos_[4] = {1, 1, 1, 1}, swSin_[4] = {0, 0, 0, 0};   // the four swells' phases this block (cos, sin)
     float moveAmt_ = 1;                                        // the global movement amount this block
-    float swellDb_ = 12;
+    float spd_ = 1;                                            // SPEED this block: the rate scale (GLUE_TURN / speedS)
     float toneSig_[12] = {};                                   // the tone settings last block (a change: toneVersion_++)
     unsigned toneVersion_ = 1;
     unsigned eqVersion_ = 0, planVersion_ = 0, seenEq_ = 0, seenPlan_ = 0;                // counted up as a new EQ / line / preview arrives
     float kDuck_ = 0.01f, kHold1_ = 0.004f;
-    float kSmooth_ = 0.1f, curS_[2] = {0, 0};
+    float kSmooth_ = 0.1f, curS_[3] = {0, 0, 0};
     TruePeakLimiter limiter_;
     float gainA_ = 1, gainG_ = 1, kGain_ = 0.01f;   // GAIN's two glide stages
-    int phase_ = 0, leaked_ = 0, seqStep_[2] = {-1, -1}, jumpsSeen_[2] = {0, 0};
+    int phase_ = 0, leaked_ = 0, seqStep_[3] = {-1, -1, -1}, jumpsSeen_[3] = {0, 0, 0};
     uint64_t clock_ = 0, ages_ = 0, lastStepAt_ = 0;
     uint32_t rnd_ = 0xC0FFEEu;
 
@@ -380,15 +404,17 @@ private:
             v->amp = Env(); v->amp.val = 0;
             v->filt = Env(); v->filt.val = fStart.load();
             v->amp.fresh = true; v->filt.fresh = true;
+            for (int l = 0; l < 3; l++) { v->lenv[l] = Env(); v->lenv[l].val = lInit[l].load(); v->lenv[l].fresh = true; }
         }
         v->amp.on(); v->filt.on();
+        for (Env& e : v->lenv) e.on();
         v->lastPlan = nullptr; v->wobbled = true;   // (work its targets out again)
         v->held = true; v->sounding = true; v->note = note; v->vel = vel / 127.f; v->age = ++ages_; v->start = clock_;
         const PlayData* pd = play_;
         // one new note (not the same chord) steps every line that is in Seq (agreed 12-04: Seq steps both)
-        const bool newStep = clock_ - lastStepAt_ > STEP_CHORD_S * sr_ || (seqStep_[0] < 0 && seqStep_[1] < 0);
+        const bool newStep = clock_ - lastStepAt_ > STEP_CHORD_S * sr_ || (seqStep_[0] < 0 && seqStep_[1] < 0 && seqStep_[2] < 0);
         if (newStep) lastStepAt_ = clock_;
-        for (int l = 0; l < 2; l++) {
+        for (int l = 0; l < 3; l++) {
             Lane& ln = v->lane[l];
             ln.src = DRAG; ln.npath = 0;
             if (!pd) continue;
@@ -400,9 +426,9 @@ private:
                 int& st = seqStep_[l];
                 const int n = lp.nsteps;
                 if (st >= n) st = -1;
-                if (newStep || st < 0 || pd->order == RANDOM) {   // (Random: every note of a chord its own step, user 12-05)
-                    if (pd->order == UP) st = st < 0 ? 0 : (st + 1) % n;
-                    else if (pd->order == DOWN) st = st < 0 ? n - 1 : (st + n - 1) % n;
+                if (newStep || st < 0 || lp.order == RANDOM) {   // (Random: every note of a chord its own step, user 12-05)
+                    if (lp.order == UP) st = st < 0 ? 0 : (st + 1) % n;
+                    else if (lp.order == DOWN) st = st < 0 ? n - 1 : (st + n - 1) % n;
                     else { int s = (int)(rnd() % n); if (n > 1 && s == st) s = (s + 1) % n; st = s; }
                 }
                 ln.src = SEQ;
@@ -411,7 +437,7 @@ private:
         }
     }
     void stopNote(int note) {
-        for (Voice& v : voices_) if (v.held && v.note == note) { v.held = false; v.amp.off(); v.filt.off(); }
+        for (Voice& v : voices_) if (v.held && v.note == note) { v.held = false; v.amp.off(); v.filt.off(); for (Env& e : v.lenv) e.off(); }
     }
 
     float positionOf(const Voice& v, int l) const {
@@ -436,9 +462,9 @@ private:
     }
 
     void control() {
-        std::atomic<float>* cur[2] = {&cursor, &mcursor};
-        std::atomic<int>* jumps[2] = {&cursorJumps, &mcursorJumps};
-        for (int l = 0; l < 2; l++) {
+        std::atomic<float>* cur[3] = {&cursor, &mcursor, &acursor};
+        std::atomic<int>* jumps[3] = {&cursorJumps, &mcursorJumps, &acursorJumps};
+        for (int l = 0; l < 3; l++) {
             const int j = jumps[l]->load();
             if (j != jumpsSeen_[l]) { jumpsSeen_[l] = j; curS_[l] = cur[l]->load(); }   // a commit: straight there (a glide
             // from the old place would sweep through the line in 5 ms: a click)
@@ -448,10 +474,11 @@ private:
         { const double t = bpm.load(); beats_ += dt * (t > 1 ? t : 120) / 60; }
         for (int i = 0; i < 4; i++) { const double a = 2 * kPi * (beats_ / (4.0 * SWELLS[i]) - std::floor(beats_ / (4.0 * SWELLS[i]))); swCos_[i] = (float)std::cos(a); swSin_[i] = (float)std::sin(a); }
         moveAmt_ = std::max(0.f, std::min(2.f, moveAmount.load()));
-        swellDb_ = std::max(0.f, std::min((float)SWELL_DB_MAX, swellDb.load()));
+        spd_ = (float)GLUE_TURN / std::max((float)SPEED_LO, std::min((float)SPEED_HI, speedS.load()));
         {   // the tone settings: any change and every voice works its targets out again
             const float sig[12] = {inhDb.load(), noiseDb.load(), tiltDb.load(), stretchSt.load(), followInh.load(), followNoise.load(),
                                    anchorHz.load(), filterOct.load(), filterRes.load(), moveAmt_, eqFollow.load(), filterSlope.load()};
+            // (SPEED needs no entry: a moving tone is worked out every block anyway)
             bool same = true;
             for (int i = 0; i < 12; i++) if (sig[i] != toneSig_[i]) { same = false; toneSig_[i] = sig[i]; }
             if (eqVersion_ != seenEq_ || planVersion_ != seenPlan_) { same = false; seenEq_ = eqVersion_; seenPlan_ = planVersion_; }
@@ -459,24 +486,33 @@ private:
         }
         const PreviewData* pv = preview_;
         const MovePreviewData* mv = mpreview_;
+        const MovePreviewData* av = apreview_;
         EnvP fp;
         fp.a = secs(fA.load()); fp.d = secs(fD.load()); fp.r = secs(fR.load());
         fp.init = fStart.load(); fp.peak = fPeak.load(); fp.sus = fHold.load(); fp.end = fEnd.load();
         fp.ca = fCa.load(); fp.cd = fCd.load(); fp.cr = fCr.load();
         const float kHoldB = (float)(1 - std::exp(-BLOCK / (SMOOTH_S * sr_)));
+        EnvP lp[3];
+        auto g01 = [](float x) { return std::max(0.f, std::min(1.f, x)); };
+        for (int l = 0; l < 3; l++) {
+            lp[l].a = secs(lA[l].load()); lp[l].d = secs(lD[l].load()); lp[l].r = secs(lR[l].load());
+            lp[l].init = g01(lInit[l].load()); lp[l].peak = g01(lPeak[l].load()); lp[l].sus = g01(lSus[l].load());
+            lp[l].end = g01(lEnd[l].load()); lp[l].ca = lCa[l].load(); lp[l].cd = lCd[l].load(); lp[l].cr = lCr[l].load();
+        }
         for (int vi = 0; vi < VOICES; vi++) {
             Voice& v = voices_[vi];
             voiceOn[vi] = v.sounding ? 1 : 0;
             if (!v.sounding) continue;
             v.filt.step((float)BLOCK, fp, kHoldB);   // the filter envelope: octaves from the cutoff
+            for (int l = 0; l < 3; l++) v.lg[l] = v.lenv[l].step((float)BLOCK, lp[l], kHoldB);   // the layer envelopes
             {   // the note's shared motion (glue): one curve for pitch, one for level, its own place per note
-                v.gph += dt / GLUE_TURN;
+                v.gph += dt / GLUE_TURN * spd_;
                 const uint32_t sd = (uint32_t)(v.age * 2654435761u) | 1u;
                 const float sw = (float)SWELL_LO + (1 - (float)SWELL_LO) * (0.5f - 0.5f * swCos_[GLUE_SWELL]);
                 v.gC = curveAt(sd, v.gph) * sw; v.gD = curveAt(sd * 2246822519u + 1, v.gph) * sw;
             }
-            const bool shaping = pv || mv;
-            for (int l = 0; l < 2; l++) v.pos[l] = shaping ? curS_[l] : positionOf(v, l);
+            const bool shaping = pv || mv || av;
+            for (int l = 0; l < 3; l++) v.pos[l] = shaping ? curS_[l] : positionOf(v, l);
             const Plan* plan = nullptr;
             float t = 0;
             if (pv) { plan = &pv->plan; t = previewT.load(); }
@@ -485,8 +521,12 @@ private:
             float mt = 0;
             if (mv) { mplan = &mv->plan; mt = previewT.load(); }
             else if (mline_ && !mline_->segs.empty()) segOf(mline_->n, (int)mline_->segs.size(), v.pos[1], mt, [&](int s) { mplan = &mline_->segs[s]; });
-            voicePos[vi] = v.pos[0]; voiceMPos[vi] = v.pos[1];
-            if (plan) target(v, *plan, t, mplan, mt, dt);
+            const MovePlan* aplan = nullptr;
+            float at = 0;
+            if (av) { aplan = &av->plan; at = previewT.load(); }
+            else if (aline_ && !aline_->segs.empty()) segOf(aline_->n, (int)aline_->segs.size(), v.pos[2], at, [&](int s) { aplan = &aline_->segs[s]; });
+            voicePos[vi] = v.pos[0]; voiceMPos[vi] = v.pos[1]; voiceAPos[vi] = v.pos[2];
+            if (plan) target(v, *plan, t, mplan, mt, aplan, at, dt);
             else { for (int i = 0; i < v.ns; i++) v.sampT[i] = 0; for (int i = 0; i < v.nn; i++) v.nampT[i] = 0; v.lastPlan = nullptr; }
             smooth(v);
         }
@@ -518,7 +558,7 @@ private:
         const float rc = m->cA + (m->cB - m->cA) * mt, rd = m->dA + (m->dB - m->dA) * mt;
         if (rc <= 0 && rd <= 0) return false;
         const float turn = m->tA == m->tB ? m->tA : m->tA * std::pow(m->tB / m->tA, mt);
-        ph += dt / std::max(0.01f, turn) * w;
+        ph += dt / std::max(0.01f, turn) * w * spd_;
         if (k.seed != m->seed) {
             k.seed = m->seed; k.k = INT64_MIN;
             const double o = 2 * kPi * hash01(m->seed, 77);
@@ -542,21 +582,38 @@ private:
         }
         const float f = (float)(ph - fl), sm = f * f * (3 - 2 * f);
         const float a = moveAmt_;
-        // SWELL (06c, user 12-07: "there isnt enough over time tone amplitude movement"): the tone's loudness dips by up to
-        // swellDb_ while its slow swell is low (1/2 .. 4 bars: quiet and calm, then loud and wobbling); glue shares the
-        // note's swell as it shares the motion; it fades in with the tone's wobble (on: moving at A .. at B)
-        if (swellDb_ > 0) {
-            const float onA = (m->cA > 0 || m->dA > 0) ? 1.f : 0.f, onB = (m->cB > 0 || m->dB > 0) ? 1.f : 0.f;
-            const float csm = (1 - g) * cs + g * swCos_[GLUE_SWELL];
-            d -= swellDb_ * (0.5f + 0.5f * csm) * (onA + (onB - onA) * mt) * w * std::min(1.f, a);
-        }
         c += ((1 - g) * (k.c0 + (k.c1 - k.c0) * sm) * sw + g * gC) * rc * w * a;
         d += ((1 - g) * (k.d0 + (k.d1 - k.d0) * sm) * sw + g * gD) * rd * w * a;
         return a > 0;
     }
 
+    // AMP drift (08a; 06c's SWELL knob made per tone, on its own line): the tone's loudness dips by up to its depth while
+    // its slow swell (1/2 .. 4 bars, its own curve's offset) is high: quiet, then loud; glue shares the note's swell as
+    // it shares the motion; MOVE AMOUNT turns it down (not up). True when the tone drifts.
+    bool drift(const MovePlan* ap, float at, uint32_t id, float w, float& d, WobCache& k, float g) const {
+        if (!ap || w <= 0 || ap->e.empty()) return false;
+        const MEntry* m = nullptr;
+        if (k.mp == ap && k.idx >= 0 && k.idx < (int)ap->e.size() && ap->e[k.idx].id == id) m = &ap->e[k.idx];
+        else { m = findMove(*ap, id); k.mp = ap; k.idx = m ? (int)(m - ap->e.data()) : -1; }
+        if (!m) return false;
+        const float depth = m->dA + (m->dB - m->dA) * at;
+        if (depth <= 0) return false;
+        if (k.seed != m->seed) {
+            k.seed = m->seed;
+            const double o = 2 * kPi * hash01(m->seed, 77);
+            k.cosO = (float)std::cos(o); k.sinO = (float)std::sin(o);
+        }
+        int si = -1;
+        for (int i = 0; i < 4; i++) if (m->swell == (float)SWELLS[i]) si = i;
+        const float cs = si >= 0 ? swCos_[si] * k.cosO - swSin_[si] * k.sinO
+                                 : (float)std::cos(2 * kPi * (beats_ / (4.0 * m->swell) + hash01(m->seed, 77)));
+        const float csm = (1 - g) * cs + g * swCos_[GLUE_SWELL];
+        d -= depth * (0.5f + 0.5f * csm) * w * std::min(1.f, moveAmt_);
+        return true;
+    }
+
     // the plans at t -> the voice's oscillators' targets
-    void target(Voice& v, const Plan& p, float t, const MovePlan* mp, float mt, double dt) {
+    void target(Voice& v, const Plan& p, float t, const MovePlan* mp, float mt, const MovePlan* ap, float at, double dt) {
         const double noteHz = 440.0 * std::pow(2.0, (v.note - 69) / 12.0);
         // the layers' own base frequency: the harmonics follow the note; the inharmonic and the noise layer follow it by
         // their FOLLOW amount, leaning toward the anchor (on a log scale)
@@ -578,12 +635,12 @@ private:
         // reuse (CPU, build 04f): nothing moved since last block (the same plans at the same places, the same settings,
         // the filter envelope settled, no tone wobbling): last block's targets stand
         const bool still = !v.wobbled && v.lastPlan == &p && v.lastMPlan == mp && v.lastT == t && v.lastMT == mt &&
-                           v.lastTone == toneVersion_ && (!filterOn || v.lastFc == fc);
-        if (!still) targets(v, p, t, mp, mt, dt, noteHz, base, off, fc, filterOn, fRes, eqShift);
-        v.lastPlan = &p; v.lastMPlan = mp; v.lastT = t; v.lastMT = mt; v.lastTone = toneVersion_; v.lastFc = fc;
+                           v.lastAPlan == ap && v.lastAT == at && v.lastTone == toneVersion_ && (!filterOn || v.lastFc == fc);
+        if (!still) targets(v, p, t, mp, mt, ap, at, dt, noteHz, base, off, fc, filterOn, fRes, eqShift);
+        v.lastPlan = &p; v.lastMPlan = mp; v.lastT = t; v.lastMT = mt; v.lastAPlan = ap; v.lastAT = at; v.lastTone = toneVersion_; v.lastFc = fc;
         finish(v, noteHz);
     }
-    void targets(Voice& v, const Plan& p, float t, const MovePlan* mp, float mt, double dt, double noteHz, const double* base,
+    void targets(Voice& v, const Plan& p, float t, const MovePlan* mp, float mt, const MovePlan* ap, float at, double dt, double noteHz, const double* base,
                  const float* off, float fc, bool filterOn, float fRes, float eqShift) {
         for (int i = 0; i < v.ns; i++) v.sseen[i] = false;
         for (int i = 0; i < v.nn; i++) v.nseen[i] = false;
@@ -623,19 +680,26 @@ private:
                 }
                 const double ph0 = hash01(en.key, (uint32_t)(v.age * 2654435761u)) * 1000;   // each voice its own place
                 if (isN) { s = v.nn++; initN(v, s, en.key, cents, lr); v.nph[s] = ph0; }
-                else { s = v.ns++; initS(v, s, en.key, cents, lr); v.sph[s] = ph0; }
+                else { s = v.ns++; initS(v, s, en.key, cents, lr); v.sph[s] = ph0; v.slay[s] = en.layer; }
             }
             if (ei < MAXE) v.hint[ei] = (int16_t)s;
             // the wobble (a glide between two paired tones carries both tones' wobbles across)
             double& ph = isN ? v.nph[s] : v.sph[s];
             float wc = 0, wd = 0;
             WobCache* wk = isN ? v.nwc[s] : v.swc[s];
+            WobCache* dk = isN ? v.ndc[s] : v.sdc[s];
             if (en.idA && en.idB && en.idA != en.idB) {
                 double ph2 = ph;
                 wobbled |= wobble(mp, mt, en.idA, ph, dt, 1 - t, wc, wd, wk[0], glue, v.gC, v.gD);
                 wobbled |= wobble(mp, mt, en.idB, ph2, dt, t, wc, wd, wk[1], glue, v.gC, v.gD);
+                wobbled |= drift(ap, at, en.idA, 1 - t, wd, dk[0], glue);
+                wobbled |= drift(ap, at, en.idB, t, wd, dk[1], glue);
                 if (t >= 0.5f) ph = ph2;
-            } else wobbled |= wobble(mp, mt, en.idA ? en.idA : en.idB, ph, dt, 1, wc, wd, wk[0], glue, v.gC, v.gD);
+            } else {
+                const uint32_t id = en.idA ? en.idA : en.idB;
+                wobbled |= wobble(mp, mt, id, ph, dt, 1, wc, wd, wk[0], glue, v.gC, v.gD);
+                wobbled |= drift(ap, at, id, 1, wd, dk[0], glue);
+            }
             cents += wc; db += wd;
             // the EQ curve and the filter, at the tone's pitch measured from the note
             const float o = off[en.layer] + lr + cents / 1200.f + eqShift;
@@ -719,13 +783,14 @@ private:
     void initS(Voice& v, int s, uint32_t key, float, float lr) {
         v.skey[s] = key; v.sre[s] = 1; v.sim[s] = 0; v.samp[s] = 0; v.sampT[s] = 0; v.scents[s] = 0;
         v.sratio[s] = v.scur[s] = std::exp2(lr);
-        v.scurUsed[s] = -1; v.swc[s][0] = WobCache(); v.swc[s][1] = WobCache();
+        v.scurUsed[s] = -1; v.swc[s][0] = WobCache(); v.swc[s][1] = WobCache(); v.sdc[s][0] = WobCache(); v.sdc[s][1] = WobCache();
+        v.slay[s] = HARM;
         v.lastPlan = nullptr;   // (a new tone: work everything out again)
     }
     void initN(Voice& v, int s, uint32_t key, float, float lr) {
         v.nkey[s] = key; v.namp[s] = 0; v.nampT[s] = 0; v.ncents[s] = 0; v.nratio[s] = v.ncur[s] = std::exp2(lr); v.nwidth[s] = 0.5f;
         for (int j = 0; j < 4; j++) v.nic[s][j] = 0;
-        v.ncurUsed[s] = -1; v.nwPrev[s] = -1; v.nwc[s][0] = WobCache(); v.nwc[s][1] = WobCache();
+        v.ncurUsed[s] = -1; v.nwPrev[s] = -1; v.nwc[s][0] = WobCache(); v.nwc[s][1] = WobCache(); v.ndc[s][0] = WobCache(); v.ndc[s][1] = WobCache();
         v.lastPlan = nullptr;
     }
 
@@ -741,6 +806,7 @@ private:
                     v.samp[i] = v.samp[l]; v.sampT[i] = v.sampT[l]; v.scents[i] = v.scents[l]; v.sratio[i] = v.sratio[l];
                     v.scur[i] = v.scur[l]; v.sph[i] = v.sph[l]; v.sseen[i] = v.sseen[l];
                     v.scurUsed[i] = v.scurUsed[l]; v.swc[i][0] = v.swc[l][0]; v.swc[i][1] = v.swc[l][1];
+                    v.sdc[i][0] = v.sdc[l][0]; v.sdc[i][1] = v.sdc[l][1]; v.slay[i] = v.slay[l];
                 }
                 moved = true;
                 continue;
@@ -757,6 +823,7 @@ private:
                     v.nwidth[i] = v.nwidth[l]; for (int j = 0; j < 4; j++) v.nic[i][j] = v.nic[l][j];
                     v.na1[i] = v.na1[l]; v.na2[i] = v.na2[l]; v.na3[i] = v.na3[l]; v.nk[i] = v.nk[l]; v.ngain[i] = v.ngain[l]; v.nseen[i] = v.nseen[l];
                     v.ncurUsed[i] = v.ncurUsed[l]; v.nwPrev[i] = v.nwPrev[l]; v.nwc[i][0] = v.nwc[l][0]; v.nwc[i][1] = v.nwc[l][1];
+                    v.ndc[i][0] = v.ndc[l][0]; v.ndc[i][1] = v.ndc[l][1];
                 }
                 moved = true;
                 continue;
@@ -780,13 +847,16 @@ private:
         alignas(32) float b1[MAXN], b2[MAXN], b3[MAXN], b4[MAXN], a1[MAXN], a2[MAXN], a3[MAXN], kk[MAXN], ga[MAXN], na[MAXN], dn[MAXN];
         int idxS[MAXS], idxN[MAXN];
         const float k = kSmooth_ * m / BLOCK;
+        // the layer envelopes (08a): each oscillator's target times its layer's gain this block (the dominance cap and the
+        // level keeper stay on the timbre's own levels: the envelopes shape on purpose)
+        const float* lg = v.lg;
         float loud = 0;
-        for (int i = 0; i < v.ns; i++) loud = std::max(loud, std::max(v.samp[i], v.sampT[i]));
-        for (int i = 0; i < v.nn; i++) loud = std::max(loud, std::max(v.namp[i], v.nampT[i]));
+        for (int i = 0; i < v.ns; i++) loud = std::max(loud, std::max(v.samp[i], v.sampT[i] * lg[v.slay[i]]));
+        for (int i = 0; i < v.nn; i++) loud = std::max(loud, std::max(v.namp[i], v.nampT[i] * lg[NOISE]));
         const float quiet = quietSkip ? loud * QUIET_GAIN : -1.f;
         int ps = 0, pn = 0;
         for (int i = 0; i < v.ns; i++) {
-            const float to = v.samp[i] + (v.sampT[i] - v.samp[i]) * k;
+            const float to = v.samp[i] + (v.sampT[i] * lg[v.slay[i]] - v.samp[i]) * k;
             if (v.samp[i] <= quiet && to <= quiet) {   // turn its phase by the whole stretch at once, glide its level
                 float cr = v.sc[i], ci = v.ss[i], rr = 1, ri = 0;   // (c + i s)^m by squaring
                 for (int e = m; e > 0; e >>= 1) {
@@ -803,7 +873,7 @@ private:
         const int ps8 = (ps + LANES - 1) / LANES * LANES;
         for (int i = ps; i < ps8; i++) { re[i] = im[i] = am[i] = da[i] = 0; cc[i] = 1; sn[i] = 0; }
         for (int i = 0; i < v.nn; i++) {
-            const float to = v.namp[i] + (v.nampT[i] - v.namp[i]) * k;
+            const float to = v.namp[i] + (v.nampT[i] * lg[NOISE] - v.namp[i]) * k;
             if (v.namp[i] <= quiet && to <= quiet) {   // a band this quiet rests (its filters start again from silence)
                 for (int j = 0; j < 4; j++) v.nic[i][j] = 0;
                 v.namp[i] = to;
