@@ -334,6 +334,11 @@ for pre, longp, shortp in (("h", "Harm", "H"), ("j", "Inh", "I"), ("n", "Noise",
         (pre + "cd", f"{longp} Dec Bend", f"{shortp} D Bend", 0, -1, 1, 0, 1, 1.0, None),
         (pre + "cr", f"{longp} Rel Bend", f"{shortp} R Bend", 0, -1, 1, 0, 1, 1.0, None),
     ]
+# ---- 08b (user 12-08, mockup v22: "I expect higher to be fast"): SPEED as a rate, 0.35x .. 2.8x of the committed wobble
+# (the same span as 0.4 .. 0.05 s), 1.00x in the middle of the slider (RATE_EXP); replaces Speed (s), which stays unused
+# so old sets keep opening (their SPEED starts at 1.00x)
+RATE_EXP = 1.914   # (1 - 0.35) / (2.8 - 0.35) = 0.5 ^ RATE_EXP: 1.00x at the slider's middle; sshaper.tone.js draws the same
+PARAMS += [("rate", "Move Speed", "Rate", 0, 0.35, 2.8, 1.0, 1, RATE_EXP, None)]
 NAMES = [p[0] for p in PARAMS]
 proute = obj("route " + " ".join(NAMES), (40, 760, 1400, 22), ins=2, outs=len(NAMES) + 1)
 for r in [lroute, hroute, froute, croute, mroute] + eroutes:
@@ -379,17 +384,17 @@ VARNAME = {p[0]: (p[1] if i < 6 else "sh_" + p[0]) for i, p in enumerate(PARAMS)
 for n, c in CONTROLS.items():
     PAGES[c[3]].append(VARNAME[n])
 EQ_NAMES = [n for n in NAMES[NAMES.index("eqlo"):NAMES.index("gain")]
-            if n not in ("mamt", "eqfol", "fslope", "spread", "sync", "adrift")]
+            if n not in ("mamt", "eqfol", "fslope", "spread", "sync", "adrift", "speed")]
 TARGETS = {"mode": [eng, lin], "mmode": [eng, lin], "amode": [eng, lin], "order": [eng, lin], "morder": [eng, lin],
            "aorder": [eng, lin], "fade": [eng, lin], "page": [hdr],
-           "inh": [eng, tone], "noise": [eng, tone], "tilt": [eng, tone], "mamt": [eng, tone], "speed": [eng, tone],
+           "inh": [eng, tone], "noise": [eng, tone], "tilt": [eng, tone], "mamt": [eng, tone], "speed": [eng], "rate": [eng, tone],
            "sync": [eng, tone], "gain": [eng, tone], "finh": [eng, tone], "fnoise": [eng, tone], "anchor": [eng, tone, eqv],
            "eqfol": [eng, eqv, fol], "fslope": [eng, eqv, fol, hdr], "spread": [eng, snd], "adrift": [eng]}
 for n in EQ_NAMES:   # the EQ's, the FILTER envelope's and the master AMP envelope's
     TARGETS[n] = [eng, eqv if n.startswith("eq") else (fenv if n.startswith("fe") or n[0] == "f" else ampv)]
     if n in ("eqfo", "eqfr"):
         TARGETS[n].append(hdr)
-for n in NAMES[NAMES.index("aorder") + 1:]:   # the layers' envelopes
+for n in NAMES[NAMES.index("aorder") + 1:NAMES.index("rate")]:   # the layers' envelopes
     TARGETS[n] = [eng, ampv]
 for n in sum(FILTER_ADSR, []):
     TARGETS[n].append(fstrip)
@@ -530,9 +535,10 @@ def check():
         assert (jsconst(js, "W"), jsconst(js, "H")) == (rr[2], rr[3]), f"sshaper.{f}.js's W, H differ"
     assert (jsconst(ADSR_JS, "FILTER_W"), jsconst(ADSR_JS, "H")) == (FSTRIP_R[2], FSTRIP_R[3]), "sshaper.adsr.js's FILTER box differs"
     assert (jsconst(ADSR_JS, "AMP_W"), jsconst(ADSR_JS, "H")) == (ASTRIP_R[2], ASTRIP_R[3]), "sshaper.adsr.js's AMP box differs"
-    assert TONE_SLIDERS == ["inh", "noise", "tilt", "mamt", "speed", "sync", "finh", "fnoise"], TONE_SLIDERS
+    assert TONE_SLIDERS == ["inh", "noise", "tilt", "mamt", "rate", "sync", "finh", "fnoise"], TONE_SLIDERS
     g = PARAMS[NAMES.index("gain")]
     assert (jsconst(TONE_JS, "GAIN_LO"), jsconst(TONE_JS, "GAIN_HI"), jsconst(TONE_JS, "GAIN_EXP")) == (g[4], g[5], g[8]), "GAIN's range differs"
+    assert jsconst(TONE_JS, "RATE_EXP") == PARAMS[NAMES.index("rate")][8] == RATE_EXP, "SPEED's taper differs"
     for envs, var in ((FILTER_ADSR, "FILTER_ENV"), (AMP_ADSR, "AMP_ENV")):
         js = re.search(rf"var {var} = \[(.*?)\];", ADSR_JS).group(1)
         assert re.findall(r'"(\w+)"', js) == sum(envs, []), f"sshaper.adsr.js's {var} differs"
@@ -547,7 +553,7 @@ def check():
     assert re.search(r"ENV_WH = 134;", eh) and 108 + jsconst(ADSR_JS, "WELL_H") == 134
     assert re.search(r"W = 392, H = 142", (ROOT / "source/display/line.h").read_text()), "line.h's box differs from LINE_R"
     assert re.search(r"W = 155, H = 169", (ROOT / "source/display/circle.h").read_text()), "circle.h's box differs"
-    for n in EQ_NAMES + NAMES[NAMES.index("aorder") + 1:]:
+    for n in EQ_NAMES + NAMES[NAMES.index("aorder") + 1:NAMES.index("rate")]:
         assert f'"{n}"' in eh, f"eq.h doesn't know the parameter {n}"
 
 

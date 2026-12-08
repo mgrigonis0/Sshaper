@@ -5,7 +5,7 @@
 // Inlet 0 (messages):
 //   note <pitch> <velocity>            MIDI (velocity 0 = off)
 //   tempo <bpm>                        Live's tempo (roads and short roads are tempo-synced)
-//   the Live parameters, by name:      mode, mmode, amode, order, morder, aorder, fade, gain, speed, inh, noise, tilt, mamt, finh, fnoise, anchor,
+//   the Live parameters, by name:      mode, mmode, amode, order, morder, aorder, fade, gain, speed (unused), rate, inh, noise, tilt, mamt, finh, fnoise, anchor,
 //                                      eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eq3o eq3g eq1q eq2q eq3q, eqfo eqfr, eqfol, fslope, spread, sync, feamt, adrift,
 //                                      fes fea fep fed feh fer fee fca fcd fcr, ai aa ap ad as ar ae aca acd acr,
 //                                      the layer envelopes (08a): h.. (harmonic), j.. (inharmonic), n.. (noise) + i a p d s r e ca cd cr
@@ -321,7 +321,8 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         sendPlay(x); return;
     }
     if (is(n, "gain")) { c.setGain(f(0) <= -70 ? -100 : f(0)); return; }   // GAIN -inf (-70 on the slider) .. +6 dB (08a)
-    if (is(n, "speed")) { c.setSpeed(f(0)); return; }                      // SPEED, s (08a)
+    if (is(n, "speed")) return;                                            // (08a's SPEED in s: kept for old sets, unused since 08b)
+    if (is(n, "rate")) { c.setSpeed(sh::GLUE_TURN / std::max(0.05, f(0))); return; }   // SPEED as a rate, 1 = as committed (08b)
     if (is(n, "fade")) { c.setFadeLen(std::max(0.0, std::min(100.0, f(0))) / 100.0); return; }
     if (is(n, "mamt")) { c.setMoveAmount(f(0) / 100); return; }   // MOVE AMOUNT 0 .. 200 %
     if (is(n, "inh") || is(n, "noise") || is(n, "tilt")) {

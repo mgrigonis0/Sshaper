@@ -29,7 +29,7 @@ const found = banned.filter(b => b[0].test(code)).map(b => b[1]);
 expect(found.length === 0, "ES5 only (no " + (found.join(", ") || "later syntax") + ")");
 expect(!/[^\x00-\x7f]/.test(src), "plain ASCII");
 const INS = {header: ["page", "canundo", "note", "eqfo", "eqfr", "fslope"],
-    tone: ["inh", "noise", "tilt", "mamt", "speed", "sync", "finh", "fnoise", "anchor", "gain"], follow: ["eqfol", "fslope"],
+    tone: ["inh", "noise", "tilt", "mamt", "rate", "sync", "finh", "fnoise", "anchor", "gain"], follow: ["eqfol", "fslope"],
     adsr: ["fea", "fed", "feh", "fer", "aa", "ad", "as", "ar", "ha", "hd", "hs", "hr", "ja", "jd", "js", "jr", "na", "nd", "ns", "nr"]}[kind];
 for (const name of INS) expect(!new RegExp("function\\s+" + name + "\\s*\\(").test(code), `no function named ${name} (Max would call it instead of anything)`);
 
@@ -67,14 +67,14 @@ const W = (t) => t[0].length * t[3] * 0.6;   // (the mock's measure)
 if (kind === "tone") {
     let painted = 0;
     for (const v of [-24, 0, 12]) {
-        send("inh", v); send("noise", v); send("tilt", v / 2); send("mamt", (v + 24) * 5); send("speed", 0.05 + (v + 24) / 100);
+        send("inh", v); send("noise", v); send("tilt", v / 2); send("mamt", (v + 24) * 5); send("rate", 0.35 + (v + 24) / 15);
         send("sync", v + 24); send("finh", v + 30); send("fnoise", v + 30); send("anchor", v + 60); send("gain", v * 2);
         if (paints() > 30) painted++;
     }
     expect(painted === 3, `paints every state (${painted} of 3)`);
     expect(typeof ctx.onclick !== "function" && typeof ctx.ondrag !== "function", "no mouse here: the Live controls over it take every click");
     // every slider: its word ends before its value starts (the longest values)
-    send("inh", -24); send("noise", -23.5); send("tilt", -11.5); send("mamt", 200); send("speed", 0.4); send("sync", 70); send("finh", 100); send("fnoise", 100);
+    send("inh", -24); send("noise", -23.5); send("tilt", -11.5); send("mamt", 200); send("rate", 2.8); send("sync", 70); send("finh", 100); send("fnoise", 100);
     const t = texts(), SX = 6, SW = 86;
     const vals = t.filter(x => /( dB| dB\/oct| s| %)$/.test(x[0]) && x[1] > SX + 20 && x[1] < SX + SW);
     let clear = vals.length === 8;
@@ -87,9 +87,9 @@ if (kind === "tone") {
     send("anchor", 45); send("gain", -70);
     let s = texts().map(x => x[0]);
     expect(s.indexOf("A2") >= 0 && s.indexOf("-inf") >= 0, "MIDI 45 reads A2; GAIN at -70 reads -inf");
-    send("gain", 0); send("speed", 0.14);
+    send("gain", 0); send("rate", 1);
     s = texts().map(x => x[0]);
-    expect(s.indexOf("0.0") >= 0 && s.indexOf("0.14 s") >= 0, "GAIN 0 dB reads 0.0; SPEED 0.14 s");
+    expect(s.indexOf("0.0") >= 0 && s.indexOf("1.00x") >= 0, "GAIN 0 dB reads 0.0; SPEED (08b: a rate) 1.00x");
     process.exit(failures ? 1 : 0);
 }
 if (kind === "follow") {

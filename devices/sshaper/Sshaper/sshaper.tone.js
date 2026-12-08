@@ -11,7 +11,7 @@
 // lighter weight (user 12-08). GAIN's word straddles the header's bottom edge: the header draws its upper part
 // (sshaper.header.js), this its lower part.
 //
-// in:  inh, noise <dB>, tilt <dB/oct>, mamt <%>, speed <s>, sync <%>, finh, fnoise <%>, anchor <midi>, gain <dB>
+// in:  inh, noise <dB>, tilt <dB/oct>, mamt <%>, rate <x>, sync <%>, finh, fnoise <%>, anchor <midi>, gain <dB>
 // out: none (the Live controls send their own values)
 // Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
@@ -36,11 +36,12 @@ var HEAD_Y = [7, 68.75, 105.5];                                  // TONE, MOVEME
 var ANCHOR_X = 70, ANCHOR_Y = 98, ANCHOR_W = 22, ANCHOR_H = 10;  // the anchor box (its right edge on the sliders')
 var GX = 100, GW = 13, GY0 = 11, GY1 = 133;                      // GAIN's track
 var GAIN_LO = -70, GAIN_HI = 6, GAIN_EXP = 0.5;                  // its Live parameter (-70 = off); the slider's taper
+var RATE_EXP = 1.914;                                            // SPEED's taper (08b; tools/build_device.py RATE_EXP)
 
-var P = { inh: 0, noise: 0, tilt: 0, mamt: 100, speed: 0.14, sync: 0, finh: 100, fnoise: 100, anchor: 45, gain: 0 };
+var P = { inh: 0, noise: 0, tilt: 0, mamt: 100, rate: 1, sync: 0, finh: 100, fnoise: 100, anchor: 45, gain: 0 };
 // each slider: its parameter, word, range, bipolar (the fill from 0), value text
 var S = [["inh", "INHARMONIC", -24, 12, 0], ["noise", "NOISE", -24, 12, 0], ["tilt", "TILT", -12, 6, 1], ["mamt", "MOVE", 0, 200, 0],
-         ["speed", "SPEED", 0.05, 0.4, 0], ["sync", "SYNC", 0, 70, 0], ["finh", "INHARMONIC", 5, 100, 0], ["fnoise", "NOISE", 5, 100, 0]];
+         ["rate", "SPEED", 0.35, 2.8, 0], ["sync", "SYNC", 0, 70, 0], ["finh", "INHARMONIC", 5, 100, 0], ["fnoise", "NOISE", 5, 100, 0]];
 var NOTE_N = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
 function col(c, a) { mgraphics.set_source_rgba(c[0], c[1], c[2], a === undefined ? 1 : a); }
@@ -60,7 +61,7 @@ function noteName(n) { n = Math.round(n); return NOTE_N[((n % 12) + 12) % 12] + 
 function fmt(k, v) {
     if (k === "inh" || k === "noise") return (Math.round(v * 10) / 10).toFixed(1) + " dB";
     if (k === "tilt") return (Math.round(v * 2) / 2) + " dB/oct";
-    if (k === "speed") return (Math.round(v * 100) / 100).toFixed(2) + " s";
+    if (k === "rate") return (Math.round(v * 100) / 100).toFixed(2) + "x";   // (08b: a rate, right = faster)
     return Math.round(v) + " %";
 }
 function head(name, y, rule) {
@@ -70,6 +71,7 @@ function head(name, y, rule) {
 }
 function slider(i) {
     var s = S[i], v = clamp(P[s[0]], s[2], s[3]), y = SY[i], f = (v - s[2]) / (s[3] - s[2]);
+    if (s[0] === "rate") f = Math.pow(f, 1 / RATE_EXP);   // (Live's taper: value = lo + (hi - lo) * place ^ RATE_EXP)
     var m = s[4] ? SX + SW * (0 - s[2]) / (s[3] - s[2]) : SX, e = SX + SW * f;
     rect(SX, y, SW, SH, C.well);
     frame(SX, y, SW, SH, C.track, 0.6);

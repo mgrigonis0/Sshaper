@@ -1497,7 +1497,7 @@
 					"id": "obj-63",
 					"maxclass": "newobj",
 					"numinlets": 2,
-					"numoutlets": 89,
+					"numoutlets": 90,
 					"patching_rect": [
 						40.0,
 						760.0,
@@ -1593,9 +1593,10 @@
 						"",
 						"",
 						"",
+						"",
 						""
 					],
-					"text": "route mode order fade inh noise tilt mmode page finh fnoise anchor eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eqfo eqfr fes fea fed feh fer aa ad as ar mamt fep fee fca fcd fcr ai ap ae aca acd acr eq3o eq3g eq1q eq2q eq3q eqfol fslope spread sync feamt adrift gain speed amode morder aorder hi ha hp hd hs hr he hca hcd hcr ji ja jp jd js jr je jca jcd jcr ni na np nd ns nr ne nca ncd ncr"
+					"text": "route mode order fade inh noise tilt mmode page finh fnoise anchor eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eqfo eqfr fes fea fed feh fer aa ad as ar mamt fep fee fca fcd fcr ai ap ae aca acd acr eq3o eq3g eq1q eq2q eq3q eqfol fslope spread sync feamt adrift gain speed amode morder aorder hi ha hp hd hs hr he hca hcd hcr ji ja jp jd js jr je jca jcd jcr ni na np nd ns nr ne nca ncd ncr rate"
 				}
 			},
 			{
@@ -1613,7 +1614,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "defaults mode 0 order 0 fade 40 inh 0 noise 0 tilt 0 mmode 0 finh 100 fnoise 100 anchor 45 eqlo 0 eqlg 0 eq1o 2 eq1g 0 eq2o 4 eq2g 0 eqho 6 eqhg 0 eqfo 7.09 eqfr 0 fes 0 fea 5 fed 600 feh 0.85 fer 200 aa 5 ad 300 as 0 ar 80 mamt 100 fep 1 fee 0 fca 0 fcd 0 fcr 0 ai -60 ap 0 ae -60 aca 0 acd 0 acr 0 eq3o 5 eq3g 0 eq1q 0.83 eq2q 0.83 eq3q 0.83 eqfol 100 fslope 0 spread 1 sync 0 feamt 0 adrift 12 gain 0 speed 0.14 amode 0 morder 0 aorder 0 hi -60 ha 0 hp 0 hd 300 hs 0 hr 2000 he -60 hca 0 hcd 0 hcr 0 ji -60 ja 0 jp 0 jd 300 js 0 jr 2000 je -60 jca 0 jcd 0 jcr 0 ni -60 na 0 np 0 nd 300 ns 0 nr 2000 ne -60 nca 0 ncd 0 ncr 0"
+					"text": "defaults mode 0 order 0 fade 40 inh 0 noise 0 tilt 0 mmode 0 finh 100 fnoise 100 anchor 45 eqlo 0 eqlg 0 eq1o 2 eq1g 0 eq2o 4 eq2g 0 eqho 6 eqhg 0 eqfo 7.09 eqfr 0 fes 0 fea 5 fed 600 feh 0.85 fer 200 aa 5 ad 300 as 0 ar 80 mamt 100 fep 1 fee 0 fca 0 fcd 0 fcr 0 ai -60 ap 0 ae -60 aca 0 acd 0 acr 0 eq3o 5 eq3g 0 eq1q 0.83 eq2q 0.83 eq3q 0.83 eqfol 100 fslope 0 spread 1 sync 0 feamt 0 adrift 12 gain 0 speed 0.14 amode 0 morder 0 aorder 0 hi -60 ha 0 hp 0 hd 300 hs 0 hr 2000 he -60 hca 0 hcd 0 hcr 0 ji -60 ja 0 jp 0 jd 300 js 0 jr 2000 je -60 jca 0 jcd 0 jcr 0 ni -60 na 0 np 0 nd 300 ns 0 nr 2000 ne -60 nca 0 ncd 0 ncr 0 rate 1"
 				}
 			},
 			{
@@ -5664,7 +5665,7 @@
 			{
 				"box": {
 					"id": "obj-173",
-					"maxclass": "live.slider",
+					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
@@ -5692,60 +5693,7 @@
 								0.14
 							]
 						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						553.0,
-						99.75,
-						86.0,
-						10.0
-					],
-					"orientation": 1,
-					"showname": 0,
-					"shownumber": 0,
-					"relative": 0,
-					"slidercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"trioncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tribordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"modulationcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					]
+					}
 				}
 			},
 			{
@@ -8481,6 +8429,112 @@
 			{
 				"box": {
 					"id": "obj-241",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						760.0,
+						1350.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_rate",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Move Speed",
+							"parameter_shortname": "Rate",
+							"parameter_type": 0,
+							"parameter_mmin": 0.35,
+							"parameter_mmax": 2.8,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 1,
+							"parameter_initial": [
+								1.0
+							],
+							"parameter_exponent": 1.914
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						553.0,
+						99.75,
+						86.0,
+						10.0
+					],
+					"orientation": 1,
+					"showname": 0,
+					"shownumber": 0,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-242",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						760.0,
+						1405.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend rate"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-243",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 4,
@@ -8501,7 +8555,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-242",
+					"id": "obj-244",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8520,7 +8574,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-243",
+					"id": "obj-245",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -8533,12 +8587,12 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_line, script show sh_tone, script show Inharmonic, script show Noise, script show Tilt, script show sh_mamt, script show sh_speed, script show sh_sync, script show sh_finh, script show sh_fnoise, script show sh_anchor, script show sh_gain, script hide sh_follow, script hide sh_eq, script hide sh_fenv, script hide sh_fstrip, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fer, script hide sh_amp, script hide sh_astrip, script hide sh_ha, script hide sh_hd, script hide sh_hs, script hide sh_hr, script hide sh_ja, script hide sh_jd, script hide sh_js, script hide sh_jr, script hide sh_na, script hide sh_nd, script hide sh_ns, script hide sh_nr, script hide sh_aa, script hide sh_ad, script hide sh_as, script hide sh_ar"
+					"text": "script show sh_line, script show sh_tone, script show Inharmonic, script show Noise, script show Tilt, script show sh_mamt, script show sh_rate, script show sh_sync, script show sh_finh, script show sh_fnoise, script show sh_anchor, script show sh_gain, script hide sh_follow, script hide sh_eq, script hide sh_fenv, script hide sh_fstrip, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fer, script hide sh_amp, script hide sh_astrip, script hide sh_ha, script hide sh_hd, script hide sh_hs, script hide sh_hr, script hide sh_ja, script hide sh_jd, script hide sh_js, script hide sh_jr, script hide sh_na, script hide sh_nd, script hide sh_ns, script hide sh_nr, script hide sh_aa, script hide sh_ad, script hide sh_as, script hide sh_ar"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-244",
+					"id": "obj-246",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -8551,12 +8605,12 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_follow, script show sh_eq, script show sh_fenv, script show sh_fstrip, script show sh_eqfol, script show sh_fea, script show sh_fed, script show sh_feh, script show sh_fer, script hide sh_line, script hide sh_tone, script hide Inharmonic, script hide Noise, script hide Tilt, script hide sh_mamt, script hide sh_speed, script hide sh_sync, script hide sh_finh, script hide sh_fnoise, script hide sh_anchor, script hide sh_gain, script hide sh_amp, script hide sh_astrip, script hide sh_ha, script hide sh_hd, script hide sh_hs, script hide sh_hr, script hide sh_ja, script hide sh_jd, script hide sh_js, script hide sh_jr, script hide sh_na, script hide sh_nd, script hide sh_ns, script hide sh_nr, script hide sh_aa, script hide sh_ad, script hide sh_as, script hide sh_ar"
+					"text": "script show sh_follow, script show sh_eq, script show sh_fenv, script show sh_fstrip, script show sh_eqfol, script show sh_fea, script show sh_fed, script show sh_feh, script show sh_fer, script hide sh_line, script hide sh_tone, script hide Inharmonic, script hide Noise, script hide Tilt, script hide sh_mamt, script hide sh_rate, script hide sh_sync, script hide sh_finh, script hide sh_fnoise, script hide sh_anchor, script hide sh_gain, script hide sh_amp, script hide sh_astrip, script hide sh_ha, script hide sh_hd, script hide sh_hs, script hide sh_hr, script hide sh_ja, script hide sh_jd, script hide sh_js, script hide sh_jr, script hide sh_na, script hide sh_nd, script hide sh_ns, script hide sh_nr, script hide sh_aa, script hide sh_ad, script hide sh_as, script hide sh_ar"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-245",
+					"id": "obj-247",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -8569,7 +8623,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_amp, script show sh_astrip, script show sh_ha, script show sh_hd, script show sh_hs, script show sh_hr, script show sh_ja, script show sh_jd, script show sh_js, script show sh_jr, script show sh_na, script show sh_nd, script show sh_ns, script show sh_nr, script show sh_aa, script show sh_ad, script show sh_as, script show sh_ar, script hide sh_line, script hide sh_tone, script hide Inharmonic, script hide Noise, script hide Tilt, script hide sh_mamt, script hide sh_speed, script hide sh_sync, script hide sh_finh, script hide sh_fnoise, script hide sh_anchor, script hide sh_gain, script hide sh_follow, script hide sh_eq, script hide sh_fenv, script hide sh_fstrip, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fer"
+					"text": "script show sh_amp, script show sh_astrip, script show sh_ha, script show sh_hd, script show sh_hs, script show sh_hr, script show sh_ja, script show sh_jd, script show sh_js, script show sh_jr, script show sh_na, script show sh_nd, script show sh_ns, script show sh_nr, script show sh_aa, script show sh_ad, script show sh_as, script show sh_ar, script hide sh_line, script hide sh_tone, script hide Inharmonic, script hide Noise, script hide Tilt, script hide sh_mamt, script hide sh_rate, script hide sh_sync, script hide sh_finh, script hide sh_fnoise, script hide sh_anchor, script hide sh_gain, script hide sh_follow, script hide sh_eq, script hide sh_fenv, script hide sh_fstrip, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fer"
 				}
 			}
 		],
@@ -12453,18 +12507,6 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-174",
-						0
-					],
-					"destination": [
-						"obj-21",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-63",
 						55
 					],
@@ -14193,6 +14235,54 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-63",
+						88
+					],
+					"destination": [
+						"obj-241",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-241",
+						0
+					],
+					"destination": [
+						"obj-242",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-242",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-242",
+						0
+					],
+					"destination": [
+						"obj-21",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-7",
 						1
 					],
@@ -15249,22 +15339,22 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-241",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-79",
 						0
 					],
 					"destination": [
-						"obj-241",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-241",
-						0
-					],
-					"destination": [
 						"obj-243",
 						0
 					]
@@ -15277,7 +15367,7 @@
 						0
 					],
 					"destination": [
-						"obj-242",
+						"obj-245",
 						0
 					]
 				}
@@ -15285,11 +15375,23 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-241",
+						"obj-245",
+						0
+					],
+					"destination": [
+						"obj-244",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-243",
 						1
 					],
 					"destination": [
-						"obj-244",
+						"obj-246",
 						0
 					]
 				}
@@ -15297,11 +15399,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-244",
+						"obj-246",
 						0
 					],
 					"destination": [
-						"obj-242",
+						"obj-244",
 						0
 					]
 				}
@@ -15309,11 +15411,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-241",
+						"obj-243",
 						2
 					],
 					"destination": [
-						"obj-245",
+						"obj-247",
 						0
 					]
 				}
@@ -15321,11 +15423,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-245",
+						"obj-247",
 						0
 					],
 					"destination": [
-						"obj-242",
+						"obj-244",
 						0
 					]
 				}
