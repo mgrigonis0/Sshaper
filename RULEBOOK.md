@@ -65,6 +65,10 @@ Max JS rules · Patching · gen~ rules
      points (how real voices behave, per sound and situation, over time, with sizes and spread). Then bring the points
      into the model one at a time, or in combinations, in an order with a stated reason to expect improvement; the user's
      ear approves or rejects each.
+  8. Show varying degrees (user, 2026-12-08 12:54: "keep the method of showing me varying degrees"): a change goes to
+     the ear as a ladder, not one A/B pair: today, then about 1/3, 2/3 and the full step toward the real target (and a
+     combination where two changes are tried), each measured, so the user picks the amount (sp2: the man's breath x2 / x3
+     / x4, "x3 might be the sweet spot").
   Speaker runs d102-d103 pooled whole recordings and are superseded by this procedure.
 - **A right fix can expose a hidden fault:** when a change is closer to the real thing but the user hears a new flaw
   ("better, but hollow"), keep it and name the fault it uncovered as the next step, rather than undoing the fix.
