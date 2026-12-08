@@ -358,13 +358,15 @@ for pre, longp, shortp in (("h", "Harm", "H"), ("j", "Inh", "I"), ("n", "Noise",
 # so old sets keep opening (their SPEED starts at 1.00x)
 RATE_EXP = 1.914   # (1 - 0.35) / (2.8 - 0.35) = 0.5 ^ RATE_EXP: 1.00x at the slider's middle; sshaper.tone.js draws the same
 PARAMS += [("rate", "Move Speed", "Rate", 0, 0.35, 2.8, 1.0, 1, RATE_EXP, None)]
+# 08b (user 12-08): SOUND's gesture mode, WHEEL | SWEEP (the circle draws the switch and sends "p smode"); hidden
+PARAMS += [("smode", "Sound Gesture", "Gesture", 2, 0, 1, 0, 0, 1.0, ["Wheel", "Sweep"])]
 NAMES = [p[0] for p in PARAMS]
 proute = obj("route " + " ".join(NAMES), (40, 760, 1400, 22), ins=2, outs=len(NAMES) + 1)
 for r in [lroute, hroute, froute, croute, mroute] + eroutes:
     wire(r, 0, proute, 0)
 wire(eng, 8, proute, 0)   # 05a: Reset and its Undo set the parameters ("<name> <value>")
 # 05a: every parameter's default, for Reset (sent at load, before the parameters' own values)
-dflt = msg("defaults " + " ".join(f"{p[0]} {p[6]:g}" for p in PARAMS if p[0] != "page"), (200, 50, 300, 22))
+dflt = msg("defaults " + " ".join(f"{p[0]} {p[6]:g}" for p in PARAMS if p[0] not in ("page", "smode")), (200, 50, 300, 22))
 wire(tinit, 2, dflt, 0); wire(dflt, 0, eng, 0)
 
 # ---- the visible Live controls (08a): see-through, over the jsui that draws them (their places from its constants)
@@ -408,7 +410,7 @@ TARGETS = {"mode": [eng, lin], "mmode": [eng, lin], "amode": [eng, lin], "order"
            "aorder": [eng, lin], "fade": [eng, lin], "page": [hdr, amenu],
            "inh": [eng, tone], "noise": [eng, tone], "tilt": [eng, tone], "mamt": [eng, tone], "speed": [eng], "rate": [eng, tone],
            "sync": [eng, tone], "gain": [eng, tone], "finh": [eng, tone], "fnoise": [eng, tone], "anchor": [eng, tone, eqv, amenu],
-           "eqfol": [eng, eqv, fol], "fslope": [eng, eqv, fol, hdr], "spread": [eng, snd], "adrift": [eng]}
+           "eqfol": [eng, eqv, fol], "fslope": [eng, eqv, fol, hdr], "spread": [eng, snd], "adrift": [eng], "smode": [snd]}
 for n in EQ_NAMES:   # the EQ's, the FILTER envelope's and the master AMP envelope's
     TARGETS[n] = [eng, eqv if n.startswith("eq") else (fenv if n.startswith("fe") or n[0] == "f" else ampv)]
     if n in ("eqfo", "eqfr"):

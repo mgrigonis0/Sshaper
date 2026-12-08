@@ -64,6 +64,8 @@ struct CS : CircleSink {
     void release() override { releases++; }
     std::string lastParam; double lastValue = 0;
     void param(const char* n, double v) override { lastParam = n; lastValue = v; }
+    int sweeps = 0, sArc = -1; double f0 = -1, f1 = -1, sStr = -1;
+    void sweep(int a, double x0, double x1, double st) override { sweeps++; sArc = a; f0 = x0; f1 = x1; sStr = st; }
 };
 struct LS : LineSink {
     double cur[3] = {-1, -1, -1}; std::vector<int> marks[3], legs[3]; std::vector<Step> steps[3];
@@ -168,6 +170,32 @@ int main(int argc, char** argv) {
         c.held = false; c.knobV = -1;
     }
 
+    // ---- 08b: SOUND's WHEEL | SWEEP switch and the SWEEP gesture
+    {
+        CS ss; CircleView v(&ss, 0); v.knobV = 1;
+        v.mouseDown(CircleView::SWX + CircleView::SWW * 0.75, CircleView::SWY + 5);
+        CHECK(ss.lastParam == "smode" && ss.lastValue == 1 && !v.sweepMode, "the switch's SWEEP half asks for the mode (it echoes back)");
+        v.setSweepMode(true);
+        const double cx = CircleView::CX, cy = CircleView::CY, R = CircleView::R;
+        CHECK(!v.mouseDown(cx, cy) && ss.sweeps == 0, "SWEEP: a press in the middle is no slice");
+        const double px = cx, py = cy - 0.55 * R;   // on ADD
+        CHECK(v.mouseDown(px, py) && v.sweeping && ss.sweeps == 1 && ss.sArc == 0 && ss.sStr == 0, "a press on ADD opens its circle at once (the deal), nothing heard yet");
+        v.mouseDrag(px - 2, py + 1);
+        CHECK(ss.sStr == 0, "still in the middle: nothing");
+        // leave toward the lower left (low): the band starts there; swing round over the top: it widens toward high
+        const double rs = CircleView::RS;
+        v.mouseDrag(px - 0.6 * rs, py + 0.6 * rs);
+        const double lo0 = ss.f0, hi0 = ss.f1;
+        CHECK(ss.sStr > 0.5 && lo0 < 0.05 && hi0 < 0.1, "out toward the lower left: a low band, strong (%.2f .. %.2f, %.2f)", lo0, hi0, ss.sStr);
+        v.mouseDrag(px - 0.85 * rs, py); v.mouseDrag(px - 0.6 * rs, py - 0.6 * rs); v.mouseDrag(px, py - 0.85 * rs);
+        CHECK(ss.f0 < 0.05 && ss.f1 > 0.45 && ss.f1 < 0.6, "swing round to the top: low .. mids (%.2f .. %.2f)", ss.f0, ss.f1);
+        { SvgPainter pp; v.paint(pp); save(dir + "/display_sweep.svg", "<g>" + pp.o.str() + "</g>", CircleView::W, CircleView::H);
+          CHECK(pp.o.str().find("SPREAD") == std::string::npos && pp.o.str().find(v.readout()) != std::string::npos, "SWEEP: no SPREAD; the tag reads the band (%s)", v.readout().c_str()); }
+        v.mouseUp();
+        CHECK(ss.releases == 1 && !v.sweeping && !v.held, "let go: released, the wheel is back");
+        v.mouseDown(px, py); v.mouseDrag(px + 1, py); v.mouseUp();
+        CHECK(ss.sStr == 0 && ss.releases == 2, "let go in the middle: strength 0 (nothing commits)");
+    }
     // ---- the lines (08a): three lanes, one in focus, the others strips; each its own cursor, mode, order, road, steps
     LS ls;
     LineView l(&ls);

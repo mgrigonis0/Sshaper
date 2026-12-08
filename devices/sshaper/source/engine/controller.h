@@ -43,6 +43,16 @@ public:
         }
         engine.previewT = (float)brain.strength();
     }
+    // a SWEEP pull (08b): the sound circle, arc, the band f0 .. f1 (0 low .. 1 high), the strength
+    void sweep(int arc, double f0, double f1, double strength) {
+        if (brain.sweep(arc, f0, f1, strength)) {
+            PreviewData* pd = new PreviewData(); pd->plan = brain.previewPlan();
+            engine.send(SET_MPREVIEW, nullptr);
+            engine.send(SET_APREVIEW, nullptr);
+            engine.send(SET_PREVIEW, pd);
+        }
+        engine.previewT = (float)brain.strength();
+    }
     // let go: commit what is heard; true when a commit was made
     bool release() {
         const bool made = brain.release();

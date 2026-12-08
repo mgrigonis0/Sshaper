@@ -1196,6 +1196,73 @@ static void testLimiter() {
     }
 }
 
+// ------------------------------------------------------------------------------------------------ 08b: SWEEP
+static void testSweep() {
+    auto oct = [](const Block& x) { return std::log2(std::max(1.0, (double)x.ratio)); };
+    {   // ADD: the band picks among candidates dealt once at the press
+        Brain b(21);
+        for (int k = 0; k < 3; k++) { b.pull(SOUND, ADD, 0.5, 1); b.release(); }
+        const Timbre base = b.commit(b.count() - 1);
+        b.sweep(ADD, 0.5, 0.5, 0);
+        const int pool = b.sweepPoolSize();
+        CHECK(pool >= 100, "ADD: the press deals a pool of candidates (%d)", pool);
+        b.sweep(ADD, 0.2, 0.4, 1);
+        std::vector<uint32_t> narrow;
+        for (const Block& x : b.previewTarget().blocks) if (!base.find(x.id)) narrow.push_back(x.id);
+        bool inside = !narrow.empty();
+        for (const Block& x : b.previewTarget().blocks) if (!base.find(x.id)) inside = inside && oct(x) >= 0.2 * SWEEP_TOP - 1e-9 && oct(x) <= 0.4 * SWEEP_TOP + 1e-9;
+        CHECK(inside, "ADD: only tones inside the band come in (%d)", (int)narrow.size());
+        b.sweep(ADD, 0.1, 0.6, 1);
+        int kept = 0; for (uint32_t id : narrow) if (b.previewTarget().find(id)) kept++;
+        CHECK(kept == (int)narrow.size() && b.sweepPoolSize() == pool, "ADD: widening keeps the same tones (nothing reshuffles, %d of %d)", kept, (int)narrow.size());
+        b.sweep(ADD, 0.2, 0.4, 1);
+        int same = 0; for (const Block& x : b.previewTarget().blocks) if (!base.find(x.id)) same++;
+        CHECK(same == (int)narrow.size(), "ADD: and narrowing back brings back the same set");
+        b.sweep(ADD, 0.2, 0.4, 0);
+        CHECK(!b.release() && b.count() == 4, "let go in the middle: nothing committed");
+        b.sweep(ADD, 0.2, 0.4, 0.8);
+        CHECK(b.release() && b.count() == 5 && b.commit(4).count() > base.count(), "let go out: a commit with the band's tones");
+    }
+    {   // PRUNE: only the band's tones go, more of them further out
+        Brain b(22);
+        for (int k = 0; k < 4; k++) { b.pull(SOUND, ADD, 0.5, 1); b.release(); }
+        const Timbre base = b.commit(b.count() - 1);
+        b.sweep(PRUNE, 0.5, 0.5, 0);
+        b.sweep(PRUNE, 0.3, 0.7, 0.5); const int half = b.pullK();
+        b.sweep(PRUNE, 0.3, 0.7, 1.0); const int full = b.pullK();
+        int inBand = 0, outGone = 0;
+        for (size_t i = 1; i < base.blocks.size(); i++) {
+            const Block& x = base.blocks[i];
+            const bool in = oct(x) >= 0.3 * SWEEP_TOP && oct(x) <= 0.7 * SWEEP_TOP;
+            if (in) inBand++;
+            if (!in && !b.previewTarget().find(x.id)) outGone++;
+        }
+        CHECK(full == inBand && half > 0 && half < full && outGone == 0, "PRUNE: half way takes %d, all the way the band's %d, none outside (%d)", half, full, outGone);
+        CHECK(b.release() && b.commit(b.count() - 1).count() == base.count() - full, "PRUNE: commits without them");
+    }
+    {   // BLEND: outside the band nothing changes
+        Brain b(23);
+        for (int k = 0; k < 4; k++) { b.pull(SOUND, ADD, 0.5, 1); b.release(); }
+        const Timbre base = b.commit(b.count() - 1);
+        b.sweep(ARC2, 0.5, 0.5, 0);
+        b.sweep(ARC2, 0.4, 0.8, 1);
+        bool outside = true;
+        for (const Block& x : base.blocks) {
+            const bool in = x.id != base.blocks[0].id && oct(x) >= 0.4 * SWEEP_TOP && oct(x) <= 0.8 * SWEEP_TOP;
+            if (!in && !b.previewTarget().find(x.id)) outside = false;
+            if (in && b.previewTarget().find(x.id)) outside = false;
+        }
+        CHECK(outside && b.pullK() > 0, "BLEND: the band's tones go toward the new sound, the rest stays (%d)", b.pullK());
+        CHECK(b.release(), "BLEND: commits");
+    }
+    {   // heard while held: the controller previews it
+        Controller c(24);
+        c.sweep(ADD, 0.5, 0.5, 0); c.sweep(ADD, 0.3, 0.6, 1);
+        CHECK(c.engine.previewT > 0.99f && c.brain.holding(), "the preview plays while held (%.2f)", (double)c.engine.previewT.load());
+        CHECK(c.release(), "and a release commits");
+    }
+}
+
 int main(int argc, char** argv) {
     testModel();
     testPlans();
@@ -1216,6 +1283,7 @@ int main(int argc, char** argv) {
     testSwell();
     testLimiter();
     test08a();
+    testSweep();
     if (argc > 1) render(argv[1]);
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails ? 1 : 0;

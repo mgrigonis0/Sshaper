@@ -437,6 +437,11 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         if (dealt) sendInfo(x);
         return;
     }
+    if (is(n, "sweep")) {   // 08b: SOUND's SWEEP: arc, the band from .. to, strength
+        c.sweep((int)f(1), f(2), f(3), f(4));
+        if (x->pulling != 1) { x->pulling = 1; t_atom a; atom_setlong(&a, 1); outlet_anything(x->out[2], gensym("pulling"), 1, &a); }
+        return;
+    }
     if (is(n, "release")) {
         if (c.release()) markDirty(x);
         x->pulling = 0; { t_atom a; atom_setlong(&a, 0); outlet_anything(x->out[2], gensym("pulling"), 1, &a); }
