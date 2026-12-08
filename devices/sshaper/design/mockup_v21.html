@@ -226,20 +226,20 @@ if(page=='lines'){
    if(n=='FOLLOW')return;const w=n.length*4.8+8;add(`<line x1="${tx+4+w}" y1="${y-2.5}" x2="${tx+sw+2}" y2="${y-2.5}" stroke="${C.div}" stroke-width="0.8"/>`);}
   else sub(tx+2,y,n);};
  head('TONE',34);
- [[0.667,'INHARMONIC','0.0 dB',0],[0.5,'NOISE','-6.0 dB',0],[0.42,'TILT','-3 dB/oct',1],[0.5,'MOVE','100 %',0]].forEach(([f,n,v,bi],k)=>slider(tx+2,38+k*12,sw,f,n,v,bi,sh,1));
- head('MOVEMENT',93);[[0.4,'SPEED','0.15 s'],[40/70,'SYNC','40 %']].forEach(([f,n,v],k)=>slider(tx+2,97+k*12,sw,f,n,v,0,sh,1));
- if(VAR=='a'){head('FOLLOW',129.6);}else sub(tx+2,129.6,'FOLLOW');
- add(`<text class="d" x="${tx+sw-22}" y="129.2" text-anchor="end" font-size="5.4" fill="${C.label}">ANCHOR</text>`);smallAnchor(tx+2+sw-22,121.5);   // same height and right edge as the sliders (user 12-08)
- [[1,'INHARMONIC','100 %'],[0.58,'NOISE','60 %']].forEach(([f,n,v],k)=>slider(tx+2,134+k*12,sw,f,n,v,0,sh,1));
+ [[0.667,'INHARMONIC','0.0 dB',0],[0.5,'NOISE','-6.0 dB',0],[0.42,'TILT','-3 dB/oct',1],[0.5,'MOVE','100 %',0]].forEach(([f,n,v,bi],k)=>slider(tx+2,38+k*12.5,sw,f,n,v,bi,sh,1));
+ head('MOVEMENT',95.75);[[0.4,'SPEED','0.15 s'],[40/70,'SYNC','40 %']].forEach(([f,n,v],k)=>slider(tx+2,99.75+k*12.5,sw,f,n,v,0,sh,1));
+ if(VAR=='a'){head('FOLLOW',132.5);}else sub(tx+2,132.5,'FOLLOW');
+ add(`<text class="d" x="${tx+sw-22}" y="132.1" text-anchor="end" font-size="5.4" fill="${C.label}">ANCHOR</text>`);smallAnchor(tx+2+sw-22,125);   // same height and right edge as the sliders (user 12-08)
+ [[1,'INHARMONIC','100 %'],[0.58,'NOISE','60 %']].forEach(([f,n,v],k)=>slider(tx+2,137.5+k*12.5,sw,f,n,v,0,sh,1));
  // master GAIN: a vertical slider, a little apart at the right, marked in the accent
- {const gx=tx+sw+10,gw=13,y0=38,y1=156,fr=0.62,ey=y1-(y1-y0)*fr,z=y1-(y1-y0)*0.62;
-  add(`<line x1="${gx-4}" y1="31" x2="${gx-4}" y2="156" stroke="${C.div}" stroke-width="0.8"/>`);
-  add(`<text class="l" x="${gx+gw/2}" y="34" text-anchor="middle" fill="${C.acc}" font-size="5.6" style="letter-spacing:.2px">GAIN</text>`);
+ {const gx=tx+sw+10,gw=13,y0=38,y1=160,fr=0.62,ey=y1-(y1-y0)*fr,z=y1-(y1-y0)*0.62;
+  add(`<line x1="${gx-4}" y1="29" x2="${gx-4}" y2="160" stroke="${C.div}" stroke-width="0.8"/>`);
+  add(`<text class="l" x="${gx+gw/2}" y="28.6" text-anchor="middle" fill="${C.acc}" font-size="5.6" style="letter-spacing:.2px">GAIN</text>`);
   add(`<rect x="${gx+.4}" y="${y0}" width="${gw-.8}" height="${y1-y0}" rx="1.2" fill="${C.well}" stroke="${C.acc}" stroke-width="0.8"/>`);
   add(`<rect x="${gx+1.2}" y="${ey}" width="${gw-2.4}" height="${y1-ey-0.8}" fill="${C.acc}" opacity="0.55"/>`);
   [[0,z],[-12,y1-(y1-y0)*0.36],[-24,y1-(y1-y0)*0.16]].forEach(([d,yy])=>add(`<line x1="${gx+gw-3}" y1="${yy}" x2="${gx+gw-1}" y2="${yy}" stroke="${C.text}" stroke-width="0.6" opacity="0.6"/>`));
   add(`<path d="M${gx},${ey}h${gw}" stroke="${C.text}" stroke-width="1.6"/>`);
-  add(`<text class="v" x="${gx+gw/2}" y="162.8" text-anchor="middle" font-size="5.6">0.0</text>`);}
+  add(`<text class="v" x="${gx+gw/2}" y="35" text-anchor="middle" font-size="5.6">0.0</text>`);}
 }else if(page=='layers'){
  // AMP page: each layer's own envelope (its level over the note), then, set a little apart, the master AMP envelope
  // that shapes the sum. (The layers are summed; the layer envelope and AMP multiply, so the order does not matter.)

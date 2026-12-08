@@ -397,3 +397,6 @@ Extra lines: a 2nd and maybe a 3rd memory line, each built separately, combined 
 - Approved (user, 12-08), with Undo / Reset as two equal halves spanning the whole column, from the sliders' left
   edge to GAIN's right edge.
 - ANCHOR box (user, 12-08): the same height as the sliders (10 px) and its right edge on the sliders' right edge.
+- Column spacing (user, 12-08): spread evenly from the TONE label to the bottom (y 160, level with the lines): sliders
+  10 px tall, 12.5 px apart, the same gap above every heading; the GAIN track runs 38 .. 160 with its value under the
+  GAIN label.
