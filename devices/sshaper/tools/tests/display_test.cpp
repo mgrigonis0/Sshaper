@@ -137,7 +137,7 @@ int main(int argc, char** argv) {
         const double R = CircleView::R, cx = CircleView::CX, cy = CircleView::CY;
         CHECK(std::hypot(CircleView::KX - cx, CircleView::KY - cy) - CircleView::KR > R + 6, "the knob sits clear of the arcs");
         // the knob's two text lines (right-aligned at WX + S - 3, up to ~32 px wide, 7 px tall): every corner off the ring
-        const double tr = CircleView::WX + CircleView::S - 3, tb = CircleView::WY + CircleView::S - 2.5;
+        const double tr = CircleView::WX + CircleView::S - 3, tb = CircleView::WY + CircleView::SH - 2.5;
         for (double x : {tr - 28, tr}) for (double y : {tb - 12, tb})
             CHECK(std::hypot(x - cx, y - cy) > R + 4, "the knob's text clears the ring (%.0f, %.0f: %.1f)", x, y, std::hypot(x - cx, y - cy));
         for (int k = 0; k < 2; k++) for (int ar = 0; ar < 3; ar++) for (int e = 0; e < 2; e++) {
@@ -160,7 +160,7 @@ int main(int argc, char** argv) {
         for (int ar = 0; ar < 3; ar++) for (double al : {0.0, 0.5, 1.0}) for (double st : {0.05, 0.5, 1.0}) {
             mv.arc = ar; mv.along = al; mv.strength = st;
             double x, y, w, h; mv.tagBox(x, y, w, h);
-            CHECK(x >= CircleView::WX && x + w <= CircleView::WX + CircleView::S && y >= CircleView::WY && y + h <= CircleView::WY + CircleView::S,
+            CHECK(x >= CircleView::WX && x + w <= CircleView::WX + CircleView::S && y >= CircleView::WY && y + h <= CircleView::WY + CircleView::SH,
                   "the tag stays in the well (arc %d, %.1f, %.2f)", ar, al, st);
         }
         SvgPainter t; mv.paint(t);
@@ -406,7 +406,7 @@ int main(int argc, char** argv) {
             double fx, fy; q.handle(5, fx, fy);
             q.mouseDown(fx, fy); q.mouseDrag(fx - 30, fy); q.mouseUp(); q.handle(5, fx, fy);
             q.doubleClick(fx, fy);
-            CHECK(q.v[EqView::FO] == EqView::FDEF && q.v[EqView::FR] == 0, "double-click F: its default");
+            CHECK(q.v[EqView::FO] == EqView::FDEF && q.v[EqView::FR] == 0, "double-click F: its default (%.3f %.3f at %.1f)", q.v[EqView::FO], q.v[EqView::FR], fx);
             double bx, by; q.handle(3, bx, by);
             CHECK(std::fabs(bx - q.xOfO(5)) < 1e-9 && std::fabs(by - EqView::yOfDb(0)) < 1e-9, "bump 3 at 5 octaves, flat");
             q.mouseDown(bx, by); q.mouseDrag(bx, by - DB6); q.mouseUp();
@@ -445,7 +445,7 @@ int main(int argc, char** argv) {
             q.set("eqfol", 100); q.setNote(45); double a0, b0; q.handle(1, a0, b0); q.setNote(69); double a1, b1; q.handle(1, a1, b1);
             CHECK(a0 == a1, "EQ FOLLOW 100: the handles stay too (the picture follows the note)");
         }
-        CHECK(f.W() == 141 && f.H() == 108 && a.W() == 510 && a.H() == 108 && f.envs() == 1 && a.envs() == 4, "the boxes' sizes");
+        CHECK(f.W() == 138 && f.H() == 108 && a.W() == 510 && a.H() == 108 && f.envs() == 1 && a.envs() == 4, "the boxes' sizes");
         for (int i = 0; i < 4; i++) CHECK(a.env(i).x >= 4 && a.env(i).x + a.env(i).w <= a.W() - 1 && (i == 0 || a.env(i).x > a.env(i - 1).x + a.env(i - 1).w), "AMP well %d inside, apart", i);
         CHECK(a.env(3).master && !a.env(2).master && a.env(3).x - (a.env(2).x + a.env(2).w) > 15, "the master set apart");
         // the master's release dragged right gets longer; its sustain down; its initial up; its decay bend

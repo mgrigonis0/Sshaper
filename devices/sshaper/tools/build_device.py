@@ -96,10 +96,10 @@ HEADER_R = (155, 0, 510, 27)        # the header jsui (the middle section's pane
 MOVE_R = (665, 0, 155, 169)         # sshaper.circle kind 1
 LINE_R = (155, 27, 392, 142)        # SEQUENCE page: sshaper.line (08a: three lines)
 TONE_R = (547, 27, 118, 142)        # SEQUENCE page: the TONE column jsui (08a: SPEED, SYNC and GAIN in it)
-FOLLOW_R = (155, 27, 70, 142)       # FILTER page: its narrow left column jsui (EQ FOLLOW, SLOPE)
-EQ_R = (225, 27, 299, 142)          # FILTER page: sshaper.eq kind 0 (the EQ)
-FENV_R = (524, 27, 141, 108)        # FILTER page: sshaper.eq kind 1 (the FILTER envelope)
-FSTRIP_R = (524, 135, 141, 34)      # FILTER page: its A / D / S / R strip (sshaper.adsr.js)
+FOLLOW_R = (155, 27, 67, 142)       # FILTER page: its narrow left column jsui (EQ FOLLOW, SLOPE; 08b: 5 px margins)
+EQ_R = (222, 27, 305, 142)          # FILTER page: sshaper.eq kind 0 (the EQ)
+FENV_R = (527, 27, 138, 108)        # FILTER page: sshaper.eq kind 1 (the FILTER envelope)
+FSTRIP_R = (527, 135, 138, 34)      # FILTER page: its A / D / S / R strip (sshaper.adsr.js)
 AMP_R = (155, 27, 510, 108)         # AMP page: sshaper.eq kind 2 (the three layers' envelopes and the master's)
 ASTRIP_R = (155, 135, 510, 34)      # AMP page: their A / D / S / R strip (sshaper.adsr.js)
 STORES = 8                          # source/engine/state.h STORES
@@ -180,10 +180,10 @@ hdr = box("jsui", (500, 230, 510, 27), ins=1, outs=1, pres=HEADER_R, filename="s
           border=0, annotation=INFO, annotation_name="Sshaper", background=1)
 lin = view("sshaper.line", (500, 520, 392, 142), LINE_R, "sh_line", SEQ)
 tone = view("jsui", (960, 520, 118, 142), TONE_R, "sh_tone", SEQ, filename="sshaper.tone.js")
-fol = view("jsui", (500, 700, 70, 142), FOLLOW_R, "sh_follow", FILTER, filename="sshaper.follow.js")
-eqv = view("sshaper.eq", (600, 700, 299, 142), EQ_R, "sh_eq", FILTER, kind=0)
-fenv = view("sshaper.eq", (920, 700, 141, 108), FENV_R, "sh_fenv", FILTER, kind=1)
-fstrip = view("jsui", (920, 820, 141, 34), FSTRIP_R, "sh_fstrip", FILTER, filename="sshaper.adsr.js")
+fol = view("jsui", (500, 700, 67, 142), FOLLOW_R, "sh_follow", FILTER, filename="sshaper.follow.js")
+eqv = view("sshaper.eq", (600, 700, 305, 142), EQ_R, "sh_eq", FILTER, kind=0)
+fenv = view("sshaper.eq", (920, 700, 138, 108), FENV_R, "sh_fenv", FILTER, kind=1)
+fstrip = view("jsui", (920, 820, 138, 34), FSTRIP_R, "sh_fstrip", FILTER, filename="sshaper.adsr.js")
 ampv = view("sshaper.eq", (1100, 700, 510, 108), AMP_R, "sh_amp", AMP, kind=2)
 astrip = view("jsui", (1100, 820, 510, 34), ASTRIP_R, "sh_astrip", AMP, filename="sshaper.adsr.js")
 CPP = {snd: SOUND_R, mov: MOVE_R, lin: LINE_R, eqv: EQ_R, fenv: FENV_R, ampv: AMP_R}   # the C++ displays
@@ -543,13 +543,13 @@ def check():
         js = re.search(rf"var {var} = \[(.*?)\];", ADSR_JS).group(1)
         assert re.findall(r'"(\w+)"', js) == sum(envs, []), f"sshaper.adsr.js's {var} differs"
     eh = (ROOT / "source/display/eq.h").read_text()
-    assert re.search(r"EQ_W = 299, EQ_H = 142, FENV_W = 141, ENV_H = 108, AMP_W = 510;", eh), "eq.h's boxes differ"
-    assert (EQ_R[2:], FENV_R[2:], AMP_R[2:]) == ((299, 142), (141, 108), (510, 108))
+    assert re.search(r"EQ_W = 305, EQ_H = 142, FENV_W = 138, ENV_H = 108, AMP_W = 510;", eh), "eq.h's boxes differ"
+    assert (EQ_R[2:], FENV_R[2:], AMP_R[2:]) == ((305, 142), (138, 108), (510, 108))
     # the strips' wells continue eq.h's: FENV_X, FENV_WW, ampX(i), AMP_GW; ENV_WH = ENV_H + the strip's WELL_H
     assert re.search(r"FENV_X = 5, FENV_WW = 128;", eh) and jsconst(ADSR_JS, "FILTER_WX") == [5] and jsconst(ADSR_JS, "FILTER_WW") == 128
-    assert re.search(r"AMP_GW = \(AMP_W - 16 - 12 - 14\) / 4\.0;", eh) and re.search(r"8 \+ i \* \(AMP_GW \+ 6\) \+ \(i == 3 \? 14 : 0\)", eh)
-    gw = (510 - 16 - 12 - 14) / 4
-    assert jsconst(ADSR_JS, "AMP_WW") == gw and jsconst(ADSR_JS, "AMP_WX") == [8 + i * (gw + 6) + (14 if i == 3 else 0) for i in range(4)]
+    assert re.search(r"AMP_GW = \(AMP_W - 10 - 18 - 14\) / 4\.0;", eh) and re.search(r"5 \+ i \* \(AMP_GW \+ 6\) \+ \(i == 3 \? 14 : 0\)", eh)
+    gw = (510 - 10 - 18 - 14) / 4
+    assert jsconst(ADSR_JS, "AMP_WW") == gw and jsconst(ADSR_JS, "AMP_WX") == [5 + i * (gw + 6) + (14 if i == 3 else 0) for i in range(4)]
     assert re.search(r"ENV_WH = 134;", eh) and 108 + jsconst(ADSR_JS, "WELL_H") == 134
     assert re.search(r"W = 392, H = 142", (ROOT / "source/display/line.h").read_text()), "line.h's box differs from LINE_R"
     assert re.search(r"W = 155, H = 169", (ROOT / "source/display/circle.h").read_text()), "circle.h's box differs"

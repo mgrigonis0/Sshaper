@@ -27,9 +27,9 @@ var C = {
 };
 
 // layout (1x, this box's own coordinates). tools/build_device.py places the Live slider from these (it checks them).
-var W = 70, H = 142, PANEL_H = 138;
-var SX = 8, SY = 13, SW = 58, SH = 11;                             // the EQ FOLLOW slider
-var SLOPE_X = [8, 38], SLOPE_Y = 49, SLOPE_W = 28, SLOPE_H = 12;    // the 12 and 24 buttons
+var W = 67, H = 142, PANEL_H = 138;
+var SX = 5, SY = 13, SW = 58, SH = 11;                             // the EQ FOLLOW slider
+var SLOPE_X = [5, 35], SLOPE_Y = 49, SLOPE_W = 28, SLOPE_H = 12;    // the 12 and 24 buttons
 
 var P = { eqfol: 100, fslope: 0 };
 

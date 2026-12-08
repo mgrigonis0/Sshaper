@@ -47,8 +47,9 @@ class CircleView {
 public:
     static constexpr double W = 155, H = 169;
     static constexpr double PX = 4, PY = 4, PW = 147, PH = 161;
-    static constexpr double S = PW - 16, WX = PX + 8, WY = 27;          // the square well
-    static constexpr double CX = WX + S / 2, CY = WY + S / 2, R = S / 2 - 11;
+    // the well (08b, mockup v22: 5 px from the panel's walls, its bottom with the middle section's, 160)
+    static constexpr double S = PW - 10, SH = 133, WX = PX + 5, WY = 27;
+    static constexpr double CX = WX + S / 2, CY = WY + SH / 2, R = SH / 2 - 11;
     static constexpr double HALF = 54;                                  // each arc spans 108 degrees, 12 apart
     static constexpr double SAFE = 0.15 * R;                            // agreed (12-03): the safe ring, 15 % of the radius
     static constexpr double RDX = WX + S - 10, RDY = WY + 10, RDR = 8;  // the re-deal button: centre, click radius
@@ -64,7 +65,7 @@ public:
     int kmap[3][KN + 1] = {};     // the K a pull takes along each arc (the brain's, by audible change)
     bool haveMap[3] = {false, false, false};
     double knobV = -1;            // the corner knob's value: SPREAD octaves (sound), SYNC % (movement); < 0: not shown
-    static constexpr double KX = WX + S - 9, KY = WY + S - 22, KR = 6.2;   // the corner knob (mockup v11)
+    static constexpr double KX = WX + S - 9, KY = WY + SH - 22, KR = 6.2;   // the corner knob (mockup v11)
     static constexpr double SP_LO = 0.3, SP_HI = 4, SY_HI = 70;        // the knobs' ranges (brain.h SPREAD_LO/HI, TOGETHER_MAX)
     double knobFrac() const {
         if (knobV < 0) return 0;
@@ -90,7 +91,7 @@ public:
 
     // the mouse: true when the view must repaint
     bool mouseDown(double x, double y) {
-        if (x < WX || x > WX + S || y < WY || y > WY + S) return false;
+        if (x < WX || x > WX + S || y < WY || y > WY + SH) return false;
         if (std::hypot(x - RDX, y - RDY) <= RDR) { flash = true; if (sink_) sink_->redeal(); return true; }
         if (kind == 0 && knobV >= 0 && std::hypot(x - KX, y - KY) <= KR + 3) { knobGrab_ = 1; ky_ = y; k0_ = knobV; return true; }
         held = true;
@@ -206,9 +207,9 @@ private:
         d_.box(0, 0, W, H, 0, C::bg);
         d_.box(PX, PY, PW, PH, 1, C::panel);
         d_.title(PX, PY, kind == 0 ? "SOUND" : "MOVEMENT");
-        d_.box(WX, WY, S, S, 1, C::well);
+        d_.box(WX, WY, S, SH, 1, C::well);
         d_.line(WX, CY, WX + S, CY, C::grid, 0.6);
-        d_.line(CX, WY, CX, WY + S, C::grid, 0.6);
+        d_.line(CX, WY, CX, WY + SH, C::grid, 0.6);
         d_.ring(CX, CY, R * 0.5, C::grid, 0.6);
         d_.P->dash(1.5, 2); d_.ring(CX, CY, R * 0.75, C::grid, 0.6); d_.P->dash(0, 0);
         for (int a = 0; a < 3; a++) {
@@ -259,7 +260,7 @@ public:
         w = readout().size() * 4.2 + 8; h = 11;
         const bool left = px > CX;   // (toward the middle, so it stays in the well)
         x = left ? px - w - 8 : px + 8; y = py - 16;
-        x = std::max(WX + 2, std::min(WX + S - 2 - w, x)); y = std::max(WY + 2, std::min(WY + S - 2 - h, y));
+        x = std::max(WX + 2, std::min(WX + S - 2 - w, x)); y = std::max(WY + 2, std::min(WY + SH - 2 - h, y));
     }
 private:
     void top() {
@@ -279,8 +280,8 @@ private:
             d_.knob(KX, KY, KR, knobFrac());
             char b[16];
             if (kind) std::snprintf(b, sizeof b, "%d %%", (int)std::lround(knobV)); else std::snprintf(b, sizeof b, "%.1f oct", knobV);
-            d_.text(kind ? "SYNC" : "SPREAD", WX + S - 3, WY + S - 8.5, 6.2, C::label, SANS, 2, 1, 0.25);
-            d_.text(b, WX + S - 3, WY + S - 2.5, 6, C::text, MONOF, 2);
+            d_.text(kind ? "SYNC" : "SPREAD", WX + S - 3, WY + SH - 8.5, 6.2, C::label, SANS, 2, 1, 0.25);
+            d_.text(b, WX + S - 3, WY + SH - 2.5, 6, C::text, MONOF, 2);
         }
         // the header
         d_.text(header(), PX + PW - 8, PY + 15, 7.5, C::text, MONOF, 2);

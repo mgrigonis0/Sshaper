@@ -1,6 +1,6 @@
 // sshaper.adsr.js - the A / D / S / R strip under an envelope display (build 08a, mockup v21; jsui in the background
 // layer; Max 8 / ES5: no let, const, arrows, classes or template strings; plain ASCII). Two boxes use it:
-//   FILTER page  141 x 34 at the device's (524, 135), under the FILTER envelope (sshaper.eq kind 1): one envelope
+//   FILTER page  138 x 34 at the device's (527, 135), under the FILTER envelope (sshaper.eq kind 1): one envelope
 //   AMP page     510 x 34 at (155, 135), under the four envelopes (sshaper.eq kind 2): HARMONIC, INHARMONIC, NOISE, AMP
 // Which one it is comes from its width (mgraphics.size). Each envelope's well runs on from the display above (its last
 // 26 px), with four boxes in two rows:   [A  5 ms ] [D 300 ms]
@@ -27,9 +27,9 @@ var C = {
 
 // layout (1x, this box's own coordinates; tools/build_device.py checks these and places the Live number boxes from them)
 var H = 34, PANEL_H = 30, WELL_H = 26;               // the middle section's panel ends at 30; the wells at 26 (eq.h ENV_WH)
-var FILTER_W = 141, AMP_W = 510;                     // the two boxes' widths
+var FILTER_W = 138, AMP_W = 510;                     // the two boxes' widths
 var FILTER_WX = [5], FILTER_WW = 128;                // the wells: eq.h FENV_X, FENV_WW
-var AMP_WX = [8, 131, 254, 391], AMP_WW = 117;       // eq.h ampX(i), AMP_GW
+var AMP_WX = [5, 128, 251, 388], AMP_WW = 117;       // eq.h ampX(i), AMP_GW
 var BOX_Y = [1, 13], BOX_H = 9.5, BOX_IN = 4, BOX_GAP = 3;   // the number boxes: rows, height, inset, gap
 
 // each envelope's four parameters (attack, decay, sustain, release) and its sustain's kind (0 .. 1, or dB)

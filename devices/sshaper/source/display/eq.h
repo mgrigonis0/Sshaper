@@ -1,10 +1,10 @@
 // Sshaper display: the FILTER and AMP pages' bodies (build 08a, mockup v21; the SHAPE page until 07b). One class, three
 // kinds, each its own box (RULEBOOK: no Live control over a C++ display, so each envelope's A / D / S / R number boxes
 // sit under its box, in a jsui strip, sshaper.adsr.js):
-//   kind 0  the EQ well (FILTER page, 299 x 142 at the device's (225, 27)): the curve over frequency, the filter as one
+//   kind 0  the EQ well (FILTER page, 305 x 142 at the device's (222, 27)): the curve over frequency, the filter as one
 //           more handle. The cutoff is drawn as the real low-pass it is (Engine::filterDb: 12 or 24 dB per octave above
 //           it, a resonant bump at it; user 12-07), with a faint tint under the curve.
-//   kind 1  the FILTER envelope (FILTER page, 141 x 108 at (524, 27)), full height beside the EQ, its AMOUNT knob.
+//   kind 1  the FILTER envelope (FILTER page, 138 x 108 at (527, 27)), full height beside the EQ, its AMOUNT knob.
 //   kind 2  the AMP page (510 x 108 at (155, 27)): HARMONIC, INHARMONIC and NOISE (each layer's own level envelope;
 //           08b: they start as an amp shape that changes nothing: 0 ms up, full, a 2 s release) and, set a little apart, the master AMP envelope (an accent tick, "master").
 //
@@ -67,9 +67,9 @@ inline double filterCurve(double x, double res, double slope = 12) {
 class EqView {
 public:
     // the boxes (build_device.py checks): kind 0 the EQ, 1 the FILTER envelope, 2 the AMP page
-    static constexpr double EQ_W = 299, EQ_H = 142, FENV_W = 141, ENV_H = 108, AMP_W = 510;
+    static constexpr double EQ_W = 305, EQ_H = 142, FENV_W = 138, ENV_H = 108, AMP_W = 510;
     static constexpr double PANEL_H = 138;
-    static constexpr double GX = 4, GY = 0, GW = 290, GH = 134;         // the EQ well (kind 0)
+    static constexpr double GX = 4, GY = 0, GW = 296, GH = 134;         // the EQ well (kind 0; 08b: 5 px margins, mockup v22)
     static constexpr double DBR = 24, FOFF = 10, FDEF = 7.09;           // the curve's dB range; the filter's "open"; its
                                                                         // default (agreed 12-05: 15 kHz at A2)
     static constexpr double Q0 = 0.5 / 0.6, Q_LO = 0.3, Q_HI = 6;       // a bump's Q: default (the old 0.6-octave width);
@@ -82,8 +82,8 @@ public:
                                                                         // 26 px drawn by the A / D / S / R strip)
     // the envelope wells: kind 1 one, kind 2 four (mockup v21: (510 - 16 - 3 * 6 - 14 + 6) / 4 wide, the master 14 apart)
     static constexpr double FENV_X = 5, FENV_WW = 128;
-    static constexpr double AMP_GW = (AMP_W - 16 - 12 - 14) / 4.0;
-    static double ampX(int i) { return 8 + i * (AMP_GW + 6) + (i == 3 ? 14 : 0); }
+    static constexpr double AMP_GW = (AMP_W - 10 - 18 - 14) / 4.0;   // (08b: 5 px from both walls, 6 apart, the master 14 more)
+    static double ampX(int i) { return 5 + i * (AMP_GW + 6) + (i == 3 ? 14 : 0); }
     // the parameters, by name (message names; Live parameter units: octaves from the note, dB, 0..1, ms)
     enum P { LO, LG, B1O, B1G, B2O, B2G, HO, HG, FO, FR, FES, FEA, FED, FEH, FER, AA, AD, AS, AR,
              FEP, FEE, FCA, FCD, FCR, AI, AP, AE, ACA, ACD, ACR,   // (04f: the Operator-style envelopes' peak, end, bends)
@@ -310,13 +310,15 @@ public:
     bool doubleClick(double x, double y) {
         if (kind == 1 && std::hypot(x - KX(), y - KY()) <= KR + 3) { v[FEAMT] = AMT_DEF; if (sink_) sink_->param(name(FEAMT), AMT_DEF); backVersion++; return true; }
         auto put = [&](int i, double val) { v[i] = val; if (sink_) sink_->param(name(i), val); };
-        if (kind == 0) for (int h = 0; h < NH; h++) {
-            double hx, hy; handle(h, hx, hy);
-            if (std::hypot(x - hx, y - hy) >= 8) continue;
-            if (h < 5) { put(hG(h), 0); if (hQ(h) >= 0) put(hQ(h), Q0); }
-            else { put(FO, FDEF); put(FR, 0); }
-            backVersion++;
-            return true;
+        if (kind == 0) {   // the nearest handle within 8 px (08b: two can sit close)
+            int best = -1; double bd = 8;
+            for (int h = 0; h < NH; h++) { double hx, hy; handle(h, hx, hy); const double dd = std::hypot(x - hx, y - hy); if (dd < bd) { bd = dd; best = h; } }
+            if (best >= 0) {
+                if (best < 5) { put(hG(best), 0); if (hQ(best) >= 0) put(hQ(best), Q0); }
+                else { put(FO, FDEF); put(FR, 0); }
+                backVersion++;
+                return true;
+            }
         }
         for (int e = 0; e < envs(); e++) for (int sg = 0; sg < 3; sg++) {   // a bend: back to even
             double px, py; bendPoint(e, sg, px, py);

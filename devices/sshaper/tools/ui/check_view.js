@@ -108,9 +108,9 @@ if (kind === "follow") {
 }
 if (kind === "adsr") {
     expect(typeof ctx.onclick !== "function", "no mouse here: the Live number boxes over it take every click");
-    mg.size = [141, 34];
+    mg.size = [138, 34];
     let t = texts(), s = t.map(x => x[0]);
-    expect(["A", "D", "S", "R"].every(l => s.filter(x => x === l).length === 1) && ["5 ms", "300 ms", "40 %", "200 ms"].every(v => s.indexOf(v) >= 0),
+    expect(["A", "D", "S", "R"].every(l => s.filter(x => x === l).length === 1) && ["5 ms", "600 ms", "85 %", "200 ms"].every(v => s.indexOf(v) >= 0),
         "FILTER: one envelope's A D S R, its values (" + s.join(" | ") + ")");
     send("fea", 1500); send("feh", 1);
     s = texts().map(x => x[0]);
@@ -140,8 +140,8 @@ send("page", 0);
 let s0 = texts().map(x => x[0]).join("");
 send("page", 1); send("note", 45); send("eqfo", 6.3); send("fslope", 1);
 const right = texts().map(x => x[0]).join("|");
-expect(/F 8\.7 kHz/.test(right) && /24 dB/.test(right) && !/GAIN/.test(right.replace(/\|/g, "")) && /GAIN/.test(s0),
-    "FILTER page: F 6.3 oct over A2 reads 8.7 kHz, 24 dB; GAIN's word on SEQUENCE only (" + right + ")");
+expect(/F 8\.7 kHz/.test(right) && /24 dB/.test(right) && !/GAIN/.test(right.replace(/\|/g, "")) && !/GAIN/.test(s0),
+    "FILTER page: F 6.3 oct over A2 reads 8.7 kHz, 24 dB; no GAIN word in the header (08b: the TONE view draws it) (" + right + ")");
 send("page", 0);
 sent.length = 0;
 ctx.onclick(77 + 22, 15);        // FILTER tab

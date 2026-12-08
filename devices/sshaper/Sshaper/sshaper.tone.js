@@ -8,8 +8,7 @@
 // Every slider (and ANCHOR) is a real Live control laid over this view, see-through (tools/build_device.py), so a click
 // selects it for clip and arrangement automation (user 12-07); this view only draws them, from the values Live echoes.
 // Group headers: a 1.6 px accent tick and a dim rule after the word (option A, user 12-08); the sliders' words in the
-// lighter weight (user 12-08). GAIN's word straddles the header's bottom edge: the header draws its upper part
-// (sshaper.header.js), this its lower part.
+// lighter weight (user 12-08). 08b (user 12-08): GAIN's word on TONE's line, its value under it, the slider shorter.
 //
 // in:  inh, noise <dB>, tilt <dB/oct>, mamt <%>, rate <x>, sync <%>, finh, fnoise <%>, anchor <midi>, gain <dB>
 // out: none (the Live controls send their own values)
@@ -34,7 +33,7 @@ var SX = 6, SW = 86, SH = 10;                                    // the sliders
 var SY = [11, 23.5, 36, 48.5, 72.75, 85.25, 110.5, 123];         // INHARMONIC, NOISE, TILT, MOVE, SPEED, SYNC, FOLLOW x2
 var HEAD_Y = [7, 68.75, 105.5];                                  // TONE, MOVEMENT, FOLLOW (baselines)
 var ANCHOR_X = 70, ANCHOR_Y = 98, ANCHOR_W = 22, ANCHOR_H = 10;  // the anchor box (its right edge on the sliders')
-var GX = 100, GW = 13, GY0 = 11, GY1 = 133;                      // GAIN's track
+var GX = 100, GW = 13, GY0 = 17, GY1 = 133;                      // GAIN's track (08b: from under its word and value)
 var GAIN_LO = -70, GAIN_HI = 6, GAIN_EXP = 0.5;                  // its Live parameter (-70 = off); the slider's taper
 var RATE_EXP = 1.914;                                            // SPEED's taper (08b; tools/build_device.py RATE_EXP)
 
@@ -104,7 +103,7 @@ function paint() {
     slider(6); slider(7);
     // GAIN: apart, behind a dim line, in the accent
     line(GX - 4, 2, GX - 4, 133, C.divider, 0.8);
-    text("GAIN", GX + GW / 2, 1.6, 5.6, C.accent, FONT, 1, 0.2);   // (its upper part: the header)
+    text("GAIN", GX + GW / 2, HEAD_Y[0], 5.6, C.accent, FONT, 1, 0.2);   // (08b: on TONE's line, user 12-08)
     var g = clamp(P.gain, GAIN_LO, GAIN_HI), ey = gainY(g);
     rect(GX, GY0, GW, GY1 - GY0, C.well);
     col(C.accent); mgraphics.set_line_width(0.8); mgraphics.rectangle(GX + 0.4, GY0, GW - 0.8, GY1 - GY0); mgraphics.stroke();
@@ -112,7 +111,7 @@ function paint() {
     var T = [0, -12, -24];
     for (var t = 0; t < 3; t++) line(GX + GW - 3, gainY(T[t]), GX + GW - 1, gainY(T[t]), C.text, 0.6, 0.6);
     line(GX, ey, GX + GW, ey, C.text, 1.6);
-    text(g <= GAIN_LO ? "-inf" : (Math.round(g * 10) / 10).toFixed(1), GX + GW / 2, 8, 5.6, C.text, MONO, 1);
+    text(g <= GAIN_LO ? "-inf" : (Math.round(g * 10) / 10).toFixed(1), GX + GW / 2, 14.2, 5.6, C.text, MONO, 1);
 }
 
 function anything() {
