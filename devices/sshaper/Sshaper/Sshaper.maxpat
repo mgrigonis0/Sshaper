@@ -296,7 +296,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "patch 2026-12-07a"
+					"text": "patch 2026-12-07b"
 				}
 			},
 			{
@@ -8989,7 +8989,7 @@
 				"type": "iLaX"
 			}
 		],
-		"latency": 0,
+		"latency": 96,
 		"is_mpe": 0,
 		"minimum_live_version": "",
 		"minimum_max_version": "",

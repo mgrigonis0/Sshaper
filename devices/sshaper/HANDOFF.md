@@ -1,6 +1,6 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-07 (build 2026-12-07a)_
+_Last updated: 2026-12-07 (build 2026-12-07b)_
 
 ## What it does
 A Max for Live instrument that builds timbres sine by sine (harmonic, inharmonic and noise layers, each tone with its
@@ -64,6 +64,16 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
 - Build **2026-12-07a** (user 12-07, mockup v12): AMP DRIFT, the MOVEMENT circle's bottom-left knob (Live parameter
   "Amp Drift", 0..24 dB, 12): a moving tone's loudness dips over its slow swell (`synth.h wobble`, `swellDb`).
   Measured: moving tones' 1 s mean level spans 6.1 dB over 4 bars at 0, 16.2 dB at 24.
+- Build **2026-12-07b** (audio audit item 1, user 12-07 "just fix first"; audit: project files
+  `shaper/audit/AUDIT.md`): the output limiter is a true-peak look-ahead safety limiter (`engine/limiter.h`: 4x
+  true-peak detection, 91-sample S-shaped gain dive, 80 ms release, -1 dBTP; the device declares 96 samples of
+  latency). Voice levels are unchanged and nothing follows the number of notes (user 12-08: "dont do this
+  automatically. I can always adjust manually"; a first version turned chords down by note count and was dropped).
+  The engine has `gainDb` (GAIN, mockup v20: off .. +6 dB before the limiter, 5 ms glide); its dial is not built yet.
+  Measured on 8-note chords of rich sounds (limiter working 87-100 %, up to -4 dB, as before): the gain's movement
+  above 2 kHz is 44 dB lower than the old one-sample limiter's (above 500 Hz 15 dB lower), so what it adds stays next
+  to the tones instead of spreading as crackle; true peak under -0.6 dBTP (was +0.2). Renders: project files
+  `shaper/audit/limiter-fix/`. Audit items 2-5 are open (user: fix item 1 first). Not released (user: listen first).
 - Offline: worst case 8 voices x 326 blocks = ~52 % of one core (container); click probe 1.65 through a commit.
 - Render for listening: project files `shaper/prototype/engine-demo-01.wav`.
 

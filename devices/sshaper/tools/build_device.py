@@ -30,6 +30,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "Sshaper"
 VERSION = re.search(r'VERSION = "([^"]+)"', (ROOT / "source/engine/version.h").read_text()).group(1)
+# the look-ahead limiter's delay (limiter.h, build 07b): declared as the device's latency, the same at every sample rate
+LATENCY = int(re.search(r"LIMIT_LATENCY = LIMIT_WIN - 1 \+ TP_DELAY;\s*// (\d+) samples", (ROOT / "source/engine/limiter.h").read_text()).group(1))
 
 boxes, lines = [], []
 _n = [0]
@@ -347,7 +349,7 @@ patcher = {
         "dependency_cache": [{"name": f"sshaper.{j}.js", "bootpath": ".", "patcherrelativepath": ".", "type": "TEXT", "implicit": 1}
                              for j in ("header", "tone", "follow")] +
                             [{"name": f"{x}.mxo", "type": "iLaX"} for x in ("sshaper~", "sshaper.circle", "sshaper.line", "sshaper.eq")],
-        "latency": 0, "is_mpe": 0, "minimum_live_version": "", "minimum_max_version": "",
+        "latency": LATENCY, "is_mpe": 0, "minimum_live_version": "", "minimum_max_version": "",
         "platform_compatibility": 0,
         "project": {
             "version": 1, "creationdate": 3590052493, "modificationdate": 3590052493,

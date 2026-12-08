@@ -24,6 +24,7 @@
 // a block that leaves fades out, one that arrives fades in (levels and cents are smoothed: 5 ms).
 #pragma once
 #include "brain.h"
+#include "limiter.h"
 #include "plan.h"
 #include "ring.h"
 
@@ -41,7 +42,10 @@ constexpr int MAXE = 1024;         // HAND-PICKED: plan entries a voice remember
 constexpr int BLOCK = 32;          // control block, samples
 constexpr double SMOOTH_S = 0.005;  // levels and cents glide over ~5 ms (RULEBOOK: fades >= 3 ms)
 constexpr double VOICE_LEVEL = 0.18;   // HAND-PICKED: the fundamental of one note at full velocity, -15 dBFS
-constexpr double LIMIT = 0.89, LIMIT_REL_S = 0.08;   // BUILD.md 1 (approved): -1 dBFS ceiling, instant attack, 80 ms release
+constexpr double LIMIT = 0.89, LIMIT_REL_S = 0.08;   // BUILD.md 1 (approved): -1 dBTP ceiling, 80 ms release; the attack is
+                                                     // the look-ahead's S over ~2 ms (limiter.h, build 07b)
+// GAIN (user 12-08, mockup v20; the dial is not built yet): the player's level before the limiter, dB; off .. +6
+constexpr double GAIN_MAX_DB = 6;
 constexpr double DUCK_S = 0.05;    // agreed (12-04): the fundamental's level glides over 50 ms
 // the missing fundamental (agreed 12-05 after the hearing demo, which used these numbers; they replace 04b's ducking):
 // harmonics 2..4 at r dB against the fundamental imply it; it steps back (r - MF_FROM) * MF_PER dB, at most MF_MAX
@@ -212,6 +216,7 @@ public:
     std::atomic<float> inhDb{0}, noiseDb{0}, tiltDb{0}, stretchSt{0};
     // MOVE AMOUNT (user 12-04, build 04f; replaces the stretch dial): every tone's wobble depth scaled together, 0 .. 2
     std::atomic<float> moveAmount{1};
+    std::atomic<float> gainDb{0};     // GAIN (user 12-08, mockup v20): dB before the limiter; -90 or less = off
     std::atomic<float> swellDb{12};   // SWELL (06c, user 12-07): how deep a moving tone's loudness dips over its slow swell
     // FOLLOW (agreed 12-04): how much the inharmonic and the noise layer follow the note (0.05 .. 1), toward the anchor
     std::atomic<float> followInh{1}, followNoise{1}, anchorHz{110};
@@ -243,8 +248,10 @@ public:
         kSmooth_ = (float)(1 - std::exp(-BLOCK / (SMOOTH_S * sr_)));
         kDuck_ = (float)(1 - std::exp(-BLOCK / (DUCK_S * sr_)));
         kHold1_ = (float)(1 - std::exp(-1 / (SMOOTH_S * sr_)));
-        limRel_ = (float)(1 - std::exp(-1 / (LIMIT_REL_S * sr_)));
+        kGain_ = (float)(1 - std::exp(-2 / (SMOOTH_S * sr_)));   // (two stages of half the time: about SMOOTH_S in all)
+        limiter_.prepare(sr_, LIMIT, LIMIT_REL_S);
     }
+    static constexpr int latency() { return LIMIT_LATENCY; }   // samples; the patcher declares it (build_device.py)
 
     // ---- main thread
     void noteOn(int note, int vel) { events.push({1, (uint8_t)note, (uint8_t)vel}); }
@@ -293,11 +300,13 @@ public:
             done += m;
             clock_ += m;
         }
-        for (int i = 0; i < n; i++) {   // the safety limiter (BUILD.md 1)
-            const float a = std::fabs(outL[i]);
-            if (a * lim_ > LIMIT) lim_ = (float)LIMIT / a;
-            else lim_ += (1 - lim_) * limRel_;
-            const float y = outL[i] * lim_;
+        // the player's GAIN, then the safety limiter (BUILD.md 1; limiter.h). No level follows the number of notes (user
+        // 12-08: "dont do this automatically. I can always adjust manually"): like other synths, chords simply add up.
+        const float gDb = gainDb.load();
+        const float gT = gDb <= -90 ? 0.f : (float)std::pow(10.0, std::min((double)gDb, GAIN_MAX_DB) / 20);
+        for (int i = 0; i < n; i++) {
+            gainA_ += (gT - gainA_) * kGain_; gainG_ += (gainA_ - gainG_) * kGain_;   // (two one-poles over SMOOTH_S: S-shaped)
+            const float y = limiter_.process(outL[i] * gainG_);
             outL[i] = y; outR[i] = y;
         }
     }
@@ -348,7 +357,9 @@ private:
     unsigned toneVersion_ = 1;
     unsigned eqVersion_ = 0, planVersion_ = 0, seenEq_ = 0, seenPlan_ = 0;                // counted up as a new EQ / line / preview arrives
     float kDuck_ = 0.01f, kHold1_ = 0.004f;
-    float kSmooth_ = 0.1f, limRel_ = 0.0003f, lim_ = 1, curS_[2] = {0, 0};
+    float kSmooth_ = 0.1f, curS_[2] = {0, 0};
+    TruePeakLimiter limiter_;
+    float gainA_ = 1, gainG_ = 1, kGain_ = 0.01f;   // GAIN's two glide stages
     int phase_ = 0, leaked_ = 0, seqStep_[2] = {-1, -1}, jumpsSeen_[2] = {0, 0};
     uint64_t clock_ = 0, ages_ = 0, lastStepAt_ = 0;
     uint32_t rnd_ = 0xC0FFEEu;

@@ -7,10 +7,16 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-07a`, `sshaper.circle: 2026-12-07a`, `sshaper.line: 2026-12-07a`,
-`sshaper.eq: 2026-12-07a` and `patch 2026-12-07a`.
+The Max window should print `sshaper~ 2026-12-07b`, `sshaper.circle: 2026-12-07b`, `sshaper.line: 2026-12-07b`,
+`sshaper.eq: 2026-12-07b` and `patch 2026-12-07b`.
 
-## This build (2026-12-07a): what to check
+## This build (2026-12-07b): what to check
+1. Play big chords (6-8 notes) of a rich sound and hold them: no crackle or pumping; levels are the same as 07a.
+2. The device now reports 96 samples of latency (2 ms at 48 kHz): with Live's delay compensation on, Sshaper stays in
+   time with other tracks.
+3. Everything from 07a below.
+
+## 2026-12-07a: what to check
 1. MOVEMENT's new AMP DRIFT knob (bottom-left): with tones wobbling, turn it up and hold a note for a few bars: each
    moving tone gets quieter and louder again over 1/2 .. 4 bars, on its own timing (SYNC up: more together). 0 = 06b.
 2. Everything from 06b below.
