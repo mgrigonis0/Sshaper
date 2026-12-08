@@ -386,4 +386,4 @@ Extra lines: a 2nd and maybe a 3rd memory line, each built separately, combined 
   chosen part tinted in the accent, its word (up / down / random) under it.
 - Next build (user, 12-08: "what im missing is a master gain knob"; mockup v20, not built): a master GAIN in the
   header row on every page, left of Undo / Reset, as a value slider like the TONE ones (a Live control, so
-  automatable), after the limiter's input; range -inf .. +6 dB, starts 0 dB (HAND-PICKED).
+  automatable), placed before the output limiter so turning it up can't clip; range -inf .. +6 dB, starts 0 dB (HAND-PICKED).
