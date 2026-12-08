@@ -386,15 +386,38 @@ int main(int argc, char** argv) {
         // the master's release dragged right gets longer; its sustain down; its initial up; its decay bend
         double px, py; a.point(3, 4, px, py);
         const double r0 = a.v[EqView::AR];
-        a.mouseDown(px, py); a.mouseDrag(px + 10, py); a.mouseUp();
-        CHECK(a.v[EqView::AR] > r0 * 1.5 && ea.last == "ar", "AMP release longer (%.0f -> %.0f ms)", r0, a.v[EqView::AR]);
+        a.mouseDown(px, py); a.mouseDrag(px + 25, py); a.mouseUp();
+        CHECK(std::fabs(a.v[EqView::AR] / r0 - std::exp(25 * std::log(10000.0 / 3) / EqView::DRAG_PX)) < 0.03 && ea.last == "ar",
+              "AMP release: 25 px right = 25 / 250 of 3 ms .. 10 s (%.0f -> %.0f ms)", r0, a.v[EqView::AR]);
+        {   // 08b: Shift is 10x finer, and it may come and go mid-drag; the drawing holds still while a point is held
+            a.point(3, 4, px, py); const double r1 = a.v[EqView::AR];
+            double ex, ey; a.point(3, 1, ex, ey);
+            a.mouseDown(px, py); a.mouseDrag(px + 25, py, true);
+            const double fine = a.v[EqView::AR] / r1;
+            double ex2, ey2; a.point(3, 1, ex2, ey2);
+            a.mouseDrag(px + 50, py, false);
+            const double both = a.v[EqView::AR] / r1;
+            a.mouseUp();
+            const double k = std::log(10000.0 / 3) / EqView::DRAG_PX;
+            CHECK(std::fabs(fine - std::exp(2.5 * k)) < 0.01 && std::fabs(both - std::exp(27.5 * k)) < 0.03, "Shift-drag 10x finer, switchable mid-drag (%.3f, %.3f)", fine, both);
+            CHECK(ex2 == ex, "while a point is held its envelope's scale holds still");
+            a.set("ar", r0);
+        }
+        {   // 08b: every envelope fills 85 % of its well (a short one and a long one alike)
+            for (double rel : {20.0, 80.0, 3000.0}) {
+                a.set("ar", rel); double x0, y0, x4, y4; a.point(3, 0, x0, y0); a.point(3, 4, x4, y4);
+                CHECK(std::fabs((x4 - x0) / (a.env(3).w - 16) - EqView::FILL) < 1e-9, "release %.0f ms: the shape fills %.0f %% of the well", rel, 100 * (x4 - x0) / (a.env(3).w - 16));
+            }
+            a.set("ar", r0);
+        }
         a.point(3, 2, px, py);
         const double HALF = (a.yBot(3) - a.yTop(3)) / 2;   // (half the level: -6 dB)
-        a.mouseDown(px, py); a.mouseDrag(px, py + HALF); a.mouseUp();
-        CHECK(std::fabs(a.v[EqView::AS] + 6) < 0.1, "AMP sustain down (%.1f dB)", a.v[EqView::AS]);
+        (void)HALF;
+        a.mouseDown(px, py); a.mouseDrag(px, py + 12); a.mouseUp();
+        CHECK(std::fabs(a.v[EqView::AS] + 6) < 0.05, "AMP sustain: 12 px down = -6 dB (0.5 dB a pixel; %.1f dB)", a.v[EqView::AS]);
         a.point(3, 0, px, py);
-        a.mouseDown(px, py); a.mouseDrag(px, py - 20); a.mouseUp();
-        CHECK(a.v[EqView::AI] > -20 && a.v[EqView::AI] < 0, "AMP initial up from silence (%.1f dB)", a.v[EqView::AI]);
+        a.mouseDown(px, py); a.mouseDrag(px, py - 90); a.mouseUp();
+        CHECK(std::fabs(a.v[EqView::AI] + 15) < 0.05, "AMP initial: 90 px up from silence = -15 dB (%.1f dB)", a.v[EqView::AI]);
         a.set("ai", -60);
         a.bendPoint(3, 1, px, py);
         a.mouseDown(px, py); a.mouseDrag(px, py + 20); a.mouseUp();
@@ -402,24 +425,26 @@ int main(int argc, char** argv) {
         a.bendPoint(3, 1, px, py);
         a.doubleClick(px, py);
         CHECK(a.v[EqView::ACD] == 0, "double-click a bend: even again");
-        // a layer: flat at first (0 dB from start to end), its sustain dragged down goes to its own parameter
+        // a layer (08b): starts as an amp shape (from silence in 0 ms, full, 2 s back to silence); its sustain dragged
+        // down goes to its own parameter
         double x0, y0, x1, y1, x4, y4; a.point(0, 0, x0, y0); a.point(0, 1, x1, y1); a.point(0, 4, x4, y4);
-        CHECK(y0 == y1 && y1 == y4, "a layer starts flat");
+        CHECK(y0 == y4 && y1 < y0 && x1 - x0 < 0.15 * (x4 - x0) && a.v[EqView::LAY0 + 5] == 2000, "a layer starts as an amp shape that leaves the sound alone");
         a.point(1, 2, px, py);
-        a.mouseDown(px, py); a.mouseDrag(px, py + HALF); a.mouseUp();
+        a.mouseDown(px, py); a.mouseDrag(px, py + 12); a.mouseUp();
         CHECK(std::fabs(a.v[EqView::LAY0 + 10 + 4] + 6) < 0.1 && ea.last == "js" && std::fabs(a.v[EqView::AS] + 6) < 0.1, "INHARMONIC's sustain down, its own (%.1f dB)", a.v[EqView::LAY0 + 14]);
         // the FILTER envelope: its start up, its AMOUNT knob, its peak
         f.point(0, 0, px, py);   // (06b: levels 0 .. 1 of the AMOUNT; the start sits at 0)
-        f.mouseDown(px, py); f.mouseDrag(px, py - 10); f.mouseUp();
-        CHECK(f.v[EqView::FES] > 0.1 && f.v[EqView::FES] < 0.5 && ef.last == "fes", "the filter's start higher (%.2f of the amount)", f.v[EqView::FES]);
+        f.mouseDown(px, py); f.mouseDrag(px, py - 40); f.mouseUp();
+        CHECK(std::fabs(f.v[EqView::FES] - 0.2) < 1e-9 && ef.last == "fes", "the filter's start: 40 px up = 20 %% of the amount (%.3f)", f.v[EqView::FES]);
+        CHECK(f.v[EqView::FEAMT] == 0 && f.v[EqView::FED] == 600 && f.v[EqView::FEH] == 0.85, "the FILTER envelope starts as the user's picture, AMOUNT 0");
         f.mouseDown(EqView::KX(), EqView::KY()); f.mouseDrag(EqView::KX(), EqView::KY() - 10); f.mouseUp();
         CHECK(std::fabs(f.v[EqView::FEAMT] - (EqView::AMT_DEF + 1)) < 1e-9, "the AMOUNT knob: 10 px up, an octave more (%.1f)", f.v[EqView::FEAMT]);
         double lowest = 1e9;
         for (int k : {0, 1, 2, 4}) { double x, y; f.point(0, k, x, y); lowest = std::min(lowest, y); }
         CHECK(lowest >= EqView::KY() + EqView::KR + 4, "the FILTER curve stays under the AMOUNT knob and its text");
         f.set("fep", 0.5); f.point(0, 1, px, py);
-        f.mouseDown(px, py); f.mouseDrag(px, py - 8); f.mouseUp();
-        CHECK(f.v[EqView::FEP] > 0.55, "FILTER peak up (%.2f)", f.v[EqView::FEP]);
+        f.mouseDown(px, py); f.mouseDrag(px, py - 20); f.mouseUp();
+        CHECK(std::fabs(f.v[EqView::FEP] - 0.6) < 1e-9, "FILTER peak up 20 px = +10 %% (%.2f)", f.v[EqView::FEP]);
         for (int k = 0; k < 5; k++) { double x, y; f.point(0, k, x, y); a.point(3, k, px, py);
             CHECK(x <= f.env(0).x + f.env(0).w && px <= a.env(3).x + a.env(3).w && y <= f.H() && py <= a.H(), "every node inside its well (%d)", k); }
         // 04f: the display bends the segments as the engine does

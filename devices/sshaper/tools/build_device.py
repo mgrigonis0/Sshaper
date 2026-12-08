@@ -233,7 +233,8 @@ for k in range(STORES):
 # New parameters go at the END of this list (old sets keep opening).
 # (message name, long name, short name, type 0 float / 1 int / 2 enum, min, max, initial, unit style, exponent, enum)
 # unit styles: 0 int, 1 float, 2 ms, 4 dB, 5 %, 8 MIDI note
-MS = 3.0   # exponent of the ms parameters (finer at the short end), HAND-PICKED
+MS = 5.0   # exponent of the ms parameters (finer at the short end), HAND-PICKED; 08b (user 12-08: "finer toward small
+           # numbers, faster toward long"): 3 -> 5, about half the jump per pixel at 5 ms in the A / D / S / R boxes
 GAIN_EXP = 0.5   # GAIN's slider taper (finer near 0 dB), HAND-PICKED (sshaper.tone.js GAIN_EXP draws the same)
 PARAMS = [
     ("mode", "Mode", "Mode", 2, 0, 2, 0, 0, 1.0, ["Drag", "Road", "Seq"]),
@@ -268,8 +269,8 @@ PARAMS = [
     # the FILTER envelope (octaves from the cutoff; ms) and the AMP envelope (ms; sustain dB)
     ("fes", "Fenv Initial", "FE Init", 0, 0, 1, 0, 1, 1.0, None),   # 06b: levels 0 .. 1 of Fenv Amount (feamt)
     ("fea", "Fenv Attack", "FE Att", 0, 0, 10000, 5, 2, MS, None),
-    ("fed", "Fenv Decay", "FE Dec", 0, 0, 10000, 300, 2, MS, None),
-    ("feh", "Fenv Sustain", "FE Sus", 0, 0, 1, 0.4, 1, 1.0, None),
+    ("fed", "Fenv Decay", "FE Dec", 0, 0, 10000, 600, 2, MS, None),
+    ("feh", "Fenv Sustain", "FE Sus", 0, 0, 1, 0.85, 1, 1.0, None),
     ("fer", "Fenv Release", "FE Rel", 0, 0, 10000, 200, 2, MS, None),
     ("aa", "Amp Attack", "Amp Att", 0, 0, 10000, 5, 2, MS, None),
     ("ad", "Amp Decay", "Amp Dec", 0, 0, 10000, 300, 2, MS, None),
@@ -305,7 +306,7 @@ PARAMS = [
     # agreed 12-05; starts at 0, as a new line did; 08a: a TONE column slider); the FILTER envelope's AMOUNT,
     # Operator-style (its levels are 0 .. 1 of it; -6 .. +6 octaves, starts at +3: HAND-PICKED)
     ("sync", "Sync", "Sync", 0, 0, 70, 0, 5, 1.0, None),
-    ("feamt", "Fenv Amount", "FE Amount", 0, -6, 6, 3, 1, 1.0, None),
+    ("feamt", "Fenv Amount", "FE Amount", 0, -6, 6, 0, 1, 1.0, None),
     # ---- 06c (user 12-07): AMP DRIFT. 08a: unused (the AMP line took its place), kept so old sets keep opening
     ("adrift", "Amp Drift", "Amp Drift", 0, 0, 24, 12, 4, 1.0, None),
     # ---- 08a (agreed 12-08, mockups v13 .. v21): GAIN (-70 = off .. +6 dB, HAND-PICKED; the engine's Engine::gainDb,
@@ -317,17 +318,18 @@ PARAMS = [
     ("morder", "Move Order", "Mv Order", 2, 0, 2, 0, 0, 1.0, ["Up", "Down", "Random"]),
     ("aorder", "Amp Order", "Amp Order", 2, 0, 2, 0, 0, 1.0, ["Up", "Down", "Random"]),
 ]
-# 08a: the three layers' own level envelopes (HARMONIC, INHARMONIC, NOISE), the master AMP's ranges; they start flat
-# (0 dB all the way, the master's times)
+# 08a: the three layers' own level envelopes (HARMONIC, INHARMONIC, NOISE), the master AMP's ranges. 08b (user 12-08,
+# mockup v22): they start as an amp shape that changes nothing (0 ms up from silence, full, 2 s down: HAND-PICKED so the
+# master's release alone ends a note); the FILTER envelope 5 / 600 ms, 85 %, 200 ms, AMOUNT 0 (the user's picture)
 for pre, longp, shortp in (("h", "Harm", "H"), ("j", "Inh", "I"), ("n", "Noise", "N")):
     PARAMS += [
-        (pre + "i", f"{longp} Initial", f"{shortp} Init", 0, -60, 0, 0, 4, 1.0, None),
-        (pre + "a", f"{longp} Attack", f"{shortp} Att", 0, 0, 10000, 5, 2, MS, None),
+        (pre + "i", f"{longp} Initial", f"{shortp} Init", 0, -60, 0, -60, 4, 1.0, None),
+        (pre + "a", f"{longp} Attack", f"{shortp} Att", 0, 0, 10000, 0, 2, MS, None),
         (pre + "p", f"{longp} Peak", f"{shortp} Peak", 0, -60, 0, 0, 4, 1.0, None),
         (pre + "d", f"{longp} Decay", f"{shortp} Dec", 0, 0, 10000, 300, 2, MS, None),
         (pre + "s", f"{longp} Sustain", f"{shortp} Sus", 0, -60, 0, 0, 4, 1.0, None),
-        (pre + "r", f"{longp} Release", f"{shortp} Rel", 0, 0, 10000, 80, 2, MS, None),
-        (pre + "e", f"{longp} End", f"{shortp} End", 0, -60, 0, 0, 4, 1.0, None),
+        (pre + "r", f"{longp} Release", f"{shortp} Rel", 0, 0, 10000, 2000, 2, MS, None),
+        (pre + "e", f"{longp} End", f"{shortp} End", 0, -60, 0, -60, 4, 1.0, None),
         (pre + "ca", f"{longp} Att Bend", f"{shortp} A Bend", 0, -1, 1, 0, 1, 1.0, None),
         (pre + "cd", f"{longp} Dec Bend", f"{shortp} D Bend", 0, -1, 1, 0, 1, 1.0, None),
         (pre + "cr", f"{longp} Rel Bend", f"{shortp} R Bend", 0, -1, 1, 0, 1, 1.0, None),

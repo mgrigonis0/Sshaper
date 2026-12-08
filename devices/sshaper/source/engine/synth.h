@@ -239,12 +239,12 @@ public:
     // the filter (agreed 12-04): its cutoff in octaves above the note (FILTER_OFF: open) and its resonance (0..1); the
     // filter envelope moves the cutoff per note: start and hold in octaves from the cutoff, times in seconds
     std::atomic<float> filterOct{(float)FILTER_DEFAULT}, filterRes{0};
-    std::atomic<float> fStart{0}, fHold{0}, fA{0.005f}, fD{0.3f}, fR{0.2f};
+    std::atomic<float> fStart{0}, fHold{0}, fA{0.005f}, fD{0.6f}, fR{0.2f};   // (08b: decay 600 ms)
     std::atomic<float> fPeak{0}, fEnd{0}, fCa{0}, fCd{0}, fCr{0};   // (04f, Operator-style: the peak, the end, the bends)
     // the volume envelope (AMP, agreed 12-04): seconds, and the sustain as a gain (0..1)
     std::atomic<float> aA{0.005f}, aD{0.3f}, aS{1}, aR{0.08f};
     std::atomic<float> aInit{0}, aPeak{1}, aEnd{0}, aCa{0}, aCd{0}, aCr{0};   // (04f: gains 0..1, the bends)
-    // the layer envelopes (08a, agreed 12-08: harmonic, inharmonic, noise; they start flat): gains 0..1, seconds, bends
+    // the layer envelopes (08a, agreed 12-08: harmonic, inharmonic, noise; 08b: start 0 ms up, full, 2 s down): gains 0..1, seconds, bends
     std::atomic<float> lInit[3], lA[3], lPeak[3], lD[3], lSus[3], lR[3], lEnd[3], lCa[3], lCd[3], lCr[3];
     std::atomic<float> voicePos[VOICES], voiceMPos[VOICES], voiceAPos[VOICES];
     std::atomic<int> voiceOn[VOICES];
@@ -253,7 +253,7 @@ public:
     Engine() {
         for (int i = 0; i < VOICES; i++) { voicePos[i] = 0; voiceMPos[i] = 0; voiceAPos[i] = 0; voiceOn[i] = 0; voices_[i].noise = 0x1234567u + 77777u * i; }
         for (int l = 0; l < 3; l++) {
-            lInit[l] = 1; lPeak[l] = 1; lSus[l] = 1; lEnd[l] = 1; lA[l] = 0.005f; lD[l] = 0.3f; lR[l] = 0.08f;
+            lInit[l] = 0; lPeak[l] = 1; lSus[l] = 1; lEnd[l] = 0; lA[l] = 0; lD[l] = 0.3f; lR[l] = 2;   // (08b: from silence in 0 ms, 2 s down)
             lCa[l] = 0; lCd[l] = 0; lCr[l] = 0;
         }
     }
@@ -503,6 +503,8 @@ private:
             lp[l].a = secs(lA[l].load()); lp[l].d = secs(lD[l].load()); lp[l].r = secs(lR[l].load());
             lp[l].init = g01(lInit[l].load()); lp[l].peak = g01(lPeak[l].load()); lp[l].sus = g01(lSus[l].load());
             lp[l].end = g01(lEnd[l].load()); lp[l].ca = lCa[l].load(); lp[l].cd = lCd[l].load(); lp[l].cr = lCr[l].load();
+            if (lA[l].load() <= 0) lp[l].init = lp[l].peak;   // (08b) a 0 ms attack is a jump (the master's attack keeps it
+                                                              // click-free), not ENV_MIN_S: the default leaves the sound as it was
         }
         for (int vi = 0; vi < VOICES; vi++) {
             Voice& v = voices_[vi];

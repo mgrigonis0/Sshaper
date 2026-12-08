@@ -1060,7 +1060,7 @@ static void test08a() {
         a.c.engine.noteOn(45, 100); b.c.engine.noteOn(45, 100);
         a.play(0.3); b.play(0.3);
         double diff = 0; for (size_t i = 0; i < a.out.size(); i++) diff = std::max(diff, (double)std::fabs(a.out[i] - b.out[i]));
-        CHECK(diff < 1e-6, "flat layer envelopes change nothing (%.1e)", diff);
+        CHECK(diff < 1e-6, "the default layer envelopes (08b: 0 ms up, 2 s down) change nothing against flat ones (%.1e)", diff);
     }
     // each line its own order: timbre Up, AMP Down, both stepping on one note
     {

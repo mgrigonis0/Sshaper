@@ -37,8 +37,8 @@ var FILTER_ENV = [["fea", "fed", "feh", "fer", 0]];
 var AMP_ENV = [["ha", "hd", "hs", "hr", 1], ["ja", "jd", "js", "jr", 1], ["na", "nd", "ns", "nr", 1], ["aa", "ad", "as", "ar", 1]];
 var LETTER = ["A", "D", "S", "R"];
 
-var P = { fea: 5, fed: 300, feh: 0.4, fer: 200, aa: 5, ad: 300, as: 0, ar: 80,
-          ha: 5, hd: 300, hs: 0, hr: 80, ja: 5, jd: 300, js: 0, jr: 80, na: 5, nd: 300, ns: 0, nr: 80 };
+var P = { fea: 5, fed: 600, feh: 0.85, fer: 200, aa: 5, ad: 300, as: 0, ar: 80,
+          ha: 0, hd: 300, hs: 0, hr: 2000, ja: 0, jd: 300, js: 0, jr: 2000, na: 0, nd: 300, ns: 0, nr: 2000 };   // (08b defaults)
 
 function col(c, a) { mgraphics.set_source_rgba(c[0], c[1], c[2], a === undefined ? 1 : a); }
 function rect(x, y, w, h, c, a) { col(c, a); mgraphics.rectangle(x, y, w, h); mgraphics.fill(); }

@@ -49,7 +49,7 @@ static void sheq_paint(t_sheq* x, t_object* pv) {
 
 static void redraw(t_sheq* x, bool yes) { if (yes) jbox_redraw(&x->box); }
 static void sheq_mousedown(t_sheq* x, t_object*, t_pt pt, long mods) { redraw(x, x->view->mouseDown(pt.x, pt.y, (mods & eAltKey) != 0)); }   // (05a: alt on a bump = its Q)
-static void sheq_mousedrag(t_sheq* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDrag(pt.x, pt.y)); }
+static void sheq_mousedrag(t_sheq* x, t_object*, t_pt pt, long mods) { redraw(x, x->view->mouseDrag(pt.x, pt.y, (mods & eShiftKey) != 0)); }   // (08b: Shift = fine)
 static void sheq_mouseup(t_sheq* x, t_object*, t_pt, long) { redraw(x, x->view->mouseUp()); }
 static void sheq_mousedoubleclick(t_sheq* x, t_object*, t_pt pt, long) { redraw(x, x->view->doubleClick(pt.x, pt.y)); }
 
