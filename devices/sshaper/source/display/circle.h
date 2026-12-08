@@ -88,8 +88,14 @@ public:
     bool sweeping = false;        // a SWEEP press is held
     double bandLo = 0, bandHi = 0;   // the band, 0 low .. 1 high (what was sent)
     static constexpr double SWX = 53, SWY = 11, SWW = 46, SWH = 10;      // the switch (mockup v22)
-    static constexpr double RS = 44, SAFE_S = 0.15 * RS;               // HAND-PICKED: the SWEEP circle's radius (its words
+    static constexpr double RS = 52, SAFE_S = 0.15 * RS;               // HAND-PICKED: the SWEEP circle's radius (its words
                                                                        // fit in the well round any press), its middle
+    // 08c (user 12-08: "I can't select a point from where to draw without already starting"): the aim ring. Inside it
+    // the band's start follows the mouse round (a thin slice heard there, quietly); past it the start locks, further
+    // out is stronger and swinging round widens; back inside: aiming again; let go inside: nothing is kept
+    static constexpr double AIM = 0.4 * RS, AIM_STR = 0.35;             // HAND-PICKED: the ring (40 % of the radius); the
+                                                                       // aim's slice at 0.35 (0.12 squared, about -18 dB)
+    bool aiming() const { return sweeping && !out_ && aimed_; }
     static constexpr double LO_DEG = 135, HI_DEG = 405;                // low .. high round it (gesture D)
     static constexpr double BAND_MIN = 0.03;                           // HAND-PICKED: the band's least half-width
     void setSweepMode(bool on) { if (on != sweepMode) { sweepMode = on; backVersion++; } }
@@ -125,7 +131,7 @@ public:
         if (kind == 0 && sweepMode) {   // SWEEP: the slice pressed opens its circle round the press, no pause
             if (std::hypot(x - CX, y - CY) < SAFE) return false;
             track(x, y, false);
-            held = sweeping = true; px_ = mx_ = x; py_ = my_ = y; out_ = false; cum_ = 0; strength = 0; safe = true;
+            held = sweeping = true; px_ = mx_ = x; py_ = my_ = y; out_ = aimed_ = false; cum_ = 0; strength = 0; safe = true;
             bandLo = bandHi = 0.5;
             if (sink_) sink_->sweep(arc, 0.5, 0.5, 0);   // (the brain deals its candidates once, now)
             return true;
@@ -147,6 +153,7 @@ public:
     bool mouseUp() {
         if (knobGrab_) { knobGrab_ = 0; return true; }
         if (!held) return false;
+        if (sweeping && !out_ && sink_) sink_->sweep(arc, bandLo, bandHi, 0);   // (let go while aiming: nothing kept)
         held = false; sweeping = false;
         if (sink_) sink_->release();
         return true;
@@ -182,7 +189,8 @@ private:
     int knobGrab_ = 0;   // 1 the corner knob, 2 the movement circle's SWELL
     double ky_ = 0, k0_ = 0;
     double px_ = 0, py_ = 0, mx_ = 0, my_ = 0;   // SWEEP: the press, the mouse now
-    bool out_ = false;                  // SWEEP: the mouse has left the middle (the band's first edge is set)
+    bool out_ = false;                  // SWEEP: past the aim ring (the band's first edge is locked)
+    bool aimed_ = false;                // SWEEP: out of the middle at least once (a start point is aimed)
     double a0_ = 0, cum_ = 0, last_ = 0;   // SWEEP: the first edge's angle, how far round since, the last angle
 
     static double ringDeg(double ang) {   // a screen angle onto the low .. high ring (the gap at the bottom: its nearer end)
@@ -194,20 +202,28 @@ private:
         mx_ = x; my_ = y;
         const double dx = x - px_, dy = y - py_, d = std::hypot(dx, dy), ang = std::atan2(dy, dx) * 180 / kPi;
         safe = d < SAFE_S;
-        strength = safe ? 0 : std::min(1.0, (d - SAFE_S) / (RS - SAFE_S));
-        if (!safe && !out_) { out_ = true; a0_ = ringDeg(ang); cum_ = 0; last_ = ang; }
-        if (out_ && !safe) {   // swing round: the band widens from its first edge (unwrapped, so it can go round)
-            double dd = ang - last_;
+        double sent = 0;
+        if (d < AIM) {   // aiming: the start follows the mouse round (in the very middle it stays)
+            out_ = false; strength = 0;
+            if (d >= SAFE_S) { aimed_ = true; a0_ = ringDeg(ang); }
+            if (aimed_) {
+                const double f = (a0_ - LO_DEG) / (HI_DEG - LO_DEG);
+                bandLo = std::max(0.0, f - BAND_MIN); bandHi = std::min(1.0, f + BAND_MIN);
+                sent = AIM_STR;
+            }
+        } else {
+            if (!out_) { const bool was = aimed_; out_ = aimed_ = true; if (!was) a0_ = ringDeg(ang); cum_ = 0; last_ = ang; }
+            double dd = ang - last_;   // swing round: the band widens from the locked start (unwrapped: it can go round)
             while (dd > 180) dd -= 360;
             while (dd < -180) dd += 360;
             cum_ += dd; last_ = ang;
-        }
-        if (out_) {
+            strength = std::min(1.0, (d - AIM) / (RS - AIM));
             const double e = std::max(LO_DEG, std::min(HI_DEG, a0_ + cum_));
             const double f0 = (a0_ - LO_DEG) / (HI_DEG - LO_DEG), f1 = (e - LO_DEG) / (HI_DEG - LO_DEG);
             bandLo = std::max(0.0, std::min(f0, f1) - BAND_MIN); bandHi = std::min(1.0, std::max(f0, f1) + BAND_MIN);
+            sent = strength;
         }
-        if (sink_) sink_->sweep(arc, bandLo, bandHi, strength);
+        if (sink_) sink_->sweep(arc, bandLo, bandHi, sent);
         return true;
     }
 
@@ -357,10 +373,16 @@ private:
         const char* LW[3] = {"low", "mids", "high"};
         const double LA[3] = {LO_DEG, 270, HI_DEG}, LDX[3] = {-6, 0, 6};
         for (int i = 0; i < 3; i++) d_.text(LW[i], cx + (r + 7) * std::cos(LA[i] * kPi / 180) + LDX[i], cy + (r + 7) * std::sin(LA[i] * kPi / 180) + 2, END_SIZE, C::dim, SANS, 1);
-        d_.P->dash(1.5, 1.5); d_.ring(cx, cy, SAFE_S, safe ? C::accent : C::dim, 0.8); d_.P->dash(0, 0);
+        if (!out_) d_.disc(cx, cy, AIM, C::accent, 0.06);   // the aim ring (lit while aiming)
+        d_.P->dash(2, 2); d_.ring(cx, cy, AIM, out_ ? C::dim : C::accent, 0.8); d_.P->dash(0, 0);
+        if (aimed_) {   // the start point on the ring
+            double sx, sy; sx = cx + r * std::cos(a0_ * kPi / 180); sy = cy + r * std::sin(a0_ * kPi / 180);
+            if (!out_) { d_.col(C::accent, 0.8); d_.P->lineWidth(3); arcPath(r, a0_ - 4, a0_ + 4); d_.P->stroke(); }
+            d_.disc(sx, sy, 2.6, C::text);
+        }
         if (out_) {
-            const double b0 = LO_DEG + (HI_DEG - LO_DEG) * bandLo, b1 = LO_DEG + (HI_DEG - LO_DEG) * bandHi, rd = SAFE_S + (r - SAFE_S) * strength;
-            if (!safe) {
+            const double b0 = LO_DEG + (HI_DEG - LO_DEG) * bandLo, b1 = LO_DEG + (HI_DEG - LO_DEG) * bandHi, rd = AIM + (r - AIM) * strength;
+            {
                 d_.col(C::accent, 0.2); arcPath(rd, b0, b1); d_.P->lineTo(cx, cy); d_.P->closePath(); d_.P->fill();
                 d_.P->dash(2, 2); d_.ring(cx, cy, rd, C::accent, 0.6, 0.8); d_.P->dash(0, 0);
             }
@@ -370,7 +392,7 @@ private:
         const double mx = cx + (mx_ - px_), my = cy + (my_ - py_);   // the puck: where the mouse is, from the press
         d_.disc(cx, cy, 2, C::label);
         d_.disc(mx, my, 4.4, C::well); d_.ring(mx, my, 4.4, C::text, 1.4); d_.disc(mx, my, 2, C::accent);
-        const std::string t = out_ ? readout() : std::string(word(kind, arc)) + MIDDOT + "drag out";
+        const std::string t = out_ ? readout() : aimed_ ? std::string("aim ") + bandWord((bandLo + bandHi) / 2) : std::string(word(kind, arc)) + MIDDOT + "aim";
         const double tw = t.size() * 4.2 + 8, tx = std::max(WX + 2, std::min(WX + S - 2 - tw, cx - tw / 2)), ty = WY + SH - 13;
         d_.box(tx, ty, tw, 11, 0, C::text);
         d_.text(t, tx + 4, ty + 8, 6.5, C::bg, MONOF, 0);

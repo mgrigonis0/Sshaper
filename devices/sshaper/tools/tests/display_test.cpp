@@ -182,19 +182,32 @@ int main(int argc, char** argv) {
         CHECK(v.mouseDown(px, py) && v.sweeping && ss.sweeps == 1 && ss.sArc == 0 && ss.sStr == 0, "a press on ADD opens its circle at once (the deal), nothing heard yet");
         v.mouseDrag(px - 2, py + 1);
         CHECK(ss.sStr == 0, "still in the middle: nothing");
-        // leave toward the lower left (low): the band starts there; swing round over the top: it widens toward high
-        const double rs = CircleView::RS;
-        v.mouseDrag(px - 0.6 * rs, py + 0.6 * rs);
-        const double lo0 = ss.f0, hi0 = ss.f1;
-        CHECK(ss.sStr > 0.5 && lo0 < 0.05 && hi0 < 0.1, "out toward the lower left: a low band, strong (%.2f .. %.2f, %.2f)", lo0, hi0, ss.sStr);
+        // 08c: the aim ring. Inside it the start follows the mouse (a quiet thin slice); crossing it locks the start
+        const double rs = CircleView::RS, k = 0.7071;
+        v.mouseDrag(px - 15 * k, py + 15 * k);   // inside the ring, toward the lower left (low)
+        CHECK(v.aiming() && std::fabs(ss.sStr - CircleView::AIM_STR) < 1e-9 && ss.f0 < 0.05 && ss.f1 < 0.15,
+              "inside the aim ring: aiming low, a quiet thin slice (%.2f .. %.2f, %.2f)", ss.f0, ss.f1, ss.sStr);
+        v.mouseDrag(px + 15 * k, py + 15 * k);   // still inside, toward the lower right: the aim follows (high)
+        CHECK(v.aiming() && ss.f0 > 0.85, "the aim follows the mouse round (%.2f .. %.2f)", ss.f0, ss.f1);
+        v.mouseDrag(px - 15 * k, py + 15 * k);   // back to low
+        v.mouseDrag(px - 0.6 * rs, py + 0.6 * rs);   // out past the ring: the start locks, the strength grows outward
+        const double lo0 = ss.f0, hi0 = ss.f1, s0 = ss.sStr;
+        CHECK(!v.aiming() && s0 > 0.4 && lo0 < 0.05 && hi0 < 0.15, "past the ring: locked low, stronger outward (%.2f .. %.2f, %.2f)", lo0, hi0, s0);
+        v.mouseDrag(px - 0.9 * rs, py + 0.9 * rs);
+        CHECK(ss.sStr > s0, "further out: stronger (%.2f > %.2f)", ss.sStr, s0);
         v.mouseDrag(px - 0.85 * rs, py); v.mouseDrag(px - 0.6 * rs, py - 0.6 * rs); v.mouseDrag(px, py - 0.85 * rs);
         CHECK(ss.f0 < 0.05 && ss.f1 > 0.45 && ss.f1 < 0.6, "swing round to the top: low .. mids (%.2f .. %.2f)", ss.f0, ss.f1);
         { SvgPainter pp; v.paint(pp); save(dir + "/display_sweep.svg", "<g>" + pp.o.str() + "</g>", CircleView::W, CircleView::H);
           CHECK(pp.o.str().find("SPREAD") == std::string::npos && pp.o.str().find(v.readout()) != std::string::npos, "SWEEP: no SPREAD; the tag reads the band (%s)", v.readout().c_str()); }
+        v.mouseDrag(px + 15 * k, py + 15 * k);   // back inside: aim again (high now)
+        CHECK(v.aiming() && ss.f0 > 0.85 && std::fabs(ss.sStr - CircleView::AIM_STR) < 1e-9, "back inside: re-aims (%.2f .. %.2f)", ss.f0, ss.f1);
+        { SvgPainter pp; v.paint(pp); save(dir + "/display_sweep_aim.svg", "<g>" + pp.o.str() + "</g>", CircleView::W, CircleView::H); }
+        v.mouseDrag(px + 0.8 * rs, py + 0.8 * rs);
+        CHECK(!v.aiming() && ss.f0 > 0.85 && ss.sStr > 0.4, "out again: locked high (%.2f .. %.2f, %.2f)", ss.f0, ss.f1, ss.sStr);
         v.mouseUp();
         CHECK(ss.releases == 1 && !v.sweeping && !v.held, "let go: released, the wheel is back");
-        v.mouseDown(px, py); v.mouseDrag(px + 1, py); v.mouseUp();
-        CHECK(ss.sStr == 0 && ss.releases == 2, "let go in the middle: strength 0 (nothing commits)");
+        v.mouseDown(px, py); v.mouseDrag(px + 10, py); v.mouseUp();
+        CHECK(ss.sStr == 0 && ss.releases == 2, "let go inside the aim ring: strength 0 (nothing kept)");
     }
     // ---- the lines (08a): three lanes, one in focus, the others strips; each its own cursor, mode, order, road, steps
     LS ls;
