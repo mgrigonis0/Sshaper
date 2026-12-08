@@ -340,6 +340,14 @@ restored on reopen, per device, no crosstalk. For a generated device:
 - A jsui is drawn above Live controls whatever the patch order: where controls sit over a jsui, the jsui sets
   `ignoreclick` there and every clickable part gets its own invisible Live control.
 - live.text in Button mode sends a bang, not 1 (a `[sel 1]` after it drops the click).
+- A Live number box the user types into must draw its own value (a real text colour, the well's colour behind it):
+  Live's typing shows only in the box, and a value drawn by the jsui under it stays and mixes with what is typed
+  (Sshaper 08a, user 12-08). The jsui leaves the box's inside unpainted and draws only its frame and label.
+  (Sshaper 08b; to be confirmed in Live.)
+- A menu that opens over Live controls: an invisible `live.text` (Button mode, `parameter_enable` 0) opens it; the menu
+  is its own jsui, in front (`background` 0, last in the patch), hidden until opened and shown / hidden by
+  `[thispatcher] script show / hide`; it sends its pick as "p <name> <v>" to the hidden parameter. (Sshaper 08b's
+  ANCHOR menu; to be confirmed in Live.)
 
 ## Patching
 

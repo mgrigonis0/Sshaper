@@ -7,10 +7,33 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-08a`, `sshaper.circle: 2026-12-08a`, `sshaper.line: 2026-12-08a`,
-`sshaper.eq: 2026-12-08a` and `patch 2026-12-08a`.
+The Max window should print `sshaper~ 2026-12-08b`, `sshaper.circle: 2026-12-08b`, `sshaper.line: 2026-12-08b`,
+`sshaper.eq: 2026-12-08b` and `patch 2026-12-08b`.
 
-## This build (2026-12-08a): what to check
+## This build (2026-12-08b): what to check
+1. A / D / S / R boxes: click one and type a number. The box should show only what you type, in place of the old value,
+   until Enter (and check what clicking away does: commit or cancel). The values now show in Live's own format
+   (e.g. "5.00 ms", the FILTER sustain as "0.85"). If the boxes show no value at all, tell me (the strip leaves their
+   insides open for Live to draw in).
+2. Envelopes: drag a point; the shape should fill most of the box and not rescale while you drag; short times move
+   finely, long ones faster; Shift-drag on a point is 10x finer. Also try Shift-drag on an A / D / S / R box (that one
+   is Live's own).
+3. SPEED: right is faster (1.00x in the middle).
+4. FILTER page: with EQ FOLLOW at 0 the EQ dots stay still while you play different notes. The grey lines should move
+   with what you hear (the newest note, after the envelopes and the filter).
+5. SEQUENCE: click MOVEMENT or AMP: it opens in its own place (TIMBRE stays on top, AMP at the bottom). FADE is the
+   slider at the TIMBRE box's right wall.
+6. Roads and Seq short roads: click a time tag, a list opens (1/32 .. 4 bars); click one. Hover a leg: it lights up
+   white with a red x; click its bracket (not the tag) to delete it. Overlapping legs share the height evenly.
+7. ANCHOR: click it, pick an octave, then a note. The anchor is no longer selected for automation by a click (it is
+   still in Live's parameter list as Anchor).
+8. SOUND: the WHEEL | SWEEP switch next to its title. In SWEEP press ADD, BLEND or PRUNE and keep holding: move out
+   toward where the band starts, swing round to widen it, let go to keep it (let go in the middle: nothing). You
+   should hear it while you hold. No SPREAD knob in SWEEP.
+9. Margins: 5 px from the walls on every page; GAIN's word level with TONE.
+10. An older set opens (its envelopes keep their saved values; its road times keep their meaning).
+
+## 2026-12-08a: what to check
 1. Three pages: SEQUENCE, FILTER, AMP (tabs at the top left). Undo and Reset sit over the TONE column.
 2. SEQUENCE: three lines, TIMBRE, MOVEMENT and AMP. The one in focus is tall; click a slim strip under it to bring it
    up. Each line has Drag / Road / Seq and its own ORDER (up, down, shuffle). The bar under a road shifts it; its two

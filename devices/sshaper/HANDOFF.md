@@ -1,6 +1,6 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-08 (build 2026-12-08a)_
+_Last updated: 2026-12-08 (build 2026-12-08b)_
 
 ## What it does
 A Max for Live instrument that builds timbres sine by sine (harmonic, inharmonic and noise layers, each tone with its
@@ -86,6 +86,21 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   shift bar with two stretch handles. Every TONE slider, GAIN, ANCHOR, EQ FOLLOW and every A / D / S / R box is a
   see-through Live control over the jsui that draws it, so a click selects it for automation (user 12-07). Saved
   state format 3 (the AMP line). CPU offline: 8 voices all wobbling 36.2 % of one core (container).
+- Build **2026-12-08b** (mockup v22, gestures D and E; user 12-08): envelopes drawn to fill 85 % of their well (the
+  scale frozen while dragging), dragged on their own log scale (250 px from 3 ms to 10 s, Shift 10x finer, 0.5 dB a
+  pixel); FILTER envelope 5 / 600 ms / 85 % / 200 ms with AMOUNT 0; the layer envelopes 0 ms up, full, 2 s down (the
+  sound as before: a 0 ms layer attack jumps). SPEED is a rate (new parameter Move Speed, 0.35x .. 2.8x, right =
+  faster). The EQ picture is pinned to where the EQ sits (EQ FOLLOW 0: the handles stay still); the grey partials are
+  what the newest note plays now (`Engine::readLive`, after EQ, filter, TONE and every envelope). The lines: lanes
+  keep their order (TIMBRE, MOVEMENT, AMP) and open in place; FADE a vertical slider at the TIMBRE well's wall; a
+  click on a tag opens the list of times (1/32 .. 4 bars; 1/32 and 4 bars appended as indices 6 and 7), a click
+  picks; hover a leg to light it up, a click in its bracket takes it out (a Road leg with its end marker, the first
+  with its start marker); legs that overlap share the height in equal rows. 5 px margins on every page; GAIN's word
+  on TONE's line. The A / D / S / R boxes draw their own values (so typing shows); the strip leaves their insides
+  bare. ANCHOR: a click opens an OCTAVE (1..5) and NOTE menu (`sshaper.anchor.js`, a jsui in front shown by
+  [thispatcher]); the box is an invisible live.text, so ANCHOR is no longer clicked into automation. SOUND's WHEEL |
+  SWEEP switch (new parameter Sound Gesture): SWEEP is one held press for ADD, BLEND and PRUNE over a band of the
+  spectrum, candidates dealt once at the press (`Brain::sweep`).
 - Offline: worst case 8 voices x 326 blocks = ~52 % of one core (container); click probe 1.65 through a commit.
 - Render for listening: project files `shaper/prototype/engine-demo-01.wav`.
 
@@ -102,7 +117,7 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
 - `source/projects/`: `sshaper_tilde` (engine wrapper, saving), `sshaper.circle`, `sshaper.line`, `sshaper.eq`
   (jbox UI objects), `maxpainter.h`.
 - `Sshaper/sshaper.header.js` (tabs, Undo, Reset, the FILTER page's read-out), `sshaper.tone.js` (TONE column:
-  sliders, ANCHOR, GAIN), `sshaper.follow.js` (the FILTER page's left column: EQ FOLLOW, SLOPE), `sshaper.adsr.js`
+  sliders, ANCHOR, GAIN), `sshaper.anchor.js` (08b: the ANCHOR menu), `sshaper.follow.js` (the FILTER page's left column: EQ FOLLOW, SLOPE), `sshaper.adsr.js`
   (the A / D / S / R strips under the FILTER envelope and the AMP page); `tools/build_device.py` (never hand-edit the `.amxd`; pages
   by [thispatcher] script show / hide), `tools/tests/engine_test.cpp`, `tools/tests/display_test.cpp`,
   `tools/ui/check_view.js`, CI `.github/workflows/sshaper.yml`, mockups in `design/` (v08 approved for 04d).
@@ -121,7 +136,9 @@ oct (15 kHz at A2) from 05a; Page reads Lines / Shape. Harm Stretch was removed 
 Later list). Then (08a) Gain (-70..+6 dB, 0; taper exponent 0.5), Speed (0.05..0.4 s, 0.14), Amp Mode, Move Order,
 Amp Order, and the layer envelopes Harm / Inh / Noise Initial, Attack, Peak, Decay, Sustain, Release, End, Att / Dec /
 Rel Bend (the master AMP's ranges; start 0 dB, 5 / 300 / 80 ms). From 08a Page reads Sequence / Filter / Amp; Amp
-Drift is unused. Plus 8 hidden stores State 0..7 (blobs).
+Drift is unused. Then (08b) Move Speed (0.35x .. 2.8x, 1.00x; taper 1.914; replaces Speed, which stays unused) and
+Sound Gesture (Wheel / Sweep). From 08b the layer envelopes start at -60 / 0 ms / 0 dB / 2000 ms / -60 and the FILTER
+envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 hidden stores State 0..7 (blobs).
 
 ## Decisions (and why)
 - Plans are compiled on the main thread and handed over by pointer; the audio thread only evaluates them (no
@@ -146,6 +163,11 @@ Drift is unused. Plus 8 hidden stores State 0..7 (blobs).
   in Live that they draw nothing, take clicks and drags, and show in the automation chooser. The A / D / S / R
   number boxes are 9.5 px tall.
 
+- 08b, to be confirmed in Live: a jsui leaves the A / D / S / R boxes' insides unpainted so the Live number boxes
+  show through (their own text colour, 7 pt, Live's format: e.g. "5.00 ms", the FILTER sustain as "0.85"); the
+  ANCHOR menu (a foreground jsui shown and hidden by [thispatcher], an invisible live.text under the box); the
+  lines' hover (mousemove / mouseleave on sshaper.line).
+
 ## Next step
-The user's Live test of 2026-12-08a (`INSTALL.md`'s list): the see-through controls (drag, automation), the three
-pages, the AMP line and CALM, SPEED, GAIN, the layer envelopes, per-line ORDER; then the older open lists (07a, 06b).
+The user's Live test of 2026-12-08b (`INSTALL.md`'s list): typing in the A / D / S / R boxes, Shift-drag, the
+ANCHOR menu, the lines' lists and hover delete, WHEEL vs SWEEP; then the 08a list.

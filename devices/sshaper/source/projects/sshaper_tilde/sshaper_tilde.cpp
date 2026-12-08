@@ -529,8 +529,8 @@ static void* sh_new(t_symbol*, long argc, t_atom* argv) {
     const double eq0[EQ_P] = {0, 0, 2, 0, 4, 0, 6, 0, 5, 0, EQ_Q0, EQ_Q0, EQ_Q0};
     for (int i = 0; i < EQ_P; i++) x->eq[i] = eq0[i];
     x->filt[0] = FILTER_DEFAULT; x->filt[1] = 0;
-    const double fe0[10] = {0, 5, 1, 300, 0.4, 200, 0, 0, 0, 0}, am0[10] = {-60, 5, 0, 300, 0, 80, -60, 0, 0, 0};
-    const double le0[10] = {0, 5, 0, 300, 0, 80, 0, 0, 0, 0};   // (08a: the layer envelopes start flat at 0 dB)
+    const double fe0[10] = {0, 5, 1, 600, 0.85, 200, 0, 0, 0, 0}, am0[10] = {-60, 5, 0, 300, 0, 80, -60, 0, 0, 0};   // (08b)
+    const double le0[10] = {-60, 0, 0, 300, 0, 2000, -60, 0, 0, 0};   // (08b: 0 ms up, full, 2 s down: the sound as before)
     for (int i = 0; i < 10; i++) { x->fenv[i] = fe0[i]; x->amp[i] = am0[i]; for (int l = 0; l < 3; l++) x->lenv[l][i] = le0[i]; }
     x->feamt = 0;   // (08b: AMOUNT starts at 0)
     x->lanes = new LaneMarks[3];
