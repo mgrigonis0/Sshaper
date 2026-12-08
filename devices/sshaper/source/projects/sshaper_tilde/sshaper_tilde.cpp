@@ -68,6 +68,7 @@ struct t_shaper {
     int lastOn[VOICES];
     int lastDeal[2][3];
     int lastCanUndo;
+    int pulling;           // 08a: the lanes the pull in progress would commit to (bits; the lines' ghost point)
     double tone[4];        // inharmonic dB, noise dB, tilt dB/oct, (harmonic stretch: 0, on the Later list)
     double follow[3];      // inharmonic %, noise %, anchor note
     double eq[EQ_P];       // the EQ curve (controller.h setEq)
@@ -405,13 +406,23 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     if (is(n, "redeal")) { c.redeal((int)f(0) == 0 ? SOUND : MOVE); sendInfo(x); return; }
     if (is(n, "pull")) {
         c.pull((int)f(0) == 0 ? SOUND : MOVE, (int)f(1), f(2), f(3));
+        {   // 08a: the ghost point on the line(s) a release would commit to
+            const int arc = (int)f(1);
+            const int mask = (int)f(0) == 0 ? 1 : (arc == ADD ? 2 : arc == ARC2 ? 4 : 6);
+            if (mask != x->pulling) { x->pulling = mask; t_atom a; atom_setlong(&a, mask); outlet_anything(x->out[2], gensym("pulling"), 1, &a); }
+        }
         const int k = (int)f(0) == 0 ? 0 : 1;
         bool dealt = false;   // a hold somewhere new deals again: the circles' sizes follow
         for (int i = 0; i < 3; i++) if (c.brain.dealSize(k, i) != x->lastDeal[k][i]) dealt = true;
         if (dealt) sendInfo(x);
         return;
     }
-    if (is(n, "release")) { if (c.release()) markDirty(x); sendInfo(x); return; }
+    if (is(n, "release")) {
+        if (c.release()) markDirty(x);
+        x->pulling = 0; { t_atom a; atom_setlong(&a, 0); outlet_anything(x->out[2], gensym("pulling"), 1, &a); }
+        sendInfo(x);
+        return;
+    }
     if (is(n, "cursor")) {
         const int lane = std::max(0, std::min(2, (int)f(0)));
         c.setCursor(lane, f(1));
@@ -487,6 +498,7 @@ static void* sh_new(t_symbol*, long argc, t_atom* argv) {
     for (int i = 0; i < VOICES; i++) { x->lastHeads[i][0] = x->lastHeads[i][1] = x->lastHeads[i][2] = -1; x->lastOn[i] = 0; }
     for (int k = 0; k < 2; k++) for (int i = 0; i < 3; i++) x->lastDeal[k][i] = -1;
     x->lastCanUndo = -1;
+    x->pulling = 0;
     for (int i = 0; i < 4; i++) x->tone[i] = 0;
     x->follow[0] = x->follow[1] = 100; x->follow[2] = 45;
     const double eq0[EQ_P] = {0, 0, 2, 0, 4, 0, 6, 0, 5, 0, EQ_Q0, EQ_Q0, EQ_Q0};

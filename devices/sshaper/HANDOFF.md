@@ -1,6 +1,6 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-07 (build 2026-12-07b)_
+_Last updated: 2026-12-08 (build 2026-12-08a)_
 
 ## What it does
 A Max for Live instrument that builds timbres sine by sine (harmonic, inharmonic and noise layers, each tone with its
@@ -74,6 +74,18 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   above 2 kHz is 44 dB lower than the old one-sample limiter's (above 500 Hz 15 dB lower), so what it adds stays next
   to the tones instead of spreading as crackle; true peak under -0.6 dBTP (was +0.2). Renders: project files
   `shaper/audit/limiter-fix/`. Audit items 2-5 are open (user: fix item 1 first). Not released (user: listen first).
+- Build **2026-12-08a** (user 12-08: "yes, good, ok, build"; mockups v13 .. v21, the plan in RULES.md and
+  `DESIGN.md`): a third memory line, AMP (`Brain` lines TIMBRE / MOTION / AMPL; its points are `MoveState`s whose
+  `Wob.db` is a tone's slow loudness drift, DRIFT_TOP 24 dB); the MOVEMENT wheel's arcs are WOBBLE (+), AMP (drift
+  on the AMP line) and CALM (both lines, one undo); AMP DRIFT's knob is gone (the parameter stays, unused). SPEED
+  (the movement's turn, 0.05 .. 0.4 s) and SYNC are TONE column sliders; GAIN a vertical slider at the column's right
+  (`Engine::gainDb`, -70 = off .. +6 dB). Each line has its own ORDER (Order / Move Order / Amp Order). Three layer
+  level envelopes (HARMONIC, INHARMONIC, NOISE; start flat) on the AMP page beside the master AMP envelope. The filter
+  is drawn and played as a real low-pass (`Engine::filterDb`, 12 / 24 dB per octave, a resonant bump up to ~12 dB).
+  Pages SEQUENCE / FILTER / AMP; the lines: one lane in focus, two strips, a ghost point while a wheel is pulled, a
+  shift bar with two stretch handles. Every TONE slider, GAIN, ANCHOR, EQ FOLLOW and every A / D / S / R box is a
+  see-through Live control over the jsui that draws it, so a click selects it for automation (user 12-07). Saved
+  state format 3 (the AMP line). CPU offline: 8 voices all wobbling 36.2 % of one core (container).
 - Offline: worst case 8 voices x 326 blocks = ~52 % of one core (container); click probe 1.65 through a commit.
 - Render for listening: project files `shaper/prototype/engine-demo-01.wav`.
 
@@ -84,12 +96,14 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   envelopes, limiter; one mailbox per command type), `controller.h` (brain + engine; the wrapper and the tests use
   only this), `state.h` (saving: the list, the split over 8 stores), `version.h`.
 - `source/engine/ear.h` (05a): the ear's loudness profile (ERB bands) and how many picks reach an audible change.
-- `source/display/`: `draw.h` (Painter, Carbon colours, accent `#469bc5`), `circle.h`, `line.h` (two lanes),
-  `eq.h` (the SHAPE page's curve and envelopes; the same formulas as the engine, the display test checks).
+- `source/display/`: `draw.h` (Painter, Carbon colours, accent `#469bc5`), `circle.h`,
+  `line.h` (08a: three lanes, one in focus), `eq.h` (kind 0 the EQ, 1 the FILTER envelope, 2 the AMP page; the same
+  formulas as the engine, the display test checks).
 - `source/projects/`: `sshaper_tilde` (engine wrapper, saving), `sshaper.circle`, `sshaper.line`, `sshaper.eq`
   (jbox UI objects), `maxpainter.h`.
-- `Sshaper/sshaper.header.js` (tabs, Order, status, Reset, Undo), `sshaper.tone.js` (TONE column with the layers'
-  FOLLOW and the anchor note box), `sshaper.follow.js` (the SHAPE page's left column: EQ FOLLOW, SLOPE); `tools/build_device.py` (never hand-edit the `.amxd`; pages
+- `Sshaper/sshaper.header.js` (tabs, Undo, Reset, the FILTER page's read-out), `sshaper.tone.js` (TONE column:
+  sliders, ANCHOR, GAIN), `sshaper.follow.js` (the FILTER page's left column: EQ FOLLOW, SLOPE), `sshaper.adsr.js`
+  (the A / D / S / R strips under the FILTER envelope and the AMP page); `tools/build_device.py` (never hand-edit the `.amxd`; pages
   by [thispatcher] script show / hide), `tools/tests/engine_test.cpp`, `tools/tests/display_test.cpp`,
   `tools/ui/check_view.js`, CI `.github/workflows/sshaper.yml`, mockups in `design/` (v08 approved for 04d).
 
@@ -104,7 +118,10 @@ Bump 1 / 2 / 3 Q (0.3..6, 0.83), EQ Follow (0..100 %, 100), Filter Slope (12 dB 
 Fenv Amount (-6..+6 oct, +3), then (07a) Amp Drift (0..24 dB, 12). From 06b the Fenv Initial / Peak / Sustain / End levels are 0..1 of Fenv Amount (were
 octaves; a set saved before 06b reads them differently) and every envelope time starts at 0 ms. Filter's default is 7.09
 oct (15 kHz at A2) from 05a; Page reads Lines / Shape. Harm Stretch was removed in 04f (the engine keeps it at 0;
-Later list). Plus 8 hidden stores State 0..7 (blobs).
+Later list). Then (08a) Gain (-70..+6 dB, 0; taper exponent 0.5), Speed (0.05..0.4 s, 0.14), Amp Mode, Move Order,
+Amp Order, and the layer envelopes Harm / Inh / Noise Initial, Attack, Peak, Decay, Sustain, Release, End, Att / Dec /
+Rel Bend (the master AMP's ranges; start 0 dB, 5 / 300 / 80 ms). From 08a Page reads Sequence / Filter / Amp; Amp
+Drift is unused. Plus 8 hidden stores State 0..7 (blobs).
 
 ## Decisions (and why)
 - Plans are compiled on the main thread and handed over by pointer; the audio thread only evaluates them (no
@@ -125,6 +142,10 @@ Later list). Plus 8 hidden stores State 0..7 (blobs).
 - Reset and its Undo set Live's parameters from sshaper~ (outlet 8 -> the dials): new in 05a, to be confirmed in Live
   (Live's own undo history gets an entry per parameter).
 
+- 08a: the see-through Live controls (live.slider, live.numbox with every colour at alpha 0) are new: to be confirmed
+  in Live that they draw nothing, take clicks and drags, and show in the automation chooser. The A / D / S / R
+  number boxes are 9.5 px tall.
+
 ## Next step
-The user's Live test of 2026-12-07a and 2026-12-06b (`INSTALL.md`'s list), then 2026-12-06a's, with 2026-12-05a's list (`INSTALL.md` lists what to check): the new strength feel on the circles, the
-missing fundamental, glue on movement -, Reset / Undo, the SHAPE page; then what 04f asked (CPU in Live, envelopes).
+The user's Live test of 2026-12-08a (`INSTALL.md`'s list): the see-through controls (drag, automation), the three
+pages, the AMP line and CALM, SPEED, GAIN, the layer envelopes, per-line ORDER; then the older open lists (07a, 06b).

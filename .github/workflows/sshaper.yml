@@ -29,6 +29,7 @@ jobs:
           node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.header.js
           node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.tone.js
           node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.follow.js
+          node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.adsr.js
 
   mac:
     runs-on: macos-15

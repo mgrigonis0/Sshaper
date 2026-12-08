@@ -7,15 +7,19 @@ Same generator design as Tshaper's and Fshaper's tools/build_device.py (proven i
 Notes:    midiin -> midiparse -> [prepend note] -> sshaper~ (velocity 0 = off). Chords: 8 voices.
 Tempo:    live.path live_set -> live.observer tempo -> [prepend tempo] -> sshaper~ (roads are tempo-synced).
 Signal:   sshaper~ (outlets 0, 1) -> plugout~
-Layout:   mockup v08, 820 x 169: the SOUND circle (left), the middle section (header on top; two pages under it), the
-          MOVEMENT circle (right). LINES page: the two memory lines (sshaper.line) and the TONE column (jsui). EQ page:
-          the FOLLOW column (jsui) and the EQ display (sshaper.eq). The header (jsui) has the page tabs, Order, the
-          status, Reroll and Undo. The hidden Page parameter shows one page: [thispatcher] script show / hide by
-          varname. No two boxes of a page overlap, and each page covers the middle section (checked below).
+Layout:   mockup v21, 820 x 169: the SOUND circle (left), the middle section (header on top; three pages under it), the
+          MOVEMENT circle (right). SEQUENCE page: the three memory lines (sshaper.line) and the TONE column (jsui, with
+          GAIN). FILTER page: the FOLLOW column (jsui), the EQ (sshaper.eq kind 0), the FILTER envelope (kind 1) and its
+          A / D / S / R strip (jsui sshaper.adsr.js). AMP page: the layers' and the master envelopes (kind 2) and their
+          strip. The header (jsui) has the page tabs, Undo and Reset. The hidden Page parameter shows one page:
+          [thispatcher] script show / hide by varname. No two boxes of a page overlap, and each page covers the middle
+          section (checked below).
 Displays: sshaper.circle, sshaper.line and sshaper.eq are C++ UI objects (source/display/); their messages go to
           sshaper~ (outlets 2..6 answer them). "p <name> <v>" from any display goes to that hidden Live parameter.
-Knobs:    Live's own dials (visible, 24 x 24, Carbon) for the TONE dials (LINES page) and the FOLLOW dials (EQ page).
-          The rest are hidden Live parameters, drawn and dragged in the displays.
+Controls: (08a, user 12-07) the TONE column's sliders, GAIN, ANCHOR, EQ FOLLOW and every A / D / S / R box are real Live
+          controls (live.slider, live.numbox), every colour see-through, laid over the jsui that draws them from the
+          values Live echoes: a click selects one for clip and arrangement automation. RULEBOOK: none lies over a C++
+          display (checked below). The rest are hidden Live parameters, drawn and dragged in the displays.
 Load:     live.thisdevice -> the parameters re-output, "hello" to sshaper~ (the displays get the lines and the counts),
           the tempo followed, the version printed, "init" (sshaper~ asks the stores for a saved state).
 Saving:   8 hidden [pattr] blob parameters st0..st7 hold the memory lines as numbers (source/engine/state.h,
@@ -85,20 +89,33 @@ def c255(r, g, b, a=1.0):
     return [r / 255, g / 255, b / 255, a]
 
 
-# --------------------------------------------------------------------------------------------- the layout (mockup v10)
+# --------------------------------------------------------------------------------------------- the layout (mockup v21)
 DEVICE_W, DEV_H = 820, 169
 SOUND_R = (0, 0, 155, 169)          # sshaper.circle kind 0 (its panel at 4, 4, 147 x 161)
 HEADER_R = (155, 0, 510, 27)        # the header jsui (the middle section's panel starts at its y 4)
-LINE_R = (155, 27, 400, 142)        # LINES page: sshaper.line (05a: 34 px narrower)
-TONE_R = (555, 27, 110, 142)        # LINES page: the TONE jsui (05a: with the layers' FOLLOW and the anchor)
-FOLLOW_R = (155, 27, 88, 142)       # SHAPE page: its left column jsui (EQ FOLLOW, SLOPE)
-EQ_R = (243, 27, 422, 142)          # SHAPE page: sshaper.eq
 MOVE_R = (665, 0, 155, 169)         # sshaper.circle kind 1
-TONE_X, TONE_Y0, TONE_DY = 16, 29, 30       # the TONE dials' centres in the TONE box (sshaper.tone.js DIAL_X, ...)
-FOLLOW_X, FOLLOW_Y0, FOLLOW_DY = 24, 29, 32  # the EQ FOLLOW dial's centre in the SHAPE column (sshaper.follow.js)
-FOL_X, FOL_Y0, FOL_DY = 79, 29, 30          # the layers' FOLLOW knobs' centres in the TONE box (drawn by sshaper.tone.js)
-DIAL, DIAL_S = 24, 16                       # the dials' size; the FOLLOW dials beside the TONE ones (mockup v10, r 6.2)
+LINE_R = (155, 27, 392, 142)        # SEQUENCE page: sshaper.line (08a: three lines)
+TONE_R = (547, 27, 118, 142)        # SEQUENCE page: the TONE column jsui (08a: SPEED, SYNC and GAIN in it)
+FOLLOW_R = (155, 27, 70, 142)       # FILTER page: its narrow left column jsui (EQ FOLLOW, SLOPE)
+EQ_R = (225, 27, 299, 142)          # FILTER page: sshaper.eq kind 0 (the EQ)
+FENV_R = (524, 27, 141, 108)        # FILTER page: sshaper.eq kind 1 (the FILTER envelope)
+FSTRIP_R = (524, 135, 141, 34)      # FILTER page: its A / D / S / R strip (sshaper.adsr.js)
+AMP_R = (155, 27, 510, 108)         # AMP page: sshaper.eq kind 2 (the three layers' envelopes and the master's)
+ASTRIP_R = (155, 135, 510, 34)      # AMP page: their A / D / S / R strip (sshaper.adsr.js)
 STORES = 8                          # source/engine/state.h STORES
+
+
+def jsconst(src, k):
+    """A number or an array of numbers, as a jsui file declares it ("K = 1.5" or "K = [1, 2]")."""
+    m = re.search(rf"\b{k} = (\[[^\]]*\]|-?[\d.]+)", src)
+    assert m, k
+    v = m.group(1)
+    return [float(x) for x in v.strip("[]").split(",")] if v.startswith("[") else float(v)
+
+
+TONE_JS = (OUT / "sshaper.tone.js").read_text()
+FOLLOW_JS = (OUT / "sshaper.follow.js").read_text()
+ADSR_JS = (OUT / "sshaper.adsr.js").read_text()
 
 # --------------------------------------------------------------------------------------------- core
 eng = obj("sshaper~ ---shp", (40, 400, 160, 22), ins=1, outs=9, outtypes=["signal", "signal"] + [""] * 7)
@@ -132,48 +149,66 @@ wire(tinit, 3, tpath, 0); wire(tpath, 0, lpath, 0); wire(lpath, 0, lobs, 1)
 wire(tinit, 2, tprop, 0); wire(tprop, 0, lobs, 0); wire(lobs, 0, ptempo, 0); wire(ptempo, 0, eng, 0)
 
 # --------------------------------------------------------------------------------------------- the displays and views
-INFO = ("Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND circle (left): drag from the centre into "
-        "+ (add), the rings (blend into a newly rolled sound) or - (prune); along + and -, left to right, the tones "
-        "aim low .. mids .. high, and the SPREAD knob (bottom-right) sets how far around the aim they land; along the "
-        "rings, a little .. a lot of change; the distance from the centre is the strength. Let go to keep it: a new "
-        "point on the TIMBRE line. MOVEMENT circle (right): + (more tones wobble, or deeper), the third arc (a new "
-        "speed, slow .. fast; the distance: how many tones take it), - (tones calm); the SYNC knob sets how much the "
-        "tones move together, AMP DRIFT how deep each moving tone's loudness rises and falls over bars: a new point on the MOVEMENT line. LINES: each line has Drag, Road and Seq; shift and "
-        "stretch move a road or a sequence. SHAPE: the EQ curve (alt-drag a bump: its width); F is the filter (drag up "
-        "/ down: resonance); the FILTER envelope (its AMOUNT knob: how far it moves F) and the AMP envelope beside it. "
-        "Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.")
-EQ_PAGE = []    # boxes shown only on the EQ page (hidden at first); LINE_PAGE: only on the LINES page
-LINE_PAGE = []
+INFO = ("Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into "
+        "+ (add), the rings (blend into a newly rolled sound) or - (prune); along + and -, left to right, the tones aim "
+        "low .. mids .. high, and the SPREAD knob sets how far around the aim they land; the distance from the centre "
+        "is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT wheel (right): ADD (more tones "
+        "wobble, or deeper), AMP (tones' loudness rises and falls over bars: a point on the AMP line), CALM (tones "
+        "steady, on both lines). SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has "
+        "Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: "
+        "the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F "
+        "is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level "
+        "envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the "
+        "last point; Reset (click twice) starts everything over, and Undo right after brings it back.")
+SEQ = 0; FILTER = 1; AMP = 2
+PAGES = [[], [], []]   # each page's boxes, by varname (page 0 shown at first, the others hidden)
+
+
+def view(cls, patch_rect, pres, varname, page, **extra):
+    PAGES[page].append(varname)
+    if cls == "jsui":
+        extra.update(parameter_enable=0, border=0, background=1)
+        return box("jsui", patch_rect, ins=1, outs=1, pres=pres, varname=varname, annotation=INFO,
+                   annotation_name="Sshaper", **({"hidden": 1} if page else {}), **extra)
+    return box(cls, patch_rect, ins=1, outs=1, pres=pres, varname=varname, annotation=INFO, annotation_name="Sshaper",
+               **({"hidden": 1} if page else {}), **extra)
+
+
 snd = box("sshaper.circle", (500, 300, 155, 169), ins=1, outs=1, pres=SOUND_R, kind=0, annotation=INFO, annotation_name="Sshaper")
 mov = box("sshaper.circle", (900, 300, 155, 169), ins=1, outs=1, pres=MOVE_R, kind=1, annotation=INFO, annotation_name="Sshaper")
 hdr = box("jsui", (500, 230, 510, 27), ins=1, outs=1, pres=HEADER_R, filename="sshaper.header.js", parameter_enable=0,
           border=0, annotation=INFO, annotation_name="Sshaper", background=1)
-lin = box("sshaper.line", (500, 520, 400, 142), ins=1, outs=1, pres=LINE_R, varname="sh_line", annotation=INFO, annotation_name="Sshaper")
-tone = box("jsui", (960, 520, 110, 142), ins=1, outs=1, pres=TONE_R, filename="sshaper.tone.js", parameter_enable=0,
-           border=0, varname="sh_tone", annotation=INFO, annotation_name="Sshaper", background=1)
-fol = box("jsui", (500, 700, 88, 142), ins=1, outs=1, pres=FOLLOW_R, filename="sshaper.follow.js", parameter_enable=0,
-          border=0, varname="sh_follow", annotation=INFO, annotation_name="Sshaper", background=1, hidden=1)
-eqv = box("sshaper.eq", (600, 700, 422, 142), ins=1, outs=1, pres=EQ_R, varname="sh_eq", annotation=INFO, annotation_name="Sshaper", hidden=1)
-LINE_PAGE += ["sh_line", "sh_tone"]
-EQ_PAGE += ["sh_follow", "sh_eq"]
-wire(eng, 2, snd, 0); wire(eng, 3, mov, 0); wire(eng, 4, lin, 0); wire(eng, 5, hdr, 0); wire(eng, 6, eqv, 0)
-# 06b: the circles' corner knobs send "p <name> <v>" (SPREAD, SYNC) like the other displays
+lin = view("sshaper.line", (500, 520, 392, 142), LINE_R, "sh_line", SEQ)
+tone = view("jsui", (960, 520, 118, 142), TONE_R, "sh_tone", SEQ, filename="sshaper.tone.js")
+fol = view("jsui", (500, 700, 70, 142), FOLLOW_R, "sh_follow", FILTER, filename="sshaper.follow.js")
+eqv = view("sshaper.eq", (600, 700, 299, 142), EQ_R, "sh_eq", FILTER, kind=0)
+fenv = view("sshaper.eq", (920, 700, 141, 108), FENV_R, "sh_fenv", FILTER, kind=1)
+fstrip = view("jsui", (920, 820, 141, 34), FSTRIP_R, "sh_fstrip", FILTER, filename="sshaper.adsr.js")
+ampv = view("sshaper.eq", (1100, 700, 510, 108), AMP_R, "sh_amp", AMP, kind=2)
+astrip = view("jsui", (1100, 820, 510, 34), ASTRIP_R, "sh_astrip", AMP, filename="sshaper.adsr.js")
+CPP = {snd: SOUND_R, mov: MOVE_R, lin: LINE_R, eqv: EQ_R, fenv: FENV_R, ampv: AMP_R}   # the C++ displays
+wire(eng, 2, snd, 0); wire(eng, 3, mov, 0); wire(eng, 4, lin, 0); wire(eng, 5, hdr, 0)
+for e in (eqv, fenv, ampv):
+    wire(eng, 6, e, 0)   # (the note and the partials: the EQ uses them, the envelopes ignore them)
+# 06b: the sound wheel's SPREAD knob sends "p <name> <v>" like the other displays
 croute = obj("route p", (500, 480, 60, 22), ins=2, outs=2)
 wire(snd, 0, croute, 0); wire(croute, 1, eng, 0)
 mroute = obj("route p", (900, 480, 60, 22), ins=2, outs=2)
 wire(mov, 0, mroute, 0); wire(mroute, 1, eng, 0)
 
-# "p <name> <v>" from the displays -> the hidden parameters; the line's "hdr ..." -> the header; the rest -> sshaper~
+# "p <name> <v>" from the displays -> the hidden parameters; the rest -> sshaper~ (the line's "hdr" counts: unused
+# since 08a, the header shows no status)
 lroute = obj("route p hdr", (500, 680, 80, 22), ins=2, outs=3)
-wire(lin, 0, lroute, 0); wire(lroute, 1, hdr, 0); wire(lroute, 2, eng, 0)
+wire(lin, 0, lroute, 0); wire(lroute, 2, eng, 0)
 hroute = obj("route p", (1050, 260, 60, 22), ins=2, outs=2)
 wire(hdr, 0, hroute, 0); wire(hroute, 1, eng, 0)
 froute = obj("route p", (500, 860, 60, 22), ins=2, outs=2)
 wire(fol, 0, froute, 0)
-eroute = obj("route p", (600, 860, 60, 22), ins=2, outs=2)
-wire(eqv, 0, eroute, 0)
-troute = obj("route p", (960, 680, 60, 22), ins=2, outs=2)
-wire(tone, 0, troute, 0)
+eroutes = []
+for k, e in enumerate((eqv, fenv, ampv)):
+    r = obj("route p", (600 + k * 300, 860, 60, 22), ins=2, outs=2)
+    wire(e, 0, r, 0)
+    eroutes.append(r)
 
 # --------------------------------------------------------------------------------------------- saving (the stores)
 sroute = obj("route getstate statelist", (40, 1000, 150, 22), ins=2, outs=3)
@@ -199,6 +234,7 @@ for k in range(STORES):
 # (message name, long name, short name, type 0 float / 1 int / 2 enum, min, max, initial, unit style, exponent, enum)
 # unit styles: 0 int, 1 float, 2 ms, 4 dB, 5 %, 8 MIDI note
 MS = 3.0   # exponent of the ms parameters (finer at the short end), HAND-PICKED
+GAIN_EXP = 0.5   # GAIN's slider taper (finer near 0 dB), HAND-PICKED (sshaper.tone.js GAIN_EXP draws the same)
 PARAMS = [
     ("mode", "Mode", "Mode", 2, 0, 2, 0, 0, 1.0, ["Drag", "Road", "Seq"]),
     ("order", "Order", "Order", 2, 0, 2, 0, 0, 1.0, ["Up", "Down", "Random"]),
@@ -211,7 +247,7 @@ PARAMS = [
     ("tilt", "Tilt", "Tilt", 0, -12, 6, 0, 1, 1.0, None),
     # ---- 04d (mockup v08)
     ("mmode", "Move Mode", "Move Mode", 2, 0, 2, 0, 0, 1.0, ["Drag", "Road", "Seq"]),
-    ("page", "Page", "Page", 2, 0, 1, 0, 0, 1.0, ["Lines", "Shape"]),   # (05a: the EQ page is SHAPE)
+    ("page", "Page", "Page", 2, 0, 2, 0, 0, 1.0, ["Sequence", "Filter", "Amp"]),   # (08a: three pages)
     # agreed (12-04): follow 5 .. 100 %, anchor note default A2 (MIDI 45)
     ("finh", "Inh Follow", "Inh Follow", 0, 5, 100, 100, 5, 1.0, None),
     ("fnoise", "Noise Follow", "Nse Follow", 0, 5, 100, 100, 5, 1.0, None),
@@ -263,56 +299,110 @@ PARAMS = [
     ("eqfol", "EQ Follow", "EQ Follow", 0, 0, 100, 100, 5, 1.0, None),
     ("fslope", "Filter Slope", "Slope", 2, 0, 1, 0, 0, 1.0, ["12 dB", "24 dB"]),
     # ---- 06a (agreed 12-06): SPREAD, how far around the sound + arc's aim new tones land (octaves; 0.3 .. 4, start 1,
-    # HAND-PICKED); its dial sits in the sound circle's well, bottom-left, on both pages
+    # HAND-PICKED); its knob sits in the sound wheel's well
     ("spread", "Spread", "Spread", 0, 0.3, 4, 1, 1, 1.0, None),
     # ---- 06b (agreed 12-06, mockup v11): SYNC, the glue every movement pull moves toward (0 .. 70 % = TOGETHER_MAX,
-    # agreed 12-05; starts at 0, as a new line did); the FILTER envelope's AMOUNT, Operator-style (its levels are 0 .. 1
-    # of it; -6 .. +6 octaves, starts at +3: HAND-PICKED)
+    # agreed 12-05; starts at 0, as a new line did; 08a: a TONE column slider); the FILTER envelope's AMOUNT,
+    # Operator-style (its levels are 0 .. 1 of it; -6 .. +6 octaves, starts at +3: HAND-PICKED)
     ("sync", "Sync", "Sync", 0, 0, 70, 0, 5, 1.0, None),
     ("feamt", "Fenv Amount", "FE Amount", 0, -6, 6, 3, 1, 1.0, None),
-    # ---- 06c (user 12-07): AMP DRIFT, how deep a moving tone's loudness dips over its slow swell (0 .. 24 dB, starts 12:
-    # HAND-PICKED); the movement circle's second knob, bottom-left
+    # ---- 06c (user 12-07): AMP DRIFT. 08a: unused (the AMP line took its place), kept so old sets keep opening
     ("adrift", "Amp Drift", "Amp Drift", 0, 0, 24, 12, 4, 1.0, None),
+    # ---- 08a (agreed 12-08, mockups v13 .. v21): GAIN (-70 = off .. +6 dB, HAND-PICKED; the engine's Engine::gainDb,
+    # after everything but the limiter), SPEED (the movement's turn, s; the old fixed GLUE_TURN = 0.14 s, its range the
+    # roads' TURN_LO .. TURN_HI), the AMP line's mode, each line's own ORDER
+    ("gain", "Gain", "Gain", 0, -70, 6, 0, 4, GAIN_EXP, None),
+    ("speed", "Speed", "Speed", 0, 0.05, 0.4, 0.14, 1, 1.0, None),
+    ("amode", "Amp Mode", "Amp Mode", 2, 0, 2, 0, 0, 1.0, ["Drag", "Road", "Seq"]),
+    ("morder", "Move Order", "Mv Order", 2, 0, 2, 0, 0, 1.0, ["Up", "Down", "Random"]),
+    ("aorder", "Amp Order", "Amp Order", 2, 0, 2, 0, 0, 1.0, ["Up", "Down", "Random"]),
 ]
+# 08a: the three layers' own level envelopes (HARMONIC, INHARMONIC, NOISE), the master AMP's ranges; they start flat
+# (0 dB all the way, the master's times)
+for pre, longp, shortp in (("h", "Harm", "H"), ("j", "Inh", "I"), ("n", "Noise", "N")):
+    PARAMS += [
+        (pre + "i", f"{longp} Initial", f"{shortp} Init", 0, -60, 0, 0, 4, 1.0, None),
+        (pre + "a", f"{longp} Attack", f"{shortp} Att", 0, 0, 10000, 5, 2, MS, None),
+        (pre + "p", f"{longp} Peak", f"{shortp} Peak", 0, -60, 0, 0, 4, 1.0, None),
+        (pre + "d", f"{longp} Decay", f"{shortp} Dec", 0, 0, 10000, 300, 2, MS, None),
+        (pre + "s", f"{longp} Sustain", f"{shortp} Sus", 0, -60, 0, 0, 4, 1.0, None),
+        (pre + "r", f"{longp} Release", f"{shortp} Rel", 0, 0, 10000, 80, 2, MS, None),
+        (pre + "e", f"{longp} End", f"{shortp} End", 0, -60, 0, 0, 4, 1.0, None),
+        (pre + "ca", f"{longp} Att Bend", f"{shortp} A Bend", 0, -1, 1, 0, 1, 1.0, None),
+        (pre + "cd", f"{longp} Dec Bend", f"{shortp} D Bend", 0, -1, 1, 0, 1, 1.0, None),
+        (pre + "cr", f"{longp} Rel Bend", f"{shortp} R Bend", 0, -1, 1, 0, 1, 1.0, None),
+    ]
 NAMES = [p[0] for p in PARAMS]
-proute = obj("route " + " ".join(NAMES), (40, 760, 900, 22), ins=2, outs=len(NAMES) + 1)
-for r in (lroute, hroute, froute, eroute, troute, croute, mroute):
+proute = obj("route " + " ".join(NAMES), (40, 760, 1400, 22), ins=2, outs=len(NAMES) + 1)
+for r in [lroute, hroute, froute, croute, mroute] + eroutes:
     wire(r, 0, proute, 0)
 wire(eng, 8, proute, 0)   # 05a: Reset and its Undo set the parameters ("<name> <value>")
 # 05a: every parameter's default, for Reset (sent at load, before the parameters' own values)
 dflt = msg("defaults " + " ".join(f"{p[0]} {p[6]:g}" for p in PARAMS if p[0] != "page"), (200, 50, 300, 22))
 wire(tinit, 2, dflt, 0); wire(dflt, 0, eng, 0)
 
-PANEL, TRACK, NEEDLE = c255(0x1f, 0x1f, 0x20), c255(0x4b, 0x4c, 0x4e), c255(0xef, 0xee, 0xef)
-ACCENT = (0x46, 0x9b, 0xc5)   # sky blue (the user, 2026-12-03; RULEBOOK "Look")
-LOOK = dict(showname=0, shownumber=0, panelcolor=PANEL, dialcolor=TRACK, activefgdialcolor=TRACK,
-            activedialcolor=c255(*ACCENT), needlecolor=NEEDLE, activeneedlecolor=NEEDLE, focusbordercolor=c255(0, 0, 0, 0))
-def at(cx, cy, size=DIAL):
-    return (cx - size / 2, cy - size / 2, size, size)
-KNOBS = {}
-for k, name in enumerate(("inh", "noise", "tilt", "mamt")):
-    KNOBS[name] = dict(pres=at(TONE_R[0] + TONE_X, TONE_R[1] + TONE_Y0 + k * TONE_DY), **LOOK)
-# (06b: the layers' FOLLOW knobs are drawn by the TONE view, sshaper.tone.js, their values beside them)
-KNOBS["eqfol"] = dict(pres=at(FOLLOW_R[0] + FOLLOW_X, FOLLOW_R[1] + FOLLOW_Y0), hidden=1, **LOOK)
-# (06b: SPREAD and SYNC are drawn by the circles, circle.h; RULEBOOK: no Live control over a C++ display)
+# ---- the visible Live controls (08a): see-through, over the jsui that draws them (their places from its constants)
+CLEAR = c255(0, 0, 0, 0)
+SLIDER = dict(showname=0, shownumber=0, relative=0, slidercolor=CLEAR, textcolor=CLEAR, tricolor=CLEAR, trioncolor=CLEAR,
+              tribordercolor=CLEAR, focusbordercolor=CLEAR, modulationcolor=CLEAR)
+NUMBOX = dict(appearance=0, activebgcolor=CLEAR, activeslidercolor=CLEAR, bordercolor=CLEAR, focusbordercolor=CLEAR,
+              textcolor=CLEAR, tricolor=CLEAR, tricolor2=CLEAR, activetricolor=CLEAR, activetricolor2=CLEAR,
+              lcdcolor=CLEAR, lcdbgcolor=CLEAR, inactivelcdcolor=CLEAR)
+CONTROLS = {}   # name -> (maxclass, presentation rect, attributes, page, host rect)
+TONE_SLIDERS = re.findall(r'\["(\w+)", "[A-Z ]+", ', TONE_JS)
+SX, SW, SH, SY = (jsconst(TONE_JS, k) for k in ("SX", "SW", "SH", "SY"))
+for i, n in enumerate(TONE_SLIDERS):
+    CONTROLS[n] = ("live.slider", (TONE_R[0] + SX, TONE_R[1] + SY[i], SW, SH), dict(orientation=1, **SLIDER), SEQ, TONE_R)
+CONTROLS["anchor"] = ("live.numbox", (TONE_R[0] + jsconst(TONE_JS, "ANCHOR_X"), TONE_R[1] + jsconst(TONE_JS, "ANCHOR_Y"),
+                                      jsconst(TONE_JS, "ANCHOR_W"), jsconst(TONE_JS, "ANCHOR_H")), NUMBOX, SEQ, TONE_R)
+GY0, GY1 = jsconst(TONE_JS, "GY0"), jsconst(TONE_JS, "GY1")
+CONTROLS["gain"] = ("live.slider", (TONE_R[0] + jsconst(TONE_JS, "GX"), TONE_R[1] + GY0, jsconst(TONE_JS, "GW"), GY1 - GY0),
+                    dict(orientation=0, **SLIDER), SEQ, TONE_R)
+CONTROLS["eqfol"] = ("live.slider", tuple(FOLLOW_R[k] + jsconst(FOLLOW_JS, n) for k, n in ((0, "SX"), (1, "SY"))) +
+                     (jsconst(FOLLOW_JS, "SW"), jsconst(FOLLOW_JS, "SH")), dict(orientation=1, **SLIDER), FILTER, FOLLOW_R)
+# the A / D / S / R boxes (sshaper.adsr.js): two rows of two in each envelope's well
+FILTER_ADSR = [["fea", "fed", "feh", "fer"]]
+AMP_ADSR = [["ha", "hd", "hs", "hr"], ["ja", "jd", "js", "jr"], ["na", "nd", "ns", "nr"], ["aa", "ad", "as", "ar"]]
+BOX_Y, BOX_H, BOX_IN, BOX_GAP = (jsconst(ADSR_JS, k) for k in ("BOX_Y", "BOX_H", "BOX_IN", "BOX_GAP"))
+for envs, wxs, ww, strip, page in ((FILTER_ADSR, jsconst(ADSR_JS, "FILTER_WX"), jsconst(ADSR_JS, "FILTER_WW"), FSTRIP_R, FILTER),
+                                   (AMP_ADSR, jsconst(ADSR_JS, "AMP_WX"), jsconst(ADSR_JS, "AMP_WW"), ASTRIP_R, AMP)):
+    bw = (ww - 2 * BOX_IN - BOX_GAP) / 2
+    for names, wx in zip(envs, wxs):
+        for k, n in enumerate(names):
+            CONTROLS[n] = ("live.numbox", (strip[0] + wx + BOX_IN + (k % 2) * (bw + BOX_GAP), strip[1] + BOX_Y[k // 2], bw, BOX_H),
+                           NUMBOX, page, strip)
+
 # varnames: the old parameters keep theirs (their long names); new ones get sh_<name> (the page script uses them)
 VARNAME = {p[0]: (p[1] if i < 6 else "sh_" + p[0]) for i, p in enumerate(PARAMS)}
-LINE_PAGE += [VARNAME[n] for n in ("inh", "noise", "tilt", "mamt")]
-EQ_PAGE += [VARNAME["eqfol"]]
-EQ_NAMES = [n for n in NAMES[NAMES.index("eqlo"):] if n not in ("mamt", "eqfol", "fslope", "spread", "sync", "adrift")]
-TARGETS = {"mode": [eng, lin, hdr], "mmode": [eng, lin, hdr], "order": [eng, hdr], "fade": [eng, lin], "page": [hdr],
-           "inh": [eng, tone], "noise": [eng, tone], "tilt": [eng, tone], "mamt": [eng, tone],
-           "finh": [eng, tone], "fnoise": [eng, tone], "anchor": [eng, tone, eqv],
-           "eqfol": [eng, eqv, fol], "fslope": [eng, eqv, fol, hdr], "spread": [eng, snd], "sync": [eng, mov], "adrift": [eng, mov]}
-for n in EQ_NAMES:
-    TARGETS[n] = [eng, eqv] + ([hdr] if n in ("eqfo", "eqfr") else [])
+for n, c in CONTROLS.items():
+    PAGES[c[3]].append(VARNAME[n])
+EQ_NAMES = [n for n in NAMES[NAMES.index("eqlo"):NAMES.index("gain")]
+            if n not in ("mamt", "eqfol", "fslope", "spread", "sync", "adrift")]
+TARGETS = {"mode": [eng, lin], "mmode": [eng, lin], "amode": [eng, lin], "order": [eng, lin], "morder": [eng, lin],
+           "aorder": [eng, lin], "fade": [eng, lin], "page": [hdr],
+           "inh": [eng, tone], "noise": [eng, tone], "tilt": [eng, tone], "mamt": [eng, tone], "speed": [eng, tone],
+           "sync": [eng, tone], "gain": [eng, tone], "finh": [eng, tone], "fnoise": [eng, tone], "anchor": [eng, tone, eqv],
+           "eqfol": [eng, eqv, fol], "fslope": [eng, eqv, fol, hdr], "spread": [eng, snd], "adrift": [eng]}
+for n in EQ_NAMES:   # the EQ's, the FILTER envelope's and the master AMP envelope's
+    TARGETS[n] = [eng, eqv if n.startswith("eq") else (fenv if n.startswith("fe") or n[0] == "f" else ampv)]
+    if n in ("eqfo", "eqfr"):
+        TARGETS[n].append(hdr)
+for n in NAMES[NAMES.index("aorder") + 1:]:   # the layers' envelopes
+    TARGETS[n] = [eng, ampv]
+for n in sum(FILTER_ADSR, []):
+    TARGETS[n].append(fstrip)
+for n in sum(AMP_ADSR, []):
+    TARGETS[n].append(astrip)
 assert set(TARGETS) == set(NAMES), set(NAMES) ^ set(TARGETS)
 dials = {}
 for i, (name, longn, short, ptype, lo, hi, init, ustyle, expo, enum) in enumerate(PARAMS):
-    px, py = 40 + (i % 12) * 80, 800 + (i // 12) * 110
-    d = box("live.dial", (px, py, 44, 48), ins=1, outs=2, outtypes=["", "float"], varname=VARNAME[name], parameter_enable=1,
-            saved_attribute_attributes=valueof(longn, short, ptype, lo, hi, init, ustyle, exponent=expo, enum=enum),
-            **KNOBS.get(name, {}))
+    px, py = 40 + (i % 16) * 90, 800 + (i // 16) * 110
+    cls, extra = "live.dial", {}
+    if name in CONTROLS:
+        cls, pres, look, page, _ = CONTROLS[name]
+        extra = dict(presentation=1, presentation_rect=[float(v) for v in pres], **look, **({"hidden": 1} if page else {}))
+    d = box(cls, (px, py, 44, 48), ins=1, outs=2, outtypes=["", "float"], varname=VARNAME[name], parameter_enable=1,
+            saved_attribute_attributes=valueof(longn, short, ptype, lo, hi, init, ustyle, exponent=expo, enum=enum), **extra)
     wire(proute, i, d, 0)
     pre = obj(f"prepend {name}", (px, py + 55, 80, 22))
     wire(d, 0, pre, 0)
@@ -322,15 +412,14 @@ for i, (name, longn, short, ptype, lo, hi, init, ustyle, expo, enum) in enumerat
 for d in dials.values():
     wire(tinit, 1, d, 0)   # at load: every parameter's value to the engine, the displays and the views
 
-# the page: show one page's boxes, hide the other's ([thispatcher] scripting by varname)
-psel = obj("sel 0 1", (1050, 800, 60, 22), ins=2, outs=3)
+# the page: show one page's boxes, hide the others' ([thispatcher] scripting by varname)
+psel = obj("sel 0 1 2", (1050, 1200, 60, 22), ins=2, outs=4)
 wire(dials["page"], 0, psel, 0)
-def script(show, hide):
-    return ", ".join([f"script show {v}" for v in show] + [f"script hide {v}" for v in hide])
-pg0 = msg(script(LINE_PAGE, EQ_PAGE), (1050, 830, 300, 22))
-pg1 = msg(script(EQ_PAGE, LINE_PAGE), (1050, 860, 300, 22))
-tpat = obj("thispatcher", (1050, 890, 80, 22), ins=1, outs=2)
-wire(psel, 0, pg0, 0); wire(psel, 1, pg1, 0); wire(pg0, 0, tpat, 0); wire(pg1, 0, tpat, 0)
+tpat = obj("thispatcher", (1050, 1290, 80, 22), ins=1, outs=2)
+for k in range(3):
+    others = [v for j in range(3) if j != k for v in PAGES[j]]
+    m = msg(", ".join([f"script show {v}" for v in PAGES[k]] + [f"script hide {v}" for v in others]), (1050 + k * 320, 1230, 300, 22))
+    wire(psel, k, m, 0); wire(m, 0, tpat, 0)
 
 patcher = {
     "patcher": {
@@ -347,7 +436,7 @@ patcher = {
         "digest": "", "tags": "", "style": "", "subpatcher_template": "",
         "boxes": boxes, "lines": lines,
         "dependency_cache": [{"name": f"sshaper.{j}.js", "bootpath": ".", "patcherrelativepath": ".", "type": "TEXT", "implicit": 1}
-                             for j in ("header", "tone", "follow")] +
+                             for j in ("header", "tone", "follow", "adsr")] +
                             [{"name": f"{x}.mxo", "type": "iLaX"} for x in ("sshaper~", "sshaper.circle", "sshaper.line", "sshaper.eq")],
         "latency": LATENCY, "is_mpe": 0, "minimum_live_version": "", "minimum_max_version": "",
         "platform_compatibility": 0,
@@ -404,55 +493,59 @@ def check():
     assert patcher["patcher"]["project"]["amxdtype"] == int.from_bytes(b"iiii", "big")
     st = (ROOT / "source/engine/state.h").read_text()
     assert re.search(rf"STORES = {STORES};", st), "state.h's STORES differs"
-    # each page: its boxes never overlap, and with the circles and the header they cover the whole device
+    # each page: its views never overlap, and with the wheels and the header they cover the whole device
     by_var = {b["box"].get("varname"): b["box"] for b in boxes if b["box"].get("varname")}
-    for page, other in ((LINE_PAGE, EQ_PAGE), (EQ_PAGE, LINE_PAGE)):
-        for v in page + other:
+    for k, page in enumerate(PAGES):
+        for v in page:
             assert v in by_var, f"no box named {v}"
-        shown = [by_var[v] for v in page if by_var[v]["maxclass"] != "live.dial"]
+            assert bool(by_var[v].get("hidden")) == (k != 0), f"{v}: page {k} must start {'hidden' if k else 'shown'}"
+        shown = [by_var[v] for v in page if not by_var[v]["maxclass"].startswith("live.")]
         regions = [byid[x]["presentation_rect"] for x in (snd, hdr, mov)] + [b["presentation_rect"] for b in shown]
         for i in range(len(regions)):
             for j in range(i + 1, len(regions)):
                 assert not overlap(regions[i], regions[j]), ("boxes overlap", regions[i], regions[j])
-        assert sum(r[2] * r[3] for r in regions) == DEVICE_W * DEV_H, f"a page's boxes do not cover the device ({page})"
-    for v in EQ_PAGE:
-        assert by_var[v].get("hidden") == 1, f"{v} (EQ page) must start hidden"
-    for v in LINE_PAGE:
-        assert not by_var[v].get("hidden"), f"{v} (LINES page) must start shown"
-    for b in boxes:   # every visible dial sits on a page and inside its view
-        bb = b["box"]
-        if bb["maxclass"] == "live.dial" and bb.get("presentation_rect"):
-            assert bb["varname"] in LINE_PAGE + EQ_PAGE, bb["varname"]
-            host = TONE_R if bb["varname"] in LINE_PAGE else FOLLOW_R
+        assert abs(sum(r[2] * r[3] for r in regions) - DEVICE_W * DEV_H) < 1e-6, f"page {k}'s boxes do not cover the device"
+    # every visible Live control: on its page, inside the jsui that draws it, over no C++ display (RULEBOOK 06b: Live
+    # draws a C++ display over a Live control) and over no other control
+    cpp_on = {k: [CPP[x] for x in CPP if x in (snd, mov) or byid[x].get("varname") in PAGES[k]] for k in range(3)}
+    for k in range(3):
+        mine = [by_var[v] for v in PAGES[k] if by_var[v]["maxclass"].startswith("live.")]
+        for bb in mine:
             r = bb["presentation_rect"]
-            assert host[0] <= r[0] and r[0] + r[2] <= host[0] + host[2] and host[1] <= r[1] and r[1] + r[3] <= host[1] + host[3], bb["varname"]
-    # the code agrees with the layout
-    def jsnum(src, k):
-        m = re.search(rf"\b{k} = ([\d.]+)", src)
-        assert m, k
-        return float(m.group(1))
-    for f, rr in (("header", HEADER_R), ("tone", TONE_R), ("follow", FOLLOW_R)):
-        js = (OUT / f"sshaper.{f}.js").read_text()
-        assert (jsnum(js, "W"), jsnum(js, "H")) == (rr[2], rr[3]), f"sshaper.{f}.js's W, H differ"
-    tj, fj = (OUT / "sshaper.tone.js").read_text(), (OUT / "sshaper.follow.js").read_text()
-    for src, vals, f in ((tj, (TONE_X, TONE_Y0, TONE_DY), "tone"), (fj, (FOLLOW_X, FOLLOW_Y0, FOLLOW_DY), "follow")):
-        for k, v in zip(("DIAL_X", "DIAL_Y0", "DIAL_DY"), vals):
-            assert abs(jsnum(src, k) - v) < 1e-9, f"sshaper.{f}.js's {k} differs from the generator's ({v})"
-    for k, v in zip(("FOL_X", "FOL_Y0", "FOL_DY"), (FOL_X, FOL_Y0, FOL_DY)):
-        assert abs(jsnum(tj, k) - v) < 1e-9, f"sshaper.tone.js's {k} differs from the generator's ({v})"
-    assert re.search(r"W = 400, H = 142", (ROOT / "source/display/line.h").read_text()), "line.h's box differs from LINE_R"
-    assert re.search(r"W = 422, H = 142", (ROOT / "source/display/eq.h").read_text()), "eq.h's box differs from EQ_R"
-    assert re.search(r"W = 155, H = 169", (ROOT / "source/display/circle.h").read_text()), "circle.h's box differs"
-    # RULEBOOK (06b): no Live control's rectangle touches a C++ display's (Live draws the display over it)
-    for b in boxes:   # (on the same page: the line display on LINES, the EQ display on SHAPE; the circles on both)
+            host = next(c[4] for n, c in CONTROLS.items() if VARNAME[n] == bb["varname"])
+            assert host[0] <= r[0] and r[0] + r[2] <= host[0] + host[2] + 1e-9 and host[1] <= r[1] and r[1] + r[3] <= host[1] + host[3] + 1e-9, bb["varname"]
+            for c in cpp_on[k]:
+                assert not overlap(r, c), ("a Live control over a C++ display", bb["varname"], c)
+            for o in mine:
+                assert o is bb or not overlap(r, o["presentation_rect"]), ("Live controls overlap", bb["varname"], o["varname"])
+    for b in boxes:   # (no other Live control is visible)
         bb = b["box"]
         if bb["maxclass"].startswith("live.") and bb.get("presentation_rect"):
-            v = bb.get("varname")
-            cpp = [byid[x]["presentation_rect"] for x in (snd, mov) + ((lin,) if v not in EQ_PAGE else ()) + ((eqv,) if v not in LINE_PAGE else ())]
-            for r in cpp:
-                assert not overlap(bb["presentation_rect"], r), ("a Live control over a C++ display", bb.get("varname"), r)
+            assert any(bb["varname"] in p for p in PAGES), bb["varname"]
+    # the code agrees with the layout
+    for f, rr in (("header", HEADER_R), ("tone", TONE_R), ("follow", FOLLOW_R)):
+        js = (OUT / f"sshaper.{f}.js").read_text()
+        assert (jsconst(js, "W"), jsconst(js, "H")) == (rr[2], rr[3]), f"sshaper.{f}.js's W, H differ"
+    assert (jsconst(ADSR_JS, "FILTER_W"), jsconst(ADSR_JS, "H")) == (FSTRIP_R[2], FSTRIP_R[3]), "sshaper.adsr.js's FILTER box differs"
+    assert (jsconst(ADSR_JS, "AMP_W"), jsconst(ADSR_JS, "H")) == (ASTRIP_R[2], ASTRIP_R[3]), "sshaper.adsr.js's AMP box differs"
+    assert TONE_SLIDERS == ["inh", "noise", "tilt", "mamt", "speed", "sync", "finh", "fnoise"], TONE_SLIDERS
+    g = PARAMS[NAMES.index("gain")]
+    assert (jsconst(TONE_JS, "GAIN_LO"), jsconst(TONE_JS, "GAIN_HI"), jsconst(TONE_JS, "GAIN_EXP")) == (g[4], g[5], g[8]), "GAIN's range differs"
+    for envs, var in ((FILTER_ADSR, "FILTER_ENV"), (AMP_ADSR, "AMP_ENV")):
+        js = re.search(rf"var {var} = \[(.*?)\];", ADSR_JS).group(1)
+        assert re.findall(r'"(\w+)"', js) == sum(envs, []), f"sshaper.adsr.js's {var} differs"
     eh = (ROOT / "source/display/eq.h").read_text()
-    for n in EQ_NAMES:
+    assert re.search(r"EQ_W = 299, EQ_H = 142, FENV_W = 141, ENV_H = 108, AMP_W = 510;", eh), "eq.h's boxes differ"
+    assert (EQ_R[2:], FENV_R[2:], AMP_R[2:]) == ((299, 142), (141, 108), (510, 108))
+    # the strips' wells continue eq.h's: FENV_X, FENV_WW, ampX(i), AMP_GW; ENV_WH = ENV_H + the strip's WELL_H
+    assert re.search(r"FENV_X = 5, FENV_WW = 128;", eh) and jsconst(ADSR_JS, "FILTER_WX") == [5] and jsconst(ADSR_JS, "FILTER_WW") == 128
+    assert re.search(r"AMP_GW = \(AMP_W - 16 - 12 - 14\) / 4\.0;", eh) and re.search(r"8 \+ i \* \(AMP_GW \+ 6\) \+ \(i == 3 \? 14 : 0\)", eh)
+    gw = (510 - 16 - 12 - 14) / 4
+    assert jsconst(ADSR_JS, "AMP_WW") == gw and jsconst(ADSR_JS, "AMP_WX") == [8 + i * (gw + 6) + (14 if i == 3 else 0) for i in range(4)]
+    assert re.search(r"ENV_WH = 134;", eh) and 108 + jsconst(ADSR_JS, "WELL_H") == 134
+    assert re.search(r"W = 392, H = 142", (ROOT / "source/display/line.h").read_text()), "line.h's box differs from LINE_R"
+    assert re.search(r"W = 155, H = 169", (ROOT / "source/display/circle.h").read_text()), "circle.h's box differs"
+    for n in EQ_NAMES + NAMES[NAMES.index("aorder") + 1:]:
         assert f'"{n}"' in eh, f"eq.h doesn't know the parameter {n}"
 
 

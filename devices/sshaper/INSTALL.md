@@ -7,10 +7,26 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-07b`, `sshaper.circle: 2026-12-07b`, `sshaper.line: 2026-12-07b`,
-`sshaper.eq: 2026-12-07b` and `patch 2026-12-07b`.
+The Max window should print `sshaper~ 2026-12-08a`, `sshaper.circle: 2026-12-08a`, `sshaper.line: 2026-12-08a`,
+`sshaper.eq: 2026-12-08a` and `patch 2026-12-08a`.
 
-## This build (2026-12-07b): what to check
+## This build (2026-12-08a): what to check
+1. Three pages: SEQUENCE, FILTER, AMP (tabs at the top left). Undo and Reset sit over the TONE column.
+2. SEQUENCE: three lines, TIMBRE, MOVEMENT and AMP. The one in focus is tall; click a slim strip under it to bring it
+   up. Each line has Drag / Road / Seq and its own ORDER (up, down, shuffle). The bar under a road shifts it; its two
+   ends stretch it. While you hold a wheel, a dashed ring waits at the end of the line it will add to.
+3. MOVEMENT wheel: WOBBLE (as + before), AMP (tones' loudness slowly rises and falls: a point on the AMP line), CALM
+   (steadies both, one Undo takes it back). The AMP DRIFT knob is gone.
+4. TONE column: SPEED (how fast the movement turns) and SYNC are sliders now; GAIN is the tall slider at the right
+   (bottom = off, up to +6 dB).
+5. Automation: click any TONE slider, GAIN, ANCHOR, EQ FOLLOW or an A / D / S / R box: Live should select it (its
+   name in the automation chooser), and dragging it should change it. Nothing of Live's own look should show.
+6. FILTER page: the EQ draws the filter as a real low-pass (12 or 24 dB per octave, a bump with resonance), and it
+   should sound like what is drawn. The FILTER envelope sits at the right with its A / D / S / R boxes under it.
+7. AMP page: HARMONIC, INHARMONIC and NOISE each have a level envelope (flat at first), then the master AMP.
+8. An older set opens (its two lines come back; the AMP line starts empty).
+
+## 2026-12-07b: what to check
 1. Play big chords (6-8 notes) of a rich sound and hold them: no crackle or pumping; levels are the same as 07a.
 2. The device now reports 96 samples of latency (2 ms at 48 kHz): with Live's delay compensation on, Sshaper stays in
    time with other tracks.

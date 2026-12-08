@@ -18,9 +18,14 @@
 //   for what along means there (lit while that arc is held), and the held arc's slice lights up softly with the
 //   strength. Header words: sound + / - "low / mids / high", movement's third arc "slow / medium / fast".
 //
+//   08a (agreed 12-08, mockups v13-v21): each arc shows a small picture of what it does (theme B, 1 px strokes) with its
+//   word under it: SOUND ADD (more bars), BLEND (bars, each with a dot where it was), PRUNE (fewer bars); MOVEMENT
+//   WOBBLE (a wave), AMP (rising and falling bars), CALM (a still line). The end words are 0.8x and further in (R - 12).
+//   While pulling, a read-out tag sits by the puck. The movement circle has no knobs (SPEED and SYNC are in the TONE
+//   column); its third arc is AMP (few .. all tones; the distance: how deep).
+//
 // in:  deal <m0> <m1> <m2> (the deal's sizes, arcs 0..2), kmap <arc> <k0 .. k100>, info <text...> (the header at rest),
-//      spread <octaves> (sound) / sync <%> (movement): the knob's Live parameter; adrift <dB> (movement, 06c: its second
-//      knob, bottom-left: how deep a moving tone's loudness dips over its slow swell)
+//      spread <octaves> (sound): the knob's Live parameter (08a: the movement circle has none)
 // out: Sink::pull(arc, along, strength), Sink::release(), Sink::redeal(), Sink::param(name, value) (the knob)
 #pragma once
 #include "draw.h"
@@ -66,8 +71,6 @@ public:
         return kind ? knobV / SY_HI : std::log(knobV / SP_LO) / std::log(SP_HI / SP_LO);
     }
     const char* knobName() const { return kind ? "sync" : "spread"; }
-    double knob2V = -1;           // the movement circle's second knob (06c): SWELL dB; < 0: not shown
-    static constexpr double K2X = WX + 9, SW_HI = 24;                  // bottom-left (synth.h SWELL_DB_MAX)
     bool flash = false;           // the re-deal arrow just clicked (the wrapper's clock clears it after 150 ms)
 
     CircleView(CircleSink* s, int k) : sink_(s) { kind = k; }
@@ -89,17 +92,11 @@ public:
     bool mouseDown(double x, double y) {
         if (x < WX || x > WX + S || y < WY || y > WY + S) return false;
         if (std::hypot(x - RDX, y - RDY) <= RDR) { flash = true; if (sink_) sink_->redeal(); return true; }
-        if (knobV >= 0 && std::hypot(x - KX, y - KY) <= KR + 3) { knobGrab_ = 1; ky_ = y; k0_ = knobV; return true; }
-        if (kind == 1 && knob2V >= 0 && std::hypot(x - K2X, y - KY) <= KR + 3) { knobGrab_ = 2; ky_ = y; k0_ = knob2V; return true; }
+        if (kind == 0 && knobV >= 0 && std::hypot(x - KX, y - KY) <= KR + 3) { knobGrab_ = 1; ky_ = y; k0_ = knobV; return true; }
         held = true;
         return track(x, y);
     }
     bool mouseDrag(double x, double y) {
-        if (knobGrab_ == 2) {   // HAND-PICKED: SWELL 0.2 dB a pixel (0 .. 24 in 120 px)
-            const double v = std::round(std::max(0.0, std::min(SW_HI, k0_ + (ky_ - y) * 0.2)) * 2) / 2;
-            if (v != knob2V) { knob2V = v; if (sink_) sink_->param("adrift", v); }
-            return true;
-        }
         if (knobGrab_) {   // HAND-PICKED: SPREAD doubles every 40 px up; SYNC 0.5 % a pixel (0 .. 70 in 140 px)
             const double dy = ky_ - y;
             double v = kind ? std::round(std::max(0.0, std::min(SY_HI, k0_ + dy * 0.5))) :
@@ -121,16 +118,19 @@ public:
     void paintTop(Painter& p) { d_.P = &p; top(); d_.P = nullptr; }
     void paint(Painter& p) { paintBack(p); paintTop(p); }
 
+    static const char* word(int k, int a) { static const char* W[2][3] = {{"ADD", "BLEND", "PRUNE"}, {"WOBBLE", "AMP", "CALM"}}; return W[k][a]; }
+    // the pull in words (the header and the tag by the puck): the arc, where / how many, how strong
+    std::string readout() const {
+        static const char* LW[2][3] = {{"add", "blend", "prune"}, {"wobble", "amp", "calm"}};
+        std::string s = LW[kind][arc];
+        if (kind == 0 && arc != 1) s += std::string(" ") + (along < 0.35 ? "low" : (along > 0.65 ? "high" : "mids"));
+        else s += " " + std::to_string(kAt(arc, along));
+        return s + MIDDOT + pct(strength);
+    }
     std::string header() const {
         if (!held) return info;
         if (safe) return "safe";
-        const char* signs[2][3] = {{"+", "blend ", MINUS}, {"+", "change ", MINUS}};
-        const char* place = along < 0.35 ? "low" : (along > 0.65 ? "high" : "mids");
-        if (kind == 0 && arc != 1)   // 06a/06b: the sound + and - arcs say where the tones aim (the whole deal is taken)
-            return std::string(arc == 0 ? "+ " : std::string(MINUS) + " ") + place + MIDDOT + pct(strength);
-        if (kind == 1 && arc == 1)   // 06b: the movement third arc says the speed; the strength, how many take it
-            return std::string("~ ") + (along < 0.35 ? "slow" : (along > 0.65 ? "fast" : "medium")) + MIDDOT + pct(strength);
-        return std::string(signs[kind][arc]) + std::to_string(kAt(arc, along)) + MIDDOT + pct(strength);
+        return readout();
     }
 
 private:
@@ -180,18 +180,26 @@ private:
         d_.P->fill();
     }
 
+    // the arcs' pictures (08a, theme B, mockup v21): x, y = the picture's centre; 1 px strokes, round caps
+    void bar(double x, double y0, double h, const Col& c) { d_.line(x, y0, x, y0 - h, c, 1); }
     void sign(int a, double x, double y, const Col& c) {
-        const double k = 4.2;
-        d_.col(c);
-        if (a == 0) { d_.line(x - k, y, x + k, y, c, 1.6); d_.line(x, y - k, x, y + k, c, 1.6); return; }
-        if (a == 2) { d_.line(x - k, y, x + k, y, c, 1.6); return; }
-        if (kind == 0) { d_.ring(x - 2.4, y, 3.6, c, 1.3); d_.ring(x + 2.4, y, 3.6, c, 1.3); return; }
-        d_.P->lineWidth(1.4); d_.P->newPath();   // a wave that grows: a new range and speed
-        for (int i = 0; i <= 24; i++) {
-            const double t = i / 24.0, px = x - 6 + 12 * t, py = y - 3 * std::sin(t * 2 * kPi) * (0.5 + t * 0.9);
-            if (i == 0) d_.P->moveTo(px, py); else d_.P->lineTo(px, py);
+        if (kind == 0) {
+            if (a == 0) { const double B[5][2] = {{-6, 5}, {-3, 8}, {0, 4}, {3, 9}, {6, 6}}; for (auto& b : B) bar(x + b[0], y + 4.5, b[1], c); }
+            else if (a == 1) {   // bars, each with a dot where it was
+                const double B[4][3] = {{-6, 8, 4}, {-2, 4, 8}, {2, 7, 3}, {6, 3, 7}};
+                for (auto& b : B) { bar(x + b[0], y + 4.5, b[2], c); d_.disc(x + b[0], y + 4.5 - b[1], 0.75, c); }
+            } else { bar(x - 4, y + 4.5, 8, c); bar(x + 4, y + 4.5, 5, c); }
+            return;
         }
-        d_.P->stroke();
+        if (a == 0) {   // a wave
+            d_.col(c); d_.P->lineWidth(1); d_.P->newPath();
+            for (int i = 0; i <= 30; i++) {
+                const double t = i / 30.0, px = x - 9 + 18 * t, py = y - 4 * std::sin(t * 1.5 * 2 * kPi);
+                if (i == 0) d_.P->moveTo(px, py); else d_.P->lineTo(px, py);
+            }
+            d_.P->stroke();
+        } else if (a == 1) { const double H5[5] = {3, 6, 8.5, 6, 3}; for (int i = 0; i < 5; i++) bar(x - 6 + i * 3, y + 4, H5[i], c); }
+        else d_.line(x - 9, y, x + 9, y, c, 1);
     }
 
     void back() {
@@ -240,10 +248,19 @@ public:
     // the arcs' end words (06b): along's meaning at each end
     const char* endWord(int a, int end) const {
         static const char* W[2][3][2] = {{{"low", "high"}, {"less", "more"}, {"low", "high"}},
-                                         {{"few", "all"}, {"slow", "fast"}, {"few", "all"}}};
+                                         {{"few", "all"}, {"few", "all"}, {"few", "all"}}};
         return W[kind][a][end];
     }
-    void endWordAt(int a, int end, double& x, double& y) const { pt(R - 9, midOf(a) + (end ? HALF - 9 : -HALF + 9), x, y); }
+    void endWordAt(int a, int end, double& x, double& y) const { pt(R - 12, midOf(a) + (end ? HALF - 9 : -HALF + 9), x, y); }   // (08a: R - 12)
+    static constexpr double END_SIZE = 4.4, WORD_SIZE = 4.8;   // agreed (12-07, mockup v15): 0.8x
+    // the tag by the puck (08a): its box (x, y, w, h)
+    void tagBox(double& x, double& y, double& w, double& h) const {
+        double px, py; pt(SAFE + (R - SAFE) * strength, midOf(arc) - HALF + 2 * HALF * along, px, py);
+        w = readout().size() * 4.2 + 8; h = 11;
+        const bool left = px > CX;   // (toward the middle, so it stays in the well)
+        x = left ? px - w - 8 : px + 8; y = py - 16;
+        x = std::max(WX + 2, std::min(WX + S - 2 - w, x)); y = std::max(WY + 2, std::min(WY + S - 2 - h, y));
+    }
 private:
     void top() {
         redealArrow();
@@ -256,20 +273,14 @@ private:
         }
         for (int a = 0; a < 3; a++) for (int e = 0; e < 2; e++) {
             double x, y; endWordAt(a, e, x, y);
-            d_.text(endWord(a, e), x, y + 2, 5.5, held && !safe && a == arc ? C::label : C::dim, SANS, 1);
+            d_.text(endWord(a, e), x, y + 1.6, END_SIZE, held && !safe && a == arc ? C::label : C::dim, SANS, 1);
         }
-        if (knobV >= 0) {   // the corner knob, its name and value right-aligned under it
+        if (kind == 0 && knobV >= 0) {   // the corner knob, its name and value right-aligned under it
             d_.knob(KX, KY, KR, knobFrac());
             char b[16];
             if (kind) std::snprintf(b, sizeof b, "%d %%", (int)std::lround(knobV)); else std::snprintf(b, sizeof b, "%.1f oct", knobV);
             d_.text(kind ? "SYNC" : "SPREAD", WX + S - 3, WY + S - 8.5, 6.2, C::label, SANS, 2, 1, 0.25);
             d_.text(b, WX + S - 3, WY + S - 2.5, 6, C::text, MONOF, 2);
-        }
-        if (kind == 1 && knob2V >= 0) {   // SWELL (06c), bottom-left, its text left-aligned under it
-            d_.knob(K2X, KY, KR, knob2V / SW_HI);
-            char b[16]; std::snprintf(b, sizeof b, "%g dB", knob2V);
-            d_.text("AMP DRIFT", WX + 3, WY + S - 8.5, 5.8, C::label, SANS, 0);   // (smaller, no spacing: clear of the ring)
-            d_.text(b, WX + 3, WY + S - 2.5, 6, C::text, MONOF, 0);
         }
         // the header
         d_.text(header(), PX + PW - 8, PY + 15, 7.5, C::text, MONOF, 2);
@@ -277,7 +288,9 @@ private:
             const bool on = held && a == arc;
             if (on && !safe && along > 0.002) band(midOf(a) - HALF, midOf(a) + HALF, along, C::accent);
             double x, y; pt(R * 0.55, midOf(a), x, y);
-            sign(a, x, y, on ? C::text : C::label);
+            const Col& c = on ? C::text : C::label;
+            sign(a, x, y - 4, c);
+            d_.text(word(kind, a), x, y + 8, WORD_SIZE, c, BOLDF, 1, 1, 0.64);
         }
         d_.disc(CX, CY, SAFE, C::panel);
         d_.ring(CX, CY, SAFE, held && safe ? C::accent : C::track, 0.9);
@@ -291,6 +304,9 @@ private:
             d_.disc(px, py, 4.2, C::text);
             d_.ring(px, py, 4.2, C::accent, 1.4);
             d_.disc(CX, CY, 2, C::label);
+            double tx, ty, tw, th; tagBox(tx, ty, tw, th);   // the read-out tag (square corners: the theme)
+            d_.box(tx, ty, tw, th, 0, C::text);
+            d_.text(readout(), tx + 4, ty + 8, 6.5, C::bg, MONOF, 0);
         } else {
             d_.disc(CX, CY, 2.4, C::label);
         }

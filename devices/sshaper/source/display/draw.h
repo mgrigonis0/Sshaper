@@ -41,7 +41,6 @@ enum Face { SANS, BOLDF, MONOF };
 static const char* FONT = "Ableton Sans Medium";
 static const char* BOLD = "Ableton Sans Bold";
 static const char* MONO = "Menlo";
-static const char* MINUS = "\xE2\x88\x92";   // U+2212
 static const char* MIDDOT = " \xC2\xB7 ";    // " U+00B7 "
 
 // drawing helpers over a Painter

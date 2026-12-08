@@ -69,7 +69,7 @@ constexpr double EQ_Q0 = 0.5 / EQ_BUMP_W; // a bump's Q (05a, alt-drag): its wid
 constexpr int EQ_P = 13;                  // the curve's numbers (Controller::setEq)
 constexpr double FILTER_SLOPE = 12;       // HAND-PICKED: the filter takes 12 dB per octave above its cutoff (or 24: the
                                           // slope switch, 05a, agreed 12-05: "12 / 24, drop 48")
-constexpr double FILTER_RES_DB = 12, FILTER_RES_W = 0.25;   // HAND-PICKED: full resonance = a +12 dB bump, +-1/4 octave
+constexpr double FILTER_RES_DB = 12;     // HAND-PICKED: full resonance = about a +12 dB peak (08a: filterDb's q)
 constexpr double FILTER_OFF = 10;         // a cutoff 10 octaves above the note (or more) = the filter is open
 constexpr double FILTER_DEFAULT = 7.09;   // agreed (12-05): 15 kHz at A2 (log2(15000 / 110)), following the note
 constexpr double GLUE_TURN = 0.14;        // the shared motion's turn, s: the middle (geometric) of the agreed 0.05-0.4 s
@@ -350,10 +350,15 @@ public:
         return (float)d;
     }
     // the filter's part at x octaves above its cutoff
+    // 08a (user 12-07: "the cutoff is a hard straight line"): a real low-pass response, one (12 dB/oct) or two (24) two-pole
+    // stages, each 1 / sqrt((1 - r^2)^2 + (r / q)^2), r = 2^x; the resonance raises q so its peak is about +12 dB at full
+    // (as 04d's bump; HAND-PICKED: q = 0.707 * 2^(res * 2.5) for 12, * 2^(res * 1.5) a stage for 24). eq.h draws the same.
     static float filterDb(float x, float res, float slope = (float)FILTER_SLOPE) {
-        float d = x > 0 ? -slope * x : 0;
-        if (res > 0 && x > -1 && x < 1) d += res * (float)FILTER_RES_DB * std::exp(-(x / (float)FILTER_RES_W) * (x / (float)FILTER_RES_W));
-        return d;
+        const bool two = slope > 18;
+        const float rr = res < 0 ? 0.f : (res > 1 ? 1.f : res);
+        const float q = 0.70710678f * std::exp2(rr * (two ? 1.5f : 2.5f)), r2 = std::exp2(2 * std::min(x, 14.f));
+        const float m = (1 - r2) * (1 - r2) + r2 / (q * q);
+        return -10 * std::log10(m) * (two ? 2.f : 1.f);
     }
     // the tilt's part for a harmonic lr octaves above the fundamental
     static float tiltPart(float lr, float S) {

@@ -521,7 +521,12 @@ static void test05a() {
     }
 
     // the filter's slope switch, the default cutoff
-    CHECK(std::fabs(Engine::filterDb(1, 0, 24) + 24) < 1e-4 && std::fabs(Engine::filterDb(1, 0, 12) + 12) < 1e-4, "12 / 24 dB per octave");
+    {   // 08a: a real low-pass: 12 / 24 dB an octave well above the cutoff, flat well below, -3 / -6 dB at it with no resonance
+        const double s12 = Engine::filterDb(4, 0, 12) - Engine::filterDb(3, 0, 12), s24 = Engine::filterDb(4, 0, 24) - Engine::filterDb(3, 0, 24);
+        CHECK(std::fabs(s12 + 12) < 0.1 && std::fabs(s24 + 24) < 0.2 && std::fabs(Engine::filterDb(-4, 0, 12)) < 0.01 &&
+              std::fabs(Engine::filterDb(0, 0, 12) + 3.01) < 0.05 && std::fabs(Engine::filterDb(0, 0, 24) + 6.02) < 0.1,
+              "12 / 24 dB per octave (%.2f, %.2f)", s12, s24);
+    }
     { Controller c(1); c.setSlope(48); CHECK(c.engine.filterSlope.load() == 24, "48 is not offered: 24"); }
     CHECK(std::fabs(110 * std::exp2(FILTER_DEFAULT) - 15000) < 100, "the filter starts near 15 kHz at A2 (%.0f Hz)", 110 * std::exp2(FILTER_DEFAULT));
 
@@ -668,7 +673,11 @@ static void testEq() {
     CHECK(p0.harmHi - ph.harmHi > 9, "a -12 dB high shelf takes the top down (%.1f dB)", p0.harmHi - ph.harmHi);
     CHECK(p0.harmHi - pf.harmHi > 30, "the filter at 3 octaves takes the 64th harmonic and up away (%.1f dB)", p0.harmHi - pf.harmHi);
     CHECK(late.harmHi - early.harmHi > 12, "the filter envelope opens the top as the note goes on (%.1f dB)", late.harmHi - early.harmHi);
-    CHECK(std::fabs(Engine::filterDb(0, 1) - 12) < 1e-4 && Engine::filterDb(-2, 1) == 0 && std::fabs(Engine::filterDb(1, 0) + 12) < 1e-4, "the filter's shape");
+    {   // 08a: full resonance peaks about +12 dB near the cutoff, both slopes
+        double p12 = -99, p24 = -99;
+        for (int i = -40; i <= 10; i++) { p12 = std::max(p12, (double)Engine::filterDb(i / 40.f, 1, 12)); p24 = std::max(p24, (double)Engine::filterDb(i / 40.f, 1, 24)); }
+        CHECK(p12 > 10 && p12 < 14 && p24 > 10 && p24 < 14 && std::fabs(Engine::filterDb(-3, 1)) < 0.3, "the filter's resonance (%.1f, %.1f dB)", p12, p24);
+    }
 
     // AMP: sustain -12 dB holds a quarter of the peak; the release takes its time, then silence
     Run a(5);

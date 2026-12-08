@@ -1,5 +1,5 @@
-// sshaper.eq: the SHAPE page's body as a Max UI object (source/display/eq.h draws it and reads the mouse; this is only the
-// Max side).
+// sshaper.eq: the FILTER and AMP pages' displays as a Max UI object (source/display/eq.h draws them and reads the mouse;
+// this is only the Max side). Attribute "kind" (08a): 0 the EQ, 1 the FILTER envelope, 2 the AMP page's envelopes.
 //   in:  <parameter name> <value> (eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eq3o eq3g eq1q eq2q eq3q eqfo eqfr fes fea fed feh fer aa ad as ar,
 //        eqfol anchor fslope; echoed by Live), note <midi>, partials <o dB ...>
 //   out: p <name> <value> (to the hidden Live parameters)
@@ -14,6 +14,7 @@
 #include "../../display/eq.h"
 #include "../../engine/version.h"
 
+#include <algorithm>
 #include <cstring>
 #include <vector>
 
@@ -31,6 +32,7 @@ struct t_sheq {
     OutSink* sink;
     shd::EqView* view;
     unsigned built;
+    long kind;
 };
 
 static t_class* s_class = nullptr;
@@ -38,7 +40,7 @@ static t_symbol* s_layer;
 
 static void sheq_paint(t_sheq* x, t_object* pv) {
     if (x->view->backVersion != x->built) { jbox_invalidate_layer((t_object*)x, nullptr, s_layer); x->built = x->view->backVersion; }
-    if (t_jgraphics* lg = jbox_start_layer((t_object*)x, pv, s_layer, shd::EqView::W, shd::EqView::H)) {
+    if (t_jgraphics* lg = jbox_start_layer((t_object*)x, pv, s_layer, x->view->W(), x->view->H())) {
         MaxPainter p; p.g = lg; x->view->paint(p);
         jbox_end_layer((t_object*)x, pv, s_layer);
     }
@@ -74,10 +76,11 @@ static void* sheq_new(t_symbol*, long argc, t_atom* argv) {
     jbox_new(&x->box, flags, argc, argv);
     x->box.b_firstin = (t_object*)x;
     x->out = outlet_new((t_object*)x, nullptr);
-    x->sink = new OutSink(); x->sink->out = x->out;
-    x->view = new shd::EqView(x->sink);
-    x->built = 0;
+    x->kind = 0;
     attr_dictionary_process(x, d);
+    x->sink = new OutSink(); x->sink->out = x->out;
+    x->view = new shd::EqView(x->sink, (int)std::max(0L, std::min(2L, x->kind)));
+    x->built = 0;
     jbox_ready(&x->box);
     return x;
 }
@@ -99,7 +102,8 @@ void ext_main(void*) {
     class_addmethod(c, (method)sheq_mousedoubleclick, "mousedoubleclick", A_CANT, 0);
     class_addmethod(c, (method)sheq_anything, "anything", A_GIMME, 0);
     class_addmethod(c, (method)sheq_assist, "assist", A_CANT, 0);
-    CLASS_ATTR_DEFAULT(c, "patching_rect", 0, "0. 0. 422. 142.");
+    CLASS_ATTR_LONG(c, "kind", 0, t_sheq, kind);
+    CLASS_ATTR_DEFAULT(c, "patching_rect", 0, "0. 0. 299. 142.");
     class_register(CLASS_BOX, c);
     s_class = c;
     s_layer = gensym("sshaper_eq_layer");

@@ -1,10 +1,10 @@
-// sshaper.line: the two memory lines as a Max UI object (source/display/line.h draws them and reads the mouse; this is
+// sshaper.line: the three memory lines (08a) as a Max UI object (source/display/line.h draws them and reads the mouse; this is
 // only the Max side).
-//   in:  line <lane> <n> <cursor>, mode <m> (timbre lane), mmode <m> (movement lane), fade <0..100>,
-//        heads <t m  t m ...>, setroad <lane> <i t ... i>, setseq <lane> <a b t ...>
+//   in:  line <lane> <n> <cursor>, mode / mmode / amode <m> (timbre, movement, AMP lane), order / morder / aorder <o>,
+//        fade <0..100>, pulling <lane mask>, heads <t m a  t m a ...>, setroad <lane> <i t ... i>, setseq <lane> <a b t ...>
 //   out: cursor <lane> <p>, road <lane> <i t i t ... i>, seq <lane> <a b t ...>  (to sshaper~; b = -1 for a point),
 //        cleared <lane> (05a: a double-click is about to clear the lane; sshaper~ keeps it for Undo),
-//        p mode|mmode <m>, p fade <v> (to the hidden parameters), hdr tcount|mcount <n> (to the header)
+//        p mode|mmode|amode <m>, p order|morder|aorder <o>, p fade <v> (to the hidden parameters), hdr tcount|mcount|acount <n>
 // The back (panel, wells, dots, markers, the lanes' controls) is a stored box layer, rebuilt only when it changes; each
 // paint draws the cursors and the notes' playheads live (they move at most 25 times a second, only while notes sound).
 #include "ext.h"
@@ -40,13 +40,20 @@ struct OutSink : shd::LineSink {
         outlet_anything(out, gensym("seq"), n, a.data());
     }
     void mode(int lane, int m) override {   // -> [route p] -> the hidden Mode / Move Mode parameter
-        t_atom a[2]; atom_setsym(a, gensym(lane ? "mmode" : "mode")); atom_setlong(a + 1, m);
+        static const char* N[3] = {"mode", "mmode", "amode"};
+        t_atom a[2]; atom_setsym(a, gensym(N[lane < 0 || lane > 2 ? 0 : lane])); atom_setlong(a + 1, m);
+        outlet_anything(out, gensym("p"), 2, a);
+    }
+    void order(int lane, int o) override {   // 08a: each lane its own order
+        static const char* N[3] = {"order", "morder", "aorder"};
+        t_atom a[2]; atom_setsym(a, gensym(N[lane < 0 || lane > 2 ? 0 : lane])); atom_setlong(a + 1, o);
         outlet_anything(out, gensym("p"), 2, a);
     }
     void cleared(int lane) override { t_atom a; atom_setlong(&a, lane); outlet_anything(out, gensym("cleared"), 1, &a); }
     void fade(double v) override { t_atom a[2]; atom_setsym(a, gensym("fade")); atom_setfloat(a + 1, v); outlet_anything(out, gensym("p"), 2, a); }
     void count(int lane, int n) override {   // -> [route hdr] -> the header's status
-        t_atom a[2]; atom_setsym(a, gensym(lane ? "mcount" : "tcount")); atom_setlong(a + 1, n);
+        static const char* N[3] = {"tcount", "mcount", "acount"};
+        t_atom a[2]; atom_setsym(a, gensym(N[lane < 0 || lane > 2 ? 0 : lane])); atom_setlong(a + 1, n);
         outlet_anything(out, gensym("hdr"), 2, a);
     }
 };
@@ -82,9 +89,14 @@ static void shl_mousedoubleclick(t_shline* x, t_object*, t_pt pt, long) { redraw
 static void shl_anything(t_shline* x, t_symbol* s, long argc, t_atom* argv) {
     const char* m = s->s_name;
     auto L = [&](long i) { return i < argc ? (int)atom_getlong(argv + i) : 0; };
-    if (!std::strcmp(m, "line") && argc >= 3) x->view->setLine(L(0) ? 1 : 0, L(1), atom_getfloat(argv + 2));
+    if (!std::strcmp(m, "line") && argc >= 3) x->view->setLine(L(0), L(1), atom_getfloat(argv + 2));
     else if (!std::strcmp(m, "mode") && argc >= 1) x->view->setMode(0, L(0));
     else if (!std::strcmp(m, "mmode") && argc >= 1) x->view->setMode(1, L(0));
+    else if (!std::strcmp(m, "amode") && argc >= 1) x->view->setMode(2, L(0));
+    else if (!std::strcmp(m, "order") && argc >= 1) x->view->setOrder(0, L(0));
+    else if (!std::strcmp(m, "morder") && argc >= 1) x->view->setOrder(1, L(0));
+    else if (!std::strcmp(m, "aorder") && argc >= 1) x->view->setOrder(2, L(0));
+    else if (!std::strcmp(m, "pulling") && argc >= 1) x->view->setPulling(L(0));
     else if (!std::strcmp(m, "fade") && argc >= 1) x->view->setFade(atom_getfloat(argv));
     else if (!std::strcmp(m, "heads")) {
         std::vector<double> h;
@@ -93,11 +105,11 @@ static void shl_anything(t_shline* x, t_symbol* s, long argc, t_atom* argv) {
     } else if (!std::strcmp(m, "setroad") && argc >= 1) {   // lane, i t i t ... i
         std::vector<int> marks, legs;
         for (long i = 1; i < argc; i += 2) { marks.push_back(L(i)); if (i + 1 < argc) legs.push_back(L(i + 1)); }
-        x->view->setRoad(L(0) ? 1 : 0, marks, legs);
+        x->view->setRoad(L(0), marks, legs);
     } else if (!std::strcmp(m, "setseq") && argc >= 1) {    // lane, a b t ...
         std::vector<shd::Step> st;
         for (long i = 1; i + 2 < argc; i += 3) st.push_back({L(i), L(i + 1), L(i + 2)});
-        x->view->setSeq(L(0) ? 1 : 0, st);
+        x->view->setSeq(L(0), st);
     } else return;
     jbox_redraw(&x->box);
 }
@@ -122,7 +134,7 @@ static void* shl_new(t_symbol*, long argc, t_atom* argv) {
 static void shl_free(t_shline* x) { jbox_free(&x->box); delete x->view; delete x->sink; }
 
 static void shl_assist(t_shline*, void*, long m, long, char* s) {
-    std::snprintf(s, 256, "%s", m == ASSIST_INLET ? "line <lane n cursor>, mode, mmode, fade, heads, setroad, setseq" : "cursor / road / seq (to sshaper~), p, hdr");
+    std::snprintf(s, 256, "%s", m == ASSIST_INLET ? "line <lane n cursor>, mode, mmode, amode, order, morder, aorder, fade, pulling, heads, setroad, setseq" : "cursor / road / seq (to sshaper~), p, hdr");
 }
 
 void ext_main(void*) {
@@ -136,7 +148,7 @@ void ext_main(void*) {
     class_addmethod(c, (method)shl_mousedoubleclick, "mousedoubleclick", A_CANT, 0);
     class_addmethod(c, (method)shl_anything, "anything", A_GIMME, 0);
     class_addmethod(c, (method)shl_assist, "assist", A_CANT, 0);
-    CLASS_ATTR_DEFAULT(c, "patching_rect", 0, "0. 0. 434. 142.");
+    CLASS_ATTR_DEFAULT(c, "patching_rect", 0, "0. 0. 392. 142.");
     class_register(CLASS_BOX, c);
     s_class = c;
     s_back = gensym("sshaper_line_back");
