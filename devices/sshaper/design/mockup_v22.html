@@ -270,14 +270,14 @@ if(page=='lines'){
  add(`<text class="d" x="${tx+sw-22}" y="132.1" text-anchor="end" font-size="5.4" fill="${C.label}">ANCHOR</text>`);smallAnchor(tx+2+sw-22,125);ANC=[tx+2+sw-22,125];   // same height and right edge as the sliders (user 12-08)
  [[1,'INHARMONIC','100 %'],[0.58,'NOISE','60 %']].forEach(([f,n,v],k)=>slider(tx+2,137.5+k*12.5,sw,f,n,v,0,sh,1));
  // master GAIN: a vertical slider, a little apart at the right, marked in the accent
- {const gx=tx+sw+10,gw=13,y0=38,y1=160,fr=0.62,ey=y1-(y1-y0)*fr,z=y1-(y1-y0)*0.62;
+ {const gx=tx+sw+10,gw=13,y0=44,y1=160,fr=0.62,ey=y1-(y1-y0)*fr,z=y1-(y1-y0)*0.62;
   add(`<line x1="${gx-4}" y1="29" x2="${gx-4}" y2="160" stroke="${C.div}" stroke-width="0.8"/>`);
-  add(`<text class="l" x="${gx+gw/2}" y="28.6" text-anchor="middle" fill="${C.acc}" font-size="5.6" style="letter-spacing:.2px">GAIN</text>`);
+  add(`<text class="l" x="${gx+gw/2}" y="34" text-anchor="middle" fill="${C.acc}" font-size="5.6" style="letter-spacing:.2px">GAIN</text>`);
   add(`<rect x="${gx+.4}" y="${y0}" width="${gw-.8}" height="${y1-y0}" rx="1.2" fill="${C.well}" stroke="${C.acc}" stroke-width="0.8"/>`);
   add(`<rect x="${gx+1.2}" y="${ey}" width="${gw-2.4}" height="${y1-ey-0.8}" fill="${C.acc}" opacity="0.55"/>`);
   [[0,z],[-12,y1-(y1-y0)*0.36],[-24,y1-(y1-y0)*0.16]].forEach(([d,yy])=>add(`<line x1="${gx+gw-3}" y1="${yy}" x2="${gx+gw-1}" y2="${yy}" stroke="${C.text}" stroke-width="0.6" opacity="0.6"/>`));
   add(`<path d="M${gx},${ey}h${gw}" stroke="${C.text}" stroke-width="1.6"/>`);
-  add(`<text class="v" x="${gx+gw/2}" y="35" text-anchor="middle" font-size="5.6">0.0</text>`);}
+  add(`<text class="v" x="${gx+gw/2}" y="41.2" text-anchor="middle" font-size="5.6">0.0</text>`);}
 }else if(page=='layers'){
  // AMP page: each layer's own envelope (its level over the note), then, set a little apart, the master AMP envelope
  // that shapes the sum. (The layers are summed; the layer envelope and AMP multiply, so the order does not matter.)
