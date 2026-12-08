@@ -101,6 +101,21 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   [thispatcher]); the box is an invisible live.text, so ANCHOR is no longer clicked into automation. SOUND's WHEEL |
   SWEEP switch (new parameter Sound Gesture): SWEEP is one held press for ADD, BLEND and PRUNE over a band of the
   spectrum, candidates dealt once at the press (`Brain::sweep`).
+- Build **2026-12-08c** (mockup v23 and gesture F; user 12-08, "strt" and "start"): SWEEP's aim ring (inside 40 % of
+  the sweep circle the start follows the mouse with a quiet thin slice, AIM_STR 0.35; crossing it locks the start,
+  further out is stronger, swinging widens; back inside re-aims; letting go inside keeps nothing). The A / D / S / R
+  boxes: Live draws them in front of the strip, see-through but for their number (Menlo 6, whole ms; Custom unit
+  style 9); the strip draws the box, frame and letter. Envelopes on one fixed time scale that never rescales (A, D, R up
+  to a third each at 10 s); dragged steeper (150 px from 3 ms to 10 s; ms boxes exponent 3.5). Road ORDER: up (first
+  marker to last), down (last to first, each leg its own time), random (each note from a random marker, on to the
+  last, never the same start twice running). Layer cuts: a LO and a HI cut per layer in fixed Hz (20 / 20000 = off),
+  12 or 24 dB per octave, as Butterworth levels per tone at its pitch, applied with the layer envelope (after the
+  dominance cap and the level keeper); the AMP display 12 px shorter and its strip a row taller for them. CPU: moving
+  sounds about 43 % lighter (8 notes of the heaviest sound wobbling 37.6 -> 21.3 % of a core, bench): a voice that only
+  wobbles works its targets out every other block, its tones' ratios and levels carrying on by their last step
+  between (within 0.7 cent and 0.3 dB of every block's, `Engine::halveControl`); the filter as a gain (q once a block);
+  a wobble's turn cached; a tone's (cos, sin) turned by small changes. `tools/tests/null_test.cpp`: before / after
+  renders, every exact change under -124 dB.
 - Offline: worst case 8 voices x 326 blocks = ~52 % of one core (container); click probe 1.65 through a commit.
 - Render for listening: project files `shaper/prototype/engine-demo-01.wav`.
 
@@ -137,7 +152,8 @@ Later list). Then (08a) Gain (-70..+6 dB, 0; taper exponent 0.5), Speed (0.05..0
 Amp Order, and the layer envelopes Harm / Inh / Noise Initial, Attack, Peak, Decay, Sustain, Release, End, Att / Dec /
 Rel Bend (the master AMP's ranges; start 0 dB, 5 / 300 / 80 ms). From 08a Page reads Sequence / Filter / Amp; Amp
 Drift is unused. Then (08b) Move Speed (0.35x .. 2.8x, 1.00x; taper 1.914; replaces Speed, which stays unused) and
-Sound Gesture (Wheel / Sweep). From 08b the layer envelopes start at -60 / 0 ms / 0 dB / 2000 ms / -60 and the FILTER
+Sound Gesture (Wheel / Sweep). Then (08c) per layer (Harm, Inh, Noise) Low Cut and High Cut (20..20000 Hz, off at the
+ends; taper exponent 3) and Low / High Cut Slope (12 dB / 24 dB), 102 in all. From 08b the layer envelopes start at -60 / 0 ms / 0 dB / 2000 ms / -60 and the FILTER
 envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 hidden stores State 0..7 (blobs).
 
 ## Decisions (and why)
@@ -168,6 +184,11 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   ANCHOR menu (a foreground jsui shown and hidden by [thispatcher], an invisible live.text under the box); the
   lines' hover (mousemove / mouseleave on sshaper.line).
 
+- 08c, to be confirmed in Live: the A / D / S / R and cut boxes see-through but for their number (Menlo 6), over the
+  strip's box, frame and letter; the cut boxes read plain Hz ("300", "20000": Live's Hz style did not fit); the 12 | 24
+  buttons are drawn by the strip (a click sends "p <name>" to the hidden slope parameter). The master AMP envelope is
+  as short as the layers' now (its boxes sit level with the layers' S / R and cut rows, a gap above them).
+
 ## Next step
-The user's Live test of 2026-12-08b (`INSTALL.md`'s list): typing in the A / D / S / R boxes, Shift-drag, the
-ANCHOR menu, the lines' lists and hover delete, WHEEL vs SWEEP; then the 08a list.
+The user's Live test of 2026-12-08c (`INSTALL.md`'s list): the SWEEP aim ring, the boxes' look and typing, the fixed
+envelope scale and steeper drag, Road ORDER, the layer cuts, and CPU in Live's meter against 08b.

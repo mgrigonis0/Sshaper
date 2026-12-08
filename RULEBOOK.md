@@ -340,10 +340,14 @@ restored on reopen, per device, no crosstalk. For a generated device:
 - A jsui is drawn above Live controls whatever the patch order: where controls sit over a jsui, the jsui sets
   `ignoreclick` there and every clickable part gets its own invisible Live control.
 - live.text in Button mode sends a bang, not 1 (a `[sel 1]` after it drops the click).
-- A Live number box the user types into must draw its own value (a real text colour, the well's colour behind it):
-  Live's typing shows only in the box, and a value drawn by the jsui under it stays and mixes with what is typed
-  (Sshaper 08a, user 12-08). The jsui leaves the box's inside unpainted and draws only its frame and label.
-  (Sshaper 08b; to be confirmed in Live.)
+- A Live number box the user types into must draw its own value (a real text colour): Live's typing shows only in the
+  box, and a value drawn by the jsui under it stays and mixes with what is typed (Sshaper 08a, user 12-08). Live draws
+  the number box in front of the jsui, so give it every colour see-through but its text (a fixed font, e.g. Menlo 6)
+  and let the jsui under it draw the box, its frame and its label (Sshaper 08b drew the box's own background in front:
+  "lopsided"; 08c).
+- Live parameter unit styles by number: 0 Int, 1 Float, 2 Time, 3 Hertz, 4 deciBel, 5 %, 6 Pan, 7 Semitones, 8 MIDI,
+  9 Custom (with `parameter_units`, a sprintf format such as "%.0f ms"), 10 Native (Sshaper 08c: 7 was used by mistake
+  for Custom).
 - A menu that opens over Live controls: an invisible `live.text` (Button mode, `parameter_enable` 0) opens it; the menu
   is its own jsui, in front (`background` 0, last in the patch), hidden until opened and shown / hidden by
   `[thispatcher] script show / hide`; it sends its pick as "p <name> <v>" to the hidden parameter. (Sshaper 08b's
