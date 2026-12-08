@@ -76,7 +76,7 @@ if (kind === "tone") {
     // every slider: its word ends before its value starts (the longest values)
     send("inh", -24); send("noise", -23.5); send("tilt", -11.5); send("mamt", 200); send("rate", 2.8); send("sync", 70); send("finh", 100); send("fnoise", 100);
     const t = texts(), SX = 6, SW = 86;
-    const vals = t.filter(x => /( dB| dB\/oct| s| %)$/.test(x[0]) && x[1] > SX + 20 && x[1] < SX + SW);
+    const vals = t.filter(x => /( dB| dB\/oct| s| %|\dx)$/.test(x[0]) && x[1] > SX + 20 && x[1] < SX + SW);
     let clear = vals.length === 8;
     for (const v of vals) {
         const words = t.filter(x => Math.abs(x[2] - v[2]) < 0.01 && x[1] < v[1] && /^[A-Z]$/.test(x[0]));   // (spaced: letter by letter)
