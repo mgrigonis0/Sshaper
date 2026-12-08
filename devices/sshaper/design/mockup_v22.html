@@ -23,7 +23,7 @@
 // the well (frozen while a point is dragged, settling after release). Defaults: the three layer envelopes match the
 // master AMP (rise from silence, 5 / 300 / 80 ms, sustain 0 dB, fall to silence); FILTER (user 12-08 picture): 0 ->
 // peak in 5 ms, decay 600 ms to 85 %, release 200 ms to 0, AMOUNT 0. Variants: #layers, #shape, #layers-edit
-// (edited times: the shape still fills the box). SPEED as a rate (user 12-08: right = faster): 0.35x .. 2.8x of
+// (edited times: the shape still fills the box). FADE a visible slider; #lines-road and #lines-anchor: click to open a menu, click to pick. SPEED as a rate (user 12-08: right = faster): 0.35x .. 2.8x of
 // today's wobble, 1.00x in the middle (the same range as 0.4 .. 0.05 s), log scale.
 // was v21 (12-08): master GAIN as a vertical slider at the right of the TONE column, set a little apart,
 // marked in the accent (outlined track, brighter fill, accent label). Readability ideas for the column, same
@@ -140,12 +140,13 @@ function sidePanel(ox,kind,held,head){const S=131,WX=ox+12,WY=27,CX=WX+S/2,CY=WY
 
 // ---- a line: points (no numbers under them), road legs with time tags or seq steps, the shift bar and stretch
 // handle under the marks, an optional dashed ghost point where a pull lands, and the playhead
+let LIT=null,ANC=null;
 function line(o){const {x0,x1,ly,top,N}=o,cx=i=>x0+(x1-x0)*(i-1)/(N-1);
  add(`<line x1="${x0}" y1="${ly}" x2="${x1}" y2="${ly}" stroke="${C.second}" stroke-width="1.1"/>`);
  for(let i=1;i<=N;i++)add(`<line x1="${cx(i)}" y1="${top}" x2="${cx(i)}" y2="${ly}" stroke="${C.grid}" stroke-width="0.6"/><circle cx="${cx(i)}" cy="${ly}" r="2.2" fill="${C.label}"/>`);
  const marker=i=>add(`<circle cx="${cx(i)}" cy="${ly}" r="4.5" fill="none" stroke="${C.acc}" stroke-width="1.3"/>`);let head;
  if(o.road){const [m,times,rows,lit,at]=o.road;for(let k=0;k<m.length-1;k++){const a=cx(m[k]),b=cx(m[k+1]),ty=ly-10-rows[k]*10;
-   add(`<path d="M${a},${ly-5} L${a},${ty} L${b},${ty} L${b},${ly-5}" fill="none" stroke="${C.acc}" stroke-width="0.9" opacity="0.8"/>`);tag((a+b)/2,ty,times[k],k==lit);}
+   add(`<path d="M${a},${ly-5} L${a},${ty} L${b},${ty} L${b},${ly-5}" fill="none" stroke="${C.acc}" stroke-width="0.9" opacity="0.8"/>`);tag((a+b)/2,ty,times[k],k==lit);if(k==lit)LIT=[(a+b)/2,ty,times[k]];}
   m.forEach(i=>marker(i));head=cx(at[0])+(cx(at[1])-cx(at[0]))*at[2];}
  if(o.seq){const [steps,pl]=o.seq;steps.forEach((s,k)=>{marker(s);add(`<text class="n" x="${cx(s)}" y="${ly-8}" text-anchor="middle" fill="${C.text}">${k+1}</text>`);});head=cx(steps[pl]);}
  if(o.ghost){const gx=x1+(x1-x0)/(N-1);add(`<circle cx="${gx}" cy="${ly}" r="3.6" fill="none" stroke="${C.acc}" stroke-width="1" stroke-dasharray="1.5 1.2"/>`);
@@ -215,7 +216,7 @@ if(page=='lines'){
     if(k<2){add(`<path d="M${cx},${cy+3} V${cy-3} M${cx-2.2},${cy-0.8} L${cx},${cy-3.2} L${cx+2.2},${cy-0.8}" fill="none" stroke="${c}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" transform="rotate(${k?180:0} ${cx} ${cy})"/>`);}
     else add(`<path d="M${cx-2.6},${cy-1.8} C${cx-0.8},${cy-1.8} ${cx+0.4},${cy+1.8} ${cx+2.6},${cy+1.8} M${cx-2.6},${cy+1.8} C${cx-0.8},${cy+1.8} ${cx+0.4},${cy-1.8} ${cx+2.6},${cy-1.8} M${cx+1.4},${cy-2.9} L${cx+2.7},${cy-1.8} L${cx+1.4},${cy-0.7} M${cx+1.4},${cy+0.7} L${cx+2.7},${cy+1.8} L${cx+1.4},${cy+2.9}" fill="none" stroke="${c}" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>`);});
    add(`<text class="d" x="${ox+ow/2}" y="${oy+oh+8}" text-anchor="middle" fill="${C.label}">random</text>`);}
-  well(lx+37,y0,lw-37,h);add(`<text class="l" x="${lx+41}" y="${y0+9}" fill="${C.text}">TIMBRE</text><text class="s" x="${lx+lw-4}" y="${y0+9}" text-anchor="end">fade 40 %</text>`);
+  well(lx+37,y0,lw-37,h);add(`<text class="l" x="${lx+41}" y="${y0+9}" fill="${C.text}">TIMBRE</text>`);slider(lx+lw-76,y0+2.5,72,0.4,'FADE','40 %',0,9.5);
   line({x0:lx+50,x1:lx+lw-40,ly:y0+64,top:y0+14,N:16,ghost:' ',
    road:[[1,3,4,6,8,9,11,13,14,16],['1 bar','1/4','1/2','2 bars','1/8','1 bar','1/2','1/4','1 bar'],[0,1,2,0,1,2,0,1,2],3,[6,8,0.9]],bracket:[1,16,'1.00×']});}
  // the other two: slim strips (points, marks and playhead only); click one to bring it into focus
@@ -240,7 +241,7 @@ if(page=='lines'){
  [[0.667,'INHARMONIC','0.0 dB',0],[0.5,'NOISE','-6.0 dB',0],[0.42,'TILT','-3 dB/oct',1],[0.5,'MOVE','100 %',0]].forEach(([f,n,v,bi],k)=>slider(tx+2,38+k*12.5,sw,f,n,v,bi,sh,1));
  head('MOVEMENT',95.75);[[0.505,'SPEED','1.00×'],[40/70,'SYNC','40 %']].forEach(([f,n,v],k)=>slider(tx+2,99.75+k*12.5,sw,f,n,v,0,sh,1));
  if(VAR=='a'){head('FOLLOW',132.5);}else sub(tx+2,132.5,'FOLLOW');
- add(`<text class="d" x="${tx+sw-22}" y="132.1" text-anchor="end" font-size="5.4" fill="${C.label}">ANCHOR</text>`);smallAnchor(tx+2+sw-22,125);   // same height and right edge as the sliders (user 12-08)
+ add(`<text class="d" x="${tx+sw-22}" y="132.1" text-anchor="end" font-size="5.4" fill="${C.label}">ANCHOR</text>`);smallAnchor(tx+2+sw-22,125);ANC=[tx+2+sw-22,125];   // same height and right edge as the sliders (user 12-08)
  [[1,'INHARMONIC','100 %'],[0.58,'NOISE','60 %']].forEach(([f,n,v],k)=>slider(tx+2,137.5+k*12.5,sw,f,n,v,0,sh,1));
  // master GAIN: a vertical slider, a little apart at the right, marked in the accent
  {const gx=tx+sw+10,gw=13,y0=38,y1=160,fr=0.62,ey=y1-(y1-y0)*fr,z=y1-(y1-y0)*0.62;
@@ -290,5 +291,18 @@ if(page=='lines'){
  const vx=ewx+eww+10;add(`<line x1="${vx-5}" y1="27" x2="${vx-5}" y2="160" stroke="${C.div}" stroke-width="0.8"/>`);
  env(vx,27,envW,134,'FILTER',[0,1,0.85,0.85,0],[0,0.5,-0.5],null,'A 5 ms  D 600 ms  S 85 %  R 200 ms',{amount:true,amt:0,ms:[5,600,200]});
 }
+// v22 (user 12-08): click a tag or ANCHOR to open its menu, click again on the choice (no press-hold-release)
+function menuBox(x,y,w,h){add(`<rect x="${x+1}" y="${y+1.5}" width="${w}" height="${h}" rx="2" fill="#000" opacity="0.45"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${C.panel}" stroke="${C.acc}" stroke-width="0.8"/>`);}
+if(VAR=='road'&&LIT){const T=['1/16','1/8','1/4','1/2','1 bar','2 bars'],iw=30,ih=11,w=iw*3+4,h=ih*2+4,x=LIT[0]-w/2,y=LIT[1]+6;
+ menuBox(x,y,w,h);T.forEach((t,k)=>{const bx=x+2+(k%3)*iw,by=y+2+Math.floor(k/3)*ih,on=t==LIT[2],hv=t=='1 bar';
+  if(on)add(`<rect x="${bx+.5}" y="${by+.5}" width="${iw-1}" height="${ih-1}" rx="1.2" fill="${C.acc}"/>`);
+  else if(hv)add(`<rect x="${bx+.5}" y="${by+.5}" width="${iw-1}" height="${ih-1}" rx="1.2" fill="none" stroke="${C.text}" stroke-width="0.7"/>`);
+  add(`<text class="s" x="${bx+iw/2}" y="${by+7.6}" text-anchor="middle" fill="${on?C.bg:C.text}">${t}</text>`);});
+ add(`<path d="M${x+2+iw*1.5+6},${y+2+ih+8} l0,6 l1.6,-1.4 l1.4,2.6 l1,-0.5 l-1.4,-2.5 l2,-0.3z" fill="${C.text}" stroke="${C.bg}" stroke-width="0.4"/>`);}
+if(VAR=='anchor'&&ANC){const N=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],cw=15,ch=10,w=cw*6+4,x=ANC[0]+22-w,y=ANC[1]-2-(ch*2+4+12)-2;
+ menuBox(x,y,w,ch*2+4+12);
+ [1,2,3,4,5].forEach((o,k)=>{const bx=x+2+k*(w-4)/5,on=o==2;add(`<rect x="${bx+.5}" y="${y+2.5}" width="${(w-4)/5-1}" height="8" rx="1" fill="${on?C.acc:'none'}" stroke="${on?C.acc:C.track}" stroke-width="0.6"/><text class="s" x="${bx+(w-4)/10}" y="${y+8.6}" text-anchor="middle" fill="${on?C.bg:C.label}" font-size="6">${o}</text>`);});
+ N.forEach((n,k)=>{const bx=x+2+(k%6)*cw,by=y+14+Math.floor(k/6)*ch,on=n=='A',sharp=n.length>1;
+  add(`<rect x="${bx+.5}" y="${by+.5}" width="${cw-1}" height="${ch-1}" rx="1" fill="${on?C.acc:(sharp?C.well:'#2a2a2c')}" stroke="${C.track}" stroke-width="0.4"/><text class="s" x="${bx+cw/2}" y="${by+7}" text-anchor="middle" fill="${on?C.bg:C.text}" font-size="5.8">${n}</text>`);});}
 svg.innerHTML=out;
 </script></body></html>
