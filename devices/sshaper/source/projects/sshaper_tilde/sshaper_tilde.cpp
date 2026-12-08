@@ -175,7 +175,7 @@ static void applyRoad(t_shaper* x, int lane, const std::vector<int>& marks, cons
     LanePlay& p = x->play->lane[lane];
     p.nroad = 0;
     for (size_t i = 0; i < marks.size() && p.nroad < 32; i++) {
-        const int ti = std::max(0, std::min(5, i < legs.size() ? legs[i] : 0));
+        const int ti = shd::timeIndex(i < legs.size() ? legs[i] : 0);
         p.road[p.nroad] = (float)marks[i];
         p.roadBeats[p.nroad] = (float)shd::TIME_BEATS[ti];
         p.nroad++;
@@ -186,7 +186,7 @@ static void applySeq(t_shaper* x, int lane, const std::vector<int>& triples) {
     LanePlay& p = x->play->lane[lane];
     p.nsteps = 0;
     for (size_t i = 0; i + 2 < triples.size() + 0 && p.nsteps < 64; i += 3) {
-        const int ti = std::max(0, std::min(5, triples[i + 2]));
+        const int ti = shd::timeIndex(triples[i + 2]);
         p.steps[p.nsteps++] = {(float)triples[i], (float)triples[i + 1], (float)shd::TIME_BEATS[ti]};
     }
     x->lanes[lane].steps.assign(triples.begin(), triples.begin() + (size_t)p.nsteps * 3);

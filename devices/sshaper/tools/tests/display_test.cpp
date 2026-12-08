@@ -172,41 +172,52 @@ int main(int argc, char** argv) {
     LS ls;
     LineView l(&ls);
     l.setLine(0, 12, 11); l.setLine(1, 7, 6); l.setLine(2, 5, 4);
-    CHECK(l.focus == 0 && l.slot(1) == 1 && l.slot(2) == 2 && l.LY(0) == LineView::LYF, "the timbre lane in focus, the others strips under it");
+    CHECK(l.focus == 0 && l.top(1) == LineView::FOCUS_H + LineView::GAP && l.LY(0) == LineView::LYF, "the timbre lane in focus, the others strips under it");
     l.mouseDown(l.xOf(0, 4.5), l.LY(0));
     CHECK(std::fabs(ls.cur[0] - 4.5) < 1e-6 && ls.cur[1] < 0, "drag on the timbre lane: its cursor follows (%.2f)", ls.cur[0]);
     l.mouseUp();
     l.mouseDown(200, l.top(1) + 5); l.mouseUp();
-    CHECK(l.focus == 1 && ls.cur[1] < 0 && l.slot(0) == 1 && l.slot(2) == 2, "a click on a strip brings it into focus, nothing else");
+    CHECK(l.focus == 1 && ls.cur[1] < 0, "a click on a strip brings it into focus, nothing else");
+    CHECK(l.top(0) == 0 && l.top(1) == LineView::STRIP_H + LineView::GAP && l.top(2) == l.top(1) + LineView::FOCUS_H + LineView::GAP &&
+          l.top(2) + LineView::STRIP_H <= LineView::PANEL_H, "08b: MOVEMENT opens in the middle, TIMBRE stays on top, AMP at the bottom (%.0f %.0f %.0f)", l.top(0), l.top(1), l.top(2));
     l.mouseDown(l.xOf(1, 2), l.LY(1));
     CHECK(std::fabs(ls.cur[1] - 2) < 1e-6, "drag on the movement lane: its own cursor (%.2f)", ls.cur[1]);
     l.mouseUp();
-    l.mouseDown(LineView::COL_X + 5, LineView::tabY(1) + 5);
+    l.mouseDown(LineView::COL_X + 5, l.tabY(1) + 5);
     CHECK(ls.m[1] == 1 && ls.m[0] < 0, "the movement lane's Road tab asks for its mode 1 (%d)", ls.m[1]);
-    l.mouseDown(LineView::ordX(2) + 3, LineView::ORD_Y + 5);
+    l.mouseDown(LineView::ordX(2) + 3, l.ordY() + 5);
     CHECK(ls.ord[1] == 2 && ls.ord[0] < 0, "its ORDER: shuffle, its own (%d)", ls.ord[1]);
     l.setOrder(1, 2);
     l.mouseDown(200, l.top(2) + 5); l.mouseUp();
-    CHECK(l.focus == 2 && l.slot(0) == 1 && l.slot(1) == 2, "the AMP lane in focus");
-    l.mouseDown(LineView::ordX(1) + 3, LineView::ORD_Y + 5);
+    CHECK(l.focus == 2 && l.top(2) == 2 * (LineView::STRIP_H + LineView::GAP) && l.top(2) + LineView::FOCUS_H <= LineView::PANEL_H, "the AMP lane in focus, at the bottom");
+    l.mouseDown(LineView::ordX(1) + 3, l.ordY() + 5);
     CHECK(ls.ord[2] == 1 && ls.ord[1] == 2, "the AMP lane's ORDER, apart from the movement's");
     l.mouseDown(200, l.top(0) + 5); l.mouseUp();
-    l.mouseDown(LineView::COL_X + 5, LineView::tabY(2) + 5);
+    l.mouseDown(LineView::COL_X + 5, l.tabY(2) + 5);
     CHECK(l.focus == 0 && ls.m[0] == 2, "the timbre lane's Seq tab (%d)", ls.m[0]);
     l.setMode(0, 1);
     const double LY0 = l.LY(0);
     for (int i : {1, 4, 8, 10}) { l.mouseDown(l.xOf(0, i), LY0); l.mouseUp(); }
     CHECK(ls.marks[0].size() == 4 && ls.legs[0].size() == 3 && ls.legs[0][0] == LineView::ROAD_DEFAULT && ls.counts[0] == 4, "road: 4 markers, 3 legs");
-    {   // press a tag: the list opens; drag to "2 bars" and let go
-        double px, py; l.tagPos(0, 1, px, py);
+    {   // 08b (user 12-08): click a tag, the list opens (1/32 .. 4 bars, shortest first); click a time; else it closes
+        double px = 0, py = 0; l.tagPos(0, 1, px, py);
         l.mouseDown(px, py); l.mouseUp();
-        CHECK(ls.legs[0][1] == LineView::ROAD_DEFAULT, "a click on a tag without moving changes nothing (%d)", ls.legs[0][1]);
-        l.mouseDown(px, py);
-        double lx = 0, ly = 0; CHECK(l.popItem(5, lx, ly), "the list is open");
-        l.mouseDrag(lx, ly);
+        double lx = 0, ly = 0;
+        CHECK(l.popOpen() && ls.legs[0][1] == LineView::ROAD_DEFAULT, "a click on a tag opens the list, nothing changes yet");
+        double y32 = 0, y16 = 0, y2 = 0, y4 = 0;
+        l.popItem(6, lx, y32); l.popItem(0, lx, y16); l.popItem(5, lx, y2); l.popItem(7, lx, y4);
+        CHECK(y32 < y16 && y2 < y4 && y16 < y2, "the list: 1/32 first, 4 bars last (%.0f %.0f %.0f %.0f)", y32, y16, y2, y4);
+        l.mouseDown(20, 120); l.mouseUp();
+        CHECK(!l.popOpen() && ls.legs[0][1] == LineView::ROAD_DEFAULT, "a click elsewhere closes it, nothing changes");
+        l.mouseDown(px, py); l.mouseUp();
+        CHECK(l.popItem(5, lx, ly), "the list is open again");
+        l.mouseMove(lx, ly);
         { SvgPainter pp; l.paint(pp); save(dir + "/display_popup.svg", "<g>" + pp.o.str() + "</g>", LineView::W, LineView::H); }
-        l.mouseUp();
-        CHECK(ls.legs[0][1] == 5, "let go on 2 bars: the leg is 2 bars (%d)", ls.legs[0][1]);
+        l.mouseDown(lx, ly); l.mouseUp();
+        CHECK(ls.legs[0][1] == 5 && !l.popOpen(), "click 2 bars: the leg is 2 bars, the list closes (%d)", ls.legs[0][1]);
+        l.mouseDown(px, py); l.mouseUp(); l.popItem(7, lx, ly); l.mouseDown(lx, ly); l.mouseUp();
+        CHECK(ls.legs[0][1] == 7 && std::string(TIME_T[7]) == "4 bars" && TIME_BEATS[7] == 16 && TIME_BEATS[6] == 0.125, "and 4 bars (%d)", ls.legs[0][1]);
+        l.mouseDown(px, py); l.mouseUp(); l.popItem(5, lx, ly); l.mouseDown(lx, ly); l.mouseUp();
     }
     // the shift bar: drag it sideways, one commit per step, never off the line
     {
@@ -247,11 +258,16 @@ int main(int argc, char** argv) {
         l.mouseDown(l.xOf(0, 9), LY0); l.mouseUp();
         CHECK(l.lane[0].stretch == 4 && ls.marks[0] == std::vector<int>({1, 3, 5, 6, 9}), "an edit keeps the stretched marks and goes back to 1x");
     }
-    // the fade: drag up 10 px = +10 %
+    // the fade (08b): a vertical slider at the timbre well's right wall; it follows the mouse
     {
-        const double fx = LineView::FADE_R - 10, fy = LineView::FADE_Y - 3;
-        l.setFade(40); l.mouseDown(fx, fy); l.mouseDrag(fx, fy - 10); l.mouseUp();
-        CHECK(std::fabs(ls.fadeV - 50) < 1e-9, "the fade: 40 -> 50 %% (%.0f)", ls.fadeV);
+        const double fx = LineView::FADE_X + LineView::FADE_W / 2;
+        l.setFade(40); l.mouseDown(fx, l.fadeYOf(50)); l.mouseUp();
+        CHECK(std::fabs(ls.fadeV - 50) < 1e-9, "the fade: a click at its middle, 50 %% (%.0f)", ls.fadeV);
+        l.setFade(50); l.mouseDown(fx, l.fadeYOf(50)); l.mouseDrag(fx, l.fadeYOf(50) - 200); l.mouseUp();
+        CHECK(std::fabs(ls.fadeV - 100) < 1e-9, "dragged up past its top: 100 %% (%.0f)", ls.fadeV);
+        l.setFade(100);
+        CHECK(l.ghostX(0) + 3.6 < LineView::FADE_X && LineView::FADE_X + LineView::FADE_W <= LineView::WX + LineView::WW - 2,
+              "the ghost point fits before FADE, FADE inside the well (%.1f, %.1f)", l.ghostX(0), LineView::FADE_X);
     }
     // seq on the movement lane, with the timbre lane's road kept
     l.mouseDown(200, l.top(1) + 5); l.mouseUp();
@@ -269,12 +285,12 @@ int main(int argc, char** argv) {
     // 04e (user): the whole lane height picks up a step; a double-click anywhere in the lane clears (no stray step)
     {
         const size_t before = ls.steps[1].size();
-        l.mouseDown(l.xOf(1, 5) + 5, LineView::FOCUS_H - 1); l.mouseUp();
+        l.mouseDown(l.xOf(1, 5) + 5, l.fy() + LineView::FOCUS_H - 1); l.mouseUp();
         CHECK(ls.steps[1].size() == before + 1 && ls.steps[1].back().a == 5, "Seq: a click at the lane's bottom edge adds a step at the nearest commit");
-        l.mouseDown(l.xOf(1, 3) + 5, 4); l.mouseUp();
+        l.mouseDown(l.xOf(1, 3) + 5, l.fy() + 4); l.mouseUp();
         CHECK(ls.steps[1].size() == before + 2 && ls.steps[1].back().a == 3, "Seq: and at its top edge");
         const std::vector<Step> had = ls.steps[1];
-        const double dx = l.xOf(1, 6), dy = 50;   // Max: down, up, down, double-click, up
+        const double dx = l.xOf(1, 6), dy = l.fy() + 50;   // Max: down, up, down, double-click, up
         l.mouseDown(dx, dy); l.mouseUp(); l.mouseDown(dx, dy); l.doubleClick(dx, dy); l.mouseUp();
         CHECK(ls.steps[1].empty(), "a double-click in the lane clears every step, the clicks' own too (%d left)", (int)ls.steps[1].size());
         bool kept = ls.clears == 1 && ls.clearLane == 1 && ls.clearedSteps.size() == had.size();
@@ -299,7 +315,45 @@ int main(int argc, char** argv) {
         for (int i = 0; i < 3; i++) for (int j = 0; j < i; j++)
             if (std::fabs(x[i] - x[j]) < (w[i] + w[j]) / 2 && std::fabs(y[i] - y[j]) < 10) apart = false;
         CHECK(apart, "backward legs: no tag on top of another (y %.1f %.1f %.1f)", y[0], y[1], y[2]);
-        CHECK(y[0] > LineView::TOPF - 6 && y[1] > LineView::TOPF - 6, "and the tags stay inside the lane");
+        CHECK(y[0] > r.topF() - 6 && y[1] > r.topF() - 6 && y[2] > r.topF() - 6, "and the tags stay inside the lane");
+    }
+    // 08b (user 12-08): legs that overlap share the height equally; a lone leg has it all; hover lights one up, a click
+    // in its bracket takes it out
+    {
+        LS s7; LineView r(&s7);
+        r.setLine(0, 16, 0); r.setMode(0, 2);
+        r.setSeq(0, {{0, 3, 3}, {2, 6, 4}, {10, 13, 5}});
+        double t0, b0, t1, b1, t2, b2;
+        r.legRow(0, 0, t0, b0); r.legRow(0, 1, t1, b1); r.legRow(0, 2, t2, b2);
+        const double full = LineView::LYF - 5 - LineView::BAND_TOP;
+        CHECK(std::fabs((b0 - t0) - full / 2) < 1e-9 && std::fabs((b1 - t1) - full / 2) < 1e-9 && std::fabs(t0 - b1) < 1e-9,
+              "two overlapping legs: two equal rows, one over the other (%.1f %.1f)", b0 - t0, b1 - t1);
+        CHECK(std::fabs((b2 - t2) - full) < 1e-9, "a lone leg: the full height (%.1f)", b2 - t2);
+        const double mx = (r.xOf(0, 2) + r.xOf(0, 3)) / 2;   // where both legs run
+        r.mouseMove(mx, (t1 + b1) / 2 + 3);
+        CHECK(r.hovered() == 1, "hover in the upper row: the upper leg lights up (%d)", r.hovered());
+        { SvgPainter pp; r.paint(pp); save(dir + "/display_hover.svg", "<g>" + pp.o.str() + "</g>", LineView::W, LineView::H); }
+        r.mouseMove(mx, (t0 + b0) / 2);
+        CHECK(r.hovered() == 0, "in the lower row: the lower one (%d)", r.hovered());
+        r.mouseDown(mx, (t1 + b1) / 2 + 3); r.mouseUp();
+        CHECK(s7.steps[0].size() == 2 && s7.steps[0][0].b == 3 && s7.steps[0][1].a == 10, "a click in the upper row takes out the upper leg only");
+        r.legRow(0, 0, t0, b0);
+        CHECK(std::fabs((b0 - t0) - full) < 1e-9, "and the one left alone gets the full height");
+        r.mouseLeave();
+        CHECK(r.hovered() < 0, "the mouse gone: nothing lit");
+        // a Road leg goes with its end marker; the first one with its start marker
+        LS s6; LineView q(&s6); q.setLine(0, 12, 0); q.setMode(0, 1); q.setRoad(0, {1, 4, 8, 10}, {4, 3, 5});
+        double qt, qb; q.legRow(0, 1, qt, qb);
+        q.mouseDown((q.xOf(0, 4) + q.xOf(0, 8)) / 2 + 12, qb - 2); q.mouseUp();
+        CHECK(s6.marks[0] == std::vector<int>({1, 4, 10}) && s6.legs[0] == std::vector<int>({4, 5}), "a middle leg: its end marker goes");
+        q.legRow(0, 0, qt, qb);
+        q.mouseDown((q.xOf(0, 1) + q.xOf(0, 4)) / 2 + 12, qb - 2); q.mouseUp();
+        CHECK(s6.marks[0] == std::vector<int>({4, 10}) && s6.legs[0] == std::vector<int>({5}), "the first leg: its start marker goes");
+        // two quick clicks taking out legs are not a clear
+        q.setRoad(0, {1, 4, 8}, {4, 3});
+        q.legRow(0, 1, qt, qb); const double cx = (q.xOf(0, 4) + q.xOf(0, 8)) / 2 + 12;
+        q.mouseDown(cx, qb - 2); q.mouseUp(); q.mouseDown(cx, qb - 2); q.doubleClick(cx, qb - 2); q.mouseUp();
+        CHECK(!s6.marks[0].empty(), "a double-click on legs does not clear the road (%d markers)", (int)s6.marks[0].size());
     }
     // 08a: while a wheel is pulled, a dashed ghost point waits at the end of the lane it will commit to
     {

@@ -1,23 +1,29 @@
-// Sshaper display: the three memory lines (build 08a, mockup v21, the SEQUENCE page's body). The box is 392 x 142 at
+// Sshaper display: the three memory lines (build 08b, mockup v22, the SEQUENCE page's body). The box is 392 x 142 at
 // the device's (155, 27): the panel's left part under the header (sshaper.header.js above it, the TONE column on its
 // right, sshaper.tone.js).
 //
 //   Three lanes: TIMBRE (the sound circle's commits), MOVEMENT (the movement circle's + and CALM) and AMP (its AMP arc
-//   and CALM; agreed 12-08). One lane is in focus, tall (85 px); the other two are slim strips (21 px) under it that
-//   show their points, marks and playheads; click a strip to bring it into focus (user 12-07: "too cramped").
-//   The lane in focus: Drag / Road / Seq stacked at its left edge, under them its own ORDER (up, down, shuffle; user
-//   12-07: each line its own), the shift bar under its marks with a stretch handle at both ends (user 12-07); no point
-//   numbers (user 12-07, to clear space). The timbre lane holds the inharmonic fade ("fade 40 %", drag up / down).
-//   While a circle is pulled, a dashed ghost point waits at the end of the line it will commit to (no hint words).
+//   and CALM; agreed 12-08). One lane is in focus, tall (85 px); the other two are slim strips (21 px) that show their
+//   points, marks and playheads; click a strip to bring it into focus. 08b (user 12-08): the lanes keep their order,
+//   TIMBRE on top, MOVEMENT in the middle, AMP at the bottom; the one in focus opens where it is, at the same height.
+//   The lane in focus: Drag / Road / Seq stacked at its left edge, under them its own ORDER (up, down, shuffle), the
+//   shift bar under its marks with a stretch handle at both ends. The timbre lane holds the inharmonic FADE, a vertical
+//   slider at its well's right wall (08b, user 12-08; the line ends early, so the ghost point fits before it).
+//   While a circle is pulled, a dashed ghost point waits at the end of the line it will commit to.
 //   Drag: press and drag along the line: its cursor (where the sound / the movement / the drift comes from, and what
 //         the circles shape).
-//   Road: click commits to add markers in order (click a marker again to take it out); the road runs through them;
-//         press and hold a connection's tag: a list of times (1/16 .. 2 bars), let go on one.
+//   Road: click commits to add markers in order (click a marker again to take it out); the road runs through them.
 //   Seq:  click anywhere in the lane: a step that plays the nearest commit; drag from one commit to another: a step
-//         that is a short road (its tag: its time); click a point step again, or a short road's line, to take it out.
+//         that is a short road; click a point step again to take it out.
+//   08b (user 12-08): a leg (a Road leg or a Seq short road) owns its whole bracket. Legs that overlap, even partly,
+//   form a group; a group splits the height between the line and the well's top into equal rows (as many as the most
+//   legs over any one place); each leg takes the lowest row free along its span, its tag at the top of its row. A
+//   lone leg has the full height. Hover a leg: it lights up white, its tag gets a red x; a click in its bracket (not
+//   on the tag) takes it out (a Road leg: with its end marker, the first leg with its start marker). A click on a tag
+//   opens the list of times (1/32 .. 4 bars, shortest first); a click on one picks it, anywhere else closes the list.
 //   The shift bar: drag it sideways to move every mark (one commit at a time); drag a handle at its end to stretch
 //   around the other end (snapping to commits); double-click a handle: back to 1x.
-//   Double-click the lane: clear its steps (Seq: anywhere but a time tag) or its road (Road: off the dots).
+//   Double-click the lane: clear its steps (Seq: anywhere but a time tag or a leg) or its road (Road: off the dots).
 //   Live: a vertical line where each sounding note is on each lane; a small triangle at each cursor.
 //
 // in:  line <lane> <n> <cursor>, mode <lane> <0|1|2>, order <lane> <0|1|2>, heads <t m a  t m a ...>, fade <0..100>,
@@ -33,8 +39,13 @@
 
 namespace shd {
 
-static const char* TIME_T[6] = {"1/16", "1/8", "1/4", "1/2", "1 bar", "2 bars"};
-static const double TIME_BEATS[6] = {0.25, 0.5, 1, 2, 4, 8};   // agreed (12-03): tempo-synced only (4/4 bars)
+// a leg's time, by index (saved in sets): 0..5 since 12-03, 08b appends 1/32 and 4 bars (user 12-08) so old sets keep
+// their meaning; the list shows them shortest first (TIME_LIST)
+static constexpr int NT = 8;
+static const char* TIME_T[NT] = {"1/16", "1/8", "1/4", "1/2", "1 bar", "2 bars", "1/32", "4 bars"};
+static const double TIME_BEATS[NT] = {0.25, 0.5, 1, 2, 4, 8, 0.125, 16};   // tempo-synced only (4/4 bars)
+static const int TIME_LIST[NT] = {6, 0, 1, 2, 3, 4, 5, 7};
+inline int timeIndex(int t) { return t < 0 ? 0 : (t >= NT ? NT - 1 : t); }
 
 struct Step { int a, b, t; };   // b < 0: a point
 
@@ -56,19 +67,24 @@ class LineView {
 public:
     static constexpr int NL = 3;
     static constexpr double W = 392, H = 142, PANEL_H = 138;
-    static constexpr double COL_X = 8, COL_W = 34;                         // the lanes' left column (modes, ORDER)
-    static constexpr double WX = 45, WW = 343;                             // the wells
-    static constexpr double FOCUS_H = 85, STRIP_H = 21, STRIP_Y0 = 88, STRIP_DY = 24;
-    static constexpr double X0 = 58, X1 = 348;                             // the focused line (room for the ghost)
-    static constexpr double SX0 = 108, SX1 = 364;                          // a strip's line
-    static constexpr double LYF = 64, TOPF = 14;                           // the focused line's y, its grid's top
+    // 08b (user 12-08): 5 px from the panel's left wall, as GAIN's gap on the right
+    static constexpr double COL_X = 5, COL_W = 34;                         // the lanes' left column (modes, ORDER)
+    static constexpr double WX = 42, WW = 346;                             // the wells
+    static constexpr double FOCUS_H = 85, STRIP_H = 21, GAP = 3;           // 85 + 3 + 21 + 3 + 21 = 133
+    static constexpr double X0 = 55, X1 = 336;                             // the focused line (room for the ghost, FADE)
+    static constexpr double SX0 = 105, SX1 = 364;                          // a strip's line
+    // offsets in the focused lane, from its top
+    static constexpr double LYF = 64, TOPF = 14;                           // the line's y, its grid's top
+    static constexpr double BAND_TOP = 16;                                 // where the legs' rows end (mockup v22)
     static constexpr double TAB_DY = 14.3, TAB_H = 13;
     static constexpr double ORD_Y = 57, ORD_H = 13;                        // ORDER's control
     static constexpr double BAR_DY = 9, BAR_H = 5, HANDLE_W = 7, HANDLE_H = 10;   // the shift bar under the line
-    static constexpr double FADE_R = 384, FADE_Y = 9;                      // "fade 40 %" (timbre, top right of its well)
+    // FADE (mockup v22): 11 px wide, 3 px from the well's right wall, from 19 to 82 px; its word and value above
+    static constexpr double FADE_W = 11, FADE_X = WX + WW - FADE_W - 3, FADE_Y0 = 19, FADE_Y1 = 82;
     static constexpr int ROAD_DEFAULT = 4, SEQ_DEFAULT = 2;   // HAND-PICKED: a road leg starts at 1 bar, a short road at 1/4
     static constexpr int STRETCH_MIN = 2;                     // agreed (12-04): from 1/2x, in quarters (4 = 1x); the most:
                                                               // until the far end reaches the line's end (user, 04f)
+    static constexpr double POP_W = 38, POP_ROW = 10;          // the list of times (mockup v22: 34 px items, 2 px inside)
 
     struct Lane {
         int n = 1, mode = 0, order = 0;
@@ -87,19 +103,20 @@ public:
 
     explicit LineView(LineSink* s) : sink_(s) {}
 
-    // ---- where the lanes are: the focused one on top, the others as strips in their own order
-    int slot(int l) const { if (l == focus) return 0; int k = 1; for (int i = 0; i < l; i++) if (i != focus) k++; return k; }
-    int laneAtSlot(int k) const { for (int l = 0; l < NL; l++) if (slot(l) == k) return l; return 0; }
-    double top(int l) const { const int k = slot(l); return k == 0 ? 0 : STRIP_Y0 + (k - 1) * STRIP_DY; }
+    // ---- where the lanes are: always in their own order, the one in focus tall (08b)
     double height(int l) const { return l == focus ? FOCUS_H : STRIP_H; }
-    double LY(int l) const { return l == focus ? LYF : top(l) + STRIP_H / 2; }
+    double top(int l) const { double y = 0; for (int i = 0; i < l; i++) y += height(i) + GAP; return y; }
+    double fy() const { return top(focus); }   // the focused lane's top
+    double LY(int l) const { return l == focus ? fy() + LYF : top(l) + STRIP_H / 2; }
+    double topF() const { return fy() + TOPF; }
     double x0(int l) const { return l == focus ? X0 : SX0; }
     double x1(int l) const { return l == focus ? X1 : SX1; }
     double xOf(int l, double p) const { const int n = lane[l].n; return n <= 1 ? (x0(l) + x1(l)) / 2 : x0(l) + (x1(l) - x0(l)) * p / (n - 1); }
     double pOf(int l, double x) const { const int n = lane[l].n; return n <= 1 ? 0 : std::max(0.0, std::min((double)n - 1, (x - x0(l)) / (x1(l) - x0(l)) * (n - 1))); }
     double step(int l) const { const int n = lane[l].n; return n <= 1 ? 30 : (x1(l) - x0(l)) / (n - 1); }
-    // the ghost point: one step past the line's last point (at most 30 px, inside the well)
-    double ghostX(int l) const { return l == focus ? std::min(X1 + std::min(30.0, step(l)), WX + WW - 8) : SX1 + 8; }
+    double rightWall(int l) const { return l == 0 ? FADE_X : WX + WW; }   // what the focused lane's things stay left of
+    // the ghost point: one step past the line's last point (at most 30 px, before FADE / the well's wall)
+    double ghostX(int l) const { return l == focus ? std::min(X1 + std::min(30.0, step(l)), rightWall(l) - 6) : SX1 + 8; }
 
     // ---- what is played: the placed marks after the stretch (around the leftmost, or the rightmost), snapped to commits
     double factor(int l) const { return lane[l].stretch / 4.0; }
@@ -137,9 +154,60 @@ public:
         int a = 1 << 30, b = -1;
         if (lane[l].mode == 1) for (int m : marksOut(l)) { a = std::min(a, m); b = std::max(b, m); }
         else for (const Step& s : stepsOut(l)) { a = std::min(a, s.a); b = std::max(b, s.a); if (s.b >= 0) { a = std::min(a, s.b); b = std::max(b, s.b); } }
-        xa = xOf(l, a) - 6; xb = xOf(l, b) + 6; by = LYF + BAR_DY;
+        xa = xOf(l, a) - 6; xb = xOf(l, b) + 6; by = LY(l) + BAR_DY;
         return true;
     }
+
+    // ---- the legs (08b): Road legs or Seq short roads of the focused lane, and where each one's row is
+    struct Leg {
+        int i;              // its index: L.legs (Road) or L.steps (Seq)
+        double a, b;        // x of its start and end
+        int t;              // its time
+        int row, rows;      // its row, and how many rows its group splits the height into
+        double lo, hi;      // what it covers, with its tag
+    };
+    std::vector<Leg> legs(int l) const {
+        std::vector<Leg> g;
+        const Lane& L = lane[l];
+        if (L.mode == 1) {
+            const std::vector<int> mk = marksOut(l);
+            for (size_t i = 0; i + 1 < mk.size() && i < L.legs.size(); i++) g.push_back({(int)i, xOf(l, mk[i]), xOf(l, mk[i + 1]), timeIndex(L.legs[i]), 0, 1, 0, 0});
+        } else if (L.mode == 2) {
+            const std::vector<Step> st = stepsOut(l);
+            for (size_t i = 0; i < st.size(); i++) if (st[i].b >= 0) g.push_back({(int)i, xOf(l, st[i].a), xOf(l, st[i].b), timeIndex(st[i].t), 0, 1, 0, 0});
+        }
+        const int n = (int)g.size();
+        for (Leg& e : g) {
+            const double w = tagW(TIME_T[e.t]) / 2 + 2, q = (e.a + e.b) / 2;
+            e.lo = std::min(std::min(e.a, e.b) + 1, q - w); e.hi = std::max(std::max(e.a, e.b) - 1, q + w);
+        }
+        auto meet = [&](int i, int j) { return g[i].lo < g[j].hi && g[j].lo < g[i].hi; };
+        std::vector<int> grp(n);   // groups: legs joined by any overlap
+        for (int i = 0; i < n; i++) grp[i] = i;
+        auto find = [&](int i) { while (grp[i] != i) i = grp[i] = grp[grp[i]]; return i; };
+        for (int i = 0; i < n; i++) for (int j = i + 1; j < n; j++) if (meet(i, j)) grp[find(i)] = find(j);
+        std::vector<int> ord(n);
+        for (int i = 0; i < n; i++) ord[i] = i;
+        std::stable_sort(ord.begin(), ord.end(), [&](int i, int j) { return g[i].lo < g[j].lo; });
+        std::vector<int> placed;
+        for (int i : ord) {   // the lowest row free along its whole span (from the left: as few rows as can be)
+            int r = 0;
+            for (bool clash = true; clash; r += clash) {
+                clash = false;
+                for (int j : placed) if (g[j].row == r && meet(i, j)) { clash = true; break; }
+            }
+            g[i].row = r; placed.push_back(i);
+        }
+        std::vector<int> k(n, 1);
+        for (int i = 0; i < n; i++) k[find(i)] = std::max(k[find(i)], g[i].row + 1);
+        for (int i = 0; i < n; i++) g[i].rows = k[find(i)];
+        return g;
+    }
+    // a leg's row: from rowTop to rowBot; its tag at ty
+    double rowH(const Leg& e) const { return (LYF - 5 - BAND_TOP) / e.rows; }
+    double rowBot(const Leg& e) const { return LY(focus) - 5 - e.row * rowH(e); }
+    double rowTop(const Leg& e) const { return rowBot(e) - rowH(e); }
+    double tagY(const Leg& e) const { return rowTop(e) + 6; }
 
     // ---- in
     void setLine(int l, int count, double cursor) {
@@ -151,7 +219,7 @@ public:
         L.n = count; L.cur = cursor;
         if (trimmed) publish(l);
     }
-    void setMode(int l, int m) { if (l < 0 || l >= NL) return; Lane& L = lane[l]; if (m != L.mode) { L.mode = std::max(0, std::min(2, m)); backVersion++; publishCount(l); } }
+    void setMode(int l, int m) { if (l < 0 || l >= NL) return; Lane& L = lane[l]; if (m != L.mode) { L.mode = std::max(0, std::min(2, m)); backVersion++; hov_ = -1; publishCount(l); } }
     void setOrder(int l, int o) { if (l < 0 || l >= NL) return; o = std::max(0, std::min(2, o)); if (o != lane[l].order) { lane[l].order = o; backVersion++; } }
     void setPulling(int mask) { if (mask != pulling) { pulling = mask; backVersion++; } }
     void setHeads(const std::vector<double>& h) {   // triples: timbre, movement, AMP
@@ -162,32 +230,52 @@ public:
     void setRoad(int l, const std::vector<int>& marks, const std::vector<int>& legs) {
         if (l < 0 || l >= NL) return;
         lane[l].marks = marks; lane[l].legs = legs; lane[l].stretch = 4; lane[l].fromRight = false;
+        for (int& t : lane[l].legs) t = timeIndex(t);
         while (lane[l].legs.size() + 1 < lane[l].marks.size()) lane[l].legs.push_back(ROAD_DEFAULT);
-        backVersion++; publishCount(l);
+        hov_ = pop_ = -1; backVersion++; publishCount(l);
     }
     void setSeq(int l, const std::vector<Step>& steps) {
         if (l < 0 || l >= NL) return;
-        lane[l].steps = steps; lane[l].stretch = 4; lane[l].fromRight = false; backVersion++; publishCount(l);
+        lane[l].steps = steps; lane[l].stretch = 4; lane[l].fromRight = false;
+        for (Step& s : lane[l].steps) s.t = timeIndex(s.t);
+        hov_ = pop_ = -1; backVersion++; publishCount(l);
     }
 
     // ---- the left column's controls (the focused lane)
-    static double tabY(int i) { return i * TAB_DY; }
+    double tabY(int i) const { return fy() + i * TAB_DY; }
+    double ordY() const { return fy() + ORD_Y; }
     static double ordX(int k) { return COL_X + k * COL_W / 3; }
+    double fadeYOf(double v) const { return fy() + FADE_Y1 - (FADE_Y1 - FADE_Y0) * std::max(0.0, std::min(100.0, v)) / 100; }
 
     // ---- the mouse (true: repaint)
     bool mouseDown(double x, double y) {
-        for (int k = 1; k < NL; k++) {   // a strip: bring it into focus
-            const int l = laneAtSlot(k);
-            if (y >= top(l) && y < top(l) + STRIP_H && x >= COL_X - 2 && x < WX + WW + 2) { focus = l; backVersion++; press_ = hover_ = act_ = -1; return true; }
+        delPrev_ = delNow_; delNow_ = false;
+        if (pop_ >= 0) {   // the list of times is open: a click on a time picks it, anywhere else closes it
+            const int k = popRow(x, y), i = pop_, l = popLane_;
+            pop_ = -1;
+            if (k >= 0) {
+                const int t = TIME_LIST[k];
+                Lane& L = lane[l];
+                if (L.mode == 1 && i < (int)L.legs.size() && L.legs[i] != t) { L.legs[i] = t; publish(l); }
+                else if (L.mode == 2 && i < (int)L.steps.size() && L.steps[i].t != t) { L.steps[i].t = t; publish(l); }
+            }
+            return true;
+        }
+        for (int l = 0; l < NL; l++) {   // a strip: bring it into focus
+            if (l == focus) continue;
+            if (y >= top(l) && y < top(l) + STRIP_H && x >= COL_X - 2 && x < WX + WW + 2) { focus = l; backVersion++; press_ = hover_ = act_ = hov_ = -1; return true; }
         }
         const int l = focus;
         Lane& L = lane[l];
-        if (y >= FOCUS_H + 2) return false;
+        const double y0 = fy();
+        if (y < y0 - 1 || y >= y0 + FOCUS_H + 2) return false;
         for (int i = 0; i < 3; i++)
             if (in(x, y, COL_X, tabY(i), COL_W, TAB_H)) { if (sink_) sink_->mode(l, i); return false; }   // (echoes back)
         for (int k = 0; k < 3; k++)
-            if (x >= ordX(k) && x < ordX(k) + COL_W / 3 && y >= ORD_Y - 2 && y < ORD_Y + ORD_H + 2) { if (sink_) sink_->order(l, k); return false; }
-        if (l == 0 && x >= FADE_R - 44 && x <= FADE_R + 2 && y >= FADE_Y - 9 && y <= FADE_Y + 3) { grab_ = FADE; grabY_ = y; grabV_ = fadeV; return true; }
+            if (x >= ordX(k) && x < ordX(k) + COL_W / 3 && y >= ordY() - 2 && y < ordY() + ORD_H + 2) { if (sink_) sink_->order(l, k); return false; }
+        if (l == 0 && x >= FADE_X - 2 && x <= FADE_X + FADE_W + 2 && y >= y0 + FADE_Y0 - 4 && y <= y0 + FADE_Y1 + 4) {
+            grab_ = FADE; fadeAt(y); return true;
+        }
         double xa, xb, by;
         if (bar(xa, xb, by)) {
             if (y >= by - 4 && y <= by + BAR_H + 4) {
@@ -206,22 +294,32 @@ public:
                 }
             }
         }
-        if (x < WX || x > WX + WW || y < 0 || y > FOCUS_H) return false;
+        if (x < WX || x > WX + WW || y > y0 + FOCUS_H) return false;
         press_ = -1; hover_ = -1; act_ = l;
         prePrev_ = pre_; pre_ = Snap{l, L.marks, L.legs, L.steps, L.stretch, L.fromRight};   // (a double-click's first press)
         if (L.mode == 0) { dragging_ = true; L.cur = pOf(l, x); if (sink_) sink_->cursor(l, L.cur); return true; }
-        const int tag = tagAt(l, x, y);
-        if (tag >= 0) {   // press and hold a tag: the list of times opens; let go on the one you want (user, 12-03)
-            double tx, ty; tagPos(l, tag, tx, ty);
-            pop_ = tag; popLane_ = l;
-            popSel_ = popCur_ = L.mode == 1 ? L.legs[tag] : L.steps[tag].t;
-            popX_ = std::max(WX + 2, std::min(WX + WW - 2 - POP_W, tx - POP_W / 2));
-            popY_ = std::max(2.0, std::min(H - 2 - 6 * POP_ROW, ty - 1.5 - POP_ROW * (popCur_ + 0.5)));
+        const std::vector<Leg> g = legs(l);
+        const int tg = tagAt(g, x, y);
+        if (tg >= 0) {   // a click on a tag: the list of times opens (08b, user 12-08: click, then click the time)
+            const Leg& e = g[tg];
+            pop_ = e.i; popLane_ = l; popCur_ = e.t; popSel_ = -1; act_ = -1;
+            const double ph = NT * POP_ROW + 4;
+            popX_ = std::max(WX + 2, std::min(WX + WW - 2 - POP_W, (e.a + e.b) / 2 - POP_W / 2));
+            popY_ = std::max(2.0, std::min(H - 2 - ph, tagY(e) - 30));
             return true;
         }
-        if (L.mode == 2) {   // a click on a short road's line takes it out (user, 12-03)
-            const int k = lineAt(l, x, y);
-            if (k >= 0) { bake(l); L.steps.erase(L.steps.begin() + k); publish(l); return true; }
+        const int k = legAt(g, x, y);
+        if (k >= 0) {   // a click in a leg's bracket: it goes (08b, user 12-08)
+            bake(l);
+            const int i = g[k].i;
+            if (L.mode == 1) {   // with its end marker; the first leg (of several) with its start marker
+                const int m = (i == 0 && L.legs.size() > 1) ? 0 : i + 1;
+                L.marks.erase(L.marks.begin() + m); L.legs.erase(L.legs.begin() + i);
+            } else L.steps.erase(L.steps.begin() + i);
+            publish(l);
+            delNow_ = true; act_ = -1;
+            mouseMove(x, y);   // (the leg now under the mouse lights up)
+            return true;
         }
         // Seq (user, 12-04, build 04e: the lane's whole height): a press anywhere in the lane picks the nearest commit,
         // a drag follows the nearest
@@ -244,6 +342,20 @@ public:
         press_ = d; hover_ = d;   // seq: a click or a drag to another commit, decided on release
         return true;
     }
+    // the mouse over the box, no button (08b): the leg under it lights up; in the open list, the time under it
+    bool mouseMove(double x, double y) {
+        if (pop_ >= 0) { const int k = popRow(x, y); if (k != popSel_) { popSel_ = k; return true; } return false; }
+        int h = -1; bool onTag = false;
+        const int l = focus;
+        if (lane[l].mode != 0 && x >= WX && x <= WX + WW) {
+            const std::vector<Leg> g = legs(l);
+            const int t = tagAt(g, x, y);
+            if (t >= 0) { h = t; onTag = true; } else h = legAt(g, x, y);
+        }
+        if (h != hov_ || onTag != hovTag_) { hov_ = h; hovTag_ = onTag; return true; }
+        return false;
+    }
+    bool mouseLeave() { const bool was = hov_ >= 0 || popSel_ >= 0; hov_ = -1; popSel_ = -1; return was; }
     bool mouseDrag(double x, double y) {
         if (grab_ == STRETCH) {   // the handle follows the mouse: the far end lands on the nearest commit
             Lane& L = lane[grabLane_];
@@ -267,41 +379,21 @@ public:
             publish(grabLane_);
             return true;
         }
-        if (grab_ == FADE) {   // HAND-PICKED: 1 px a percent
-            const double v = std::max(0.0, std::min(100.0, std::round(grabV_ + (grabY_ - y))));
-            if (v != fadeV) { fadeV = v; backVersion++; if (sink_) sink_->fade(v); return true; }
-            return false;
-        }
+        if (grab_ == FADE) return fadeAt(y);
         const int l = act_;
         if (l < 0) return false;
         Lane& L = lane[l];
-        if (pop_ >= 0) {
-            int s = -1;
-            if (x >= popX_ && x <= popX_ + POP_W && y >= popY_ && y < popY_ + 6 * POP_ROW) s = (int)((y - popY_) / POP_ROW);
-            if (s != popSel_) { popSel_ = s; return true; }
-            return false;
-        }
         if (L.mode == 0 && dragging_) { L.cur = pOf(l, x); if (sink_) sink_->cursor(l, L.cur); return true; }
         if (L.mode == 2 && press_ >= 0) { const int h = nearest(l, x); if (h != hover_) { hover_ = h; return true; } }
         return false;
     }
     bool mouseUp() {
         dragging_ = false;
-        if (grab_ != NONE) { grab_ = NONE; return true; }
+        if (grab_ != NONE) { grab_ = NONE; backVersion++; return true; }
         const int l = act_;
         act_ = -1;
         if (l < 0) return false;
         Lane& L = lane[l];
-        if (pop_ >= 0) {   // let go on an item: that time; let go outside the list: no change
-            const int t = pop_, s = popSel_;
-            pop_ = -1;
-            if (s >= 0 && s != popCur_) {
-                if (L.mode == 1 && t < (int)L.legs.size()) L.legs[t] = s;
-                else if (L.mode == 2 && t < (int)L.steps.size()) L.steps[t].t = s;
-                publish(l);
-            }
-            return true;
-        }
         if (L.mode != 2 || press_ < 0) return false;
         const int a = press_, b = hover_;
         press_ = -1; hover_ = -1;
@@ -317,13 +409,15 @@ public:
     bool doubleClick(double x, double y) {
         const int l = focus;
         Lane& L = lane[l];
-        if (y > FOCUS_H) return false;
+        if (y < fy() || y > fy() + FOCUS_H) return false;
+        if (delNow_ || delPrev_) return false;   // (two quick clicks taking out legs are not a clear)
         double xa, xb, by;
         if (bar(xa, xb, by) && y >= by - 4 && y <= by + BAR_H + 4 && (std::fabs(x - (xb + 2.5)) <= 5 || std::fabs(x - (xa - 2.5)) <= 5)) {
             if (L.stretch != 4) { L.stretch = 4; publish(l); }
             return true;
         }
-        if (x < WX || x > WX + WW || tagAt(l, x, y) >= 0) return false;
+        const std::vector<Leg> g = legs(l);
+        if (x < WX || x > WX + WW || tagAt(g, x, y) >= 0 || legAt(g, x, y) >= 0) return false;
         if (L.mode == 1 && dotAt(l, x) >= 0) return false;   // (Seq: anywhere in the lane; the first click's step goes too)
         if ((L.mode == 1 && !L.marks.empty()) || (L.mode == 2 && !L.steps.empty())) {
             // Undo brings back what was there before the double-click's first press (its step or marker aside)
@@ -344,50 +438,21 @@ public:
 
     // (the tests read where things are)
     static double tagW(const char* t) { return std::strlen(t) * 4.3 + 7; }
-    static constexpr double LEVEL_DY = 11;   // HAND-PICKED: a tag box is 10 px tall, 1 px apart
-    static constexpr int LEVELS = 3;         // mockup v09 (approved 12-04): three rows between the line and the lane's top
-    // each road leg's (or short road's) row: the lowest row where its tag and its span clear every earlier one's, so a
-    // leg going back over another (e.g. 2 -> 9 -> 5) is drawn higher instead of on top of it (user, 12-03)
-    std::vector<int> rows(int l) const {
-        const Lane& L = lane[l];
-        const std::vector<int> mk = marksOut(l);
-        const std::vector<Step> st = stepsOut(l);
-        std::vector<int> row;
-        std::vector<double> lo, hi;
-        const int count = L.mode == 1 ? (int)L.legs.size() : (L.mode == 2 ? (int)st.size() : 0);
-        for (int i = 0; i < count; i++) {
-            double a, b; const char* t;
-            if (L.mode == 1) { if (i + 1 >= (int)mk.size()) { row.push_back(0); lo.push_back(1e9); hi.push_back(-1e9); continue; } a = xOf(l, mk[i]); b = xOf(l, mk[i + 1]); t = TIME_T[L.legs[i]]; }
-            else if (st[i].b >= 0) { a = xOf(l, st[i].a); b = xOf(l, st[i].b); t = TIME_T[st[i].t]; }
-            else { row.push_back(0); lo.push_back(1e9); hi.push_back(-1e9); continue; }
-            const double w = tagW(t) / 2 + 2, q = (a + b) / 2;
-            const double lo1 = std::min(std::min(a, b) + 1, q - w), hi1 = std::max(std::max(a, b) - 1, q + w);
-            int r = 0;
-            for (; r < LEVELS - 1; r++) {
-                bool clash = false;
-                for (int j = 0; j < i; j++) if (row[j] == r && lo1 < hi[j] && hi1 > lo[j]) { clash = true; break; }
-                if (!clash) break;
-            }
-            row.push_back(r); lo.push_back(lo1); hi.push_back(hi1);
-        }
-        return row;
-    }
-    bool popItem(int i, double& x, double& y) const {
+    bool popOpen() const { return pop_ >= 0; }
+    bool popItem(int t, double& x, double& y) const {   // time index t's row in the open list
         if (pop_ < 0) return false;
-        x = popX_ + POP_W / 2; y = popY_ + (i + 0.5) * POP_ROW;
-        return true;
+        for (int k = 0; k < NT; k++) if (TIME_LIST[k] == t) { x = popX_ + POP_W / 2; y = popY_ + 2 + (k + 0.5) * POP_ROW; return true; }
+        return false;
     }
+    int hovered() const { return hov_ < 0 ? -1 : legs(focus)[hov_].i; }   // the leg (its index) lit up, or -1
     bool tagPos(int l, int i, double& tx, double& ty) const {
         if (l != focus) return false;
-        const Lane& L = lane[l];
-        const std::vector<int> row = rows(l);
-        if (L.mode == 1 && i < (int)L.legs.size()) {
-            const std::vector<int> mk = marksOut(l);
-            if (i + 1 >= (int)mk.size()) return false;
-            tx = (xOf(l, mk[i]) + xOf(l, mk[i + 1])) / 2; ty = LY(l) - 19.5 - LEVEL_DY * row[i]; return true;
-        }
-        const std::vector<Step> st = stepsOut(l);
-        if (L.mode == 2 && i < (int)st.size() && st[i].b >= 0) { tx = (xOf(l, st[i].a) + xOf(l, st[i].b)) / 2; ty = LY(l) - 21 - LEVEL_DY * row[i]; return true; }
+        for (const Leg& e : legs(l)) if (e.i == i) { tx = (e.a + e.b) / 2; ty = tagY(e); return true; }
+        return false;
+    }
+    bool legRow(int l, int i, double& top, double& bot) const {
+        if (l != focus) return false;
+        for (const Leg& e : legs(l)) if (e.i == i) { top = rowTop(e); bot = rowBot(e); return true; }
         return false;
     }
 
@@ -396,22 +461,33 @@ private:
     Draw d_;
     bool dragging_ = false;
     int press_ = -1, hover_ = -1, act_ = -1;
+    int hov_ = -1; bool hovTag_ = false;      // the leg under the mouse (its place in legs()), on its tag
+    bool delNow_ = false, delPrev_ = false;   // this press / the one before took out a leg
     struct Snap { int l = -1; std::vector<int> marks, legs; std::vector<Step> steps; int stretch = 4; bool fromRight = false; };
     Snap pre_, prePrev_;   // the lane as it was at the last two presses (a double-click clear keeps the first)
     Snap shift0_;          // the lane as the shift bar was grabbed
     int shifted_ = 0;
     enum { NONE, STRETCH, SHIFT, FADE } grab_ = NONE;
     int grabLane_ = 0, grabA_ = 0, grabB_ = 0;
-    double grabX_ = 0, grabY_ = 0, grabV_ = 0;
+    double grabX_ = 0, grabV_ = 0;
     int pop_ = -1, popLane_ = 0, popSel_ = -1, popCur_ = -1;
     double popX_ = 0, popY_ = 0;
-    static constexpr double POP_W = 40, POP_ROW = 11;   // HAND-PICKED: the tags' 10 px boxes, 1 px apart
 
     static bool in(double x, double y, double rx, double ry, double rw, double rh) { return x >= rx - 1 && x < rx + rw + 1 && y >= ry - 1 && y < ry + rh + 1; }
+    int popRow(double x, double y) const {
+        if (x < popX_ || x > popX_ + POP_W || y < popY_ + 2 || y >= popY_ + 2 + NT * POP_ROW) return -1;
+        return (int)((y - popY_ - 2) / POP_ROW);
+    }
+    bool fadeAt(double y) {   // FADE follows the mouse, as GAIN does (1 %)
+        const double v = std::max(0.0, std::min(100.0, std::round((fy() + FADE_Y1 - y) / (FADE_Y1 - FADE_Y0) * 100)));
+        if (v == fadeV) return false;
+        fadeV = v; backVersion++; if (sink_) sink_->fade(v);
+        return true;
+    }
 
     // what is played goes out; the lane's back is drawn again
     void publish(int l) {
-        backVersion++;
+        backVersion++; hov_ = -1;
         if (sink_) {
             sink_->road(l, marksOut(l), lane[l].legs);
             sink_->seq(l, stepsOut(l));
@@ -432,14 +508,22 @@ private:
         L.stretch = 4;
     }
 
-    int lineAt(int l, double x, double y) const {
-        const std::vector<int> row = rows(l);
-        const std::vector<Step> st = stepsOut(l);
-        for (int k = (int)st.size() - 1; k >= 0; k--) {
-            const Step& s = st[k];
-            if (s.b < 0) continue;
-            const double a = xOf(l, s.a), b = xOf(l, s.b), yl = LY(l) - 12 - LEVEL_DY * row[k];
-            if (x > std::min(a, b) + 5 && x < std::max(a, b) - 5 && std::fabs(y - yl) <= 3.5) return k;
+    // the leg whose bracket (its row, its span and 4 px either side) holds the point; the nearest middle if two
+    int legAt(const std::vector<Leg>& g, double x, double y) const {
+        int best = -1; double bd = 1e9;
+        for (int k = 0; k < (int)g.size(); k++) {
+            const Leg& e = g[k];
+            if (x < std::min(e.a, e.b) - 4 || x > std::max(e.a, e.b) + 4 || y < rowTop(e) || y > rowBot(e)) continue;
+            const double dd = std::fabs(x - (e.a + e.b) / 2);
+            if (dd < bd) { bd = dd; best = k; }
+        }
+        return best;
+    }
+    int tagAt(const std::vector<Leg>& g, double x, double y) const {
+        for (int k = 0; k < (int)g.size(); k++) {
+            const Leg& e = g[k];
+            const double ty = tagY(e);
+            if (std::fabs(x - (e.a + e.b) / 2) <= tagW(TIME_T[e.t]) / 2 && y >= ty - 6.5 && y <= ty + 3.5) return k;
         }
         return -1;
     }
@@ -452,6 +536,7 @@ private:
         }
         const size_t before = L.steps.size();
         L.steps.erase(std::remove_if(L.steps.begin(), L.steps.end(), [&](const Step& s) { return s.a >= count || s.b >= count; }), L.steps.end());
+        if (changed || L.steps.size() != before) hov_ = pop_ = -1;
         return changed || L.steps.size() != before;
     }
     int nearest(int l, double x) const { return (int)std::lround(pOf(l, x)); }
@@ -459,17 +544,6 @@ private:
         int best = -1; double bd = 7;   // HAND-PICKED: 7 px either side picks a commit
         for (int i = 0; i < lane[l].n; i++) { const double dd = std::fabs(xOf(l, i) - x); if (dd < bd) { bd = dd; best = i; } }
         return best;
-    }
-    int tagAt(int l, double x, double y) const {
-        const Lane& L = lane[l];
-        const int count = L.mode == 1 ? (int)L.legs.size() : (L.mode == 2 ? (int)L.steps.size() : 0);
-        for (int i = 0; i < count; i++) {
-            double tx, ty;
-            if (!tagPos(l, i, tx, ty)) continue;
-            const double w = tagW(L.mode == 1 ? TIME_T[L.legs[i]] : TIME_T[L.steps[i].t]);
-            if (std::fabs(x - tx) <= w / 2 && y >= ty - 6.5 && y <= ty + 3.5) return i;
-        }
-        return -1;
     }
 
     void tag(double x, double y, const char* t) {
@@ -487,9 +561,9 @@ private:
     // ORDER (mockup v19-v21): a small label and one square three-part control; the chosen part tinted, its word under it
     void orderControl(int o) {
         static const char* OW[3] = {"up", "down", "random"};
-        const double ox = COL_X, oy = ORD_Y, ow = COL_W, oh = ORD_H, sw = ow / 3;
-        d_.line(ox + 3, 45.5, ox + ow - 3, 45.5, C::divider, 0.8);
-        d_.text("ORDER", ox + ow / 2, 53, 6, C::label, SANS, 1, 1, 0.6);
+        const double ox = COL_X, oy = ordY(), ow = COL_W, oh = ORD_H, sw = ow / 3;
+        d_.line(ox + 3, fy() + 45.5, ox + ow - 3, fy() + 45.5, C::divider, 0.8);
+        d_.text("ORDER", ox + ow / 2, fy() + 53, 6, C::label, SANS, 1, 1, 0.6);
         d_.box(ox, oy, ow, oh, 0, C::well);
         d_.frame(ox, oy, ow, oh, 0, C::track, 1, 0.8);
         for (int k = 1; k < 3; k++) d_.line(ox + k * sw, oy + 2.5, ox + k * sw, oy + oh - 2.5, C::divider, 0.8);
@@ -528,10 +602,7 @@ private:
                 for (int i = 0; i < 3; i++) button(COL_X, tabY(i), COL_W, TAB_H, TABS[i], i == L.mode);
                 orderControl(L.order);
                 d_.text(laneName(l), WX + 4, y0 + 9, 6.8, C::text, BOLDF, 0, 1, 0.25);
-                if (l == 0) {
-                    char fb[24]; std::snprintf(fb, sizeof fb, "fade %d %%", (int)std::lround(fadeV));
-                    d_.text(fb, FADE_R, FADE_Y, 6.5, grab_ == FADE ? C::text : C::label, MONOF, 2);
-                }
+                if (l == 0) fadeSlider();
                 focusBody(l);
             } else {
                 d_.frame(COL_X, y0, COL_W, h, 0, C::track, 1, 1);
@@ -540,6 +611,17 @@ private:
                 stripBody(l);
             }
         }
+    }
+    // FADE (08b, mockup v22): a vertical slider like GAIN, its word and value right-aligned above it
+    void fadeSlider() {
+        const double y0 = fy(), fx = FADE_X, ya = y0 + FADE_Y0, yb = y0 + FADE_Y1, ey = fadeYOf(fadeV);
+        d_.text("FADE", fx + FADE_W, y0 + 9, 5.4, C::label, SANS, 2);
+        char fb[8]; std::snprintf(fb, sizeof fb, "%d", (int)std::lround(fadeV));
+        d_.text(fb, fx + FADE_W, y0 + 16, 5.4, grab_ == FADE ? C::text : C::second, MONOF, 2);
+        d_.box(fx + 0.4, ya, FADE_W - 0.8, yb - ya, 1.2, C::well);
+        d_.frame(fx + 0.4, ya, FADE_W - 0.8, yb - ya, 1.2, C::track, 1, 0.8);
+        if (yb - ey > 1) d_.box(fx + 1.2, ey, FADE_W - 2.4, yb - ey - 0.8, 0, C::accent, 0.45);
+        d_.line(fx, ey, fx + FADE_W, ey, C::text, 1.4);
     }
     void ghost(int l) {
         if (!(pulling >> l & 1)) return;
@@ -559,39 +641,32 @@ private:
         const double cx = WX + WW - 12;
         d_.col(C::label); d_.P->lineWidth(0.9); d_.P->newPath(); d_.P->moveTo(cx, ly - 1.5); d_.P->lineTo(cx + 3, ly + 1.5); d_.P->lineTo(cx + 6, ly - 1.5); d_.P->stroke();
     }
+    // a leg: up from the line at both ends, across at its tag's height (a short road: an arrow head at its end)
+    void legShape(const Leg& e, bool arrow, const Col& c, double w, double a) {
+        const double ly = LY(focus), ty = tagY(e);
+        d_.col(c, a); d_.P->lineWidth(w); d_.P->newPath();
+        d_.P->moveTo(e.a, ly - 5); d_.P->lineTo(e.a, ty); d_.P->lineTo(e.b, ty); d_.P->lineTo(e.b, ly - 5); d_.P->stroke();
+        if (arrow) { d_.P->newPath(); d_.P->moveTo(e.b - 2.5, ly - 9.5); d_.P->lineTo(e.b, ly - 5.5); d_.P->lineTo(e.b + 2.5, ly - 9.5); d_.P->stroke(); }
+    }
     void focusBody(int l) {
         const Lane& L = lane[l];
-        const double ly = LYF;
-        for (int i = 0; i < L.n; i++) d_.line(xOf(l, i), TOPF, xOf(l, i), ly, C::grid, 0.6);
+        const double ly = LY(l), y0 = fy();
+        for (int i = 0; i < L.n; i++) d_.line(xOf(l, i), topF(), xOf(l, i), ly, C::grid, 0.6);
         d_.line(X0, ly, X1, ly, C::second, 1.1);
         const double r = L.n <= 40 ? 2.2 : 1.4;
         for (int i = 0; i < L.n; i++) d_.disc(xOf(l, i), ly, r, C::label);
-        const std::vector<int> row = rows(l);
         const double hintX = WX + 4 + 6.8 * 0.62 * std::strlen(laneName(l)) + 10;
+        const std::vector<Leg> g = legs(l);
+        for (const Leg& e : g) legShape(e, L.mode == 2, C::accent, L.mode == 2 ? 1.2 : 0.9, 0.8);
+        for (const Leg& e : g) tag((e.a + e.b) / 2, tagY(e), TIME_T[e.t]);
         if (L.mode == 1) {
             const std::vector<int> mk = marksOut(l);
-            for (size_t i = 0; i + 1 < mk.size() && i < L.legs.size(); i++) {
-                const double a = xOf(l, mk[i]), b = xOf(l, mk[i + 1]);
-                const double ty = ly - 19.5 - LEVEL_DY * row[i];
-                d_.col(C::accent, 0.8); d_.P->lineWidth(0.9); d_.P->newPath();
-                d_.P->moveTo(a, ly - 5); d_.P->lineTo(a, ty); d_.P->lineTo(b, ty); d_.P->lineTo(b, ly - 5); d_.P->stroke();
-                tag((a + b) / 2, ty, TIME_T[L.legs[i]]);
-            }
             for (int m : mk) marker(xOf(l, m), ly, 4.5, 1.3);
-            if (mk.size() < 2) d_.text("click commits to make a road", hintX, 9, 6.5, C::dim, MONOF, 0);
+            if (mk.size() < 2) d_.text("click commits to make a road", hintX, y0 + 9, 6.5, C::dim, MONOF, 0);
         } else if (L.mode == 2) {
             const std::vector<Step> st = stepsOut(l);
-            for (size_t k = 0; k < st.size(); k++) {
-                const Step& s = st[k];
-                if (s.b < 0) { marker(xOf(l, s.a), ly, 4.5, 1.3); continue; }
-                const double a = xOf(l, s.a), b = xOf(l, s.b), dir = b > a ? 1 : -1, up = LEVEL_DY * row[k], y = ly - 12 - up;
-                if (up > 0) { d_.line(a, ly - 5, a, y, C::accent, 0.8); d_.line(b, ly - 5, b, y, C::accent, 0.8); }
-                d_.line(a, y, b, y, C::accent, 1.4);
-                d_.line(b - 3 * dir, y - 2.5, b, y, C::accent, 1); d_.line(b - 3 * dir, y + 2.5, b, y, C::accent, 1);
-                tag((a + b) / 2, ly - 21 - up, TIME_T[s.t]);
-                marker(a, ly, 4.5, 1.3); marker(b, ly, 4.5, 1.3);
-            }
-            if (st.empty()) d_.text("click a commit for a step, drag for a short road", hintX, 9, 6.5, C::dim, MONOF, 0);
+            for (const Step& s : st) { marker(xOf(l, s.a), ly, 4.5, 1.3); if (s.b >= 0) marker(xOf(l, s.b), ly, 4.5, 1.3); }
+            if (st.empty()) d_.text("click a commit for a step, drag for a short road", hintX, y0 + 9, 6.5, C::dim, MONOF, 0);
         }
         ghost(l);
         double xa, xb, by;
@@ -609,7 +684,7 @@ private:
                 d_.line(hx + 2.5, by, hx + 2.5, by + 5, C::bg, 0.6); d_.line(hx + 4.5, by, hx + 4.5, by + 5, C::bg, 0.6);
             }
             char sb[16]; std::snprintf(sb, sizeof sb, "%.2f\xC3\x97", factor(l));
-            const double tx = std::min(xb + 9, WX + WW - 26);
+            const double tx = std::min(xb + 9, rightWall(l) - 24);
             d_.text(sb, tx, by + 5, 6.5, st ? C::text : C::label, MONOF, 0);
         }
     }
@@ -625,21 +700,58 @@ private:
             for (double hd : L.heads) {
                 const double x = xOf(l, hd);
                 if (f) {
-                    d_.line(x, TOPF, x, ly + 4, C::text, 1.2);
+                    d_.line(x, topF(), x, ly + 4, C::text, 1.2);
                     d_.disc(x, ly, 6.5, C::accent, 0.18);
                     d_.disc(x, ly, 2.8, C::text);
                 } else d_.line(x, y0 + 3, x, y0 + STRIP_H - 3, C::text, 1);
             }
         }
-        if (pop_ >= 0) {   // the list of times, over everything
-            d_.box(popX_ - 1, popY_ - 1, POP_W + 2, 6 * POP_ROW + 2, 0, C::panel);
-            d_.frame(popX_ - 1, popY_ - 1, POP_W + 2, 6 * POP_ROW + 2, 0, C::track, 1, 0.9);
-            for (int i = 0; i < 6; i++) {
-                const double y = popY_ + i * POP_ROW;
-                if (i == popSel_) d_.box(popX_, y, POP_W, POP_ROW, 0, C::accent);
-                d_.text(TIME_T[i], popX_ + POP_W / 2, y + 7.8, 6.5, i == popSel_ ? C::bg : (i == popCur_ ? C::text : C::label), MONOF, 1);
+        hoverLeg();
+        if (pop_ >= 0) {   // the list of times, over everything (mockup v22)
+            const double ph = NT * POP_ROW + 4, iw = POP_W - 4;
+            d_.box(popX_ + 1, popY_ + 1.5, POP_W, ph, 2, Col{0, 0, 0}, 0.45);
+            d_.box(popX_, popY_, POP_W, ph, 2, C::panel);
+            d_.frame(popX_, popY_, POP_W, ph, 2, C::accent, 1, 0.8);
+            for (int k = 0; k < NT; k++) {
+                const int t = TIME_LIST[k];
+                const double y = popY_ + 2 + k * POP_ROW;
+                if (t == popCur_) d_.box(popX_ + 2, y, iw, POP_ROW, 1.2, C::accent);
+                else if (k == popSel_) d_.box(popX_ + 2, y, iw, POP_ROW, 1.2, C::text, 0.12);
+                d_.text(TIME_T[t], popX_ + 6, y + 7, 6.5, t == popCur_ ? C::bg : C::text, MONOF, 0);
             }
         }
+    }
+    // the leg under the mouse (08b, mockup v22): its row tinted, the leg in white, a red x on its tag (a click takes it
+    // out); the other legs of its group: their rows outlined, so the shares show; on its tag: the tag lit (a click
+    // opens the list)
+    void hoverLeg() {
+        if (hov_ < 0 || pop_ >= 0 || grab_ != NONE || act_ >= 0) return;
+        const int l = focus;
+        const std::vector<Leg> g = legs(l);
+        if (hov_ >= (int)g.size()) return;
+        const Leg& e = g[hov_];
+        const double xl = std::min(e.a, e.b) - 4, xr = std::max(e.a, e.b) + 4, tx = (e.a + e.b) / 2, ty = tagY(e);
+        if (hovTag_) {
+            const double w = tagW(TIME_T[e.t]);
+            d_.frame(tx - w / 2, ty - 6.5, w, 10, 0, C::text, 1, 1);
+            return;
+        }
+        if (e.rows > 1) {
+            d_.P->dash(1.5, 1.5);
+            for (const Leg& o : g) {
+                if (&o == &e || o.rows != e.rows || o.hi <= e.lo - 1e-9 || o.lo >= e.hi + 1e-9) continue;
+                d_.frame(std::min(o.a, o.b) - 4, rowTop(o), std::fabs(o.b - o.a) + 8, rowH(o), 2, C::label, 0.7, 0.5);
+            }
+            d_.P->dash(0, 0);
+        }
+        d_.box(xl, rowTop(e), xr - xl, rowH(e), 2, C::text, 0.08);
+        legShape(e, lane[l].mode == 2, C::text, 1.8, 1);
+        tag(tx, ty, TIME_T[e.t]);
+        const Col red = hex(0xc55046);   // mockup v22's delete mark
+        const double xx = tx + std::strlen(TIME_T[e.t]) * 2.15 + 3.5, yy = ty - 6;
+        d_.disc(xx, yy, 4, red);
+        d_.line(xx - 1.6, yy - 1.6, xx + 1.6, yy + 1.6, C::text, 0.9);
+        d_.line(xx + 1.6, yy - 1.6, xx - 1.6, yy + 1.6, C::text, 0.9);
     }
 };
 
