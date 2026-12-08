@@ -396,3 +396,4 @@ Extra lines: a 2nd and maybe a 3rd memory line, each built separately, combined 
   value sliders in a thinner weight (400, was 600), same size.
 - Approved (user, 12-08), with Undo / Reset as two equal halves spanning the whole column, from the sliders' left
   edge to GAIN's right edge.
+- ANCHOR box (user, 12-08): the same height as the sliders (10 px) and its right edge on the sliders' right edge.

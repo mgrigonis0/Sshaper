@@ -152,7 +152,7 @@ const L={timbre:{N:12,road:[[2,5,9,11],['1 bar','1/2','2 bars'],[0,1,0],1,[5,9,0
  movement:{N:7,seq:[[2,6,4],1],bracket:[2,6,'1.00×']},amp:{N:5,road:[[1,3,5],['4 bars','2 bars'],[0,0],0,[1,3,0.6]],bracket:[1,5,'1.00×']}};
 function adsr(x,y,w,read,two){const it=read.split(/\s\s+/),g=3,cols=two?2:it.length,bw=(w-g*(cols-1))/cols;
  it.forEach((t,i)=>{const bx=x+(i%cols)*(bw+g);y=two&&i==2?y+12:y;const [k,...v]=t.split(' ');add(`<rect x="${bx}" y="${y}" width="${bw}" height="9.5" rx="1.2" fill="${C.panel}" stroke="${C.track}" stroke-width="0.6"/><text class="s" x="${bx+3}" y="${y+6.9}" fill="${C.label}">${k}</text><text class="s" x="${bx+bw-3}" y="${y+6.9}" text-anchor="end" fill="${C.text}">${v.join(' ')}</text>`);});}
-function smallAnchor(x,y){add(`<rect x="${x+.5}" y="${y+.5}" width="24" height="9" rx="1.2" fill="${C.well}" stroke="${C.track}" stroke-width="0.6"/><text class="v" x="${x+3.5}" y="${y+7.4}" font-size="6">A2</text><path d="M${x+17.5},${y+4} l1.8,-1.8 l1.8,1.8 M${x+17.5},${y+6} l1.8,1.8 l1.8,-1.8" fill="none" stroke="${C.label}" stroke-width="0.7"/>`);}
+function smallAnchor(x,y){add(`<rect x="${x}" y="${y}" width="22" height="10" rx="1.5" fill="${C.well}" stroke="${C.track}" stroke-width="0.6"/><text class="v" x="${x+4}" y="${y+7.4}" font-size="6">A2</text><path d="M${x+15},${y+4.2} l1.8,-1.8 l1.8,1.8 M${x+15},${y+5.8} l1.8,1.8 l1.8,-1.8" fill="none" stroke="${C.label}" stroke-width="0.7"/>`);}
 function anchorBox(x,y){add(`<rect x="${x+.5}" y="${y+.5}" width="33" height="12" rx="1.5" fill="${C.well}" stroke="${C.track}"/><text class="v" x="${x+4}" y="${y+9}">A2</text><path d="M${x+24},${y+4.5} l2.5,-2.5 l2.5,2.5 M${x+24},${y+8} l2.5,2.5 l2.5,-2.5" fill="none" stroke="${C.label}" stroke-width="0.9"/>`);}
 
 // an envelope well (Operator-style): name, curve with a dim tint, hollow points, bend diamonds, A / D / S / R boxes
@@ -229,7 +229,7 @@ if(page=='lines'){
  [[0.667,'INHARMONIC','0.0 dB',0],[0.5,'NOISE','-6.0 dB',0],[0.42,'TILT','-3 dB/oct',1],[0.5,'MOVE','100 %',0]].forEach(([f,n,v,bi],k)=>slider(tx+2,38+k*12,sw,f,n,v,bi,sh,1));
  head('MOVEMENT',93);[[0.4,'SPEED','0.15 s'],[40/70,'SYNC','40 %']].forEach(([f,n,v],k)=>slider(tx+2,97+k*12,sw,f,n,v,0,sh,1));
  if(VAR=='a'){head('FOLLOW',128);}else sub(tx+2,128,'FOLLOW');
- add(`<text class="d" x="${tx+sw-23}" y="127.6" text-anchor="end" font-size="5.4" fill="${C.label}">ANCHOR</text>`);smallAnchor(tx+sw-21,120.5);
+ add(`<text class="d" x="${tx+sw-22}" y="127.6" text-anchor="end" font-size="5.4" fill="${C.label}">ANCHOR</text>`);smallAnchor(tx+2+sw-22,120);   // same height and right edge as the sliders (user 12-08)
  [[1,'INHARMONIC','100 %'],[0.58,'NOISE','60 %']].forEach(([f,n,v],k)=>slider(tx+2,132+k*12,sw,f,n,v,0,sh,1));
  // master GAIN: a vertical slider, a little apart at the right, marked in the accent
  {const gx=tx+sw+10,gw=13,y0=37,y1=154,fr=0.62,ey=y1-(y1-y0)*fr,z=y1-(y1-y0)*0.62;
