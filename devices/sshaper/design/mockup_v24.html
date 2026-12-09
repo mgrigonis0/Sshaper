@@ -397,7 +397,7 @@ svg.innerHTML=out;
 <span>Device drawn 1.6x. Stand-in sound, 120 BPM.</span></div>
 <canvas id="hear"></canvas>
 <div id="guides"><b>How to use:</b> press on an arc of either wheel; the wheel turns into its sweep view; slide into the middle ring to aim; move out to lock the start; swing round either way to widen the band equally on both sides; further out = more; let go to keep (let go inside the middle ring: nothing kept). On MOVEMENT, <b>where along WOBBLE or AMP you press sets the speed</b> (free; the beat marks are guides).<br>
-<b>Guides for the eye in this mockup:</b> (1) <b>speed ruler</b> on WOBBLE / AMP: ticks grow toward fast, beat marks labelled, a ghost tick and readout follow the mouse before you press; (2) <b>hover lights the arc</b> and the tag says what a press does; (3) <b>the next step pulses</b>: after the press the middle ring breathes and a dashed lead line points to it, until you have aimed; (4) <b>the tones are dots on the ring</b>, so you aim at tones you can see, and the ones in the band light up; (5) <b>depth rings</b> with their values (dB, cents, %) give "how far out" landmarks; (6) <b>a step tag</b> at the bottom changes with the step: aim, lock, widen / deepen, let go; (7) <b>an after-glow</b>: the kept band stays faint on the wheel for a moment, so you see what you just did.</div>
+<b>Guides for the eye in this mockup:</b> (1) <b>speed marks</b> on WOBBLE / AMP: one small tick per beat value, three named only on the arc under the mouse, a ghost tick follows the mouse; (2) <b>hover lights the arc</b> and the tag says what a press does; (3) <b>the next step pulses</b>: after the press the middle ring breathes and a dashed lead line points to it, until you have aimed; (4) <b>the tones are dots on the ring</b>, fading with their level as you pull (ADD's candidates are empty rings that fill in); (5) <b>depth rings</b> with their values (dB, cents, %) give "how far out" landmarks; (6) <b>the step text</b> (aim, lock, widen / deepen) sits in the show-case, off the wheel; the header says what a press on the arc under the mouse does; (7) <b>an after-glow</b>: the kept band stays faint on the wheel for a moment; (8) <b>the show-case</b>: while you hold, the whole middle section shows the spectrum, what the pull does to each tone (the old level dark behind, candidates dashed, movement live), and disappears on let-go.</div>
 <script>
 (function(){
 const SC=1.6,svgEl=document.getElementById('dev');
@@ -449,7 +449,14 @@ const HALF=54,AIM=.4,SAFE=.15;
 function Wheel(kind,ox){const S=137,SH=133,WX=ox+9,WY=27,CX=WX+S/2,CY=WY+SH/2,R=SH/2-11;
  const cv=document.createElement('canvas');cv.className='w';cv.style.left=(WX*SC)+'px';cv.style.top=(WY*SC)+'px';cv.style.width=(S*SC)+'px';cv.style.height=(SH*SC)+'px';
  cv.width=S*SC*DPR;cv.height=SH*SC*DPR;wrap.appendChild(cv);const X=cv.getContext('2d');
- const me={kind,hov:null,g:null,glow:null};
+ const me={kind,hov:null,g:null,glow:null,hint:null,step:''};
+ // the panel's header read-out (where '38 tones' sits): the count, or what a press on the arc under the mouse does
+ const HX0=ox+(kind?82:101),HW0=ox+147-HX0,hcv=document.createElement('canvas');hcv.style.position='absolute';hcv.style.left=(HX0*SC)+'px';hcv.style.top=(11*SC)+'px';
+ hcv.style.width=(HW0*SC)+'px';hcv.style.height=(11*SC)+'px';hcv.width=HW0*SC*DPR;hcv.height=11*SC*DPR;wrap.appendChild(hcv);const HXc=hcv.getContext('2d');
+ me.head=()=>{HXc.setTransform(SC*DPR,0,0,SC*DPR,-HX0*SC*DPR,-11*SC*DPR);HXc.fillStyle=K.panel;HXc.fillRect(HX0,11,HW0,11);
+  const n=kind?tones.filter((t,i)=>{const st=stateOf(i,0);return st.on>0&&st.moving}).length:tones.filter((t,i)=>stateOf(i,0).on>.02).length;
+  const t=me.hint?'→ '+me.hint.toLowerCase():(n+(kind?' moving':' tones'));
+  HXc.font='7px "DejaVu Sans Mono",Menlo,monospace';HXc.textAlign='right';HXc.fillStyle=me.hint?K.acc:K.text;HXc.fillText(t,ox+143,19)};
  const mid=a=>-90+a*120;
  const dpos=e=>{const r=cv.getBoundingClientRect();return {x:WX+(e.clientX-r.left)/SC,y:WY+(e.clientY-r.top)/SC}};
  const ang=(p)=>{let a=Math.atan2(p.y-CY,p.x-CX)*180/Math.PI;return a};
@@ -482,9 +489,9 @@ function Wheel(kind,ox){const S=137,SH=133,WX=ox+9,WY=27,CX=WX+S/2,CY=WY+SH/2,R=
    if(lit){X.fillStyle='rgba(70,155,197,.08)';X.beginPath();X.moveTo(CX,CY);X.arc(CX,CY,R,rd(mid(k)-60),rd(mid(k)+60));X.closePath();X.fill()}
    bandArc(mid(k)-HALF,mid(k)+HALF,R,lit?3.2:2.4,lit?K.acc:K.track);
    // (1) the speed ruler on WOBBLE / AMP: ticks lengthen toward fast; beat marks labelled
-   if(kind==1&&k<2){for(let j=0;j<=24;j++){const u=j/24,a=mid(k)-HALF+2*HALF*u,l=1.5+u*3.2,[ax,ay]=P2(R-2,a),[bx,by]=P2(R-2-l,a);X.strokeStyle=lit?'rgba(70,155,197,.7)':K.dim;X.lineWidth=.5;X.beginPath();X.moveTo(ax,ay);X.lineTo(bx,by);X.stroke()}
-    MARKS.forEach(([w,r],j)=>{const u=uOf(r),a=mid(k)-HALF+2*HALF*u,[ax,ay]=P2(R+1.5,a),[bx,by]=P2(R-7.5,a);X.strokeStyle=lit?K.text:K.label;X.lineWidth=.9;X.beginPath();X.moveTo(ax,ay);X.lineTo(bx,by);X.stroke();
-     if(j%2==1||j==0||j==6){const [tx,ty]=P2(R-12.5,a);T(w,tx,ty+1.6,lit?K.label:K.dim,'center',3.8)}})}
+   // (1) the speed ruler: one small tick per beat value; three of them named, only on the arc under the mouse
+   if(kind==1&&k<2)MARKS.forEach(([w,r])=>{const u=uOf(r),a=mid(k)-HALF+2*HALF*u,[ax,ay]=P2(R+1.6,a),[bx,by]=P2(R-3.2,a);X.strokeStyle=lit?K.text:K.dim;X.lineWidth=.8;X.beginPath();X.moveTo(ax,ay);X.lineTo(bx,by);X.stroke();
+    if(lit&&(w=='1 bar'||w=='1/4'||w=='1/16')){const [tx,ty]=P2(R-8.5,a);T(w,tx,ty+1.4,K.label,'center',3.6)}});
    if(kind==1&&k==2){const [ex0,ey0]=P2(R-11,mid(k)-HALF+8),[ex1,ey1]=P2(R-11,mid(k)+HALF-8);T('less',ex0,ey0+1.5,K.dim,'center',4.2);T('still',ex1,ey1+1.5,K.dim,'center',4.2)}
    const [wx,wy]=P2(R*.5,mid(k));T(WORDS[kind][k],wx,wy+2,lit?K.text:K.label,'center',5.2,700)}
   // (7) after-glow of the last kept band
@@ -492,9 +499,9 @@ function Wheel(kind,ox){const S=137,SH=133,WX=ox+9,WY=27,CX=WX+S/2,CY=WY+SH/2,R=
   X.fillStyle=K.panel;X.strokeStyle=K.track;X.lineWidth=.9;X.beginPath();X.arc(CX,CY,R*SAFE,0,7);X.fill();X.stroke();
   // (1/2) hover: ghost tick + what a press does
   if(h){if(kind==1&&h.arc<2){const a=mid(h.arc)-HALF+2*HALF*h.u,[ax,ay]=P2(R+4,a),[bx,by]=P2(R*.42,a);X.strokeStyle=K.text;X.lineWidth=1.1;X.setLineDash([1.5,1.2]);X.beginPath();X.moveTo(ax,ay);X.lineTo(bx,by);X.stroke();X.setLineDash([]);
-    tagAt('press: '+WORDS[1][h.arc].toLowerCase()+' '+rateWord(rateAt(h.u)),CX,WY+SH-7,true)}
-   else tagAt('press: '+WORDS[kind][h.arc].toLowerCase(),CX,WY+SH-7,true)}
-  else tagAt(kind?'press an arc · where = speed':'press an arc to sweep',CX,WY+SH-7,false)}
+    me.hint=WORDS[1][h.arc]+' '+rateWord(rateAt(h.u)).split(' · ')[0]}
+   else me.hint=WORDS[kind][h.arc]}
+  else me.hint=null}
  function sweepView(now){const g=me.g;const unit=kind==0?(g.arc==2?'% out':g.arc==1?'% blend':'% in'):(g.arc==0?'cents':g.arc==1?'dB':'% calm');
   const full=kind==0?100:(g.arc==0?100:g.arc==1?24:100);
   X.fillStyle='rgba(70,155,197,.035)';X.beginPath();X.arc(CX,CY,R+6,0,7);X.fill();
@@ -505,8 +512,10 @@ function Wheel(kind,ox){const S=137,SH=133,WX=ox+9,WY=27,CX=WX+S/2,CY=WY+SH/2,R=
   bandArc(135,405,R,2.4,K.track);
   [[135,'low',-4],[270,'mids',0],[405,'high',4]].forEach(([a,t,dx])=>{const[x,y]=P2(R+6.5,a);T(t,x+dx,y+(a==270?0:3.5),K.dim,'center',4.2)});
   // (4) the tones as dots on the ring; in the band they light up
-  tones.forEach((t,i)=>{const st=stateOf(i,beats());if(st.on<=.02&&!(kind==0&&g.arc!=2&&inBand(t,g.band)))return;const a=135+270*t.x,inb=g.out&&inBand(t,g.band);
-   const r=R-5-(t.on>0?0:3),[x,y]=P2(r,a);X.fillStyle=inb?K.text:(t.on>0?K.label:K.dim);X.globalAlpha=t.on>0?(.5+.5*Math.min(1,st.on)):.6;X.beginPath();X.arc(x,y,t.on>0?1.1:.8,0,7);X.fill();X.globalAlpha=1});
+  tones.forEach((t,i)=>{const st=stateOf(i,beats()),cand=kind==0&&g.arc!=2&&t.on<=0&&inBand(t,g.band);if(t.on<=0&&!cand)return;const a=135+270*t.x,inb=g.out&&inBand(t,g.band);
+   const [x,y]=P2(R-5,a),lv=Math.max(0,Math.min(1,st.on));
+   if(t.on<=0){X.strokeStyle=K.acc;X.globalAlpha=.35;X.lineWidth=.4;X.beginPath();X.arc(x,y,1.1,0,7);X.stroke()}   // a candidate: an empty ring
+   X.fillStyle=inb?(t.on<=0?K.acc:K.text):K.label;X.globalAlpha=lv;X.beginPath();X.arc(x,y,1.15,0,7);X.fill();X.globalAlpha=1});   // (the fill fades with the level)
   // the band (equal both sides of the aim)
   if(g.aimed&&g.band){const a0=135+270*g.band[0],a1=135+270*g.band[1],rr=g.out?R*(AIM+(1-AIM)*g.str):R*AIM;
    X.fillStyle=g.out?'rgba(70,155,197,.24)':'rgba(70,155,197,.12)';X.beginPath();X.moveTo(CX,CY);X.arc(CX,CY,rr,rd(a0),rd(a1));X.closePath();X.fill();
@@ -525,11 +534,35 @@ function Wheel(kind,ox){const S=137,SH=133,WX=ox+9,WY=27,CX=WX+S/2,CY=WY+SH/2,R=
   const n=g.band?tones.filter(t=>inBand(t,g.band)&&(t.on>0||kind==0&&g.arc!=2)).length:0;
   let s;if(!g.armed)s='slide into the middle to aim';else if(!g.out)s=g.aimed?'aim · move out to start':'aim: move round the middle';
   else s=n+' tones · '+Math.round(g.str*full)+' '+unit+(g.str<.05?' · swing to widen':'');
-  tagAt(s,CX,WY+SH-7,g.out)}
+  me.step=s}
  function draw(){const now=performance.now();X.setTransform(SC*DPR,0,0,SC*DPR,-WX*SC*DPR,-WY*SC*DPR);X.fillStyle=K.well;X.fillRect(WX,WY,S,SH);
   if(me.g)sweepView(now);else idle(now)}
  me.draw=draw;return me}
 const wheels=[Wheel(0,0),Wheel(1,665)];
+// ---- the show-case: over the whole middle section, from the press until the commit (or a let-go in the middle)
+const MX=155,MY=4,MW=510,MH=161,sc=document.createElement('canvas');sc.style.position='absolute';sc.style.left=(MX*SC)+'px';sc.style.top=(MY*SC)+'px';
+sc.style.width=(MW*SC)+'px';sc.style.height=(MH*SC)+'px';sc.width=MW*SC*DPR;sc.height=MH*SC*DPR;sc.style.pointerEvents='none';sc.style.display='none';wrap.appendChild(sc);const SX=sc.getContext('2d');
+const AW=['ADD','BLEND','PRUNE'],MWD=['WOBBLE','AMP','CALM'];
+function bandWords(b){const oc=x=>'A'+(2+Math.floor(x*OCT+1e-6));return oc(b[0])==oc(b[1])?oc(b[0]):oc(b[0])+' .. '+oc(b[1])}
+function drawShow(){const g=live;if(!g){sc.style.display='none';return}sc.style.display='block';const w=wheels[g.kind];
+ SX.setTransform(SC*DPR,0,0,SC*DPR,-MX*SC*DPR,-MY*SC*DPR);SX.fillStyle=K.panel;SX.fillRect(MX,MY,MW,MH);
+ const x0=MX+6,y0=MY+6,ww=MW-12,hh=MH-12;SX.fillStyle=K.well;SX.fillRect(x0,y0,ww,hh);
+ // the title line: what, where, how much, how fast; the step on the right
+ const what=g.kind?MWD[g.arc]:AW[g.arc],full=g.kind==0?100:(g.arc==1?24:100),unit=g.kind==0?'%':(g.arc==0?'cents':g.arc==1?'dB':'% calm');
+ let line=what;if(g.kind==1&&g.arc<2)line+=' · '+rateWord(g.rate);if(g.band&&g.aimed)line+=' · '+bandWords(g.band);if(g.out)line+=' · '+Math.round(g.str*full)+' '+unit;
+ SX.font='700 7.5px Inter,Arial';SX.textAlign='left';SX.fillStyle=K.text;SX.fillText(line,x0+8,y0+13);
+ SX.font='600 6.5px Inter,Arial';SX.textAlign='right';SX.fillStyle=g.out?K.label:K.acc;SX.fillText(w.step||'',x0+ww-8,y0+13);
+ // the spectrum: every tone as a bar (height = its level), the band shaded
+ const L=x0+12,Wd=ww-24,B=y0+hh-14,T0=y0+24,Hb=B-T0,X_=x=>L+Wd*x,b=beats();
+ for(let o=0;o<=OCT;o++){const x=X_(o/OCT);SX.strokeStyle=K.div;SX.lineWidth=.5;SX.beginPath();SX.moveTo(x,T0);SX.lineTo(x,B);SX.stroke();SX.font='6px Inter,Arial';SX.textAlign='left';SX.fillStyle=K.dim;SX.fillText('A'+(o+2),x+2,B+9)}
+ if(g.aimed&&g.band){SX.fillStyle=g.out?'rgba(70,155,197,.10)':'rgba(70,155,197,.05)';SX.fillRect(X_(g.band[0]),T0,X_(g.band[1])-X_(g.band[0]),Hb);
+  SX.strokeStyle='rgba(70,155,197,.5)';SX.lineWidth=.6;[g.band[0],g.band[1]].forEach(v=>{SX.beginPath();SX.moveTo(X_(v),T0);SX.lineTo(X_(v),B);SX.stroke()})}
+ tones.forEach((t,i)=>{const st=stateOf(i,b),inb=g.out&&inBand(t,g.band),full_=Hb*Math.max(0,(t.db+48)/48),x=X_(t.x)+st.c*.05;
+  if(t.on<=0&&!(g.kind==0&&g.arc!=2&&inBand(t,g.band)))return;
+  if(t.on>0&&inb&&st.on<t.on-.001){SX.strokeStyle=K.div;SX.lineWidth=2;SX.beginPath();SX.moveTo(x,B);SX.lineTo(x,B-full_*t.on);SX.stroke()}   // what it was
+  if(t.on<=0){SX.strokeStyle='rgba(70,155,197,.35)';SX.lineWidth=.5;SX.setLineDash([1.2,1.2]);SX.beginPath();SX.moveTo(x,B);SX.lineTo(x,B-full_);SX.stroke();SX.setLineDash([])}   // a candidate
+  const h=full_*st.on*Math.pow(st.g,.5);SX.strokeStyle=inb?(t.on<=0||g.kind==1?K.acc:K.text):(st.moving?'rgba(70,155,197,.55)':'#8a8b8d');SX.lineWidth=2;SX.beginPath();SX.moveTo(x,B);SX.lineTo(x,B-h);SX.stroke()});
+}
 // ---- the helper strip: what you hear
 const hc=document.getElementById('hear'),HW=820*SC,HH=120;hc.width=HW*DPR;hc.height=HH*DPR;hc.style.width=HW+'px';hc.style.height=HH+'px';const HX=hc.getContext('2d');
 function drawHear(){HX.setTransform(DPR,0,0,DPR,0,0);HX.fillStyle=K.well;HX.fillRect(0,0,HW,HH);const b=beats();
@@ -538,7 +571,7 @@ function drawHear(){HX.setTransform(DPR,0,0,DPR,0,0);HX.fillStyle=K.well;HX.fill
  if(live&&live.band){const x0=12+(HW-24)*live.band[0],x1=12+(HW-24)*live.band[1];HX.fillStyle='rgba(70,155,197,.12)';HX.fillRect(x0,22,x1-x0,HH-36)}
  tones.forEach((t,i)=>{const st=stateOf(i,b);if(st.on<=.01)return;const x=12+(HW-24)*t.x+st.c*.08,h=(HH-42)*Math.max(0,(t.db+48)/48)*st.on*Math.pow(st.g,.5);
   HX.strokeStyle=live&&live.out&&inBand(t,live.band)?K.text:(st.moving?K.acc:'#8a8b8d');HX.lineWidth=2;HX.beginPath();HX.moveTo(x,HH-14);HX.lineTo(x,HH-14-h);HX.stroke()})}
-function frame(){wheels.forEach(w=>w.draw());drawHear();requestAnimationFrame(frame)}frame();
+function frame(){wheels.forEach(w=>{w.draw();w.head()});drawShow();drawHear();requestAnimationFrame(frame)}frame();
 document.getElementById('snd').onclick=function(){if(!AC)startAudio();else if(AC.state=='suspended')AC.resume();sound=!sound;this.textContent='Sound: '+(sound?'on':'off');this.classList.toggle('on',sound)};
 document.getElementById('shape').onclick=function(){gate=!gate;this.textContent='Pulse: '+(gate?'gate':'smooth');this.classList.toggle('on',gate)};
 document.getElementById('rst').onclick=()=>{resetSound()};

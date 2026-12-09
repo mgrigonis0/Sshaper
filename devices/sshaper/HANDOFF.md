@@ -44,7 +44,12 @@ _Last updated: 2026-12-09 (build 2026-12-08d)_
   above (SOUND SWEEP turns its own wheel into the sweep view too), plus guides for the eye: a speed ruler on WOBBLE /
   AMP (ticks grow toward fast, beat marks labelled, a ghost tick and readout on hover), the hovered arc lit with a
   "press: ..." tag, the middle ring breathing with a lead line until aimed, the tones as dots on the sweep ring, depth
-  rings with values, a step tag (aim, lock, widen / deepen), and an after-glow of the kept band. Not agreed yet.
+  rings with values, and an after-glow of the kept band. v24b (user 12-09 10:01): the dots fade with their level (PRUNE
+  99 % is nearly gone); the speed marks sparse (one small tick per beat value, three named only on the hovered arc);
+  no text on the wheel ("where = speed" dropped): the hover hint sits in the panel header ("→ amp ≈1/8"), the step text
+  in the show-case; the **show-case**: from the press until the commit or cancel, the whole middle section shows the
+  spectrum with what the pull does to each tone (old level dark behind, ADD candidates dashed, movement live). The
+  user liked the tone dots and the guide text; the rest to be judged.
 - BLEND stays (user 08:27 agreed it is not the same as a full-spread ADD: it swaps the range's tones for a new timbre's).
 
 ## Open questions
