@@ -1,6 +1,6 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-09 (build 2026-12-09a)_
+_Last updated: 2026-12-09 (build 2026-12-09b)_
 
 ## Start here (a fresh chat)
 1. Read the repo's `RULEBOOK.md` first, then this file. The design's agreed decisions are in the project files
@@ -191,6 +191,10 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   (what, speed, harmonic range, how much) and the next step on the right. MOVE moved to the MOVEMENT group (MOVE,
   SPEED, SYNC; the same Live parameter). Null test: the sound of every existing state unchanged (-330 dB).
 
+- Build **2026-12-09b** (user 12-09 22:01: "the display in the middle section doesn't show up"): the show-case never
+  showed because [route p gesture] passes the circles' "gesture ..." on without its word, as a plain list, and
+  sshaper.show only knew "gesture". It now takes the list as the gesture. Nothing else changed.
+
 ## Structure
 - `source/engine/`: `model.h` (blocks, wobbles, rolls with tension), `plan.h` (the way between two timbres or two
   movement states; `materialise` = a commit), `brain.h` (the two memory lines, cursors, deals, pull, release, undo),
@@ -268,4 +272,4 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   (mousemove / mouseleave on sshaper.circle); the Max wrappers were only syntax-checked here (CI builds them).
 
 ## Next step
-The user's Live test of 2026-12-09a (`INSTALL.md`'s list for 09a; what was left of 08d's).
+The user's Live test of 2026-12-09b (`INSTALL.md`'s list for 09a, the show-case first; what was left of 08d's).

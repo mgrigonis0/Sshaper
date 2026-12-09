@@ -2,7 +2,8 @@
 // Max side). It sits over the whole middle section, hidden; while a wheel's sweep is held it shows itself
 // ("script show sh_show" to [thispatcher]) and draws what the pull does, and hides again on let-go.
 //   in:  tones <f dB layer width flags ...> (sshaper~, at a sweep's press; the circles' other messages are ignored),
-//        gesture <kind arc on aimed out lo hi strength speed> (from the held circle)
+//        gesture <kind arc on aimed out lo hi strength speed> (from the held circle; 09b: also as a plain list, which is
+//        how [route gesture] passes it on)
 //   out: script show / hide sh_show (to [thispatcher])
 // It takes no clicks (ignoreclick in the patch): the held wheel keeps the mouse.
 #include "ext.h"
@@ -55,6 +56,10 @@ static void shs_anything(t_shshow* x, t_symbol* s, long argc, t_atom* argv) {
     }
 }
 
+// 09b (user 12-09: the show-case never showed): [route p gesture] passes "gesture ..." on without its word, as a
+// plain list of numbers; the list is the gesture
+static void shs_list(t_shshow* x, t_symbol*, long argc, t_atom* argv) { shs_anything(x, gensym("gesture"), argc, argv); }
+
 static void* shs_new(t_symbol*, long argc, t_atom* argv) {
     t_dictionary* d = object_dictionaryarg(argc, argv);
     if (!d) return nullptr;
@@ -83,6 +88,7 @@ void ext_main(void*) {
     jbox_initclass(c, 0);
     class_addmethod(c, (method)shs_paint, "paint", A_CANT, 0);
     class_addmethod(c, (method)shs_anything, "anything", A_GIMME, 0);
+    class_addmethod(c, (method)shs_list, "list", A_GIMME, 0);
     class_addmethod(c, (method)shs_assist, "assist", A_CANT, 0);
     CLASS_ATTR_DEFAULT(c, "patching_rect", 0, "0. 0. 510. 161.");
     class_register(CLASS_BOX, c);

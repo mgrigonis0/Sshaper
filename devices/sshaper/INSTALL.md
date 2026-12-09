@@ -7,10 +7,14 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-09a`, `sshaper.circle: 2026-12-09a`, `sshaper.line: 2026-12-09a`,
-`sshaper.eq: 2026-12-09a`, `sshaper.show: 2026-12-09a` (new) and `patch 2026-12-09a`.
+The Max window should print `sshaper~ 2026-12-09b`, `sshaper.circle: 2026-12-09b`, `sshaper.line: 2026-12-09b`,
+`sshaper.eq: 2026-12-09b`, `sshaper.show: 2026-12-09b` (new) and `patch 2026-12-09b`.
 
-## This build (2026-12-09a): what to check
+## This build (2026-12-09b): what to check
+1. The show-case: hold any sweep (SOUND in SWEEP, or MOVEMENT): the whole middle section should now show the spectrum
+   while you hold, and go when you let go (in 09a it never appeared). Then everything in 09a's list below.
+
+## 2026-12-09a: what to check
 1. MOVEMENT wheel: move the mouse over WOBBLE or AMP without pressing: the arc lights, its small ticks get names
    (AMP 1 bar, 1/4, 1/16; WOBBLE .4 / .1 / .05 s), a dotted tick follows the mouse, and the panel header says what a
    press there gives ("-> amp ~1/8").
