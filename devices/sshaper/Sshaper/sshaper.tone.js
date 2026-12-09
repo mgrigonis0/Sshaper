@@ -36,7 +36,7 @@ var SY = [11, 23.5, 36, 60.25, 72.75, 85.25, 110.5, 123];        // INHARMONIC, 
 var HEAD_Y = [7, 56.25, 105.5];                                  // TONE, MOVEMENT, FOLLOW (baselines; 09a: MOVE moved)
 var ANCHOR_X = 70, ANCHOR_Y = 98, ANCHOR_W = 22, ANCHOR_H = 10;  // the anchor box (its right edge on the sliders')
 var GX = 100, GW = 13, GY0 = 17, GY1 = 133;                      // GAIN's track (08b: from under its word and value)
-var GAIN_LO = -70, GAIN_HI = 6, GAIN_EXP = 0.5;                  // its Live parameter (-70 = off); the slider's taper
+var GAIN_LO = -70, GAIN_HI = 18, GAIN_EXP = 0.5;                 // its Live parameter (-70 = off); the slider's taper
 var RATE_EXP = 1.914;                                            // SPEED's taper (08b; tools/build_device.py RATE_EXP)
 
 var P = { inh: 0, noise: 0, tilt: 0, mamt: 100, rate: 1, sync: 0, finh: 100, fnoise: 100, anchor: 45, gain: 0 };

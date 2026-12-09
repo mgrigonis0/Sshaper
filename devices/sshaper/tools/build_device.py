@@ -302,7 +302,7 @@ PARAMS = [
     ("fed", "Fenv Decay", "FE Dec", 0, 0, 10000, 600, 2, MS, None),
     ("feh", "Fenv Sustain", "FE Sus", 0, 0, 1, 0.85, 1, 1.0, None),
     ("fer", "Fenv Release", "FE Rel", 0, 0, 10000, 200, 2, MS, None),
-    ("aa", "Amp Attack", "Amp Att", 0, 0, 10000, 5, 2, MS, None),
+    ("aa", "Amp Attack", "Amp Att", 0, 0, 10000, 1, 2, MS, None),   # (09e, user 12-09: default 1 ms)
     ("ad", "Amp Decay", "Amp Dec", 0, 0, 10000, 300, 2, MS, None),
     ("as", "Amp Sustain", "Amp Sus", 0, -60, 0, 0, 4, 1.0, None),
     ("ar", "Amp Release", "Amp Rel", 0, 0, 10000, 80, 2, MS, None),
@@ -342,7 +342,7 @@ PARAMS = [
     # ---- 08a (agreed 12-08, mockups v13 .. v21): GAIN (-70 = off .. +6 dB, HAND-PICKED; the engine's Engine::gainDb,
     # after everything but the limiter), SPEED (the movement's turn, s; the old fixed GLUE_TURN = 0.14 s, its range the
     # roads' TURN_LO .. TURN_HI), the AMP line's mode, each line's own ORDER
-    ("gain", "Gain", "Gain", 0, -70, 6, 0, 4, GAIN_EXP, None),
+    ("gain", "Gain", "Gain", 0, -70, 18, 0, 4, GAIN_EXP, None),   # (09e, user 12-09: more headroom; was +6)
     ("speed", "Speed", "Speed", 0, 0.05, 0.4, 0.14, 1, 1.0, None),
     ("amode", "Amp Mode", "Amp Mode", 2, 0, 2, 0, 0, 1.0, ["Drag", "Road", "Seq"]),
     ("morder", "Move Order", "Mv Order", 2, 0, 2, 0, 0, 1.0, ["Up", "Down", "Random"]),

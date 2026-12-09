@@ -48,7 +48,7 @@ constexpr double VOICE_LEVEL = 0.18;   // HAND-PICKED: the fundamental of one no
 constexpr double LIMIT = 0.89, LIMIT_REL_S = 0.08;   // BUILD.md 1 (approved): -1 dBTP ceiling, 80 ms release; the attack is
                                                      // the look-ahead's S over ~2 ms (limiter.h, build 07b)
 // GAIN (user 12-08, mockup v20; the dial is not built yet): the player's level before the limiter, dB; off .. +6
-constexpr double GAIN_MAX_DB = 6;
+constexpr double GAIN_MAX_DB = 18;   // (09e, user 12-09: "gain needs more headroom"; was +6; the -1 dBTP limiter still guards the output)
 constexpr double DUCK_S = 0.05;    // agreed (12-04): the fundamental's level glides over 50 ms
 // the missing fundamental (agreed 12-05 after the hearing demo, which used these numbers; they replace 04b's ducking):
 // harmonics 2..4 at r dB against the fundamental imply it; it steps back (r - MF_FROM) * MF_PER dB, at most MF_MAX
@@ -265,7 +265,7 @@ public:
     std::atomic<float> fStart{0}, fHold{0}, fA{0.005f}, fD{0.6f}, fR{0.2f};   // (08b: decay 600 ms)
     std::atomic<float> fPeak{0}, fEnd{0}, fCa{0}, fCd{0}, fCr{0};   // (04f, Operator-style: the peak, the end, the bends)
     // the volume envelope (AMP, agreed 12-04): seconds, and the sustain as a gain (0..1)
-    std::atomic<float> aA{0.005f}, aD{0.3f}, aS{1}, aR{0.08f};
+    std::atomic<float> aA{0.001f}, aD{0.3f}, aS{1}, aR{0.08f};
     std::atomic<float> aInit{0}, aPeak{1}, aEnd{0}, aCa{0}, aCd{0}, aCr{0};   // (04f: gains 0..1, the bends)
     // the layer envelopes (08a, agreed 12-08: harmonic, inharmonic, noise; 08b: start 0 ms up, full, 2 s down): gains 0..1, seconds, bends
     std::atomic<float> lInit[3], lA[3], lPeak[3], lD[3], lSus[3], lR[3], lEnd[3], lCa[3], lCd[3], lCr[3];

@@ -1,6 +1,6 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-09 (build 2026-12-09d)_
+_Last updated: 2026-12-09 (build 2026-12-09e)_
 
 ## Start here (a fresh chat)
 1. Read the repo's `RULEBOOK.md` first, then this file. The design's agreed decisions are in the project files
@@ -35,6 +35,10 @@ _Last updated: 2026-12-09 (build 2026-12-09d)_
 - BLEND stays (user 08:27 agreed it is not the same as a full-spread ADD: it swaps the range's tones for a new timbre's).
 
 ## Open questions
+- AMP and movement follow tone identity (block ids), not frequency: a TIMBRE step where those tones are absent plays
+  them still, and other tones in the same range there move only if they had their own pulls. Proposed to the user
+  (not agreed): store AMP / WOBBLE / CALM pulls as frequency bands (band, rate, depth) that act on whatever tones sit
+  there at every TIMBRE step.
 - AMP rhythms: smooth pulses (tremolo) or choppier (gate)? 09a keeps them smooth.
 - WOBBLE's speed is in seconds (the engine's wobble turns every 0.05 .. 0.4 s, scaled by SPEED), not beats like AMP's:
   tempo-based wobble would be a change to the engine's wobble. Asked of the user with 09a.
@@ -214,6 +218,10 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   3 ms stays for decay and release); 0 is instant (`Env::step`). The AMP attack's default stays 5 ms (at least 1 ms, as
   asked). RULEBOOK's 3 ms fade rule got this exception. Test: attack 0's first period at full level.
 
+- Build **2026-12-09e** (user 12-09 23:21): the AMP attack's default is 1 ms (was 5; the user had asked for 1 ms in
+  09d); GAIN reaches +18 dB (was +6; default 0 dB; the -1 dBTP limiter still guards the output, so past full scale it
+  only limits harder).
+
 ## Structure
 - `source/engine/`: `model.h` (blocks, wobbles, rolls with tension), `plan.h` (the way between two timbres or two
   movement states; `materialise` = a commit), `brain.h` (the two memory lines, cursors, deals, pull, release, undo),
@@ -291,4 +299,4 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   (mousemove / mouseleave on sshaper.circle); the Max wrappers were only syntax-checked here (CI builds them).
 
 ## Next step
-The user's Live test of 2026-12-09d (`INSTALL.md`'s lists for 09d, 09c and 09a; what was left of 08d's).
+The user's Live test of 2026-12-09e (`INSTALL.md`'s lists for 09d, 09c and 09a; what was left of 08d's).

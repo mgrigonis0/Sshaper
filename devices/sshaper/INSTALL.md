@@ -7,10 +7,14 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-09d`, `sshaper.circle: 2026-12-09d`, `sshaper.line: 2026-12-09d`,
-`sshaper.eq: 2026-12-09d`, `sshaper.show: 2026-12-09d` (new) and `patch 2026-12-09d`.
+The Max window should print `sshaper~ 2026-12-09e`, `sshaper.circle: 2026-12-09e`, `sshaper.line: 2026-12-09e`,
+`sshaper.eq: 2026-12-09e`, `sshaper.show: 2026-12-09e` (new) and `patch 2026-12-09e`.
 
-## This build (2026-12-09d): what to check
+## This build (2026-12-09e): what to check
+1. A fresh device: the AMP attack reads 1 ms.
+2. GAIN goes up to +18 dB (0 dB still the default). An older set's GAIN should keep its value.
+
+## 2026-12-09d: what to check
 1. AMP attack at 0 ms: the note starts instantly, like Operator at 0 (it may click: your choice). The default stays
    5 ms, so a fresh device starts without a click. The FILTER envelope's attack can be 0 too.
 
