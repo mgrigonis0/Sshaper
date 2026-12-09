@@ -60,6 +60,10 @@ _Last updated: 2026-12-09 (build 2026-12-08d)_
   playable with sound; not agreed): ONSET (per-tone envelopes: BLOOM / PLUCK / STEADY; Claude's pick), BODY (resonant
   peaks: CARVE / SMEAR / DAMP), PLACE (per-tone stereo: WIDEN / ORBIT / CENTRE), GRAIN (ROUGH / SHIMMER / PURE), TUNE
   (STRETCH / SNAP to a chord / SCATTER). Same press-band-amount gesture; each kept pull a point on a fourth lane.
+- The user found none of those five worth adding (10:33). Second set (mockup `design/gesture_L_more_sections.html`,
+  playable with a keyboard and velocity; not agreed): TOUCH (velocity: BRIGHTEN / SOFTEN / EVEN; Claude's pick), KEYS
+  (keyboard scaling: RISE / FALL / EVEN), ECHO (per-tone delays: SPRAY / FREEZE / DRY), BREED (sum / difference
+  offspring and saturation: FUSE / HEAT / CLEAN), VARY (note-to-note variation: JITTER / WANDER / LOCK).
 - BLEND stays (user 08:27 agreed it is not the same as a full-spread ADD: it swaps the range's tones for a new timbre's).
 
 ## Open questions
