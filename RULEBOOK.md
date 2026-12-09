@@ -11,6 +11,10 @@ Max JS rules · Patching · gen~ rules
 
 ## Working with the user
 
+- **Never start a run until the user says "go"** (user, 2026-12-07 08:25: "i asked you about the aims, and you started the run after
+  answering. never start runs until I say go"). A question about a plan or its aims is answered and then waits; agreement
+  to write a plan ("sure") is not a go. This holds for overnight and scheduled runs too: no scheduled task is set before the go.
+
 - **Roles:** the user is the idea manager (what it's for, how it should feel, what sounds right, yes / no). Claude does
   the technical heavy lifting: research, measurement, processing design, how controls behave, the build. Bring one
   concrete recommendation with a one-line reason, not open questions; ask the user only about intent, feel and taste.
@@ -22,6 +26,52 @@ Max JS rules · Patching · gen~ rules
 - **Approval per stage, not per step:** the user agrees a stage's plan and pass criteria once; Claude then runs the
   stage's steps without a "go" each, and stops only for listening checks, taste decisions, or a failed criterion that
   needs a design choice.
+- **The fast loop** (user, 2026-11-14; proven on Speaker, which was stuck for days under a formal plan and moved within
+  hours after): one change at a time; run the gate / bench only to catch breakage (nothing broken, nothing untouched
+  worse); send one short before / after; the user says better / same / worse; **better or same goes into the defaults
+  and is committed** (his words recorded), worse is dropped; then the next change. No stop points, listening pages or
+  prediction write-ups for a sound change; a short note per step. Written plans are for direction, not for gating each
+  change.
+- **What moves a device forward** (Speaker's record, 2026-11-10 review): structural changes (a better body / engine),
+  control fitted to real recordings by search, and whole-sound measures against real people. Fixing one symptom at a
+  time, each waiting on its own verdict, stalls. Prefer the first kind.
+- **Compare voices at the same notes** (user, 2026-12-05 22:09): a man / woman (or any two-voice) comparison or listening
+  pair is sung on the same notes for both, so the ear judges who is singing, not which register. Her identity must come
+  from her body and voice, not from a higher melody.
+- **Analyse sound over time, on the same material as a real voice** (user, 2026-12-06/07: "5 bands is very averaged,
+  not precise ... see very in depth how the timbres are constructed"; "this is where you can really make our model
+  shine"; "averages dont really tell you anything, when the sound is as changing as it is ... you need to see how the
+  spectrum changes over time"; "make this the standard procedure when analysing. this must be used throughout all the
+  training, modeling"). The standard procedure for every analysis, fit, training run and model change:
+  1. Real reference: short phrases (a few seconds, many different consonants and vowels) from clean, commercially safe
+     recordings of real singers (close mic, dry, no effects) that the user hears as good (he listens first and excludes
+     takes with faults). Use them for how a voice sounds, not for pitch (our pitch tracking stands).
+  2. Ours sings the same phrase: same words, the pitch line taken from the recording, same timing.
+  3. Align the two sound by sound, so each consonant and vowel of ours sits against the same one in the real voice.
+  4. Compare over time in fine frequency detail (spectrum every 10 ms or finer, 1/6-1/12 octave or partial by partial,
+     noise between partials): where the rings are, where the weight sits, how they move through each join, held vowel
+     and note end. Show both side by side and their difference moment by moment, and name each difference with its
+     size, frequency and the moment (which sound, which join) it happens.
+  5. Never judge or fit on averages over a whole recording or across different material: they smear exactly what
+     changes. A pooled number may summarise only after the over-time comparison, never replace it.
+  5b. A same-phrase comparison against one singer shows where and when we differ; how big a fault is (and which way to
+     fix it) is judged against the range of all real singers measured the same way (user agreed, 2026-12-07, "indeed":
+     speaker d107, where the d104 singer had the darkest ee of 14 men and the planned fix would have gone the wrong way).
+  6. Then the fast loop: one change aimed at one named moment, re-measured the same way on the same phrases, with the
+     user listening to ours against the real phrase and a same-notes man|woman pair.
+  7. Order of work (user, 2026-12-07: "first do a deep analysis on all the singing you have and make some points, then
+     we'll start to try to use those points on our model. I can be the ear ... try combinations, one by one, etc,
+     following a logic ... then i'd approve or dont"): first analyse all the real singing available and write numbered
+     points (how real voices behave, per sound and situation, over time, with sizes and spread). Then bring the points
+     into the model one at a time, or in combinations, in an order with a stated reason to expect improvement; the user's
+     ear approves or rejects each.
+  8. Show varying degrees (user, 2026-12-08 12:54: "keep the method of showing me varying degrees"): a change goes to
+     the ear as a ladder, not one A/B pair: today, then about 1/3, 2/3 and the full step toward the real target (and a
+     combination where two changes are tried), each measured, so the user picks the amount (sp2: the man's breath x2 / x3
+     / x4, "x3 might be the sweet spot").
+  Speaker runs d102-d103 pooled whole recordings and are superseded by this procedure.
+- **A right fix can expose a hidden fault:** when a change is closer to the real thing but the user hears a new flaw
+  ("better, but hollow"), keep it and name the fault it uncovered as the next step, rather than undoing the fix.
 - Nothing semi-decided is sacred: redesign whenever it gives a better result, and say so.
 - **The aim outranks the plan:** where data shows a planned part or criterion holding the aim back, say so and
   recommend the change.
