@@ -1534,6 +1534,19 @@ static void testOnset() {
         const double steady = rms(lat + 4800, lat + 9600), early = rms(lat + 240, lat + 240 + 437);   // (5 .. 14 ms: two periods of A2)
         CHECK(20 * std::log10(early / steady) > -1, "onset (note %d samples in): full level 5 ms after the note (%.2f dB)", pre, 20 * std::log10(early / steady));
     }
+    {   // 09d: attack 0 is instant: the first period is already at full level
+        Controller c(5); c.engine.prepare(48000);
+        c.setAmpEnv(0, 0, 0, 0.3, 0, 0.08, -60, 0, 0, 0);
+        std::vector<float> L(24000), R(24000);
+        c.engine.process(L.data(), R.data(), 512);
+        c.engine.noteOn(45, 127);
+        c.engine.process(L.data(), R.data(), 24000);
+        const int lat = LIMIT_LATENCY;
+        float p0 = 0, p1 = 0;
+        for (int i = lat; i < lat + 437; i++) p0 = std::max(p0, std::fabs(L[i]));          // (the first period of A2)
+        for (int i = lat + 4800; i < lat + 9600; i++) p1 = std::max(p1, std::fabs(L[i]));
+        CHECK(p0 > 0.97f * p1, "09d: attack 0 is instant (the first period at %.1f %% of the steady peak)", 100.0 * p0 / p1);
+    }
 }
 
 int main(int argc, char** argv) {

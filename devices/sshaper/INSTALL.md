@@ -7,10 +7,14 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-09c`, `sshaper.circle: 2026-12-09c`, `sshaper.line: 2026-12-09c`,
-`sshaper.eq: 2026-12-09c`, `sshaper.show: 2026-12-09c` (new) and `patch 2026-12-09c`.
+The Max window should print `sshaper~ 2026-12-09d`, `sshaper.circle: 2026-12-09d`, `sshaper.line: 2026-12-09d`,
+`sshaper.eq: 2026-12-09d`, `sshaper.show: 2026-12-09d` (new) and `patch 2026-12-09d`.
 
-## This build (2026-12-09c): what to check
+## This build (2026-12-09d): what to check
+1. AMP attack at 0 ms: the note starts instantly, like Operator at 0 (it may click: your choice). The default stays
+   5 ms, so a fresh device starts without a click. The FILTER envelope's attack can be 0 too.
+
+## 2026-12-09c: what to check
 1. The show-case: hold any sweep: the whole middle section (lines, sliders and the tabs row) should give way to the
    spectrum while you hold, and come back as it was (the same page) when you let go.
 2. Attack: with the AMP attack at 0 a note should hit at once (about 3 ms; it took ~10-15 ms). Longer attacks as before.

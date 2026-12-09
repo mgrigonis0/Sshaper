@@ -147,6 +147,7 @@ struct Env {
         switch (stage) {
         case 0: {
             if (from < -1e29f) from = p.init;
+            if (p.a <= 0) { stage = 1; u = 0; val = p.peak; break; }   // (09d: a 0 ms attack is instant)
             u += n / p.a;
             if (u >= 1) { stage = 1; u = 0; val = p.peak; } else val = from + (p.peak - from) * envShape(u, p.ca);
             break;
@@ -482,6 +483,9 @@ private:
     uint32_t rnd() { rnd_ ^= rnd_ << 13; rnd_ ^= rnd_ >> 17; rnd_ ^= rnd_ << 5; return rnd_; }
     double beatsToSamples(double b) const { const double t = bpm.load(); return b * 60.0 / (t > 1 ? t : 120) * sr_; }
     float secs(float s) const { return (float)(std::max((double)s, ENV_MIN_S) * sr_); }
+    // 09d (user 12-09: "on Ableton Operator, can you do 0 ms attack?"): an attack has no least time; 0 is instant (the
+    // click is the player's choice; the sines start at a zero crossing, the AMP attack's default is 5 ms)
+    float secsA(float s) const { return (float)(std::max(0.0, (double)s) * sr_); }
 
     void startNote(int note, int vel) {
         Voice* v = nullptr;
@@ -594,7 +598,7 @@ private:
         const MovePreviewData* mv = mpreview_;
         const MovePreviewData* av = apreview_;
         EnvP fp;
-        fp.a = secs(fA.load()); fp.d = secs(fD.load()); fp.r = secs(fR.load());
+        fp.a = secsA(fA.load()); fp.d = secs(fD.load()); fp.r = secs(fR.load());
         fp.init = fStart.load(); fp.peak = fPeak.load(); fp.sus = fHold.load(); fp.end = fEnd.load();
         fp.ca = fCa.load(); fp.cd = fCd.load(); fp.cr = fCr.load();
         const float kHoldB = (float)(1 - std::exp(-BLOCK / (SMOOTH_S * sr_)));
@@ -1046,7 +1050,7 @@ private:
         const int pn8 = (pn + LANES - 1) / LANES * LANES;
         for (int i = pn; i < pn8; i++) { b1[i] = b2[i] = b3[i] = b4[i] = a1[i] = a2[i] = a3[i] = kk[i] = ga[i] = na[i] = dn[i] = 0; }
         EnvP ap;
-        ap.a = secs(aA.load()); ap.d = secs(aD.load()); ap.r = secs(aR.load());
+        ap.a = secsA(aA.load()); ap.d = secs(aD.load()); ap.r = secs(aR.load());
         auto g01 = [](float x) { return std::max(0.f, std::min(1.f, x)); };
         ap.init = g01(aInit.load()); ap.peak = g01(aPeak.load()); ap.sus = g01(aS.load()); ap.end = g01(aEnd.load());
         ap.ca = aCa.load(); ap.cd = aCd.load(); ap.cr = aCr.load();

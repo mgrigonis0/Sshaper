@@ -236,6 +236,9 @@ Max JS rules · Patching · gen~ rules
   sets it, and the wrapper sets it before joining the worker (deleting a device mid-job must not freeze Live).
 - Every fade is S-shaped (smoothstep, or two one-pole stages for continuous controls), at least 3 ms: no corner in
   the level, no click. The offline click test must pass.
+  Exception (agreed with the user 2026-12-09, Sshaper 09d): a synth's envelope attack set by the player may be 0 ms,
+  as in Operator: 0 is instant and the click is the player's choice. Start oscillators at a zero crossing and give the
+  attack parameter a default of at least 1 ms, so a fresh device does not click.
 - Never switch a sound path on a threshold of a gliding value (`on > 0.5`): blend continuously by the glided value
   and keep the path's filters running so its memory is ready.
 - The second-difference click measure is only valid on low tones (a clean sine above ~1 kHz trips it by itself):

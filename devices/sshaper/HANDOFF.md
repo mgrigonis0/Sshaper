@@ -1,6 +1,6 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-09 (build 2026-12-09c)_
+_Last updated: 2026-12-09 (build 2026-12-09d)_
 
 ## Start here (a fresh chat)
 1. Read the repo's `RULEBOOK.md` first, then this file. The design's agreed decisions are in the project files
@@ -40,7 +40,7 @@ _Last updated: 2026-12-09 (build 2026-12-09c)_
   tempo-based wobble would be a change to the engine's wobble. Asked of the user with 09a.
 - MOVEMENT is sweep-only in 09a (the old movement wheel was "not handy"); SOUND keeps its WHEEL | SWEEP switch.
 - The user's Live test of 09a (and what was left of 08d's).
-- Instant attack: built in 09c except ENV_MIN_S 1 ms (RULEBOOK's 3 ms rule; asked). Was (user 12-09 22:04, for the next build: "not hit instantly, even though attack is 0"). Measured: with
+- Instant attack: built (09c, 09d). Was (user 12-09 22:04, for the next build: "not hit instantly, even though attack is 0"). Measured: with
   attack 0 a note takes ~10-15 ms to full level: each tone's level glides from 0 over SMOOTH_S (5 ms one-pole) at a
   new note; the AMP envelope's ENV_MIN_S 3 ms; (the limiter's 2 ms look-ahead is compensated by Live). Proposed, not
   yet agreed: a fresh note's tones start at their level (the glide stays for changes while sounding), ENV_MIN_S ~1 ms,
@@ -209,6 +209,11 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   least time stays ENV_MIN_S 3 ms (RULEBOOK: every fade at least 3 ms; the user had asked about ~1 ms: put to them).
   Sines already start at a zero crossing (the oscillators output their sine part from phase 0).
 
+- Build **2026-12-09d** (user 12-09 22:37: "on Ableton Operator, can you do 0 ms attack?"; 22:38 "do it, but set the
+  default envelope at at least 1 ms"): the AMP and FILTER envelopes' attack has no least time (`Engine::secsA`; ENV_MIN_S
+  3 ms stays for decay and release); 0 is instant (`Env::step`). The AMP attack's default stays 5 ms (at least 1 ms, as
+  asked). RULEBOOK's 3 ms fade rule got this exception. Test: attack 0's first period at full level.
+
 ## Structure
 - `source/engine/`: `model.h` (blocks, wobbles, rolls with tension), `plan.h` (the way between two timbres or two
   movement states; `materialise` = a commit), `brain.h` (the two memory lines, cursors, deals, pull, release, undo),
@@ -286,4 +291,4 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   (mousemove / mouseleave on sshaper.circle); the Max wrappers were only syntax-checked here (CI builds them).
 
 ## Next step
-The user's Live test of 2026-12-09c (`INSTALL.md`'s list for 09c and 09a; what was left of 08d's).
+The user's Live test of 2026-12-09d (`INSTALL.md`'s lists for 09d, 09c and 09a; what was left of 08d's).
