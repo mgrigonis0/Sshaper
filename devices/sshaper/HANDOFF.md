@@ -56,6 +56,10 @@ _Last updated: 2026-12-09 (build 2026-12-08d)_
   all movement (WOBBLE pitch / level up to x2; AMP dips, not past full depth) and nothing of the timbre; it sits under
   TONE only because it came before the MOVEMENT group (04f). Order MOVE, SPEED, SYNC; the same Live parameter, so sets
   and automation keep working (`sshaper.tone.js` S / SY).
+- **Ideas for a fourth section** (user 12-09 10:16, "think creatively"; mockup `design/gesture_K_new_sections.html`,
+  playable with sound; not agreed): ONSET (per-tone envelopes: BLOOM / PLUCK / STEADY; Claude's pick), BODY (resonant
+  peaks: CARVE / SMEAR / DAMP), PLACE (per-tone stereo: WIDEN / ORBIT / CENTRE), GRAIN (ROUGH / SHIMMER / PURE), TUNE
+  (STRETCH / SNAP to a chord / SCATTER). Same press-band-amount gesture; each kept pull a point on a fourth lane.
 - BLEND stays (user 08:27 agreed it is not the same as a full-spread ADD: it swaps the range's tones for a new timbre's).
 
 ## Open questions
