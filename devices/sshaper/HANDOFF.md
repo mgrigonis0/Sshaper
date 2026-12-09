@@ -52,6 +52,10 @@ _Last updated: 2026-12-09 (build 2026-12-08d)_
   user liked the tone dots and the guide text; the rest to be judged. v24c (user 10:08): on the press the dot starts in
   the middle (it then moves with the mouse's movement), so aiming starts at once; noise is drawn apart from sines (a
   soft smear on an inner track of the wheel; a soft hill as wide as its band in the show-case; sines thin bars).
+- **MOVE slider to the MOVEMENT group** (user 12-09 10:12, "just note"): MOVE (Live "Move Amount", 0..200 %) scales
+  all movement (WOBBLE pitch / level up to x2; AMP dips, not past full depth) and nothing of the timbre; it sits under
+  TONE only because it came before the MOVEMENT group (04f). Order MOVE, SPEED, SYNC; the same Live parameter, so sets
+  and automation keep working (`sshaper.tone.js` S / SY).
 - BLEND stays (user 08:27 agreed it is not the same as a full-spread ADD: it swaps the range's tones for a new timbre's).
 
 ## Open questions
