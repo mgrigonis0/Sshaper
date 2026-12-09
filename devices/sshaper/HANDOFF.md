@@ -40,6 +40,11 @@ _Last updated: 2026-12-09 (build 2026-12-08d)_
   way widens the band equally on both sides of the aim point (clamped at the low / high ends, so aiming near an end
   still gives a one-sided band). The same in SOUND SWEEP (user 08:28: "can this be implemented in the tone wheel
   too?"; agreed, `circle.h sweepTo`).
+- Mockup **v24** (`design/mockup_v24.html`, 12-09, for the user to judge): the device with both wheels playable as agreed
+  above (SOUND SWEEP turns its own wheel into the sweep view too), plus guides for the eye: a speed ruler on WOBBLE /
+  AMP (ticks grow toward fast, beat marks labelled, a ghost tick and readout on hover), the hovered arc lit with a
+  "press: ..." tag, the middle ring breathing with a lead line until aimed, the tones as dots on the sweep ring, depth
+  rings with values, a step tag (aim, lock, widen / deepen), and an after-glow of the kept band. Not agreed yet.
 - BLEND stays (user 08:27 agreed it is not the same as a full-spread ADD: it swaps the range's tones for a new timbre's).
 
 ## Open questions
