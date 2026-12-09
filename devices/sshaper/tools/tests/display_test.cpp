@@ -200,7 +200,8 @@ int main(int argc, char** argv) {
         v.mouseDrag(px - 0.85 * rs, py); v.mouseDrag(px - 0.6 * rs, py - 0.6 * rs); v.mouseDrag(px, py - 0.85 * rs);
         CHECK(ss.f0 < 0.05 && ss.f1 > 0.45 && ss.f1 < 0.6, "swing round to the top: low .. mids (%.2f .. %.2f)", ss.f0, ss.f1);
         { SvgPainter pp; v.paint(pp); save(dir + "/display_sweep.svg", "<g>" + pp.o.str() + "</g>", CircleView::W, CircleView::H);
-          CHECK(pp.o.str().find("SPREAD") == std::string::npos && pp.o.str().find(v.readout()) != std::string::npos, "SWEEP: no SPREAD; the tag reads the band (%s)", v.readout().c_str()); }
+          CHECK(pp.o.str().find("SPREAD") == std::string::npos && pp.o.str().find(v.readout()) == std::string::npos && pp.o.str().find("75 %") != std::string::npos,
+                "SWEEP: no SPREAD; 09a: no tag on the wheel, the header reads how far (%s)", v.readout().c_str()); }
         v.mouseDrag(px + 15 * k, py + 15 * k);   // back inside: aim again (high now)
         CHECK(v.aiming() && ss.f0 > 0.85 && std::fabs(ss.sStr - CircleView::AIM_STR) < 1e-9, "back inside: re-aims (%.2f .. %.2f)", ss.f0, ss.f1);
         { SvgPainter pp; v.paint(pp); save(dir + "/display_sweep_aim.svg", "<g>" + pp.o.str() + "</g>", CircleView::W, CircleView::H); }
@@ -210,6 +211,58 @@ int main(int argc, char** argv) {
         CHECK(ss.releases == 1 && !v.sweeping && !v.held, "let go: released, the wheel is back");
         v.mouseDown(px, py); v.mouseDrag(px + 10, py); v.mouseUp();
         CHECK(ss.sStr == 0 && ss.releases == 2, "let go inside the aim ring: strength 0 (nothing kept)");
+    }
+    // ---- 09a: MOVEMENT's sweep: the press sets the speed, the wheel turns into the sweep view, the dot in the middle;
+    // the band widens equally on both sides of the aim; the tones fade with their level; the header hints at rest
+    {
+        CS ms; CircleView v(&ms, 1);
+        struct GS : CS {
+            int ms = 0, gs = 0, arc = -1; double f0 = -1, f1 = -1, sp = -1, st = -1; Gesture g;
+            void msweep(int a, double x0, double x1, double s, double t) override { ms++; arc = a; f0 = x0; f1 = x1; sp = s; st = t; }
+            void gesture(const Gesture& x) override { gs++; g = x; }
+        } gs;
+        CircleView w(&gs, 1);
+        const double cx = CircleView::CX, cy = CircleView::CY, R = CircleView::R;
+        auto at = [&](double deg, double r, double& x, double& y) { x = cx + r * std::cos(deg * kPi / 180); y = cy + r * std::sin(deg * kPi / 180); };
+        double hx, hy; at(CircleView::midOf(1) + 54 * 0.5, 0.8 * R, hx, hy);   // AMP, past the middle of the arc
+        CHECK(w.mouseMove(hx, hy) && w.hovArc == 1 && w.hint().find("amp") != std::string::npos, "hover over AMP: the header hints (%s)", w.hint().c_str());
+        { SvgPainter pp; w.paint(pp); save(dir + "/display_move_hover.svg", "<g>" + pp.o.str() + "</g>", CircleView::W, CircleView::H);
+          CHECK(pp.o.str().find("1/16") != std::string::npos && pp.o.str().find(w.hint()) != std::string::npos, "hover: AMP's marks are named, the hint in the header"); }
+        CHECK(w.mouseLeave() && w.hint().empty(), "the mouse gone: no hint");
+        double px, py; at(CircleView::midOf(1) - 54, 0.7 * R, px, py);   // AMP's start: slow
+        CHECK(w.mouseDown(px, py) && w.sweeping && gs.ms == 1 && gs.arc == 1 && gs.st == 0 && std::fabs(gs.sp - AMP_SLOW) < 1e-6,
+              "a press at AMP's start: the sweep opens at the slowest rate (%.3f bars)", gs.sp);
+        w.mouseUp();
+        at(CircleView::midOf(1) + 54 * 0.5, 0.7 * R, px, py);
+        w.mouseDown(px, py);
+        CHECK(std::fabs(gs.sp - speedAt(1, 0.75)) < 1e-9 && gs.g.on && !gs.g.aimed, "three quarters along: a faster rate, free (%.4f bars, %s)", gs.sp, speedWord(1, gs.sp).c_str());
+        // the tones: a low sine, a high-mid sine (where it aims), a high noise band
+        const double tn[] = {0.1, -6, 0, 0, 8, 0.65, -12, 0, 0, 2, 0.9, -18, 2, 0.6, 0};
+        w.setTones(tn, 15);
+        CHECK(w.tones.size() == 3 && w.tones[2].noise() && w.tones[1].wob() && w.tones[0].fund(), "the press's tones arrive");
+        const double k = 0.7071;
+        w.mouseDrag(px + 15 * k, py - 15 * k);   // aim: up and right in the middle ring (mids .. high)
+        w.mouseDrag(px + 0, py - 0.8 * R);       // out at the top: locked there (mids), strong
+        const double c0 = (gs.f0 + gs.f1) / 2;
+        CHECK(gs.st > 0.5 && gs.f1 - gs.f0 < 0.1, "out: locked, stronger outward (%.2f .. %.2f, %.2f)", gs.f0, gs.f1, gs.st);
+        w.mouseDrag(px + 0.8 * R * std::cos(-60 * kPi / 180), py + 0.8 * R * std::sin(-60 * kPi / 180));   // swing 30 degrees one way
+        const double lo1 = gs.f0, hi1 = gs.f1;
+        CHECK(std::fabs((lo1 + hi1) / 2 - c0) < 0.02 && hi1 - lo1 > 0.15, "swing one way: the band widens on both sides of the aim (%.2f .. %.2f)", lo1, hi1);
+        w.mouseDrag(px + 0.8 * R * std::cos(-90 * kPi / 180), py + 0.8 * R * std::sin(-90 * kPi / 180));
+        w.mouseDrag(px + 0.8 * R * std::cos(-120 * kPi / 180), py + 0.8 * R * std::sin(-120 * kPi / 180));   // the other way
+        CHECK(std::fabs(gs.f0 - lo1) < 0.02 && std::fabs(gs.f1 - hi1) < 0.02, "the other way: the same band (%.2f .. %.2f)", gs.f0, gs.f1);
+        CHECK(gs.g.out && gs.g.picks(w.tones[1]) && !gs.g.picks(w.tones[0]), "the show-case gets the gesture: the mid tone picked, the low one not (%.2f .. %.2f, out %d)", gs.g.lo, gs.g.hi, (int)gs.g.out);
+        { SvgPainter pp; w.paint(pp); save(dir + "/display_move_sweep.svg", "<g>" + pp.o.str() + "</g>", CircleView::W, CircleView::H);
+          CHECK(pp.o.str().find("24 dB") != std::string::npos, "the sweep view: the arc's word, its depth in dB"); }
+        w.mouseUp();
+        CHECK(!w.sweeping && !gs.g.on && gs.g.out, "let go: the show-case is told it is over");
+        // SOUND PRUNE: a tone's dot fades with the pull (no jump at the end)
+        Gesture g; g.kind = 0; g.arc = 2; g.aimed = g.out = true; g.lo = 0.3; g.hi = 0.6;
+        ToneDot t; t.f = 0.45f;
+        g.str = 0.5; const double h = g.share(t); g.str = 0.99; const double n = g.share(t); g.str = 1; const double z = g.share(t);
+        CHECK(std::fabs(h - 0.5) < 1e-9 && n < 0.02 && z == 0, "PRUNE: the dot fades with the pull (%.2f, %.2f, %.2f)", h, n, z);
+        CHECK(std::fabs(speedAt(0, 0) - 0.4) < 1e-9 && std::fabs(speedAt(0, 1) - 0.05) < 1e-9 && std::fabs(speedAt(1, 1) - 1.0 / 32) < 1e-9, "the speed ranges");
+        CHECK(speedWord(1, 0.125) == "1/8" && speedWord(1, 0.1) == "~1/8", "AMP's words (%s, %s)", speedWord(1, 0.125).c_str(), speedWord(1, 0.1).c_str());
     }
     // ---- the lines (08a): three lanes, one in focus, the others strips; each its own cursor, mode, order, road, steps
     LS ls;

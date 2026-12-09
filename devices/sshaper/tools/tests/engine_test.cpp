@@ -1424,8 +1424,11 @@ static void testSweep() {
             if (in) inBand++;
             if (!in && !b.previewTarget().find(x.id)) outGone++;
         }
-        CHECK(full == inBand && half > 0 && half < full && outGone == 0, "PRUNE: half way takes %d, all the way the band's %d, none outside (%d)", half, full, outGone);
-        CHECK(b.release() && b.commit(b.count() - 1).count() == base.count() - full, "PRUNE: commits without them");
+        CHECK(full == inBand && half == full && outGone == 0, "PRUNE: the band's %d tones go, none outside (%d)", full, outGone);
+        b.sweep(PRUNE, 0.3, 0.7, 0.5);
+        CHECK(std::fabs(b.strength() - 0.5) < 1e-9, "09a PRUNE: half way out the band's tones are half as loud (all together: %.2f)", b.strength());
+        b.sweep(PRUNE, 0.3, 0.7, 1.0);
+        CHECK(b.release() && b.commit(b.count() - 1).count() == base.count() - full, "PRUNE: all the way commits without them");
     }
     {   // BLEND: outside the band nothing changes
         Brain b(23);
@@ -1450,6 +1453,72 @@ static void testSweep() {
     }
 }
 
+// ------------------------------------------------------------------------------------------------ 09a: MOVEMENT sweep
+static void testMoveSweep() {
+    auto oct = [](const Block& x) { return std::log2(std::max(1.0, (double)x.ratio)); };
+    {   // WOBBLE: the band's tones wobble at the press's speed, further out deeper; outside it nothing moves
+        Brain b(31);
+        for (int k = 0; k < 3; k++) { b.pull(SOUND, ADD, 0.5, 1); b.release(); }
+        const Timbre base = b.commit(b.count() - 1);
+        b.msweep(ADD, 0.5, 0.5, 0.1, 0);
+        CHECK(!b.release() && b.mcount() == 1, "WOBBLE: let go in the middle, nothing kept");
+        b.msweep(ADD, 0.3, 0.6, 0.1, 0.5);
+        b.msweep(ADD, 0.3, 0.6, 0.1, 1.0);
+        const int k = b.pullK();
+        CHECK(b.release() && b.mcount() == 2, "WOBBLE: a commit on the movement line (%d tones)", k);
+        const MoveState& m = b.move(1);
+        bool inside = k > 0, speed = true;
+        for (const Wob& w : m.w) {
+            const Block* x = base.find(w.id);
+            if (x && (oct(*x) < 0.3 * SWEEP_TOP - 1e-9 || oct(*x) > 0.6 * SWEEP_TOP + 1e-9)) inside = false;
+            if (std::fabs(w.turn - 0.1) > 1e-6) speed = false;
+        }
+        CHECK(inside && (int)m.w.size() == k, "WOBBLE: only the band's tones move (%d)", (int)m.w.size());
+        CHECK(speed, "WOBBLE: at the speed the press set");
+    }
+    {   // AMP: a drift at the press's rate; a second pull at another rate stacks a second drift; the same rate deepens
+        Brain b(32);
+        for (int k = 0; k < 3; k++) { b.pull(SOUND, ADD, 0.5, 1); b.release(); }
+        b.msweep(ARC2, 0, 1, 0.5, 0.5); CHECK(b.release() && b.acount() == 2, "AMP: a commit on the AMP line");
+        const Wob w1 = b.amp(1).w[0];
+        CHECK(std::fabs(w1.swell - 0.5) < 1e-6 && std::fabs(w1.db - 0.5 * DRIFT_TOP) < 1e-3 && w1.db2 == 0, "AMP: at 1/2 bar, half deep (%.2f, %.1f dB)", w1.swell, w1.db);
+        b.msweep(ARC2, 0, 1, 0.125, 1); b.release();
+        const Wob w2 = *b.amp(2).find(w1.id);
+        CHECK(std::fabs(w2.swell - 0.5) < 1e-6 && std::fabs(w2.swell2 - 0.125) < 1e-6 && w2.db2 > 0.9 * DRIFT_TOP, "AMP: another rate stacks a second drift (%.3f + %.3f)", w2.swell, w2.swell2);
+        b.msweep(ARC2, 0, 1, 0.5, 0.5); b.release();
+        const Wob w3 = *b.amp(3).find(w1.id);
+        CHECK(w3.db > w2.db + 1 && std::fabs(w3.db2 - w2.db2) < 1e-3, "AMP: the same rate deepens its own drift (%.1f -> %.1f dB)", w2.db, w3.db);
+        // saved and opened again: the second drifts come back
+        LaneMarks L[3];
+        const std::vector<double> v = encodeState(b, L);
+        Brain c(99);
+        CHECK(decodeState(v, c, L) && c.acount() == b.acount(), "AMP: the stacked line saves");
+        const Wob* r = c.amp(3).find(w1.id);
+        CHECK(r && std::fabs(r->db2 - w3.db2) < 1e-3 && std::fabs(r->swell2 - 0.125) < 1e-6 && r->seed2 == w3.seed2, "AMP: its second drift opens again");
+        // heard: the drift at 1/32 moves the level many times a bar
+        Controller e(33);
+        for (int k = 0; k < 2; k++) { e.pull(SOUND, ADD, 0.5, 1); e.release(); }
+        e.msweep(ARC2, 0, 1, SWELL_MIN, 1);
+        CHECK(e.engine.previewT > 0.99f && e.release(), "AMP: heard while held, kept on let-go");
+    }
+    {   // CALM: the band's moving tones toward still on both lines
+        Brain b(34);
+        for (int k = 0; k < 3; k++) { b.pull(SOUND, ADD, 0.5, 1); b.release(); }
+        b.msweep(ADD, 0, 1, 0.2, 1); b.release();
+        b.msweep(ARC2, 0, 1, 1, 1); b.release();
+        const int mc = b.mcount(), ac = b.acount();
+        b.msweep(PRUNE, 0, 1, 0, 0.5);
+        CHECK(b.release() && b.mcount() == mc + 1 && b.acount() == ac + 1, "CALM: a point on both lines");
+        double m0 = 0, m1 = 0;
+        for (const Wob& w : b.move(mc - 1).w) m0 += w.cents;
+        for (const Wob& w : b.move(mc).w) m1 += w.cents;
+        CHECK(std::fabs(m1 - 0.5 * m0) < 0.01 * m0, "CALM: half way, half the wobble (%.0f -> %.0f cents in all)", m0, m1);
+        b.msweep(PRUNE, 0, 1, 0, 1); b.release();
+        CHECK(b.move(b.mcount() - 1).w.empty() && b.amp(b.acount() - 1).w.empty(), "CALM: all the way, still");
+        CHECK(b.undo() && b.mcount() == mc + 1 && b.acount() == ac + 1, "CALM: one Undo takes both back");
+    }
+}
+
 int main(int argc, char** argv) {
     testModel();
     testPlans();
@@ -1471,6 +1540,7 @@ int main(int argc, char** argv) {
     testLimiter();
     test08a();
     testSweep();
+    testMoveSweep();
     testRoadOrder();
     testCuts();
     testHalveControl();

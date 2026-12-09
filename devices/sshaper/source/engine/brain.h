@@ -30,7 +30,7 @@
 //   and a band of the spectrum (0 low .. 1 high: SWEEP_TOP octaves over the note). The candidates are dealt once, at
 //   the press, so moving the band only picks among them (nothing reshuffles): ADD, a pool of new rolls (the band's
 //   come in, the strength fades them in); PRUNE, the tones there in an order set at the press (the strength says how
-//   many of the band's go); BLEND, a newly rolled sound (the band's tones go toward the band of it, as far as the
+//   many of the band's go; 09a: every tone of the band fades out together, the strength says how far); BLEND, a newly rolled sound (the band's tones go toward the band of it, as far as the
 //   strength).
 //   08d (user 12-08: "seamless blendy when I'm choosing the area"; "spread to also govern the blend"): the sound arcs
 //   glide. A hold deals each arc once (+: new rolls across the whole spectrum; -: the blocks that are there; blend: a
@@ -243,12 +243,12 @@ public:
         } else if (arc == PRUNE) {
             std::vector<uint32_t> in;
             for (uint32_t id : sweepPrune_) if (const Block* b = baseT_.find(id)) if (inBand(*b)) in.push_back(id);
-            k = (int)std::lround(strength * in.size());   // further out: more of the band's tones go, in the press's order
-            for (int i = 0; i < k; i++) {
+            k = (int)in.size();   // 09a (user 12-08: "at 99 % still undimmed, at 100 % it disappears"): every tone of the
+            for (int i = 0; i < k; i++) {   // band fades out together, further out = quieter (all the way: gone)
                 const uint32_t id = in[i]; mix(id);
                 t.blocks.erase(std::remove_if(t.blocks.begin(), t.blocks.end(), [&](const Block& b) { return b.id == id; }), t.blocks.end());
             }
-            t_ = k > 0 ? 1.0 : 0.0;
+            t_ = k > 0 ? strength : 0.0;
         } else {   // blend: the band's tones toward the band of a newly rolled sound
             const uint32_t fund = baseT_.blocks.empty() ? 0 : baseT_.blocks[0].id;
             t.blocks.erase(std::remove_if(t.blocks.begin(), t.blocks.end(), [&](const Block& b) {
@@ -265,6 +265,90 @@ public:
         plan_ = buildPlan(baseT_, target_, arc == ARC2 ? ROAD : LINEAR, fadeLen_, 0x5EED);
         havePlan_ = true;
         return true;
+    }
+    // a MOVEMENT sweep (09a, user 12-08, mockups I and v24): the press on WOBBLE or AMP set the speed (WOBBLE: the
+    // turn, seconds; AMP: bars per rise and fall, free); the band f0 .. f1 (0 low .. 1 high, as SOUND's) says which
+    // tones, the strength how far they move. WOBBLE: each picked tone's rolled wobble (the deal's) on top, its turn
+    // toward the speed; AMP: a drift at the speed (a tone already drifting at another rate takes it as its second one,
+    // agreed: rhythms that vary and stack); CALM: the picked tones toward still on both lines. The plan goes all the
+    // way to the target (the strength is in the target), so the preview and the commit are what is heard.
+    bool msweep(int arc, double f0, double f1, double speed, double strength) {
+        strength = std::max(0.0, std::min(1.0, strength));
+        if (!holding_) {
+            if (dealtT_ != cursorT_ || dealtM_ != cursorM_ || dealtA_ != cursorA_) deal();
+            else { baseT_ = at(cursorT_); baseM_ = atM(cursorM_); baseA_ = atA(cursorA_); }
+            holding_ = true;
+            mseed_ = (uint32_t)(r_.next() >> 32) | 1u;
+        }
+        const double o0 = std::min(f0, f1) * SWEEP_TOP, o1 = std::max(f0, f1) * SWEEP_TOP;
+        uint64_t key = 1469598103934665603ull;
+        auto mix = [&](uint64_t v) { key = (key ^ v) * 1099511628211ull; };
+        std::vector<uint32_t> in;
+        for (const Block& b : baseT_.blocks) {
+            const double o = std::log2(std::max(1.0, (double)b.ratio));
+            if (o < o0 || o > o1) continue;
+            if (arc == PRUNE) { const Wob* w = baseM_.find(b.id); const Wob* a = baseA_.find(b.id); if (!(w && w->moving()) && !(a && a->moving())) continue; }
+            in.push_back(b.id); mix(b.id);
+        }
+        const int q = (int)std::lround(strength * 200);   // (0.5 % steps)
+        mix((uint64_t)q); mix((uint64_t)std::lround(speed * 1e4)); mix((uint64_t)arc);
+        const int k = q > 0 ? (int)in.size() : 0;
+        const int qk = (int)(key & 0x3fffffff);
+        if (havePlan_ && pc_ == MOVE && pa_ == arc && pk_ == k && pq_ == qk) return false;
+        pc_ = MOVE; pa_ = arc; pk_ = k; pq_ = qk;
+        const double s = strength;
+        if (arc == ADD) {
+            MoveState t = baseM_;
+            t.together = baseM_.together + (sync_ - baseM_.together) * s;
+            const double turn = std::max(TURN_LO, std::min(TURN_HI, speed));
+            for (uint32_t id : in) {
+                const Wob* r = nullptr;
+                for (const Wob& x : madd_) if (x.id == id) { r = &x; break; }
+                if (!r) continue;
+                Wob& w = t.at(id);
+                if (!w.moving()) { w.seed = r->seed; w.swell = r->swell; w.turn = turn; }
+                else w.turn = w.turn * std::pow(turn / w.turn, s);   // (a tone already wobbling goes toward the speed)
+                w.cents = std::min(PITCH_CEIL, w.cents + r->cents * s * s);   // (squared, as the wheel: a small pull is a touch)
+                w.db = std::min(AMP_CEIL, w.db + r->db * s * s);
+            }
+            mtarget_ = t; mplan_ = buildMovePlan(baseM_, mtarget_);
+        }
+        if (arc == ARC2) {
+            MoveState t = baseA_;
+            const double sw = std::max(SWELL_MIN, std::min(SWELL_MAX, speed)), dep = s * DRIFT_TOP;
+            auto same = [&](double a) { return std::fabs(std::log2(a / sw)) < 0.05; };   // HAND-PICKED: within ~3.5 %: one rate
+            for (uint32_t id : in) {
+                Wob& w = t.at(id);
+                const uint32_t sd = (uint32_t)(hash01(id, mseed_) * 4294967295.0) | 1u;   // (each tone its own place on the curve)
+                if (w.db <= 1e-6) { w.db = dep; w.swell = sw; w.seed = sd; }
+                else if (same(w.swell)) w.db = std::min(DRIFT_CEIL, w.db + dep);
+                else if (w.db2 > 1e-6 && same(w.swell2)) w.db2 = std::min(DRIFT_CEIL, w.db2 + dep);
+                else { w.db2 = dep; w.swell2 = sw; w.seed2 = sd; }   // (a third rate takes the second's place)
+                w.cents = 0;
+            }
+            atarget_ = t; aplan_ = buildMovePlan(baseA_, atarget_);
+        }
+        if (arc == PRUNE) {
+            MoveState m = baseM_, a = baseA_;
+            m.together = baseM_.together + (sync_ - baseM_.together) * s;
+            for (uint32_t id : in) {
+                if (baseM_.find(id)) { Wob& w = m.at(id); w.cents *= 1 - s; w.db *= 1 - s; }
+                if (baseA_.find(id)) { Wob& w = a.at(id); w.db *= 1 - s; w.db2 *= 1 - s; }
+            }
+            mtarget_ = m; mplan_ = buildMovePlan(baseM_, mtarget_);
+            atarget_ = a; aplan_ = buildMovePlan(baseA_, atarget_);
+        }
+        t_ = strength >= COMMIT_MIN ? 1.0 : 0.0;
+        havePlan_ = true;
+        return true;
+    }
+    const MoveState& baseMove() const { return baseM_; }   // (09a: what the wheels show at a press)
+    const MoveState& baseAmp() const { return baseA_; }
+    // 09a: the press's candidates for the views: SOUND ADD the new rolls, BLEND the new sound's tones (none otherwise)
+    const std::vector<Block>* sweepCandidates() const {
+        if (sweepArc_ == ADD) return &sweepAdd_;
+        if (sweepArc_ == ARC2) return &blend_.blocks;
+        return nullptr;
     }
     int pullCircle() const { return pc_; }
     const Timbre& previewTarget() const { return target_; }   // (the tests: what a sound pull goes toward)
@@ -552,6 +636,7 @@ private:
     std::vector<Block> sweepAdd_;
     double sweepS_ = 0;
     std::vector<uint32_t> sweepPrune_;
+    uint32_t mseed_ = 1;   // 09a: this MOVEMENT press's curves (each tone its own place on them)
 
     template <typename T> void shuffle(std::vector<T>& v) {
         for (int i = (int)v.size() - 1; i > 0; i--) std::swap(v[i], v[r_.irange(0, i)]);

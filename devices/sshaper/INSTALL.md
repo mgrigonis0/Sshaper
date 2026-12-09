@@ -7,10 +7,33 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-08d`, `sshaper.circle: 2026-12-08d`, `sshaper.line: 2026-12-08d`,
-`sshaper.eq: 2026-12-08d` and `patch 2026-12-08d`.
+The Max window should print `sshaper~ 2026-12-09a`, `sshaper.circle: 2026-12-09a`, `sshaper.line: 2026-12-09a`,
+`sshaper.eq: 2026-12-09a`, `sshaper.show: 2026-12-09a` (new) and `patch 2026-12-09a`.
 
-## This build (2026-12-08d): what to check
+## This build (2026-12-09a): what to check
+1. MOVEMENT wheel: move the mouse over WOBBLE or AMP without pressing: the arc lights, its small ticks get names
+   (AMP 1 bar, 1/4, 1/16; WOBBLE .4 / .1 / .05 s), a dotted tick follows the mouse, and the panel header says what a
+   press there gives ("-> amp ~1/8").
+2. Press on AMP somewhere along the arc and hold: the wheel turns into the sweep view, the dot starts in its middle.
+   Move round the middle ring to aim (low at the lower left, high at the lower right), then out: further out = deeper.
+   Swing round either way: the band grows equally on both sides of where you aimed. Let go out there to keep it; let
+   go in the middle ring: nothing. The speed is where you pressed (not snapped to the ticks).
+3. AMP again on the same tones at another speed: they should now pulse in two rhythms at once (the second rate stacks).
+   The same speed again: deeper.
+4. WOBBLE the same way (the speed: how fast the pitch and level wander); CALM (no speed): the band's moving tones go
+   steady, further out = stiller; one Undo takes a CALM back on both lines.
+5. While you hold any sweep (SOUND in SWEEP too), the whole middle section shows the spectrum: what the pull does to
+   each tone, the band, the step to do next. It goes when you let go. Check the TONE sliders, ANCHOR and the tabs
+   still take clicks afterwards.
+6. SOUND SWEEP: the wheel itself turns into the sweep view now (no circle round the press), the dot starts in the
+   middle, swinging either way widens both sides. PRUNE: the band's dots dim smoothly as you go out (nearly gone at
+   99 %), and so does the sound.
+7. In the sweep view: the tones are dots on the ring (fading with their level), noise a soft smear on an inner track,
+   ADD's candidates empty rings that fill in.
+8. SEQUENCE page: MOVE now sits under MOVEMENT (MOVE, SPEED, SYNC); its automation and saved value are the same.
+9. An older set opens and sounds as before.
+
+## 2026-12-08d: what to check
 1. SOUND wheel: hold a pull and slide along ADD, BLEND or PRUNE: the sound should glide, no jumps between places.
 2. BLEND now aims like ADD (left low, right high) and keeps to SPREAD: with SPREAD small, only that range changes.
 3. MOVEMENT AMP: each pull makes the slow loudness dips deeper (up to near silence after a few); half a pull is half

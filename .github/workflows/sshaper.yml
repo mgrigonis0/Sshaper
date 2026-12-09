@@ -58,7 +58,7 @@ jobs:
       - name: Check the externals
         run: |
           ls -la externals
-          for x in "sshaper~" "sshaper.circle" "sshaper.line" "sshaper.eq"; do
+          for x in "sshaper~" "sshaper.circle" "sshaper.line" "sshaper.eq" "sshaper.show"; do
             file "externals/$x.mxo/Contents/MacOS/$x"
             lipo -archs "externals/$x.mxo/Contents/MacOS/$x" | grep -q x86_64
             lipo -archs "externals/$x.mxo/Contents/MacOS/$x" | grep -q arm64
@@ -68,7 +68,7 @@ jobs:
         run: |
           python3 tools/build_device.py
           mkdir -p dist/Sshaper
-          cp -R "externals/sshaper~.mxo" "externals/sshaper.circle.mxo" "externals/sshaper.line.mxo" "externals/sshaper.eq.mxo" dist/Sshaper/
+          cp -R "externals/sshaper~.mxo" "externals/sshaper.circle.mxo" "externals/sshaper.line.mxo" "externals/sshaper.eq.mxo" "externals/sshaper.show.mxo" dist/Sshaper/
           cp Sshaper/Sshaper.amxd Sshaper/*.js dist/Sshaper/
           cp INSTALL.md dist/Sshaper/
           cd dist && ditto -c -k --sequesterRsrc --keepParent Sshaper ../sshaper-mac.zip

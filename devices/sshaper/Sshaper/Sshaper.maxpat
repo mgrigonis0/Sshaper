@@ -70,7 +70,7 @@
 					"filename": "sshaper.header.js",
 					"parameter_enable": 0,
 					"border": 0,
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT wheel (right): ADD (more tones wobble, or deeper), AMP (tones' loudness rises and falls over bars, deeper with every pull: a point on the AMP line), CALM (tones steady, on both lines). SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On WOBBLE and AMP where you press along the arc is the speed (the ticks are guides). WOBBLE (tones wobble, or deeper), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"background": 1
 				}
@@ -98,7 +98,7 @@
 						142.0
 					],
 					"varname": "sh_tone",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT wheel (right): ADD (more tones wobble, or deeper), AMP (tones' loudness rises and falls over bars, deeper with every pull: a point on the AMP line), CALM (tones steady, on both lines). SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On WOBBLE and AMP where you press along the arc is the speed (the ticks are guides). WOBBLE (tones wobble, or deeper), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"filename": "sshaper.tone.js",
 					"parameter_enable": 0,
@@ -129,7 +129,7 @@
 						142.0
 					],
 					"varname": "sh_follow",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT wheel (right): ADD (more tones wobble, or deeper), AMP (tones' loudness rises and falls over bars, deeper with every pull: a point on the AMP line), CALM (tones steady, on both lines). SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On WOBBLE and AMP where you press along the arc is the speed (the ticks are guides). WOBBLE (tones wobble, or deeper), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"filename": "sshaper.follow.js",
@@ -161,7 +161,7 @@
 						34.0
 					],
 					"varname": "sh_fstrip",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT wheel (right): ADD (more tones wobble, or deeper), AMP (tones' loudness rises and falls over bars, deeper with every pull: a point on the AMP line), CALM (tones steady, on both lines). SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On WOBBLE and AMP where you press along the arc is the speed (the ticks are guides). WOBBLE (tones wobble, or deeper), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"filename": "sshaper.adsr.js",
@@ -193,7 +193,7 @@
 						46.0
 					],
 					"varname": "sh_astrip",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT wheel (right): ADD (more tones wobble, or deeper), AMP (tones' loudness rises and falls over bars, deeper with every pull: a point on the AMP line), CALM (tones steady, on both lines). SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On WOBBLE and AMP where you press along the arc is the speed (the ticks are guides). WOBBLE (tones wobble, or deeper), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"filename": "sshaper.adsr.js",
@@ -360,7 +360,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "patch 2026-12-08d"
+					"text": "patch 2026-12-09a"
 				}
 			},
 			{
@@ -530,7 +530,7 @@
 						169.0
 					],
 					"kind": 0,
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT wheel (right): ADD (more tones wobble, or deeper), AMP (tones' loudness rises and falls over bars, deeper with every pull: a point on the AMP line), CALM (tones steady, on both lines). SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On WOBBLE and AMP where you press along the arc is the speed (the ticks are guides). WOBBLE (tones wobble, or deeper), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper"
 				}
 			},
@@ -557,7 +557,7 @@
 						169.0
 					],
 					"kind": 1,
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT wheel (right): ADD (more tones wobble, or deeper), AMP (tones' loudness rises and falls over bars, deeper with every pull: a point on the AMP line), CALM (tones steady, on both lines). SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On WOBBLE and AMP where you press along the arc is the speed (the ticks are guides). WOBBLE (tones wobble, or deeper), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper"
 				}
 			},
@@ -584,7 +584,7 @@
 						142.0
 					],
 					"varname": "sh_line",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT wheel (right): ADD (more tones wobble, or deeper), AMP (tones' loudness rises and falls over bars, deeper with every pull: a point on the AMP line), CALM (tones steady, on both lines). SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On WOBBLE and AMP where you press along the arc is the speed (the ticks are guides). WOBBLE (tones wobble, or deeper), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper"
 				}
 			},
@@ -611,7 +611,7 @@
 						142.0
 					],
 					"varname": "sh_eq",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT wheel (right): ADD (more tones wobble, or deeper), AMP (tones' loudness rises and falls over bars, deeper with every pull: a point on the AMP line), CALM (tones steady, on both lines). SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On WOBBLE and AMP where you press along the arc is the speed (the ticks are guides). WOBBLE (tones wobble, or deeper), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"kind": 0
@@ -640,7 +640,7 @@
 						108.0
 					],
 					"varname": "sh_fenv",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT wheel (right): ADD (more tones wobble, or deeper), AMP (tones' loudness rises and falls over bars, deeper with every pull: a point on the AMP line), CALM (tones steady, on both lines). SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On WOBBLE and AMP where you press along the arc is the speed (the ticks are guides). WOBBLE (tones wobble, or deeper), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"kind": 1
@@ -669,7 +669,7 @@
 						96.0
 					],
 					"varname": "sh_amp",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT wheel (right): ADD (more tones wobble, or deeper), AMP (tones' loudness rises and falls over bars, deeper with every pull: a point on the AMP line), CALM (tones steady, on both lines). SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On WOBBLE and AMP where you press along the arc is the speed (the ticks are guides). WOBBLE (tones wobble, or deeper), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"kind": 2
@@ -763,7 +763,7 @@
 						0.0,
 						0
 					],
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT wheel (right): ADD (more tones wobble, or deeper), AMP (tones' loudness rises and falls over bars, deeper with every pull: a point on the AMP line), CALM (tones steady, on both lines). SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On WOBBLE and AMP where you press along the arc is the speed (the ticks are guides). WOBBLE (tones wobble, or deeper), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper"
 				}
 			},
@@ -791,18 +791,19 @@
 					"id": "obj-31",
 					"maxclass": "newobj",
 					"numinlets": 2,
-					"numoutlets": 2,
+					"numoutlets": 3,
 					"patching_rect": [
 						500.0,
 						480.0,
-						60.0,
+						100.0,
 						22.0
 					],
 					"outlettype": [
 						"",
+						"",
 						""
 					],
-					"text": "route p"
+					"text": "route p gesture"
 				}
 			},
 			{
@@ -810,18 +811,19 @@
 					"id": "obj-32",
 					"maxclass": "newobj",
 					"numinlets": 2,
-					"numoutlets": 2,
+					"numoutlets": 3,
 					"patching_rect": [
 						900.0,
 						480.0,
-						60.0,
+						100.0,
 						22.0
 					],
 					"outlettype": [
 						"",
+						"",
 						""
 					],
-					"text": "route p"
+					"text": "route p gesture"
 				}
 			},
 			{
@@ -4316,7 +4318,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						553.0,
-						75.5,
+						87.25,
 						86.0,
 						10.0
 					],
@@ -9892,7 +9894,7 @@
 					"border": 0,
 					"background": 0,
 					"hidden": 1,
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT wheel (right): ADD (more tones wobble, or deeper), AMP (tones' loudness rises and falls over bars, deeper with every pull: a point on the AMP line), CALM (tones steady, on both lines). SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On WOBBLE and AMP where you press along the arc is the speed (the ticks are guides). WOBBLE (tones wobble, or deeper), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper"
 				}
 			},
@@ -9988,6 +9990,35 @@
 						""
 					],
 					"text": "script show sh_amp, script show sh_astrip, script show sh_ha, script show sh_hd, script show sh_hs, script show sh_hr, script show sh_ja, script show sh_jd, script show sh_js, script show sh_jr, script show sh_na, script show sh_nd, script show sh_ns, script show sh_nr, script show sh_aa, script show sh_ad, script show sh_as, script show sh_ar, script show sh_hlc, script show sh_hhc, script show sh_jlc, script show sh_jhc, script show sh_nlc, script show sh_nhc, script hide sh_line, script hide sh_tone, script hide sh_anchorbtn, script hide Inharmonic, script hide Noise, script hide Tilt, script hide sh_mamt, script hide sh_rate, script hide sh_sync, script hide sh_finh, script hide sh_fnoise, script hide sh_gain, script hide sh_follow, script hide sh_eq, script hide sh_fenv, script hide sh_fstrip, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fer"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-278",
+					"maxclass": "sshaper.show",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1300.0,
+						300.0,
+						510.0,
+						161.0
+					],
+					"outlettype": [
+						""
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						155.0,
+						4.0,
+						510.0,
+						161.0
+					],
+					"varname": "sh_show",
+					"hidden": 1,
+					"ignoreclick": 1,
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On WOBBLE and AMP where you press along the arc is the speed (the ticks are guides). WOBBLE (tones wobble, or deeper), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation_name": "Sshaper"
 				}
 			}
 		],
@@ -10344,7 +10375,7 @@
 				"patchline": {
 					"source": [
 						"obj-31",
-						1
+						2
 					],
 					"destination": [
 						"obj-1",
@@ -10368,7 +10399,7 @@
 				"patchline": {
 					"source": [
 						"obj-32",
-						1
+						2
 					],
 					"destination": [
 						"obj-1",
@@ -17419,6 +17450,66 @@
 						0
 					]
 				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-1",
+						2
+					],
+					"destination": [
+						"obj-278",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-1",
+						3
+					],
+					"destination": [
+						"obj-278",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-31",
+						1
+					],
+					"destination": [
+						"obj-278",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-32",
+						1
+					],
+					"destination": [
+						"obj-278",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-278",
+						0
+					],
+					"destination": [
+						"obj-274",
+						0
+					]
+				}
 			}
 		],
 		"dependency_cache": [
@@ -17471,6 +17562,10 @@
 			},
 			{
 				"name": "sshaper.eq.mxo",
+				"type": "iLaX"
+			},
+			{
+				"name": "sshaper.show.mxo",
 				"type": "iLaX"
 			}
 		],

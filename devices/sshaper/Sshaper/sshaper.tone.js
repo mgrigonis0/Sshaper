@@ -1,8 +1,9 @@
 // sshaper.tone.js - the TONE column (build 08a, mockup v21 "A"; jsui in the background layer; Max 8 / ES5: no let,
 // const, arrows, classes or template strings; plain ASCII). The box is 118 x 142 at the device's (547, 27), right of the
 // lines, on the SEQUENCE page:
-//   TONE      INHARMONIC, NOISE, TILT, MOVE                     value sliders with full words
-//   MOVEMENT  SPEED, SYNC                                       (08a: off the MOVEMENT wheel)
+//   TONE      INHARMONIC, NOISE, TILT                           value sliders with full words
+//   MOVEMENT  MOVE, SPEED, SYNC                                 (08a: off the MOVEMENT wheel; 09a, user 12-08: MOVE
+//                                                               belongs here, the same Live parameter)
 //   FOLLOW    [ANCHOR]  INHARMONIC, NOISE
 //   GAIN      a vertical slider at the right, a little apart, marked in the accent (user 12-08)
 // Every slider is a real Live control laid over this view, see-through (tools/build_device.py), so a click selects it
@@ -31,8 +32,8 @@ var C = {
 // layout (1x, this box's own coordinates; tools/build_device.py checks W, H and places the Live controls from these)
 var W = 118, H = 142;
 var SX = 6, SW = 86, SH = 10;                                    // the sliders
-var SY = [11, 23.5, 36, 48.5, 72.75, 85.25, 110.5, 123];         // INHARMONIC, NOISE, TILT, MOVE, SPEED, SYNC, FOLLOW x2
-var HEAD_Y = [7, 68.75, 105.5];                                  // TONE, MOVEMENT, FOLLOW (baselines)
+var SY = [11, 23.5, 36, 60.25, 72.75, 85.25, 110.5, 123];        // INHARMONIC, NOISE, TILT, MOVE, SPEED, SYNC, FOLLOW x2
+var HEAD_Y = [7, 56.25, 105.5];                                  // TONE, MOVEMENT, FOLLOW (baselines; 09a: MOVE moved)
 var ANCHOR_X = 70, ANCHOR_Y = 98, ANCHOR_W = 22, ANCHOR_H = 10;  // the anchor box (its right edge on the sliders')
 var GX = 100, GW = 13, GY0 = 17, GY1 = 133;                      // GAIN's track (08b: from under its word and value)
 var GAIN_LO = -70, GAIN_HI = 6, GAIN_EXP = 0.5;                  // its Live parameter (-70 = off); the slider's taper
@@ -89,9 +90,9 @@ function paint() {
     rect(0, 0, W, H - 4, C.panel);   // (the middle section's panel: it ends 4 px above the device's bottom)
     line(0.4, 0, 0.4, 133, C.divider, 0.8);
     head("TONE", HEAD_Y[0], true);
-    for (var i = 0; i < 4; i++) slider(i);
+    for (var i = 0; i < 3; i++) slider(i);
     head("MOVEMENT", HEAD_Y[1], true);
-    slider(4); slider(5);
+    slider(3); slider(4); slider(5);   // (09a: MOVE, SPEED, SYNC)
     head("FOLLOW", HEAD_Y[2], false);
     text("ANCHOR", ANCHOR_X - 2, 105.1, 5.4, C.label, FONT, 2);
     rect(ANCHOR_X, ANCHOR_Y, ANCHOR_W, ANCHOR_H, C.well);

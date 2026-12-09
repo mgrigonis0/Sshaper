@@ -11,6 +11,7 @@
 //   (format 2) per movement commit: its "together" (glue)
 //   (format 3, 08a) the AMP line: n, per commit: drifts, per drift: id (hi, lo), dB, seed (hi, lo), swell; cursor A;
 //   the AMP lane's markers, legs and steps (as above). The undo order may then hold AMPL and HIST_CALM too.
+//   (format 4, 09a) per AMP commit, per drift: its second drift: dB, seed (hi, lo), swell
 // The undo order keeps no lane clears (what they cleared is not saved): an undo after a reload skips them.
 // Each store holds: CHUNK_MAGIC, save id, its index, how many stores this save uses, then its part of the list.
 // Numbers may come back as 32-bit floats: whole numbers above 2^24 are split in two (hi * 4096 + lo).
@@ -24,7 +25,7 @@
 namespace sh {
 
 constexpr double STATE_MAGIC = 5150, CHUNK_MAGIC = 5151;
-constexpr int STATE_FORMAT = 3;
+constexpr int STATE_FORMAT = 4;
 constexpr int STORES = 8;          // pattrs in the device
 constexpr int STORE_MAX = 29000;   // numbers each (RULEBOOK: under 30000)
 
@@ -73,6 +74,8 @@ inline std::vector<double> encodeState(const Brain& b, const LaneMarks* lanes) {
     }
     v.push_back(f32(b.acursor()));
     lane(lanes[2]);
+    for (const MoveState& m : b.amps())
+        for (const Wob& w : m.w) { v.push_back(f32(w.db2)); put32(v, w.seed2); v.push_back(f32(w.swell2)); }
     return v;
 }
 
@@ -108,7 +111,7 @@ inline bool decodeState(const std::vector<double>& v, Brain& b, LaneMarks* lanes
     std::vector<MoveState> ms(cnt(1e5));
     for (MoveState& m : ms) {
         m.w.resize(cnt(1e5));
-        for (Wob& w : m.w) { w.id = id(); w.cents = num(); w.db = num(); w.turn = std::max(0.01, num()); w.seed = u32() | 1u; w.swell = std::max(0.25, num()); }
+        for (Wob& w : m.w) { w.id = id(); w.cents = num(); w.db = num(); w.turn = std::max(0.01, num()); w.seed = u32() | 1u; w.swell = std::max(SWELL_MIN, num()); }
         if (!ok) return false;
         std::sort(m.w.begin(), m.w.end(), [](const Wob& a, const Wob& c) { return a.id < c.id; });
     }
@@ -126,12 +129,14 @@ inline bool decodeState(const std::vector<double>& v, Brain& b, LaneMarks* lanes
         as.resize(cnt(1e5));
         for (MoveState& m : as) {
             m.w.resize(cnt(1e5));
-            for (Wob& w : m.w) { w.id = id(); w.cents = 0; w.db = std::max(0.0, num()); w.seed = u32() | 1u; w.swell = std::max(0.25, num()); }
+            for (Wob& w : m.w) { w.id = id(); w.cents = 0; w.db = std::max(0.0, num()); w.seed = u32() | 1u; w.swell = std::max(SWELL_MIN, num()); }
             if (!ok) return false;
-            std::sort(m.w.begin(), m.w.end(), [](const Wob& a, const Wob& c) { return a.id < c.id; });
         }
         cA = num();
         lane(L[2]);
+        if (fmt >= 4)   // 09a: the second drifts (in the saved order, before sorting)
+            for (MoveState& m : as) for (Wob& w : m.w) { w.db2 = std::max(0.0, num()); w.seed2 = u32() | 1u; w.swell2 = std::max(SWELL_MIN, num()); }
+        for (MoveState& m : as) std::sort(m.w.begin(), m.w.end(), [](const Wob& a, const Wob& c) { return a.id < c.id; });
     }
     if (!ok || ts.empty() || ms.empty() || (fmt >= 3 && as.empty())) return false;
     b.restore(std::move(ts), std::move(ms), std::move(hist), next, cT, cM, std::move(as), cA);

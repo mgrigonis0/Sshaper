@@ -14,13 +14,14 @@
 //                                      default, the lanes' roads and steps cleared; an Undo straight after puts it all back)
 //   cleared <lane>                     the line display is about to clear a lane by a double-click (05a: Undo puts it back)
 //   pull <circle> <arc> <along> <strength>, release <circle>, redeal <circle>      from the circles (sshaper.circle)
+//   sweep <circle> <arc> <from> <to> <strength> (08b), msweep <circle> <arc> <from> <to> <speed> <strength> (09a)
 //   cursor <lane> <p>, road <lane> <i t i t ... i>, seq <lane> <a b t ...>         from the lines (sshaper.line)
 //   hello                              the displays loaded: send them everything
 //   init                               the device loaded (live.thisdevice): ask the stores for a saved state
 //   load <k> <chunk...>                a store's value (pattr k; also its echo of our own save)
 // Outlets: 0 left audio, 1 right audio, 2 the sound circle, 3 the movement circle, 4 the lines, 5 the header,
 //   6 the EQ display, 7 the stores, 8 the parameters (<name> <value>: Reset and its Undo)
-//   (circles: deal <m0 m1 m2>, kmap <arc k0 .. k100>, info <text>; lines: line <lane> <n> <cursor>, heads <t m ...>, setroad, setseq;
+//   (circles: deal <m0 m1 m2>, kmap <arc k0 .. k100>, info <text>, tones <f dB layer width flags ...> (09a, at a sweep's press); lines: line <lane> <n> <cursor>, heads <t m ...>, setroad, setseq;
 //    header: canundo <0|1>, note <midi>; EQ: note <midi>, partials <o dB ...>; stores: getstate <k>, statelist <k> ...)
 //   08a: three lanes (0 timbre, 1 movement, 2 AMP); heads are triples (t m a ...)
 // Threads: the audio thread runs Engine::process (never allocates, locks or frees); everything else runs on the
@@ -144,6 +145,37 @@ static void sendCanUndo(t_shaper* x) {
     x->lastCanUndo = can;
     t_atom a; atom_setlong(&a, can);
     outlet_anything(x->out[3], gensym("canundo"), 1, &a);
+}
+
+// 09a: at a sweep's press, the tones the wheel and the show-case draw: "tones <f db layer width flags>..." to the held
+// circle: f the place round the sweep ring (octaves over the note / SWEEP_TOP), its level, its layer, a noise band's
+// width in octaves, flags 1 a candidate (SOUND ADD's new rolls, BLEND's new sound), 2 wobbling, 4 drifting (AMP),
+// 8 the fundamental
+static void sendTones(t_shaper* x, int kind) {
+    const Brain& b = x->c->brain;
+    std::vector<double> v;
+    const int MOST = 600;   // HAND-PICKED: enough for any sound plus a pool (5 numbers each)
+    auto put = [&](const Block& k, int flags) {
+        if ((int)v.size() >= MOST * 5) return;
+        const double hz = REF_HZ * k.ratio;
+        double w = 0;
+        if (k.layer == NOISE) { const double bw = std::max(1.0, k.width * noiseMaxWidth(hz)); w = std::log2((hz + bw / 2) / std::max(1.0, hz - bw / 2)); }
+        v.push_back(std::round(std::log2(std::max(1.0, k.ratio)) / SWEEP_TOP * 1e4) / 1e4);
+        v.push_back(std::round(k.db * 10) / 10);
+        v.push_back((int)k.layer);
+        v.push_back(std::round(w * 1e3) / 1e3);
+        v.push_back(flags);
+    };
+    const Timbre& t = b.base();
+    for (const Block& k : t.blocks) {
+        int fl = k.id == 1 ? 8 : 0;
+        if (const Wob* w = b.baseMove().find(k.id)) if (w->moving()) fl |= 2;
+        if (const Wob* w = b.baseAmp().find(k.id)) if (w->moving()) fl |= 4;
+        put(k, fl);
+    }
+    if (kind == 0) if (const std::vector<Block>* cand = b.sweepCandidates())
+        for (const Block& k : *cand) if (k.id != 1 && !t.find(k.id)) put(k, 1);
+    outList(x->out[kind], "tones", v);
 }
 
 static void sendInfo(t_shaper* x) {
@@ -448,8 +480,19 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         return;
     }
     if (is(n, "sweep")) {   // 08b: SOUND's SWEEP: arc, the band from .. to, strength
+        const bool was = c.brain.holding();
         c.sweep((int)f(1), f(2), f(3), f(4));
+        if (!was) sendTones(x, 0);   // (09a: the press's tones, for the wheel and the show-case)
         if (x->pulling != 1) { x->pulling = 1; t_atom a; atom_setlong(&a, 1); outlet_anything(x->out[2], gensym("pulling"), 1, &a); }
+        return;
+    }
+    if (is(n, "msweep")) {   // 09a: MOVEMENT's sweep: arc, the band from .. to, the speed, strength
+        const bool was = c.brain.holding();
+        const int arc = (int)f(1);
+        c.msweep(arc, f(2), f(3), f(4), f(5));
+        if (!was) sendTones(x, 1);
+        const int mask = arc == ADD ? 2 : arc == ARC2 ? 4 : 6;   // (the ghost point on the line(s) a release would commit to)
+        if (mask != x->pulling) { x->pulling = mask; t_atom a; atom_setlong(&a, mask); outlet_anything(x->out[2], gensym("pulling"), 1, &a); }
         return;
     }
     if (is(n, "release")) {

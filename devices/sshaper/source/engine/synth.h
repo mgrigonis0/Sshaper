@@ -703,8 +703,13 @@ private:
         if (k.mp == ap && k.idx >= 0 && k.idx < (int)ap->e.size() && ap->e[k.idx].id == id) m = &ap->e[k.idx];
         else { m = findMove(*ap, id); k.mp = ap; k.idx = m ? (int)(m - ap->e.data()) : -1; }
         if (!m) return false;
-        const float depth = m->dA + (m->dB - m->dA) * at;
-        if (depth <= 0) return false;
+        const float depth = m->dA + (m->dB - m->dA) * at, depth2 = m->d2A + (m->d2B - m->d2A) * at;
+        if (depth <= 0 && depth2 <= 0) return false;
+        if (depth2 > 0) {   // 09a: the second drift, at its own rate (free: its own cosine), glued like the first
+            const float c2 = (float)std::cos(2 * kPi * (beats_ / (4.0 * std::max(0.01f, m->swell2)) + hash01(m->seed2, 77)));
+            d -= depth2 * (0.5f + 0.5f * ((1 - g) * c2 + g * swCos_[GLUE_SWELL])) * w * std::min(1.f, moveAmt_);
+        }
+        if (depth <= 0) return true;
         if (k.seed != m->seed) {
             k.seed = m->seed;
             const double o = 2 * kPi * hash01(m->seed, 77);
@@ -713,7 +718,7 @@ private:
         int si = -1;
         for (int i = 0; i < 4; i++) if (m->swell == (float)SWELLS[i]) si = i;
         const float cs = si >= 0 ? swCos_[si] * k.cosO - swSin_[si] * k.sinO
-                                 : (float)std::cos(2 * kPi * (beats_ / (4.0 * m->swell) + hash01(m->seed, 77)));
+                                 : (float)std::cos(2 * kPi * (beats_ / (4.0 * std::max(0.01f, m->swell)) + hash01(m->seed, 77)));
         const float csm = (1 - g) * cs + g * swCos_[GLUE_SWELL];
         d -= depth * (0.5f + 0.5f * csm) * w * std::min(1.f, moveAmt_);
         return true;

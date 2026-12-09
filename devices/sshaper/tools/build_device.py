@@ -103,6 +103,7 @@ EQ_R = (222, 27, 305, 142)          # FILTER page: sshaper.eq kind 0 (the EQ)
 FENV_R = (527, 27, 138, 108)        # FILTER page: sshaper.eq kind 1 (the FILTER envelope)
 FSTRIP_R = (527, 135, 138, 34)      # FILTER page: its A / D / S / R strip (sshaper.adsr.js)
 AMP_R = (155, 27, 510, 96)          # AMP page: sshaper.eq kind 2 (the three layers' envelopes and the master's; 08c: 12 px shorter)
+SHOW_R = (155, 4, 510, 161)         # 09a: the show-case (sshaper.show), over the whole middle section while a sweep is held
 ASTRIP_R = (155, 123, 510, 46)      # AMP page: their A / D / S / R strip and the layers' LO / HI cuts (sshaper.adsr.js; 08c: a row more)
 STORES = 8                          # source/engine/state.h STORES
 
@@ -155,9 +156,13 @@ wire(tinit, 2, tprop, 0); wire(tprop, 0, lobs, 0); wire(lobs, 0, ptempo, 0); wir
 INFO = ("Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into "
         "+ (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims "
         "low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you "
-        "slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. MOVEMENT wheel (right): ADD (more tones "
-        "wobble, or deeper), AMP (tones' loudness rises and falls over bars, deeper with every pull: a point on the AMP line), CALM (tones "
-        "steady, on both lines). SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has "
+        "slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP "
+        "(the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the "
+        "dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out "
+        "for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On "
+        "WOBBLE and AMP where you press along the arc is the speed (the ticks are guides). WOBBLE (tones wobble, or "
+        "deeper), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM "
+        "(tones steady, on both lines). While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, MOTION, AMP); click a strip to work on it; each has "
         "Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: "
         "the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F "
         "is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level "
@@ -212,10 +217,11 @@ wire(eng, 2, snd, 0); wire(eng, 3, mov, 0); wire(eng, 4, lin, 0); wire(eng, 5, h
 for e in (eqv, fenv, ampv):
     wire(eng, 6, e, 0)   # (the note and the partials: the EQ uses them, the envelopes ignore them)
 # 06b: the sound wheel's SPREAD knob sends "p <name> <v>" like the other displays
-croute = obj("route p", (500, 480, 60, 22), ins=2, outs=2)
-wire(snd, 0, croute, 0); wire(croute, 1, eng, 0)
-mroute = obj("route p", (900, 480, 60, 22), ins=2, outs=2)
-wire(mov, 0, mroute, 0); wire(mroute, 1, eng, 0)
+# 09a: "gesture ..." (a held sweep) to the show-case, made at the end
+croute = obj("route p gesture", (500, 480, 100, 22), ins=2, outs=3)
+wire(snd, 0, croute, 0); wire(croute, 2, eng, 0)
+mroute = obj("route p gesture", (900, 480, 100, 22), ins=2, outs=3)
+wire(mov, 0, mroute, 0); wire(mroute, 2, eng, 0)
 
 # "p <name> <v>" from the displays -> the hidden parameters; the rest -> sshaper~ (the line's "hdr" counts: unused
 # since 08a, the header shows no status)
@@ -484,6 +490,16 @@ for k in range(3):
     wire(psel, k, m, 0); wire(m, 0, tpat, 0)
 wire(aroute, 1, tpat, 0)   # the menu's "script show / hide sh_amenu"
 
+# 09a (user 12-08, mockup v24/c): the show-case, a C++ display over the whole middle section, hidden; a held sweep shows
+# it ("script show sh_show" from the box itself) and its let-go hides it. It is on no page and takes no clicks, so the
+# pages' layout checks leave it out; it goes last, in front of everything while shown (Live draws a C++ display over
+# its Live controls anyway, RULEBOOK 06b)
+show = box("sshaper.show", (1300, 300, 510, 161), ins=1, outs=1, pres=SHOW_R, varname="sh_show", hidden=1, ignoreclick=1,
+           annotation=INFO, annotation_name="Sshaper")
+wire(eng, 2, show, 0); wire(eng, 3, show, 0)   # (the press's tones; the circles' other messages it ignores)
+wire(croute, 1, show, 0); wire(mroute, 1, show, 0)
+wire(show, 0, tpat, 0)
+
 patcher = {
     "patcher": {
         "fileversion": 1,
@@ -500,7 +516,7 @@ patcher = {
         "boxes": boxes, "lines": lines,
         "dependency_cache": [{"name": f"sshaper.{j}.js", "bootpath": ".", "patcherrelativepath": ".", "type": "TEXT", "implicit": 1}
                              for j in ("header", "tone", "follow", "adsr", "anchor")] +
-                            [{"name": f"{x}.mxo", "type": "iLaX"} for x in ("sshaper~", "sshaper.circle", "sshaper.line", "sshaper.eq")],
+                            [{"name": f"{x}.mxo", "type": "iLaX"} for x in ("sshaper~", "sshaper.circle", "sshaper.line", "sshaper.eq", "sshaper.show")],
         "latency": LATENCY, "is_mpe": 0, "minimum_live_version": "", "minimum_max_version": "",
         "platform_compatibility": 0,
         "project": {
@@ -581,6 +597,10 @@ def check():
                 assert not overlap(r, c), ("a Live control over a C++ display", bb["varname"], c)
             for o in mine:
                 assert o is bb or not overlap(r, o["presentation_rect"]), ("Live controls overlap", bb["varname"], o["varname"])
+    sb = byid[show]   # 09a: the show-case starts hidden, takes no clicks, sits in front and covers the middle section
+    assert sb.get("hidden") == 1 and sb.get("ignoreclick") == 1 and boxes[-1]["box"] is sb and sb["presentation_rect"] == [float(v) for v in SHOW_R]
+    assert SHOW_R[0] == SOUND_R[2] and SHOW_R[0] + SHOW_R[2] == MOVE_R[0]
+    assert re.search(r"W = 510, H = 161;", (ROOT / "source/display/show.h").read_text()), "show.h's box differs"
     for b in boxes:   # (no other Live control is visible)
         bb = b["box"]
         if bb["maxclass"].startswith("live.") and bb.get("presentation_rect"):

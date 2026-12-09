@@ -1,9 +1,11 @@
 // sshaper.circle: a shaping circle as a Max UI object (source/display/circle.h draws it and reads the mouse; this is
 // only the Max side). Attribute "kind": 0 sound, 1 movement.
 //   in:  deal <m0> <m1> <m2>, kmap <arc> <k0 .. k100>, info <text>, spread <octaves> (08a: the movement circle has no knob)
-//   in (08b): smode <0|1> (SOUND's WHEEL | SWEEP switch)
+//   in (08b): smode <0|1> (SOUND's WHEEL | SWEEP switch); (09a) tones <f dB layer width flags ...> (a sweep's press)
 //   out: pull <circle> <arc> <along> <strength>, sweep <circle> <arc> <from> <to> <strength> (08b), release <circle>,
-//        redeal <circle>  (to sshaper~), p <name> <v> (the knob, the switch)
+//        redeal <circle>  (to sshaper~), p <name> <v> (the knob, the switch); (09a) msweep <circle> <arc> <from> <to>
+//        <speed> <strength> (to sshaper~), gesture <kind arc on aimed out lo hi strength speed> (to the show-case)
+// 09a: the mouse over the wheel (not pressed) lights the arc under it and hints in the header (mousemove / mouseleave).
 // The back (panel, well, ring) is a stored box layer, rebuilt only when it changes; each paint draws the top (the lit
 // arc, the puck, the header) live. A circle repaints only while it is dragged or when its counts change.
 #include "ext.h"
@@ -18,6 +20,7 @@
 #include <algorithm>
 #include <cstring>
 #include <string>
+#include <vector>
 
 struct t_shcircle;
 struct OutSink : shd::CircleSink {
@@ -32,6 +35,19 @@ struct OutSink : shd::CircleSink {
         t_atom a[5];
         atom_setlong(a, kind); atom_setlong(a + 1, arc); atom_setfloat(a + 2, f0); atom_setfloat(a + 3, f1); atom_setfloat(a + 4, strength);
         outlet_anything(out, gensym("sweep"), 5, a);
+    }
+    void msweep(int arc, double f0, double f1, double speed, double strength) override {   // 09a: MOVEMENT's sweep
+        t_atom a[6];
+        atom_setlong(a, kind); atom_setlong(a + 1, arc); atom_setfloat(a + 2, f0); atom_setfloat(a + 3, f1);
+        atom_setfloat(a + 4, speed); atom_setfloat(a + 5, strength);
+        outlet_anything(out, gensym("msweep"), 6, a);
+    }
+    void gesture(const shd::Gesture& g) override {   // 09a: the held sweep, for the show-case
+        t_atom a[9];
+        atom_setlong(a, g.kind); atom_setlong(a + 1, g.arc); atom_setlong(a + 2, g.on); atom_setlong(a + 3, g.aimed);
+        atom_setlong(a + 4, g.out); atom_setfloat(a + 5, g.lo); atom_setfloat(a + 6, g.hi); atom_setfloat(a + 7, g.str);
+        atom_setfloat(a + 8, g.speed);
+        outlet_anything(out, gensym("gesture"), 9, a);
     }
     void release() override { t_atom a; atom_setlong(&a, kind); outlet_anything(out, gensym("release"), 1, &a); }
     void redeal() override { t_atom a; atom_setlong(&a, kind); outlet_anything(out, gensym("redeal"), 1, &a); }
@@ -75,6 +91,8 @@ static void shc_mousedown(t_shcircle* x, t_object*, t_pt pt, long) {
 static void shc_flashoff(t_shcircle* x) { redraw(x, x->view->flashOff()); }
 static void shc_mousedrag(t_shcircle* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDrag(pt.x, pt.y)); }
 static void shc_mouseup(t_shcircle* x, t_object*, t_pt, long) { redraw(x, x->view->mouseUp()); }
+static void shc_mousemove(t_shcircle* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseMove(pt.x, pt.y)); }   // (09a)
+static void shc_mouseleave(t_shcircle* x, t_object*, t_pt, long) { redraw(x, x->view->mouseLeave()); }
 
 static void shc_anything(t_shcircle* x, t_symbol* s, long argc, t_atom* argv) {
     const char* m = s->s_name;
@@ -90,6 +108,11 @@ static void shc_anything(t_shcircle* x, t_symbol* s, long argc, t_atom* argv) {
         if (x->view->kind == 0 && m[1] == 'p') { x->view->knobV = atom_getfloat(argv); jbox_redraw(&x->box); }
     } else if (!std::strcmp(m, "smode") && argc >= 1) {   // 08b: WHEEL | SWEEP (its Live parameter)
         if (x->view->kind == 0) { x->view->setSweepMode(atom_getlong(argv) != 0); jbox_redraw(&x->box); }
+    } else if (!std::strcmp(m, "tones")) {   // 09a: the press's tones (the sweep view's dots)
+        std::vector<double> v((size_t)argc);
+        for (long i = 0; i < argc; i++) v[(size_t)i] = atom_getfloat(argv + i);
+        x->view->setTones(v.data(), (int)argc);
+        jbox_redraw(&x->box);
     } else if (!std::strcmp(m, "adrift") && argc >= 1) {   // (07a's AMP DRIFT: unused since 08a)
     } else if (!std::strcmp(m, "info")) {
         std::string t;
@@ -136,6 +159,8 @@ void ext_main(void*) {
     class_addmethod(c, (method)shc_mousedown, "mousedown", A_CANT, 0);
     class_addmethod(c, (method)shc_mousedrag, "mousedrag", A_CANT, 0);
     class_addmethod(c, (method)shc_mouseup, "mouseup", A_CANT, 0);
+    class_addmethod(c, (method)shc_mousemove, "mousemove", A_CANT, 0);
+    class_addmethod(c, (method)shc_mouseleave, "mouseleave", A_CANT, 0);
     class_addmethod(c, (method)shc_anything, "anything", A_GIMME, 0);
     class_addmethod(c, (method)shc_assist, "assist", A_CANT, 0);
     CLASS_ATTR_LONG(c, "kind", 0, t_shcircle, kind);

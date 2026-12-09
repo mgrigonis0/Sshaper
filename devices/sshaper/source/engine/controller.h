@@ -53,6 +53,19 @@ public:
         }
         engine.previewT = (float)brain.strength();
     }
+    // a MOVEMENT sweep (09a): arc, the band f0 .. f1, the speed the press set (WOBBLE: turn s; AMP: bars), the strength
+    void msweep(int arc, double f0, double f1, double speed, double strength) {
+        if (brain.msweep(arc, f0, f1, speed, strength)) {
+            engine.send(SET_PREVIEW, nullptr);
+            MovePreviewData* pm = nullptr;
+            MovePreviewData* pa = nullptr;
+            if (brain.previewsMove()) { pm = new MovePreviewData(); pm->plan = brain.previewMove(); }
+            if (brain.previewsAmp()) { pa = new MovePreviewData(); pa->plan = brain.previewAmp(); }
+            engine.send(SET_MPREVIEW, pm);
+            engine.send(SET_APREVIEW, pa);
+        }
+        engine.previewT = (float)brain.strength();
+    }
     // let go: commit what is heard; true when a commit was made
     bool release() {
         const bool made = brain.release();

@@ -31,12 +31,25 @@
 //   pixel), swing round to widen the band, let go to commit (let go in the middle: nothing), and the wheel is back.
 //   The candidates are dealt once at the press (brain.h sweep), so the band only picks among them. No SPREAD in SWEEP.
 //
+//   09a (agreed 12-08, mockups I, v24 a-c; user: "just go build what we have settled"): MOVEMENT is a sweep, like
+//   SOUND's SWEEP: press on WOBBLE or AMP and where along the arc you press is the speed (free; the arc's small ticks are
+//   guides only, named on the arc under the mouse); CALM has none. Both wheels' sweeps now happen in the wheel itself
+//   (it turns into the sweep view until you let go; no new circle round the press), the dot starts in the middle at
+//   the press (the mouse moves it from there), and swinging either way widens the band equally on both sides of where
+//   it was aimed. The sweep view shows the tones as dots on the ring (fading with their level as the pull goes;
+//   candidates as empty rings filling in; noise as a soft smear on an inner track) and depth rings with their values;
+//   the words for the next step are in the show-case (show.h), not on the wheel. At rest the header says what a press
+//   on the arc under the mouse would do ("-> amp 1/8").
+//
 // in:  deal <m0> <m1> <m2> (the deal's sizes, arcs 0..2), kmap <arc> <k0 .. k100>, info <text...> (the header at rest),
 //      spread <octaves> (sound): the knob's Live parameter (08a: the movement circle has none), smode <0|1> (08b)
+//      tones <f dB layer width flags ...> (09a, tones.h: at a sweep's press)
 // out: Sink::pull(arc, along, strength), Sink::sweep(arc, from, to, strength) (08b), Sink::release(), Sink::redeal(),
-//      Sink::param(name, value) (the knob; 08b: smode, the switch)
+//      Sink::param(name, value) (the knob; 08b: smode, the switch), Sink::msweep(arc, from, to, speed, strength) (09a),
+//      Sink::gesture(g) (09a: the show-case)
 #pragma once
 #include "draw.h"
+#include "tones.h"
 
 #include <algorithm>
 #include <string>
@@ -51,6 +64,9 @@ struct CircleSink {
     virtual void param(const char*, double) {}
     // 08b: a SWEEP pull: the band from .. to (0 low .. 1 high round the circle), the strength 0 .. 1
     virtual void sweep(int, double, double, double) {}
+    // 09a: a MOVEMENT sweep (the speed the press set: WOBBLE turn s, AMP bars); the held gesture for the show-case
+    virtual void msweep(int, double, double, double, double) {}
+    virtual void gesture(const Gesture&) {}
 };
 
 class CircleView {
@@ -88,8 +104,8 @@ public:
     bool sweeping = false;        // a SWEEP press is held
     double bandLo = 0, bandHi = 0;   // the band, 0 low .. 1 high (what was sent)
     static constexpr double SWX = 53, SWY = 11, SWW = 46, SWH = 10;      // the switch (mockup v22)
-    static constexpr double RS = 52, SAFE_S = 0.15 * RS;               // HAND-PICKED: the SWEEP circle's radius (its words
-                                                                       // fit in the well round any press), its middle
+    static constexpr double RS = R, SAFE_S = 0.15 * RS;                // 09a (user 12-08): the wheel itself is the sweep
+                                                                       // circle; its middle
     // 08c (user 12-08: "I can't select a point from where to draw without already starting"): the aim ring. Inside it
     // the band's start follows the mouse round (a thin slice heard there, quietly); past it the start locks, further
     // out is stronger and swinging round widens; back inside: aiming again; let go inside: nothing is kept
@@ -99,9 +115,28 @@ public:
     static constexpr double LO_DEG = 135, HI_DEG = 405;                // low .. high round it (gesture D)
     static constexpr double BAND_MIN = 0.03;                           // HAND-PICKED: the band's least half-width
     void setSweepMode(bool on) { if (on != sweepMode) { sweepMode = on; backVersion++; } }
-    // the SWEEP circle's centre: the press, kept far enough in for the circle and its words
-    double scx() const { return std::max(WX + RS + 10, std::min(WX + S - RS - 10, px_)); }
-    double scy() const { return std::max(WY + RS + 10, std::min(WY + SH - RS - 10, py_)); }
+    // the SWEEP circle's centre (09a: the wheel's own)
+    double scx() const { return CX; }
+    double scy() const { return CY; }
+    // 09a: the tones the sweep view draws (sent at the press), the speed the press set, the arc under the mouse
+    std::vector<ToneDot> tones;
+    void setTones(const double* a, int n) { readTones(tones, a, n); }
+    double speed = 0;
+    int hovArc = -1; double hovAlong = 0;
+    bool sweepsHere() const { return kind == 1 || sweepMode; }
+    Gesture gesture() const {
+        Gesture g;
+        g.kind = kind; g.arc = arc; g.on = sweeping; g.aimed = aimed_; g.out = out_;
+        g.lo = bandLo; g.hi = bandHi; g.str = out_ ? strength : 0; g.speed = speed;
+        return g;
+    }
+    // the header at rest: what a press on the arc under the mouse would do (sweeps only)
+    std::string hint() const {
+        if (held || hovArc < 0 || !sweepsHere()) return "";
+        std::string s = std::string("\xE2\x86\x92 ") + LW(kind, hovArc);
+        if (kind == 1 && hovArc < 2) s += " " + speedWord(hovArc, speedAt(hovArc, hovAlong));
+        return s;
+    }
 
     CircleView(CircleSink* s, int k) : sink_(s) { kind = k; }
 
@@ -128,12 +163,13 @@ public:
         if (x < WX || x > WX + S || y < WY || y > WY + SH) return false;
         if (std::hypot(x - RDX, y - RDY) <= RDR) { flash = true; if (sink_) sink_->redeal(); return true; }
         if (kind == 0 && !sweepMode && knobV >= 0 && std::hypot(x - KX, y - KY) <= KR + 3) { knobGrab_ = 1; ky_ = y; k0_ = knobV; return true; }
-        if (kind == 0 && sweepMode) {   // SWEEP: the slice pressed opens its circle round the press, no pause
+        if (sweepsHere()) {   // SWEEP (09a: MOVEMENT too): the wheel turns into the slice's sweep view, the dot in its middle
             if (std::hypot(x - CX, y - CY) < SAFE) return false;
             track(x, y, false);
             held = sweeping = true; px_ = mx_ = x; py_ = my_ = y; out_ = aimed_ = false; cum_ = 0; strength = 0; safe = true;
-            bandLo = bandHi = 0.5;
-            if (sink_) sink_->sweep(arc, 0.5, 0.5, 0);   // (the brain deals its candidates once, now)
+            bandLo = bandHi = 0.5; hovArc = -1;
+            speed = kind == 1 && arc < 2 ? speedAt(arc, along) : 0;   // (where along the arc: the speed, free)
+            send(0);   // (the brain deals its candidates once, now)
             return true;
         }
         held = true;
@@ -153,17 +189,39 @@ public:
     bool mouseUp() {
         if (knobGrab_) { knobGrab_ = 0; return true; }
         if (!held) return false;
-        if (sweeping && !out_ && sink_) sink_->sweep(arc, bandLo, bandHi, 0);   // (let go while aiming: nothing kept)
+        const bool was = sweeping;
+        if (sweeping && !out_) send(0);   // (let go while aiming: nothing kept)
         held = false; sweeping = false;
         if (sink_) sink_->release();
+        if (was && sink_) sink_->gesture(gesture());   // (off: the show-case goes)
         return true;
     }
+    // 09a: the mouse over the wheel, not pressed: the arc under it lights and the header says what a press does
+    bool mouseMove(double x, double y) {
+        int a = -1; double al = 0;
+        const double d = std::hypot(x - CX, y - CY);
+        if (!held && sweepsHere() && x >= WX && x <= WX + S && y >= WY && y <= WY + SH && d >= SAFE && d <= R + 9 &&
+            std::hypot(x - RDX, y - RDY) > RDR) {
+            double ang = std::atan2(y - CY, x - CX) * 180 / kPi, bestD = 1e9;
+            for (int k = 0; k < 3; k++) {
+                double dd = ang - midOf(k);
+                while (dd > 180) dd -= 360;
+                while (dd < -180) dd += 360;
+                if (std::fabs(dd) < bestD) { bestD = std::fabs(dd); a = k; al = std::min(1.0, std::max(0.0, (dd + HALF) / (2 * HALF))); }
+            }
+        }
+        if (a == hovArc && (a < 0 || std::fabs(al - hovAlong) < 1e-3)) return false;
+        hovArc = a; hovAlong = al;
+        return true;
+    }
+    bool mouseLeave() { if (hovArc < 0) return false; hovArc = -1; return true; }
 
     void paintBack(Painter& p) { d_.P = &p; back(); d_.P = nullptr; }
     void paintTop(Painter& p) { d_.P = &p; top(); d_.P = nullptr; }
     void paint(Painter& p) { paintBack(p); paintTop(p); }
 
-    static const char* word(int k, int a) { static const char* W[2][3] = {{"ADD", "BLEND", "PRUNE"}, {"WOBBLE", "AMP", "CALM"}}; return W[k][a]; }
+    static const char* word(int k, int a) { return gestureWord(k, a); }
+    static const char* LW(int k, int a) { static const char* W[2][3] = {{"add", "blend", "prune"}, {"wobble", "amp", "calm"}}; return W[k & 1][a]; }
     // the pull in words (the header and the tag by the puck): the arc, where / how many, how strong
     static const char* bandWord(double f) { return f < 0.2 ? "low" : f < 0.4 ? "low mids" : f < 0.6 ? "mids" : f < 0.8 ? "high mids" : "high"; }
     std::string readout() const {
@@ -171,7 +229,7 @@ public:
         std::string s = LW[kind][arc];
         if (sweeping) {
             const std::string a = bandWord(bandLo), b = bandWord(bandHi);
-            return s + " " + (a == b ? a : a + " .. " + b) + MIDDOT + pct(strength);
+            return s + (kind == 1 && arc < 2 ? " " + speedWord(arc, speed) : "") + " " + (a == b ? a : a + " .. " + b) + MIDDOT + pct(strength);
         }
         if (kind == 0) s += std::string(" ") + (along < 0.35 ? "low" : (along > 0.65 ? "high" : "mids"));
         else s += " " + std::to_string(kAt(arc, along));
@@ -209,7 +267,7 @@ private:
             if (aimed_) {
                 const double f = (a0_ - LO_DEG) / (HI_DEG - LO_DEG);
                 bandLo = std::max(0.0, f - BAND_MIN); bandHi = std::min(1.0, f + BAND_MIN);
-                sent = AIM_STR;
+                sent = kind == 0 ? AIM_STR : 0;   // (09a: MOVEMENT changes nothing until out)
             }
         } else {
             if (!out_) { const bool was = aimed_; out_ = aimed_ = true; if (!was) a0_ = ringDeg(ang); cum_ = 0; last_ = ang; }
@@ -217,14 +275,20 @@ private:
             while (dd > 180) dd -= 360;
             while (dd < -180) dd += 360;
             cum_ += dd; last_ = ang;
+            cum_ = std::max(-(HI_DEG - LO_DEG), std::min(HI_DEG - LO_DEG, cum_));
             strength = std::min(1.0, (d - AIM) / (RS - AIM));
-            const double e = std::max(LO_DEG, std::min(HI_DEG, a0_ + cum_));
-            const double f0 = (a0_ - LO_DEG) / (HI_DEG - LO_DEG), f1 = (e - LO_DEG) / (HI_DEG - LO_DEG);
-            bandLo = std::max(0.0, std::min(f0, f1) - BAND_MIN); bandHi = std::min(1.0, std::max(f0, f1) + BAND_MIN);
+            // 09a (user 12-08): swinging either way widens the band equally on both sides of the aim (clamped at the ends)
+            const double f = (a0_ - LO_DEG) / (HI_DEG - LO_DEG), hw = std::max(BAND_MIN, std::fabs(cum_) / (HI_DEG - LO_DEG));
+            bandLo = std::max(0.0, f - hw); bandHi = std::min(1.0, f + hw);
             sent = strength;
         }
-        if (sink_) sink_->sweep(arc, bandLo, bandHi, sent);
+        send(sent);
         return true;
+    }
+    void send(double st) {
+        if (!sink_) return;
+        if (kind == 1) sink_->msweep(arc, bandLo, bandHi, speed, st); else sink_->sweep(arc, bandLo, bandHi, st);
+        sink_->gesture(gesture());
     }
 
     bool track(double x, double y, bool send = true) {
@@ -314,6 +378,18 @@ private:
             double x0, y0, x1, y1; pt(R * 0.16, mid - 60, x0, y0); pt(R + 7, mid - 60, x1, y1);
             d_.line(x0, y0, x1, y1, C::divider, 0.8);
             band(mid - HALF, mid + HALF, 1, C::track);
+            if (kind == 1 && a < 2) speedMarks(a, false);
+        }
+    }
+    // 09a (mockup v24/b): the speed guides along WOBBLE and AMP: one small tick a mark (inside the arc), named only on
+    // the arc under the mouse
+    double markDeg(int a, double v) const { return midOf(a) - HALF + 2 * HALF * speedU(a, v); }
+    void speedMarks(int a, bool lit) {
+        for (const Mark& m : marks(a)) {
+            const double g = markDeg(a, m.v);
+            double ax, ay, bx, by; pt(R - 3.4, g, ax, ay); pt(R - 6.4, g, bx, by);
+            d_.line(ax, ay, bx, by, lit ? C::text : C::dim, 0.8);
+            if (lit && m.named) { double tx, ty; pt(R - 10, g, tx, ty); d_.text(m.word, tx, ty + 1.3, MARK_SIZE, C::label, SANS, 1); }
         }
     }
 
@@ -346,11 +422,12 @@ public:
     // the arcs' end words (06b): along's meaning at each end
     const char* endWord(int a, int end) const {
         static const char* W[2][3][2] = {{{"low", "high"}, {"low", "high"}, {"low", "high"}},   // (08b: blend aims too)
-                                         {{"few", "all"}, {"few", "all"}, {"few", "all"}}};
+                                         {{"slow", "fast"}, {"slow", "fast"}, {"less", "still"}}};   // (09a)
         return W[kind][a][end];
     }
     void endWordAt(int a, int end, double& x, double& y) const { pt(R - 12, midOf(a) + (end ? HALF - 9 : -HALF + 9), x, y); }   // (08a: R - 12)
     static constexpr double END_SIZE = 4.4, WORD_SIZE = 4.8;   // agreed (12-07, mockup v15): 0.8x
+    static constexpr double MARK_SIZE = 3.6;                   // agreed (mockup v24/b): the named speed marks
     // the tag by the puck (08a): its box (x, y, w, h)
     void tagBox(double& x, double& y, double& w, double& h) const {
         double px, py; pt(SAFE + (R - SAFE) * strength, midOf(arc) - HALF + 2 * HALF * along, px, py);
@@ -360,46 +437,90 @@ public:
         x = std::max(WX + 2, std::min(WX + S - 2 - w, x)); y = std::max(WY + 2, std::min(WY + SH - 2 - h, y));
     }
 private:
-    // SWEEP (08b, mockup v22 #lines-sweep): the held arc's circle over the wheel: frequency round it, the band swept,
-    // the strength ring, the puck, the arc's word, the read-out tag at the bottom
+    // the sweep view (08b; 09a, mockups I and v24 a-c): the wheel turned into the held arc's sweep: the spectrum round
+    // it (low at the lower left, mids at the top, high at the lower right), depth rings with their values, the tones as
+    // dots fading with their level (candidates empty rings filling in, noise a smear on an inner track), the band equal
+    // on both sides of the aim, the middle ring, the arc's word (and the speed), the dot (from the middle at the press)
+    static constexpr double DOT_R = 1.15, NOISE_IN = 9;   // HAND-PICKED (mockup v24/b): a tone's dot; the noise track, px in
     void sweepTop() {
         d_.box(WX, WY, S, SH, 1, C::well);
         const double cx = scx(), cy = scy(), r = RS;
+        const Gesture g = gesture();
         auto arcPath = [&](double rr, double b0, double b1) {
             d_.P->newPath();
             for (int i = 0; i <= 48; i++) { const double a = (b0 + (b1 - b0) * i / 48) * kPi / 180; const double x = cx + rr * std::cos(a), y = cy + rr * std::sin(a); if (i == 0) d_.P->moveTo(x, y); else d_.P->lineTo(x, y); }
         };
-        d_.col(C::track); d_.P->lineWidth(2.6); arcPath(r, LO_DEG, HI_DEG); d_.P->stroke();
-        const char* LW[3] = {"low", "mids", "high"};
-        const double LA[3] = {LO_DEG, 270, HI_DEG}, LDX[3] = {-6, 0, 6};
-        for (int i = 0; i < 3; i++) d_.text(LW[i], cx + (r + 7) * std::cos(LA[i] * kPi / 180) + LDX[i], cy + (r + 7) * std::sin(LA[i] * kPi / 180) + 2, END_SIZE, C::dim, SANS, 1);
-        if (!out_) d_.disc(cx, cy, AIM, C::accent, 0.06);   // the aim ring (lit while aiming)
-        d_.P->dash(2, 2); d_.ring(cx, cy, AIM, out_ ? C::dim : C::accent, 0.8); d_.P->dash(0, 0);
-        if (aimed_) {   // the start point on the ring
-            double sx, sy; sx = cx + r * std::cos(a0_ * kPi / 180); sy = cy + r * std::sin(a0_ * kPi / 180);
-            if (!out_) { d_.col(C::accent, 0.8); d_.P->lineWidth(3); arcPath(r, a0_ - 4, a0_ + 4); d_.P->stroke(); }
-            d_.disc(sx, sy, 2.6, C::text);
+        auto deg = [&](double f) { return LO_DEG + (HI_DEG - LO_DEG) * f; };
+        d_.disc(cx, cy, r + 6, C::accent, 0.035);
+        for (int j = 1; j <= 4; j++) {   // the depth rings, their values under the middle (in the ring's gap)
+            const double rr = AIM + (r - AIM) * j / 4;
+            d_.P->dash(1, 1.6); d_.col(C::divider); d_.P->lineWidth(0.5); arcPath(rr, LO_DEG, HI_DEG); d_.P->stroke(); d_.P->dash(0, 0);
+            Gesture q = g; q.str = j / 4.0;
+            std::string v = q.amount();
+            if (j < 4) v = v.substr(0, v.find(' '));
+            d_.text(v, cx, cy + rr + 3.2, MARK_SIZE, C::dim, SANS, 1);
         }
-        if (out_) {
-            const double b0 = LO_DEG + (HI_DEG - LO_DEG) * bandLo, b1 = LO_DEG + (HI_DEG - LO_DEG) * bandHi, rd = AIM + (r - AIM) * strength;
-            {
-                d_.col(C::accent, 0.2); arcPath(rd, b0, b1); d_.P->lineTo(cx, cy); d_.P->closePath(); d_.P->fill();
-                d_.P->dash(2, 2); d_.ring(cx, cy, rd, C::accent, 0.6, 0.8); d_.P->dash(0, 0);
+        d_.col(C::track); d_.P->lineWidth(2.4); arcPath(r, LO_DEG, HI_DEG); d_.P->stroke();
+        const char* LWD[3] = {"low", "mids", "high"};
+        const double LA[3] = {LO_DEG, 270, HI_DEG}, LDX[3] = {-4, 0, 4}, LDY[3] = {3.5, 0, 3.5};
+        for (int i = 0; i < 3; i++) d_.text(LWD[i], cx + (r + 6.5) * std::cos(LA[i] * kPi / 180) + LDX[i], cy + (r + 6.5) * std::sin(LA[i] * kPi / 180) + LDY[i], END_SIZE, C::dim, SANS, 1);
+        if (aimed_) {   // the band: a wedge out to the strength, the ring's stretch lit
+            const double b0 = deg(bandLo), b1 = deg(bandHi), rd = out_ ? AIM + (r - AIM) * strength : AIM;
+            d_.col(C::accent, out_ ? 0.24 : 0.12); arcPath(rd, b0, b1); d_.P->lineTo(cx, cy); d_.P->closePath(); d_.P->fill();
+            d_.col(C::accent, out_ ? 1 : 0.5); d_.P->lineWidth(3.2); arcPath(r, b0, b1); d_.P->stroke();
+        }
+        for (const ToneDot& t : tones) {   // the tones (09a: their dots fade with their level as the pull goes)
+            if (t.f > 1.0001f) continue;
+            if (t.cand() && (kind != 0 || arc == 2 || !g.inBand(t))) continue;   // (candidates: only the band's)
+            const double a = deg(t.f), lv = std::max(0.0, std::min(1.0, g.share(t)));
+            const bool pick = g.picks(t);
+            const Col& c = pick ? (t.cand() || kind == 1 ? C::accent : C::text) : C::label;
+            if (t.noise()) {   // a soft smear on an inner track, as wide as its band
+                const double hw = std::max(1.5, (HI_DEG - LO_DEG) * t.w / TOP_OCT / 2);
+                if (t.cand()) { d_.P->dash(0.8, 0.8); d_.col(C::accent, 0.35); d_.P->lineWidth(0.4); arcPath(r - NOISE_IN, a - hw, a + hw); d_.P->stroke(); d_.P->dash(0, 0); }
+                if (lv > 0.004) { d_.col(c, lv * 0.55); d_.P->lineWidth(2.2); arcPath(r - NOISE_IN, a - hw, a + hw); d_.P->stroke(); }
+                continue;
             }
-            d_.col(C::accent); d_.P->lineWidth(3); arcPath(r, b0, b1); d_.P->stroke();
+            double x, y; pt(r - 5, a, x, y);
+            if (t.cand()) d_.ring(x, y, DOT_R, C::accent, 0.4, 0.35);   // (a candidate: an empty ring that fills in)
+            if (lv > 0.004) d_.disc(x, y, DOT_R, c, lv);
         }
-        d_.text(word(kind, arc), cx, cy + 20, WORD_SIZE + 1.2, C::text, BOLDF, 1, 1, 0.64);
-        const double mx = cx + (mx_ - px_), my = cy + (my_ - py_);   // the puck: where the mouse is, from the press
-        d_.disc(cx, cy, 2, C::label);
-        d_.disc(mx, my, 4.4, C::well); d_.ring(mx, my, 4.4, C::text, 1.4); d_.disc(mx, my, 2, C::accent);
-        const std::string t = out_ ? readout() : aimed_ ? std::string("aim ") + bandWord((bandLo + bandHi) / 2) : std::string(word(kind, arc)) + MIDDOT + "aim";
-        const double tw = t.size() * 4.2 + 8, tx = std::max(WX + 2, std::min(WX + S - 2 - tw, cx - tw / 2)), ty = WY + SH - 13;
-        d_.box(tx, ty, tw, 11, 0, C::text);
-        d_.text(t, tx + 4, ty + 8, 6.5, C::bg, MONOF, 0);
+        if (aimed_) {   // where it was aimed: a tick across the ring
+            double ax, ay, bx, by; pt(r + 3, a0_, ax, ay); pt(r - 3, a0_, bx, by);
+            d_.line(ax, ay, bx, by, C::text, 1);
+        }
+        if (!out_) d_.disc(cx, cy, AIM, C::accent, aimed_ ? 0.08 : 0.16);   // the middle ring (lit until out)
+        d_.P->dash(2, 2); d_.ring(cx, cy, AIM, out_ ? C::dim : C::accent, aimed_ ? 0.7 : 1.4); d_.P->dash(0, 0);
+        d_.text(word(kind, arc), cx, cy - 1, WORD_SIZE + 0.6, out_ ? C::dim : C::text, BOLDF, 1, 1, 0.64);
+        if (kind == 1 && arc < 2) d_.text(speedWord(arc, speed), cx, cy + 6, END_SIZE, out_ ? C::dim : C::accent, SANS, 1);
+        const double mx = std::max(WX + 4, std::min(WX + S - 4, cx + (mx_ - px_))), my = std::max(WY + 4, std::min(WY + SH - 4, cy + (my_ - py_)));
+        d_.disc(mx, my, 4, C::well); d_.ring(mx, my, 4, C::text, 1.3); d_.disc(mx, my, 1.8, C::accent);
+    }
+    // 09a: the arc under the mouse at rest (sweeps): its slice lights softly, its arc in accent; MOVEMENT's speed marks
+    // named, and a ghost tick where a press would set the speed
+    void hoverTop() {
+        if (hovArc < 0 || held) return;
+        const double m = midOf(hovArc);
+        d_.col(C::accent, 0.08); d_.P->newPath(); d_.P->moveTo(CX, CY);
+        for (int i = 0; i <= 30; i++) { double x, y; pt(R, m - 60 + 120.0 * i / 30, x, y); d_.P->lineTo(x, y); }
+        d_.P->closePath(); d_.P->fill();
+        band(m - HALF, m + HALF, 1, C::accent);
+        if (kind == 1 && hovArc < 2) {
+            speedMarks(hovArc, true);
+            const double g = m - HALF + 2 * HALF * hovAlong;
+            double ax, ay, bx, by; pt(R + 4, g, ax, ay); pt(R * 0.42, g, bx, by);
+            d_.P->dash(1.5, 1.2); d_.line(ax, ay, bx, by, C::text, 1.1); d_.P->dash(0, 0);
+        }
     }
     void top() {
         redealArrow();
-        if (sweeping) { sweepTop(); d_.text(info, PX + PW - 8, PY + 15, 7.5, C::text, MONOF, 2); return; }
+        if (sweeping) {   // (09a: the header reads how far; the rest is in the show-case)
+            const Gesture g = gesture();
+            std::string h = out_ ? g.amount() : info;
+            if (kind == 0 && out_) h = h.substr(0, h.find(" %") + 2);   // (SOUND's switch leaves room for the number)
+            sweepTop(); d_.text(h, PX + PW - 8, PY + 15, 7.5, out_ ? C::accent : C::text, MONOF, 2); return;
+        }
+        hoverTop();
         if (const double al = sliceAlpha()) {
             const double a0 = midOf(arc) - 60, a1 = midOf(arc) + 60;
             d_.col(C::accent, al); d_.P->newPath();
@@ -408,6 +529,7 @@ private:
             d_.P->closePath(); d_.P->fill();
         }
         for (int a = 0; a < 3; a++) for (int e = 0; e < 2; e++) {
+            if (kind == 1 && a < 2 && a == hovArc) continue;   // (09a: its marks are named instead)
             double x, y; endWordAt(a, e, x, y);
             d_.text(endWord(a, e), x, y + 1.6, END_SIZE, held && !safe && a == arc ? C::label : C::dim, SANS, 1);
         }
@@ -419,7 +541,9 @@ private:
             d_.text(b, WX + S - 3, WY + SH - 2.5, 6, C::text, MONOF, 2);
         }
         // the header
-        d_.text(kind == 0 ? info : header(), PX + PW - 8, PY + 15, 7.5, C::text, MONOF, 2);   // (08b: SOUND's switch is there;
+        const std::string hn = hint();   // (09a: at rest, what a press on the arc under the mouse does)
+        if (!hn.empty()) d_.text(hn, PX + PW - 8, PY + 15, 7.5, C::accent, MONOF, 2);
+        else d_.text(kind == 0 ? info : header(), PX + PW - 8, PY + 15, 7.5, C::text, MONOF, 2);   // (08b: SOUND's switch is there;
                                                                                            // the tag by the puck reads the pull)
         for (int a = 0; a < 3; a++) {
             const bool on = held && a == arc;

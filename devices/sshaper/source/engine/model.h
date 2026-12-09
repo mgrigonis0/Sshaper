@@ -52,8 +52,13 @@ struct Wob {
     double db = 0;         // level, +- dB (0: still)
     double turn = 0.2;     // seconds between changes of direction
     uint32_t seed = 1;     // its own fixed random curves
-    double swell = 1;      // bars per swell of the depth (1/2 .. 4)
-    bool moving() const { return cents > 1e-6 || db > 1e-6; }
+    double swell = 1;      // bars per swell of the depth (1/2 .. 4; 09a: AMP rates are free, 1/32 .. 2 bars)
+    // 09a (user 12-08: "the amplitudes moved in different rhythms"): the AMP line's second drift on the same tone, its
+    // own depth, rate and curve (a further AMP pull at another rate stacks here instead of only deepening the first)
+    double db2 = 0;
+    uint32_t seed2 = 1;
+    double swell2 = 1;
+    bool moving() const { return cents > 1e-6 || db > 1e-6 || db2 > 1e-6; }
 };
 struct MoveState {         // the movement of every tone, sorted by id; a tone not listed is still
     std::vector<Wob> w;
@@ -97,6 +102,8 @@ constexpr double TURN_LO = 0.05, TURN_HI = 0.4;  // agreed: direction changes ev
 constexpr double WIDTH_LO = 0.15;                // HAND-PICKED: noise widths 15-100 % of the guard (no hairline bands)
 constexpr double PITCH_CEIL = 600, AMP_CEIL = 24;   // agreed (12-04): a wobble grows up to +-600 cents, +-24 dB
 constexpr double SWELLS[4] = {0.5, 1, 2, 4};     // agreed (12-04, "to try"): slow swells of 1/2 .. 4 bars
+constexpr double SWELL_MIN = 1.0 / 32, SWELL_MAX = 2;   // agreed (09a, mockups I and v24): AMP's free rates from the press,
+                                                       // 2 bars (the arc's start) .. 1/32 (its end), bars per rise and fall
 
 inline double noiseMaxWidth(double centreHz) { return std::min(25 + 0.108 * centreHz, 1000.0); }   // agreed guard
 inline double maxGapCents(double slotHz) { return std::min(2 * OFFSET_CENTS, 1731.0 * BEAT_HZ / slotHz); }   // agreed

@@ -1,12 +1,12 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-09 (build 2026-12-08d)_
+_Last updated: 2026-12-09 (build 2026-12-09a)_
 
 ## Start here (a fresh chat)
 1. Read the repo's `RULEBOOK.md` first, then this file. The design's agreed decisions are in the project files
    `shaper/timbre-test/RULES.md`; the latest mockups in `design/` (v23 is current).
-2. Code lives on branch `claude/project-thread-n4v31z` (and on `main` once the user merges its pull request). Earlier
-   thread branches (`claude/project-thread-4l1avz`: 08b-08c envelopes / SWEEP / cuts / CPU) are all merged in here.
+2. Code lives on `main` (09a was pushed there; the design work before it on `claude/amp-rhythms`). Earlier thread
+   branches (`claude/project-thread-n4v31z`, `claude/project-thread-4l1avz`) are all merged in.
 3. Build and release: every push to `main` or `claude/project-thread-n4v31z` that touches `devices/sshaper/**` runs
    `.github/workflows/sshaper.yml`: the offline gate (engine_test, display_test, build_device.py, check_view.js on every
    view), then the macOS build, then it replaces the release `sshaper-latest` (`sshaper-mac.zip`). So push only after
@@ -20,42 +20,10 @@ _Last updated: 2026-12-09 (build 2026-12-08d)_
    `node tools/ui/check_view.js Sshaper/sshaper.<view>.js` (header, tone, follow, adsr, anchor).
 
 ## Agreed and not yet built
-- Everything agreed up to 12-09 morning is in 08d.
-- **AMP rhythms that vary** (user 12-09 03:16: "the amplitudes will be moved in different rhythms varying"; 03:36: "id
-  want the amp modulation variation change in then. Dont build yet"). Today each tone's AMP dip is one fixed
-  cosine of 1/2 .. 4 bars (`synth.h drift`). Proposed and wanted: each tone takes a tempo-synced rate from 1/16 .. 2
-  bars incl. dotted and triplet values; a further pull on a tone adds a second rate (a shifting pattern) instead of
-  only deepening the first; SYNC still pulls toward one shared pulse. Delivered as a ladder (today, rates down to
-  1/4, 1/8, 1/16, 1/16 + second rate). Not to be built until the user says go.
-- **MOVEMENT SWEEP, the press sets the speed** (user 12-09 08:24 "that I actually quite like"; mockup
-  `design/gesture_I_movement_press_speed.html`; G and H were rejected: not one motion / "a downgrade to the wheel",
-  shake / rings+hold / draw-the-wave "too whack"). Where you press along WOBBLE or AMP = speed (slow at the arc's
-  start, fast at its end); the wheel itself turns into the sweep view until the commit (no new circle pops up); slide
-  into the middle ring to aim, then as SOUND SWEEP: swing = which tones, out = range (cents / dB dip). CALM the same,
-  no speed. Which tones, speed and range stay independent (user 08:05).
-- **Speed is free, not synced** (user 08:27: "interval markers for clarity is good, but I don't want them fully
-  synced, I wanna be able to do free movement"): the arc shows beat-interval markers, the speed is continuous (no
-  snap). Supersedes "tempo-synced rates" in the AMP item above.
-- **Symmetric spread** (user 08:27: "whichever side I spread, both sides spread equally"; in mockup I): swinging either
-  way widens the band equally on both sides of the aim point (clamped at the low / high ends, so aiming near an end
-  still gives a one-sided band). The same in SOUND SWEEP (user 08:28: "can this be implemented in the tone wheel
-  too?"; agreed, `circle.h sweepTo`).
-- Mockup **v24** (`design/mockup_v24.html`, 12-09, for the user to judge): the device with both wheels playable as agreed
-  above (SOUND SWEEP turns its own wheel into the sweep view too), plus guides for the eye: a speed ruler on WOBBLE /
-  AMP (ticks grow toward fast, beat marks labelled, a ghost tick and readout on hover), the hovered arc lit with a
-  "press: ..." tag, the middle ring breathing with a lead line until aimed, the tones as dots on the sweep ring, depth
-  rings with values, and an after-glow of the kept band. v24b (user 12-09 10:01): the dots fade with their level (PRUNE
-  99 % is nearly gone); the speed marks sparse (one small tick per beat value, three named only on the hovered arc);
-  no text on the wheel ("where = speed" dropped): the hover hint sits in the panel header ("→ amp ≈1/8"), the step text
-  in the show-case; the **show-case**: from the press until the commit or cancel, the whole middle section shows the
-  spectrum with what the pull does to each tone (old level dark behind, ADD candidates dashed, movement live). The
-  user liked the tone dots and the guide text; the rest to be judged. v24c (user 10:08): on the press the dot starts in
-  the middle (it then moves with the mouse's movement), so aiming starts at once; noise is drawn apart from sines (a
-  soft smear on an inner track of the wheel; a soft hill as wide as its band in the show-case; sines thin bars).
-- **MOVE slider to the MOVEMENT group** (user 12-09 10:12, "just note"): MOVE (Live "Move Amount", 0..200 %) scales
-  all movement (WOBBLE pitch / level up to x2; AMP dips, not past full depth) and nothing of the timbre; it sits under
-  TONE only because it came before the MOVEMENT group (04f). Order MOVE, SPEED, SYNC; the same Live parameter, so sets
-  and automation keep working (`sshaper.tone.js` S / SY).
+- Everything agreed up to 12-09 11:00 is in 09a (user 12-09: "for now, no extra lines, just go build what we have
+  settled"): see Current state, 09a.
+- Mockup v24's after-glow of the kept band and the breathing middle ring were not built (they need a repaint clock on
+  the wheel; the middle ring is lit until out instead). Say if they are wanted.
 - **Ideas for a fourth section** (user 12-09 10:16, "think creatively"; mockup `design/gesture_K_new_sections.html`,
   playable with sound; not agreed): ONSET (per-tone envelopes: BLOOM / PLUCK / STEADY; Claude's pick), BODY (resonant
   peaks: CARVE / SMEAR / DAMP), PLACE (per-tone stereo: WIDEN / ORBIT / CENTRE), GRAIN (ROUGH / SHIMMER / PURE), TUNE
@@ -67,10 +35,11 @@ _Last updated: 2026-12-09 (build 2026-12-08d)_
 - BLEND stays (user 08:27 agreed it is not the same as a full-spread ADD: it swaps the range's tones for a new timbre's).
 
 ## Open questions
-- AMP rhythms: smooth pulses (tremolo) or choppier (gate)?
-- AMP tone picking: today random (shuffled, by audible weight); proposed to aim it like the SOUND arcs (left low,
-  right high, SPREAD wide). Not yet agreed.
-- The user's Live test of 08d.
+- AMP rhythms: smooth pulses (tremolo) or choppier (gate)? 09a keeps them smooth.
+- WOBBLE's speed is in seconds (the engine's wobble turns every 0.05 .. 0.4 s, scaled by SPEED), not beats like AMP's:
+  tempo-based wobble would be a change to the engine's wobble. Asked of the user with 09a.
+- MOVEMENT is sweep-only in 09a (the old movement wheel was "not handy"); SOUND keeps its WHEEL | SWEEP switch.
+- The user's Live test of 09a (and what was left of 08d's).
 
 ## What it does
 A Max for Live instrument that builds timbres sine by sine (harmonic, inharmonic and noise layers, each tone with its
@@ -200,6 +169,28 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
 - Offline: worst case 8 voices x 326 blocks = ~52 % of one core (container); click probe 1.65 through a commit.
 - Render for listening: project files `shaper/prototype/engine-demo-01.wav`.
 
+- Build **2026-12-09a** (user 12-09: "just go build what we have settled"; mockups I and v24 a-c): MOVEMENT is a sweep.
+  Press on WOBBLE or AMP: where along the arc is the speed, free (WOBBLE the turn 0.4 .. 0.05 s, AMP 2 bars .. 1/32 per
+  rise and fall, log; `display/tones.h speedAt`); small ticks along the arcs are guides only (WOBBLE .4 / .2 / .1 /
+  .05 s, AMP 2 bars .. 1/32), named on the arc under the mouse, with a ghost tick, and the panel header hints what a
+  press does ("-> amp ~1/8"). Both wheels' sweeps now turn the wheel itself into the sweep view (no circle round the
+  press) and the dot starts in its middle; swinging either way widens the band equally on both sides of the aim
+  (clamped at the ends). The sweep view draws the tones (sent by sshaper~ at the press, "tones"): dots on the ring
+  fading with their level as the pull goes (PRUNE now fades the band's tones out together, the strength = how far, so
+  99 % is nearly gone), ADD / BLEND candidates as empty rings filling in, noise a soft smear on an inner track; depth
+  rings with their values; the arc's word and speed in the middle; no text box on the wheel (the header reads how far).
+  Engine: `Brain::msweep` (WOBBLE: the band's tones take the deal's rolled wobble on top, squared, their turn toward
+  the speed; AMP: a drift at the press's rate, linear to DRIFT_TOP; a tone already drifting at another rate takes it
+  as its second drift (`Wob::db2 / swell2 / seed2`, `MEntry::d2A/d2B`, `synth.h drift`), the same rate deepens, a third
+  rate replaces the second; CALM: the band's moving tones toward still on both lines); the plan goes all the way to a
+  target with the strength in it, so preview and commit match. Saved: state format 4 appends each AMP drift's second
+  drift (older sets open). The show-case (`display/show.h`, a new external `sshaper.show`): hidden over the whole
+  middle section (155, 4, 510 x 161); a held sweep shows it ([thispatcher] script show / hide sh_show) with the
+  spectrum (harmonic 1 .. 128), every tone a bar (noise a hill), the band shaded, the level each has while held (the old
+  level dark behind, candidates dashed), WOBBLE a wavy cap and AMP the dip's range on the picked tones, a title line
+  (what, speed, harmonic range, how much) and the next step on the right. MOVE moved to the MOVEMENT group (MOVE,
+  SPEED, SYNC; the same Live parameter). Null test: the sound of every existing state unchanged (-330 dB).
+
 ## Structure
 - `source/engine/`: `model.h` (blocks, wobbles, rolls with tension), `plan.h` (the way between two timbres or two
   movement states; `materialise` = a commit), `brain.h` (the two memory lines, cursors, deals, pull, release, undo),
@@ -207,11 +198,12 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   envelopes, limiter; one mailbox per command type), `controller.h` (brain + engine; the wrapper and the tests use
   only this), `state.h` (saving: the list, the split over 8 stores), `version.h`.
 - `source/engine/ear.h` (05a): the ear's loudness profile (ERB bands) and how many picks reach an audible change.
-- `source/display/`: `draw.h` (Painter, Carbon colours, accent `#469bc5`), `circle.h`,
+- `source/display/`: `draw.h` (Painter, Carbon colours, accent `#469bc5`), `circle.h`, `tones.h` (09a: the press's tones,
+  the gesture, the speeds, shared by the wheels and the show-case), `show.h` (09a: the show-case),
   `line.h` (08a: three lanes, one in focus), `eq.h` (kind 0 the EQ, 1 the FILTER envelope, 2 the AMP page; the same
   formulas as the engine, the display test checks).
-- `source/projects/`: `sshaper_tilde` (engine wrapper, saving), `sshaper.circle`, `sshaper.line`, `sshaper.eq`
-  (jbox UI objects), `maxpainter.h`.
+- `source/projects/`: `sshaper_tilde` (engine wrapper, saving), `sshaper.circle`, `sshaper.line`, `sshaper.eq`,
+  `sshaper.show` (09a) (jbox UI objects), `maxpainter.h`.
 - `Sshaper/sshaper.header.js` (tabs, Undo, Reset, the FILTER page's read-out), `sshaper.tone.js` (TONE column:
   sliders, ANCHOR, GAIN), `sshaper.anchor.js` (08b: the ANCHOR menu), `sshaper.follow.js` (the FILTER page's left column: EQ FOLLOW, SLOPE), `sshaper.adsr.js`
   (the A / D / S / R strips under the FILTER envelope and the AMP page); `tools/build_device.py` (never hand-edit the `.amxd`; pages
@@ -270,6 +262,10 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   buttons are drawn by the strip (a click sends "p <name>" to the hidden slope parameter). The master AMP envelope is
   as short as the layers' now (its boxes sit level with the layers' S / R and cut rows, a gap above them).
 
+- 09a, to be confirmed in Live: the show-case (a hidden C++ display over the middle section, shown and hidden by
+  [thispatcher] while a sweep is held; it is last in the patch so it draws in front; the see-through Live controls
+  under it must still take clicks while it is hidden, e.g. the TONE sliders and ANCHOR); the wheels' hover
+  (mousemove / mouseleave on sshaper.circle); the Max wrappers were only syntax-checked here (CI builds them).
+
 ## Next step
-The user's Live test of 2026-12-08d (`INSTALL.md`'s lists for 08d and 08c): the plain sine start, the glide on every sound arc, BLEND with SPREAD, AMP pulls going deeper, the SWEEP aim ring, the boxes' look and typing, the fixed
-envelope scale and steeper drag, Road ORDER, the layer cuts, and CPU in Live's meter against 08b.
+The user's Live test of 2026-12-09a (`INSTALL.md`'s list for 09a; what was left of 08d's).

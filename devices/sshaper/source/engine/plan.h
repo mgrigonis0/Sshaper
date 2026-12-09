@@ -166,6 +166,8 @@ inline Timbre materialise(const Plan& p, double t, const Timbre& A, const Timbre
 struct MEntry {
     uint32_t id = 0, seed = 1;
     float cA = 0, cB = 0, dA = 0, dB = 0, tA = 0.2f, tB = 0.2f, swell = 1;
+    float d2A = 0, d2B = 0, swell2 = 1;   // 09a: the AMP line's second drift (its depth glides; rate and curve of its moving side)
+    uint32_t seed2 = 1;
 };
 struct MovePlan { std::vector<MEntry> e; float gA = 0, gB = 0; };   // sorted by id; gA, gB: "together" (glue, 05a)
 
@@ -190,6 +192,11 @@ inline MovePlan buildMovePlan(const MoveState& A, const MoveState& B) {
         m.tA = (float)((a && a->moving()) ? a->turn : look->turn);
         m.tB = (float)((b && b->moving()) ? b->turn : look->turn);
         if (a && b && a->moving() && b->moving() && a->seed != b->seed) m.seed = t0Seed(a, b);
+        {   // 09a: the second drift, the same way (the rate and curve of the side where it drifts)
+            const Wob* l2 = (a && a->db2 > 1e-6) || !b || b->db2 <= 1e-6 ? (a ? a : b) : b;
+            m.d2A = a ? (float)a->db2 : 0; m.d2B = b ? (float)b->db2 : 0;
+            m.swell2 = (float)l2->swell2; m.seed2 = l2->seed2;
+        }
         p.e.push_back(m);
         if (a) i++;
         if (b) j++;
@@ -211,7 +218,9 @@ inline MoveState materialiseMove(const MovePlan& p, double t) {
         w.id = m.id; w.seed = m.seed; w.swell = m.swell;
         w.cents = lerpf(m.cA, m.cB, tf); w.db = lerpf(m.dA, m.dB, tf);
         w.turn = m.tA * std::pow(m.tB / m.tA, tf);
-        if (w.cents < 0.05 && w.db < 0.01) continue;   // HAND-PICKED: under 0.05 cents and 0.01 dB = still
+        w.db2 = lerpf(m.d2A, m.d2B, tf); w.swell2 = m.swell2; w.seed2 = m.seed2;
+        if (w.db2 < 0.01) w.db2 = 0;
+        if (w.cents < 0.05 && w.db < 0.01 && w.db2 < 0.01) continue;   // HAND-PICKED: under 0.05 cents and 0.01 dB = still
         out.w.push_back(w);
     }
     return out;
