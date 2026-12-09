@@ -1519,6 +1519,23 @@ static void testMoveSweep() {
     }
 }
 
+// 09c (user 12-09: "not hit instantly, even though attack is 0"): a new note's tones start at their levels, the AMP
+// envelope's 3 ms is the onset
+static void testOnset() {
+    for (int pre : {512, 500}) {   // (the note on a control block's edge, and inside one)
+        Controller c(5); c.engine.prepare(48000);
+        c.setAmpEnv(0, 0, 0, 0.3, 0, 0.08, -60, 0, 0, 0);
+        std::vector<float> L(24000), R(24000);
+        c.engine.process(L.data(), R.data(), pre);
+        c.engine.noteOn(45, 127);
+        c.engine.process(L.data(), R.data(), 24000);
+        auto rms = [&](int a, int b) { double e = 0; for (int i = a; i < b; i++) e += (double)L[i] * L[i]; return std::sqrt(e / (b - a)); };
+        const int lat = LIMIT_LATENCY;
+        const double steady = rms(lat + 4800, lat + 9600), early = rms(lat + 240, lat + 240 + 437);   // (5 .. 14 ms: two periods of A2)
+        CHECK(20 * std::log10(early / steady) > -1, "onset (note %d samples in): full level 5 ms after the note (%.2f dB)", pre, 20 * std::log10(early / steady));
+    }
+}
+
 int main(int argc, char** argv) {
     testModel();
     testPlans();
@@ -1541,6 +1558,7 @@ int main(int argc, char** argv) {
     test08a();
     testSweep();
     testMoveSweep();
+    testOnset();
     testRoadOrder();
     testCuts();
     testHalveControl();

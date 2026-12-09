@@ -1,6 +1,6 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-09 (build 2026-12-09b)_
+_Last updated: 2026-12-09 (build 2026-12-09c)_
 
 ## Start here (a fresh chat)
 1. Read the repo's `RULEBOOK.md` first, then this file. The design's agreed decisions are in the project files
@@ -40,7 +40,7 @@ _Last updated: 2026-12-09 (build 2026-12-09b)_
   tempo-based wobble would be a change to the engine's wobble. Asked of the user with 09a.
 - MOVEMENT is sweep-only in 09a (the old movement wheel was "not handy"); SOUND keeps its WHEEL | SWEEP switch.
 - The user's Live test of 09a (and what was left of 08d's).
-- Instant attack (user 12-09 22:04, for the next build: "not hit instantly, even though attack is 0"). Measured: with
+- Instant attack: built in 09c except ENV_MIN_S 1 ms (RULEBOOK's 3 ms rule; asked). Was (user 12-09 22:04, for the next build: "not hit instantly, even though attack is 0"). Measured: with
   attack 0 a note takes ~10-15 ms to full level: each tone's level glides from 0 over SMOOTH_S (5 ms one-pole) at a
   new note; the AMP envelope's ENV_MIN_S 3 ms; (the limiter's 2 ms look-ahead is compensated by Live). Proposed, not
   yet agreed: a fresh note's tones start at their level (the glide stays for changes while sounding), ENV_MIN_S ~1 ms,
@@ -200,6 +200,15 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   showed because [route p gesture] passes the circles' "gesture ..." on without its word, as a plain list, and
   sshaper.show only knew "gesture". It now takes the list as the gesture. Nothing else changed.
 
+- Build **2026-12-09c** (user 12-09 22:21: the show-case showed only over the TONE column; "add the attack fix too"):
+  in Live the line display and the header stayed in front of the show-case, so while it shows the patch now hides
+  every page's boxes and the header (sh_hdr) and shows sh_show; on let-go it hides it, shows the header and bangs the
+  page dial, whose own script brings that page back (sshaper.show sends "on" / "off" to [route on off]). Attack: a new
+  note's tones and level keeper start at their levels (`Voice::snap`) instead of gliding up from 0 over SMOOTH_S, so
+  the AMP envelope is the onset: full level within ~3 ms at attack 0 (was ~10-15 ms; `testOnset`). The envelope's
+  least time stays ENV_MIN_S 3 ms (RULEBOOK: every fade at least 3 ms; the user had asked about ~1 ms: put to them).
+  Sines already start at a zero crossing (the oscillators output their sine part from phase 0).
+
 ## Structure
 - `source/engine/`: `model.h` (blocks, wobbles, rolls with tension), `plan.h` (the way between two timbres or two
   movement states; `materialise` = a commit), `brain.h` (the two memory lines, cursors, deals, pull, release, undo),
@@ -277,4 +286,4 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   (mousemove / mouseleave on sshaper.circle); the Max wrappers were only syntax-checked here (CI builds them).
 
 ## Next step
-The user's Live test of 2026-12-09b (`INSTALL.md`'s list for 09a, the show-case first; what was left of 08d's).
+The user's Live test of 2026-12-09c (`INSTALL.md`'s list for 09c and 09a; what was left of 08d's).

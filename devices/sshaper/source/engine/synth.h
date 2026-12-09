@@ -221,6 +221,8 @@ struct Voice {
     float norm = 1, normPrev = 1;  // the level keeper (normPrev: where the last stretch ended; the gain ramps from there)
     float duck = 0;                // the missing fundamental's step back, dB (glided)
     bool duckFresh = true;         // a new note starts at it (no bump from 0 dB on the attack)
+    int snap = 0;                  // 09c: a new note's tones and level keeper start at their levels (the AMP envelope fades in):
+                                   // 2 at the note, 1 once its targets are worked out, 0 after its first render
     float h234 = 0;                // the power of harmonics 2..4 (as played) against which the fundamental steps back
     float livePeak = 0;            // (08b) the loudest tone this note has played (the live partials' 0 dB)
     double gph = 0;                // the note's shared motion: its place on its curves (glue, 05a)
@@ -488,7 +490,7 @@ private:
         if (!v) { for (Voice& x : voices_) if (!x.held && (!v || x.age < v->age)) v = &x; }  // the oldest released
         if (!v) { for (Voice& x : voices_) if (!v || x.age < v->age) v = &x; }               // the oldest
         if (!v->sounding) {
-            v->ns = 0; v->nn = 0; v->duckFresh = true; v->livePeak = 0;
+            v->ns = 0; v->nn = 0; v->duckFresh = true; v->livePeak = 0; v->snap = 2;
             for (int i = 0; i < MAXE; i++) v->hint[i] = -1;
             v->amp = Env(); v->amp.val = 0;
             v->filt = Env(); v->filt.val = fStart.load();
@@ -989,7 +991,7 @@ private:
         // HAND-PICKED level keeper: past the fundamental's own power, the voice is turned down so adds change colour,
         // not loudness (the limiter only catches what is left)
         const float normT = (float)(1 / std::sqrt(std::max(1.0, power)));
-        v.norm += (normT - v.norm) * kSmooth_;
+        if (v.snap) { v.norm = v.normPrev = normT; v.snap = 1; } else v.norm += (normT - v.norm) * kSmooth_;
     }
 
     // CPU (build 04f): the tones far too quiet to hear (QUIET_DB under the voice's loudest, now and at the end of this
@@ -1000,7 +1002,11 @@ private:
         alignas(32) float re[MAXS], im[MAXS], cc[MAXS], sn[MAXS], am[MAXS], da[MAXS];
         alignas(32) float b1[MAXN], b2[MAXN], b3[MAXN], b4[MAXN], a1[MAXN], a2[MAXN], a3[MAXN], kk[MAXN], ga[MAXN], na[MAXN], dn[MAXN];
         int idxS[MAXS], idxN[MAXN];
-        const float k = kSmooth_ * m / BLOCK;
+        // 09c (user 12-09: "not hit instantly, even though attack is 0"; measured ~10-15 ms to full level): a new note's
+        // tones start at their levels instead of gliding up from 0 over SMOOTH_S; the AMP envelope (at least ENV_MIN_S,
+        // RULEBOOK: every fade S-shaped, at least 3 ms) is the onset. Changes while a note sounds still glide.
+        const float k = v.snap == 1 ? 1.f : kSmooth_ * m / BLOCK;
+        if (v.snap == 1) v.snap = 0;
         // the layer envelopes (08a): each oscillator's target times its layer's gain this block (the dominance cap and the
         // level keeper stay on the timbre's own levels: the envelopes shape on purpose)
         const float* lg = v.lg;

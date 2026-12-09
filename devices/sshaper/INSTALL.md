@@ -7,10 +7,16 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-09b`, `sshaper.circle: 2026-12-09b`, `sshaper.line: 2026-12-09b`,
-`sshaper.eq: 2026-12-09b`, `sshaper.show: 2026-12-09b` (new) and `patch 2026-12-09b`.
+The Max window should print `sshaper~ 2026-12-09c`, `sshaper.circle: 2026-12-09c`, `sshaper.line: 2026-12-09c`,
+`sshaper.eq: 2026-12-09c`, `sshaper.show: 2026-12-09c` (new) and `patch 2026-12-09c`.
 
-## This build (2026-12-09b): what to check
+## This build (2026-12-09c): what to check
+1. The show-case: hold any sweep: the whole middle section (lines, sliders and the tabs row) should give way to the
+   spectrum while you hold, and come back as it was (the same page) when you let go.
+2. Attack: with the AMP attack at 0 a note should hit at once (about 3 ms; it took ~10-15 ms). Longer attacks as before.
+   Listen for any click at the start of low notes.
+
+## 2026-12-09b: what to check
 1. The show-case: hold any sweep (SOUND in SWEEP, or MOVEMENT): the whole middle section should now show the spectrum
    while you hold, and go when you let go (in 09a it never appeared). Then everything in 09a's list below.
 

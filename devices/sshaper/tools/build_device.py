@@ -185,7 +185,7 @@ def view(cls, patch_rect, pres, varname, page, **extra):
 
 snd = box("sshaper.circle", (500, 300, 155, 169), ins=1, outs=1, pres=SOUND_R, kind=0, annotation=INFO, annotation_name="Sshaper")
 mov = box("sshaper.circle", (900, 300, 155, 169), ins=1, outs=1, pres=MOVE_R, kind=1, annotation=INFO, annotation_name="Sshaper")
-hdr = box("jsui", (500, 230, 510, 27), ins=1, outs=1, pres=HEADER_R, filename="sshaper.header.js", parameter_enable=0,
+hdr = box("jsui", (500, 230, 510, 27), ins=1, outs=1, pres=HEADER_R, filename="sshaper.header.js", parameter_enable=0, varname="sh_hdr",
           border=0, annotation=INFO, annotation_name="Sshaper", background=1)
 lin = view("sshaper.line", (500, 520, 392, 142), LINE_R, "sh_line", SEQ)
 tone = view("jsui", (960, 520, 118, 142), TONE_R, "sh_tone", SEQ, filename="sshaper.tone.js")
@@ -491,14 +491,23 @@ for k in range(3):
 wire(aroute, 1, tpat, 0)   # the menu's "script show / hide sh_amenu"
 
 # 09a (user 12-08, mockup v24/c): the show-case, a C++ display over the whole middle section, hidden; a held sweep shows
-# it ("script show sh_show" from the box itself) and its let-go hides it. It is on no page and takes no clicks, so the
-# pages' layout checks leave it out; it goes last, in front of everything while shown (Live draws a C++ display over
-# its Live controls anyway, RULEBOOK 06b)
+# it and its let-go hides it. It is on no page and takes no clicks, so the pages' layout checks leave it out.
+# 09c (user 12-09: in Live it showed only over the TONE column, the line display and the header stayed in front of it):
+# while it shows, the middle section's own views are hidden (every page's boxes and the header); on let-go it hides
+# and the page dial is banged, so the page's own script shows that page's boxes again
 show = box("sshaper.show", (1300, 300, 510, 161), ins=1, outs=1, pres=SHOW_R, varname="sh_show", hidden=1, ignoreclick=1,
            annotation=INFO, annotation_name="Sshaper")
 wire(eng, 2, show, 0); wire(eng, 3, show, 0)   # (the press's tones; the circles' other messages it ignores)
 wire(croute, 1, show, 0); wire(mroute, 1, show, 0)
-wire(show, 0, tpat, 0)
+sroute2 = obj("route on off", (1300, 480, 80, 22), ins=2, outs=3)
+wire(show, 0, sroute2, 0)
+MIDDLE = [v for pg in PAGES for v in pg] + ["sh_hdr"]
+son = msg(", ".join([f"script hide {v}" for v in MIDDLE] + ["script show sh_show"]), (1300, 520, 300, 22))
+soff = msg("script hide sh_show, script show sh_hdr", (1300, 560, 200, 22))
+stb = obj("t b b", (1300, 600, 40, 22), ins=1, outs=2, outtypes=["bang", "bang"])
+wire(sroute2, 0, son, 0); wire(son, 0, tpat, 0)
+wire(sroute2, 1, stb, 0); wire(stb, 1, soff, 0); wire(soff, 0, tpat, 0); wire(stb, 0, dials["page"], 0)
+boxes.append(boxes.pop(next(i for i, b in enumerate(boxes) if b["box"]["id"] == show)))   # (last: in front)
 
 patcher = {
     "patcher": {

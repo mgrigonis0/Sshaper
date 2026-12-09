@@ -1,10 +1,11 @@
 // sshaper.show (09a, user 12-08): the show-case as a Max UI object (source/display/show.h draws it; this is only the
-// Max side). It sits over the whole middle section, hidden; while a wheel's sweep is held it shows itself
-// ("script show sh_show" to [thispatcher]) and draws what the pull does, and hides again on let-go.
+// Max side). It sits over the whole middle section, hidden; while a wheel's sweep is held it says "on" (the patch hides
+// the middle section's own views and shows this box: 09c, Live drew the line display in front of it) and draws what
+// the pull does; on let-go "off".
 //   in:  tones <f dB layer width flags ...> (sshaper~, at a sweep's press; the circles' other messages are ignored),
 //        gesture <kind arc on aimed out lo hi strength speed> (from the held circle; 09b: also as a plain list, which is
 //        how [route gesture] passes it on)
-//   out: script show / hide sh_show (to [thispatcher])
+//   out: on, off (the patch's [route on off]: show / hide by [thispatcher])
 // It takes no clicks (ignoreclick in the patch): the held wheel keeps the mouse.
 #include "ext.h"
 #include "ext_obex.h"
@@ -32,10 +33,9 @@ static void shs_paint(t_shshow* x, t_object* pv) {
     MaxPainter p; p.g = g; x->view->paint(p);
 }
 
+// on / off (09c): the patch hides the middle section's own views and shows this box, and the other way round
 static void script(t_shshow* x, bool show) {
-    t_atom a[2];
-    atom_setsym(a, gensym(show ? "show" : "hide")); atom_setsym(a + 1, gensym("sh_show"));
-    outlet_anything(x->out, gensym("script"), 2, a);
+    outlet_anything(x->out, gensym(show ? "on" : "off"), 0, nullptr);
     x->shown = show;
 }
 
@@ -79,7 +79,7 @@ static void* shs_new(t_symbol*, long argc, t_atom* argv) {
 static void shs_free(t_shshow* x) { jbox_free(&x->box); delete x->view; }
 
 static void shs_assist(t_shshow*, void*, long m, long, char* s) {
-    std::snprintf(s, 256, "%s", m == ASSIST_INLET ? "tones <...> (sshaper~), gesture <...> (the circles)" : "script show / hide sh_show (thispatcher)");
+    std::snprintf(s, 256, "%s", m == ASSIST_INLET ? "tones <...> (sshaper~), gesture <...> (the circles)" : "on / off (the patch shows / hides it)");
 }
 
 void ext_main(void*) {
