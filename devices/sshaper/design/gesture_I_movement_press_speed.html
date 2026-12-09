@@ -21,7 +21,7 @@ canvas{display:block;margin:0 14px;border-radius:6px;touch-action:none}
 </div>
 <div id="help"></div>
 <canvas id="c" width="900" height="430"></canvas>
-<div id="note">Sketch for choosing, not the device. Press on an arc: where along it sets the speed (slow at its start, fast at its end, the tick shows it). A sweep circle opens round the press, as in SOUND SWEEP: inside the dashed ring the start follows the mouse (a quiet thin slice); crossing it locks the start; swinging round = which tones (low at bottom-left, high at bottom-right); further out = how far they move; back inside re-aims; letting go inside keeps nothing. A tone picked again takes a second rhythm on top. 120 BPM; stand-in sound: 20 harmonics of A2 plus 8 inharmonic tones.</div>
+<div id="note">Sketch for choosing, not the device. Press on an arc: where along it sets the speed (slow at its start, fast at its end, the tick shows it). The wheel itself then turns into the sweep view until you let go: move into its middle ring to aim, then as in SOUND SWEEP: inside the dashed ring the start follows the mouse (a quiet thin slice); crossing it locks the start; swinging round = which tones (low at bottom-left, high at bottom-right); further out = how far they move; back inside re-aims; letting go inside keeps nothing. A tone picked again takes a second rhythm on top. 120 BPM; stand-in sound: 20 harmonics of A2 plus 8 inharmonic tones.</div>
 <script>
 {
 const Cv=document.getElementById('c'),X=Cv.getContext('2d'),W=Cv.width,H=Cv.height;
@@ -70,7 +70,7 @@ function drawTones(sel){rr(S.x,S.y,S.w,S.h,5,WELL);const b=beats();txt('what you
 const Wc={x:235,y:235,R:170},RIN=.32;
 const ARCS=[{n:'WOBBLE',a0:155,a1:265},{n:'AMP',a0:275,a1:385},{n:'CALM',a0:35,a1:145}];
 const rad=a=>a*Math.PI/180;
-const RSW=118,AIM=.4,SAFE=.15,LO=135,HI_A=405;   // the sweep circle (as SOUND SWEEP: ring at 40 %, safe middle 15 %)
+const RSW=170,AIM=.4,SAFE=.15,LO=135,HI_A=405;   // the sweep circle (as SOUND SWEEP: ring at 40 %, safe middle 15 %)
 let g=null;
 function angC(p,c){let a=Math.atan2(p.y-c.y,p.x-c.x)*180/Math.PI;if(a<0)a+=360;return a}
 function pos(e){const r=Cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
@@ -78,10 +78,11 @@ function arcAt(p){const d=Math.hypot(p.x-Wc.x,p.y-Wc.y)/Wc.R;if(d<RIN||d>1.05)re
   for(let i=0;i<3;i++){const A=ARCS[i];let x=a;if(x<A.a0)x+=360;if(x>=A.a0&&x<=A.a1)return {i,along:(x-A.a0)/(A.a1-A.a0)}}return null}
 const rateOf=along=>Math.round(along*(RS.length-1));
 function down(p){const h=arcAt(p);if(!h)return;act=h.i;
-  const c={x:Math.max(RSW+20,Math.min(W-RSW-20,p.x)),y:Math.max(RSW+30,Math.min(H-RSW-20,p.y))};
-  g={c,press:p,rate:rateOf(h.along),along:h.along,aimed:false,out:false,a0:0,a1:0,seed:Math.random(),u:0};move(p)}
+  const c={x:Wc.x,y:Wc.y};
+  g={c,armed:false,t0:performance.now(),press:p,rate:rateOf(h.along),along:h.along,aimed:false,out:false,a0:0,a1:0,seed:Math.random(),u:0};move(p)}
 function ringDeg(a){let x=a;if(x<90)x+=360;return Math.max(LO,Math.min(HI_A,x))}
 function move(p){if(!g)return;g.p=p;const d=Math.hypot(p.x-g.c.x,p.y-g.c.y)/RSW,a=angC(p,g.c);g.d=d;
+  if(!g.armed){if(d<AIM)g.armed=true;else{preview=null;return}}
   if(d<AIM){if(g.out){g.out=false}if(d>=SAFE){g.aimed=true;g.a0=g.a1=ringDeg(a)}g.u=0}
   else{if(!g.out){g.out=true;if(!g.aimed){g.aimed=true}g.a0=g.a1=ringDeg(a)}
     let x=a;if(x<90)x+=360;let dd=x-g.a1;while(dd>180)dd-=360;while(dd<-180)dd+=360;g.a1=Math.max(LO,Math.min(HI_A,g.a1+dd));
@@ -97,7 +98,7 @@ function up(){if(!g)return;if(g.out)commit();preview=null;g=null}
 let hov=null;
 function drawWheel(){const c=Wc,R=c.R;
   X.beginPath();X.arc(c.x,c.y,R+8,0,7);X.fillStyle=WELL;X.fill();
-  ARCS.forEach((A,i)=>{const lit=(g&&act==i)||(!g&&hov&&hov.i==i);
+  if(!g)ARCS.forEach((A,i)=>{const lit=(g&&act==i)||(!g&&hov&&hov.i==i);
     X.beginPath();X.arc(c.x,c.y,R,rad(A.a0),rad(A.a1));X.arc(c.x,c.y,R*RIN,rad(A.a1),rad(A.a0),true);X.closePath();X.fillStyle=lit?'#1a2a33':'#17171a';X.fill();
     // the speed scale along the arc: ticks thicken toward fast
     if(i<2)for(let k=0;k<RS.length;k++){const a=rad(A.a0+(A.a1-A.a0)*k/(RS.length-1)),r0=R-6-k*1.2,r1=R;X.strokeStyle=lit?ACC:DIM;X.lineWidth=1+k*.25;X.beginPath();X.moveTo(c.x+r0*Math.cos(a),c.y+r0*Math.sin(a));X.lineTo(c.x+r1*Math.cos(a),c.y+r1*Math.sin(a));X.stroke()}
@@ -108,9 +109,8 @@ function drawWheel(){const c=Wc,R=c.R;
     txt(RS[rateOf(hov.along)][0],hov.p.x+12,hov.p.y-10,HI,'left',12,'600')}
   if(!g)return;
   // the press tick stays on the arc
-  if(act<2){const A=ARCS[act],a=rad(A.a0+(A.a1-A.a0)*g.along);X.strokeStyle=HI;X.lineWidth=3;X.beginPath();X.moveTo(c.x+R*RIN*Math.cos(a),c.y+R*RIN*Math.sin(a));X.lineTo(c.x+R*Math.cos(a),c.y+R*Math.sin(a));X.stroke();X.lineWidth=1}
-  // the sweep circle round the press
-  const s=g.c;X.beginPath();X.arc(s.x,s.y,RSW+14,0,7);X.fillStyle='rgba(16,15,17,.93)';X.fill();X.strokeStyle=DIM;X.stroke();
+  // the wheel turns into the sweep view (same circle) until the commit
+  const s=g.c;
   X.lineWidth=4;X.strokeStyle=DIM;X.beginPath();X.arc(s.x,s.y,RSW,rad(LO),rad(HI_A));X.stroke();X.lineWidth=1;
   [[LO,'low'],[270,'mids'],[HI_A,'high']].forEach(([a,t])=>txt(t,s.x+(RSW+8)*Math.cos(rad(a))*(a==270?1:1.02),s.y+(RSW+8)*Math.sin(rad(a))+(a==270?-2:10),FAINT,'center',9));
   if(!g.out){X.beginPath();X.arc(s.x,s.y,RSW*AIM,0,7);X.fillStyle='rgba(70,155,197,.07)';X.fill()}
@@ -119,11 +119,12 @@ function drawWheel(){const c=Wc,R=c.R;
     const rd=RSW*(AIM+(1-AIM)*g.u);X.beginPath();X.moveTo(s.x,s.y);X.arc(s.x,s.y,g.out?rd:RSW*AIM,rad(A0),rad(A1));X.closePath();X.fillStyle=g.out?'rgba(70,155,197,.28)':'rgba(70,155,197,.14)';X.fill();
     X.lineWidth=5;X.strokeStyle=g.out?ACC:'rgba(70,155,197,.5)';X.beginPath();X.arc(s.x,s.y,RSW,rad(A0),rad(A1));X.stroke();X.lineWidth=1}
   const q=g.p;X.beginPath();X.arc(q.x,q.y,9,0,7);X.fillStyle=WELL;X.fill();X.lineWidth=3;X.strokeStyle=HI;X.stroke();X.lineWidth=1;X.beginPath();X.arc(q.x,q.y,4,0,7);X.fillStyle=ACC;X.fill();
-  txt(ACTS[act]+(act<2?' · '+RS[g.rate][0]:''),s.x,s.y+4,g.out?FAINT:HI,'center',11,'700')}
-function readout(){if(!g){txt('Press on WOBBLE or AMP: where along the arc = speed. Then swing = which tones, out = how far. Let go to keep.',20,24,FAINT,'left',11);return}
+  txt(ACTS[act]+(act<2?' · '+RS[g.rate][0]:''),s.x,s.y+4,g.out?FAINT:HI,'center',11,'700');
+  if(!g.armed){txt('into the middle to aim',s.x,s.y+22,ACC,'center',10)}}
+function readout(){if(g&&!g.armed){txt(ACTS[act]+(act<2?' · '+RS[g.rate][0]:'')+' · move into the middle ring to aim',20,24,HI,'left',13,'600');return}if(!g){txt('Press on WOBBLE or AMP: where along the arc = speed. Then swing = which tones, out = how far. Let go to keep.',20,24,FAINT,'left',11);return}
   const n=preview?preview.idx.length:0,str=g.out?g.u:0;
   txt((g.out?'':'aiming · ')+n+' tones · '+(act==2?'calm '+Math.round(str*100)+' %':RS[g.rate][0]+' · '+(act==0?Math.round(str*100)+' cents':Math.round(str*24)+' dB dip')),20,24,HI,'left',13,'600')}
-document.getElementById('help').innerHTML='<b>Press on an arc</b>: where along it sets the <b>speed</b> (slow at its start, fast at its end; hover to see). Then it is SOUND SWEEP: <b>swing round = which tones</b>, <b>further out = how far they move</b>. Let go to keep.';
+document.getElementById('help').innerHTML='<b>Press on an arc</b>: where along it sets the <b>speed</b> (slow at its start, fast at its end; hover to see). The wheel turns into the sweep view: <b>slide into the middle to aim</b>, then <b>swing round = which tones</b>, <b>further out = how far they move</b>. Let go to keep.';
 document.getElementById('snd').onclick=function(){if(!AC)startAudio();else if(AC.state=='suspended')AC.resume();sound=!sound;this.textContent='Sound: '+(sound?'on':'off');this.classList.toggle('on',sound)};
 document.getElementById('shape').onclick=function(){gate=!gate;this.textContent='Pulse: '+(gate?'gate':'smooth');this.classList.toggle('on',gate)};
 document.getElementById('clr').onclick=()=>{preview=null;tones.forEach(t=>t.mods=[])};
