@@ -27,6 +27,16 @@ _Last updated: 2026-12-09 (build 2026-12-08d)_
   bars incl. dotted and triplet values; a further pull on a tone adds a second rate (a shifting pattern) instead of
   only deepening the first; SYNC still pulls toward one shared pulse. Delivered as a ladder (today, rates down to
   1/4, 1/8, 1/16, 1/16 + second rate). Not to be built until the user says go.
+- **MOVEMENT SWEEP, the press sets the speed** (user 12-09 08:24 "that I actually quite like"; mockup
+  `design/gesture_I_movement_press_speed.html`; G and H were rejected: not one motion / "a downgrade to the wheel",
+  shake / rings+hold / draw-the-wave "too whack"). Where you press along WOBBLE or AMP = speed (slow at the arc's
+  start, fast at its end); the wheel itself turns into the sweep view until the commit (no new circle pops up); slide
+  into the middle ring to aim, then as SOUND SWEEP: swing = which tones, out = range (cents / dB dip). CALM the same,
+  no speed. Which tones, speed and range stay independent (user 08:05).
+- **Speed is free, not synced** (user 08:27: "interval markers for clarity is good, but I don't want them fully
+  synced, I wanna be able to do free movement"): the arc shows beat-interval markers, the speed is continuous (no
+  snap). Supersedes "tempo-synced rates" in the AMP item above.
+- BLEND stays (user 08:27 agreed it is not the same as a full-spread ADD: it swaps the range's tones for a new timbre's).
 
 ## Open questions
 - AMP rhythms: smooth pulses (tremolo) or choppier (gate)?
