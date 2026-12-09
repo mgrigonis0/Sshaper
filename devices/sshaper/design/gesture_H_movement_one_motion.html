@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Sshaper MOVEMENT sweep: one motion</title>
+<meta name="claude:search" content="An interactive mockup of three one-press gestures on a dark wheel for choosing which tones of a sound wobble or pulse, how fast and how strongly. Press, drag round and out, let go; a tone strip beside the wheel shows and plays the result in the browser. Like a synth modulation wheel or tremolo editor.">
+<meta name="viewport" content="width=device-width">
+<style>
+body{margin:0;background:#19181a;color:#b7b7b8;font-family:Inter,Arial,sans-serif;font-size:13px}
+#top{display:flex;gap:8px;align-items:center;padding:10px 14px;flex-wrap:wrap}
+button{background:#1f1f20;color:#b7b7b8;border:1px solid #4b4c4e;border-radius:4px;padding:5px 10px;font:inherit;cursor:pointer}
+button.on{border-color:#469bc5;color:#efeeef;background:#16303d}
+.sep{width:1px;height:22px;background:#4b4c4e;margin:0 6px}
+#help{padding:0 14px 8px;color:#efeeef;min-height:40px;line-height:1.5;max-width:900px}
+canvas{display:block;margin:0 14px;border-radius:6px;touch-action:none}
+#note{padding:8px 14px;color:#5e5f60;max-width:900px;line-height:1.5}
+</style></head><body>
+<div id="top">
+  <button data-mode="0" class="on">1 · Speed rings + hold</button>
+  <button data-mode="1">2 · Shake for speed</button>
+  <button data-mode="2">3 · One intensity axis</button>
+  <span class="sep"></span>
+  <button data-act="0">WOBBLE</button><button data-act="1" class="on">AMP</button><button data-act="2">CALM</button>
+  <span class="sep"></span>
+  <button id="snd">Sound: off</button>
+  <button id="shape">Pulse: smooth</button>
+  <button id="clr">Clear movement</button>
+</div>
+<div id="help"></div>
+<canvas id="c" width="900" height="430"></canvas>
+<div id="note">Sketch for choosing, not the device. The WOBBLE / AMP / CALM buttons stand in for which arc you press on (in the device the press itself picks it). Common to all three, as in SOUND SWEEP: inside the small dashed ring the start follows the mouse (a quiet thin slice); crossing it locks the start; swinging round widens the area (low at bottom-left, high at bottom-right); going back inside re-aims; letting go inside keeps nothing. A tone picked again takes a second rhythm on top. 120 BPM; stand-in sound: 20 harmonics of A2 plus 8 inharmonic tones.</div>
+<script>
+{
+const Cv=document.getElementById('c'),X=Cv.getContext('2d'),W=Cv.width,H=Cv.height;
+const ACC='#469bc5',PANEL='#1f1f20',WELL='#100f11',GRID='#2e2e30',DIM='#4b4c4e',TXT='#b7b7b8',HI='#efeeef',FAINT='#5e5f60';
+const BPM=120,OCT=7,F0=110;
+// slow -> fast
+const RS=[['2 bars',8],['1 bar',4],['1/2',2],['1/4D',1.5],['1/4',1],['1/4T',2/3],['1/8D',.75],['1/8',.5],['1/8T',1/3],['1/16',.25],['1/16T',1/6]].sort((a,b)=>b[1]-a[1]);
+const ACTS=['WOBBLE','AMP','CALM'];
+let mode=0,act=1,gate=false,sound=false;
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const tones=[];
+for(let n=1;n<=20;n++)tones.push({f:F0*n,db:-18*Math.log10(n),mods:[]});
+for(let i=0;i<8;i++)tones.push({f:F0*Math.pow(2,2.3+rnd()*3.9),db:-22-rnd()*14,mods:[]});
+tones.forEach(t=>t.x=Math.log2(t.f/F0)/OCT);
+let preview=null; // {kind:'add',idx,mods} or {kind:'calm',idx,s}
+const beats=()=>performance.now()/1000*BPM/60;
+function wave(ph){ph-=Math.floor(ph);if(!gate)return .5-.5*Math.cos(2*Math.PI*ph);const r=.06;
+  if(ph<.5-r)return 0;if(ph<.5){const u=(ph-.5+r)/r;return u*u*(3-2*u)}if(ph<1-r)return 1;const v=(1-ph)/r;return v*v*(3-2*v)}
+function modsOf(i){let m=tones[i].mods.map(q=>Object.assign({},q));if(!preview)return m;const k=preview.idx.indexOf(i);if(k<0)return m;
+  if(preview.kind=='calm'){m.forEach(q=>q.depth*=1-preview.s);return m}
+  const n=preview.mods[k],same=m.filter(q=>q.type==n.type);if(same.length>=2)m[m.indexOf(same[1])]=n;else m.push(n);return m}
+function stateOf(i,b){let g=1,c=0;modsOf(i).forEach(q=>{if(q.type=='amp')g*=Math.pow(10,-q.depth*24*wave(b/q.rate+q.ph)/20);else c+=q.depth*100*Math.sin(2*Math.PI*(b/q.rate+q.ph))});return {g,c}}
+function commit(){if(!preview)return;const p=preview;preview=null;
+  p.idx.forEach((i,k)=>{const t=tones[i];if(p.kind=='calm'){t.mods.forEach(q=>q.depth*=1-p.s);t.mods=t.mods.filter(q=>q.depth>.03);return}
+    const n=p.mods[k],same=t.mods.filter(q=>q.type==n.type);if(same.length>=2)t.mods[t.mods.indexOf(same[1])]=n;else t.mods.push(n)})}
+// ---- audio
+let AC=null;const nodes=[];
+function startAudio(){AC=new (window.AudioContext||window.webkitAudioContext)();const m=AC.createGain();m.gain.value=.18;m.connect(AC.destination);
+  tones.forEach(t=>{const o=AC.createOscillator();o.frequency.value=t.f;const g=AC.createGain();g.gain.value=0;o.connect(g);g.connect(m);o.start();nodes.push({o,g})})}
+setInterval(()=>{if(!AC)return;const b=beats(),now=AC.currentTime;tones.forEach((t,i)=>{const s=stateOf(i,b);
+  nodes[i].g.gain.setTargetAtTime(sound?Math.pow(10,t.db/20)*s.g:0,now,.006);nodes[i].o.frequency.setTargetAtTime(t.f*Math.pow(2,s.c/1200),now,.006)})},15);
+// ---- drawing helpers
+function rr(x,y,w,h,r,fill,stroke){X.beginPath();X.roundRect?X.roundRect(x,y,w,h,r):X.rect(x,y,w,h);if(fill){X.fillStyle=fill;X.fill()}if(stroke){X.strokeStyle=stroke;X.stroke()}}
+function txt(s,x,y,c,al,sz,wt){X.fillStyle=c||TXT;X.textAlign=al||'left';X.font=(wt||'')+' '+(sz||11)+'px Inter,Arial';X.fillText(s,x,y)}
+const S={x:470,y:40,w:410,h:330};
+function drawTones(sel){rr(S.x,S.y,S.w,S.h,5,WELL);const b=beats();txt('what you hear',S.x+10,S.y+18,TXT,'left',12);
+  for(let o=1;o<OCT;o++){const gx=S.x+S.w*o/OCT;X.strokeStyle=GRID;X.beginPath();X.moveTo(gx,S.y+26);X.lineTo(gx,S.y+S.h);X.stroke()}
+  ['A2','A3','A4','A5','A6','A7','A8'].forEach((s,o)=>txt(s,S.x+S.w*o/OCT+3,S.y+S.h-4,FAINT,'left',9));
+  if(sel&&sel.band){const x0=S.x+4+(S.w-8)*sel.band[0],x1=S.x+4+(S.w-8)*sel.band[1];X.fillStyle='rgba(70,155,197,.10)';X.fillRect(x0,S.y+26,Math.max(2,x1-x0),S.h-40)}
+  tones.forEach((t,i)=>{const st=stateOf(i,b),moving=modsOf(i).length>0,full=(S.h-60)*Math.max(0,(t.db+48)/48);
+    const tx=S.x+4+(S.w-8)*t.x+st.c*0.06,hh=full*Math.pow(st.g,.5),lit=sel&&sel.idx&&sel.idx.indexOf(i)>=0;
+    X.strokeStyle=lit?HI:(moving?ACC:'#77787a');X.lineWidth=lit?2.5:2;X.globalAlpha=moving?.35+.65*st.g:1;
+    X.beginPath();X.moveTo(tx,S.y+S.h-14);X.lineTo(tx,S.y+S.h-14-hh);X.stroke();X.globalAlpha=1;X.lineWidth=1})}
+
+// ---- the wheel (SOUND SWEEP's geometry: low at 135 deg .. high at 405 deg, clockwise, canvas angles)
+const Wc={x:235,y:225,R:165},RA=.3,LO=135,HI_A=405;
+const rad=a=>a*Math.PI/180;
+let g=null; // the live gesture
+function angOf(p){let a=Math.atan2(p.y-Wc.y,p.x-Wc.x)*180/Math.PI;if(a<90)a+=360;return a} // 90..450
+function fOf(a){return Math.max(0,Math.min(1,(a-LO)/(HI_A-LO)))}
+function pos(e){const r=Cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+function down(p){if(Math.hypot(p.x-Wc.x,p.y-Wc.y)>Wc.R+30)return;
+  g={p,lock:false,a0:0,a1:0,t0:performance.now(),hold:0,last:performance.now(),seed:Math.random(),
+     shake:{rate:4,lastV:null,lastRev:0,acc:{x:0,y:0},trail:[],per:[]},avg:{x:p.x,y:p.y}};move(p)}
+function move(p){if(!g)return;const now=performance.now();
+  // shake tracking (mode 2): direction reversals of the movement give the period; the position used is the trail's average
+  const sh=g.shake;const dx=p.x-g.p.x,dy=p.y-g.p.y;sh.acc.x+=dx;sh.acc.y+=dy;
+  if(Math.hypot(sh.acc.x,sh.acc.y)>5){const v={x:sh.acc.x,y:sh.acc.y};sh.acc={x:0,y:0};
+    if(sh.lastV&&(v.x*sh.lastV.x+v.y*sh.lastV.y)<0){if(sh.lastRev){const half=(now-sh.lastRev)/1000;if(half<1.2){sh.per.push(half*2);if(sh.per.length>4)sh.per.shift();
+        const per=sh.per.reduce((a,b)=>a+b)/sh.per.length,bt=per*BPM/60;let best=0;RS.forEach((q,i)=>{if(Math.abs(Math.log(q[1]/bt))<Math.abs(Math.log(RS[best][1]/bt)))best=i});sh.rate=best;sh.at=now}}
+      sh.lastRev=now}sh.lastV=v}
+  sh.trail.push({x:p.x,y:p.y,t:now});while(sh.trail.length&&now-sh.trail[0].t>350)sh.trail.shift();
+  g.p=p;const q=mode==1?{x:sh.trail.reduce((a,b)=>a+b.x,0)/sh.trail.length,y:sh.trail.reduce((a,b)=>a+b.y,0)/sh.trail.length}:p;g.q=q;
+  const r=Math.hypot(q.x-Wc.x,q.y-Wc.y)/Wc.R;let a=angOf(q);
+  if(r<RA){g.lock=false;g.a0=a;g.a1=a}
+  else{if(!g.lock){g.lock=true;g.a0=Math.max(LO,Math.min(HI_A,a));g.a1=g.a0}
+    // unwrap the swing so crossing the bottom gap doesn't jump
+    let d=a-g.a1;while(d>180)d-=360;while(d<-180)d+=360;g.a1=Math.max(LO,Math.min(HI_A,g.a1+d))}
+  g.r=r;g.u=Math.max(0,Math.min(1,(r-RA)/(1-RA)));upd()}
+function settings(){if(!g)return null;let rate,str;
+  if(!g.lock){rate=mode==2?0:(mode==0?4:g.shake.rate);return {rate,str:.15,thin:true}}
+  if(mode==0){rate=Math.round(g.u*(RS.length-1));str=g.hold}
+  else if(mode==1){rate=g.shake.rate;str=g.u}
+  else{rate=Math.round(g.u*(RS.length-1));str=g.u}
+  return {rate,str,thin:false}}
+function upd(){const s=settings();if(!s){preview=null;return}
+  let f0=fOf(Math.min(g.a0,g.a1)),f1=fOf(Math.max(g.a0,g.a1));
+  if(s.thin||f1-f0<.03){const c=(f0+f1)/2;f0=c-.025;f1=c+.025}
+  g.band=[f0,f1];const idx=[],mods=[];
+  tones.forEach((t,i)=>{if(t.x>=f0&&t.x<=f1){idx.push(i);mods.push({type:act==0?'pitch':'amp',rate:RS[s.rate][1],depth:s.str,ph:(i*.618+g.seed)%1})}});
+  preview=act==2?{kind:'calm',idx,s:s.str}:{kind:'add',idx,mods}}
+function up(){if(!g)return;if(g.lock)commit();preview=null;g=null}
+// mode 1: strength builds while held (full in 2 s)
+setInterval(()=>{if(!g||mode!=0)return;const now=performance.now();if(g.lock)g.hold=Math.min(1,g.hold+(now-g.last)/2000);g.last=now;upd()},30);
+
+function drawWheel(){const c=Wc,R=c.R;
+  X.beginPath();X.arc(c.x,c.y,R+26,0,7);X.fillStyle=WELL;X.fill();
+  // speed rings (modes 1 and 3)
+  if(mode!=1&&act!=2){for(let i=0;i<RS.length;i++){const rr_=R*(RA+(1-RA)*i/(RS.length-1));X.strokeStyle=GRID;X.beginPath();X.arc(c.x,c.y,rr_,rad(LO),rad(HI_A));X.stroke();
+      if(i%2==0||i==RS.length-1)txt(RS[i][0],c.x,c.y+rr_+3,FAINT,'center',8)}}
+  X.lineWidth=5;X.strokeStyle=DIM;X.beginPath();X.arc(c.x,c.y,R,rad(LO),rad(HI_A));X.stroke();X.lineWidth=1;
+  [[LO,'low'],[270,'mids'],[HI_A,'high']].forEach(([a,t])=>txt(t,c.x+(R+16)*Math.cos(rad(a)),c.y+(R+16)*Math.sin(rad(a))+4,FAINT,'center',11));
+  X.setLineDash([3,3]);X.strokeStyle=FAINT;X.beginPath();X.arc(c.x,c.y,R*RA,0,7);X.stroke();X.setLineDash([]);
+  txt(ACTS[act],c.x,c.y+4,g?FAINT:TXT,'center',13,'700');
+  if(!g)return;const s=settings();
+  const a0=Math.min(g.a0,g.a1),a1=Math.max(g.a0,g.a1),thin=s.thin;let A0=a0,A1=a1;if(thin||a1-a0<8){A0=(a0+a1)/2-7;A1=(a0+a1)/2+7}
+  const rr_=Math.max(R*RA,g.r*R);X.beginPath();X.moveTo(c.x,c.y);X.arc(c.x,c.y,Math.min(R,rr_),rad(A0),rad(A1));X.closePath();X.fillStyle=thin?'rgba(70,155,197,.12)':'rgba(70,155,197,.25)';X.fill();
+  X.lineWidth=6;X.strokeStyle=thin?'rgba(70,155,197,.5)':ACC;X.beginPath();X.arc(c.x,c.y,R,rad(A0),rad(A1));X.stroke();X.lineWidth=1;
+  const q=g.q||g.p;
+  if(mode==1&&g.shake.trail.length>1){X.strokeStyle='rgba(239,238,239,.35)';X.beginPath();g.shake.trail.forEach((t,i)=>i?X.lineTo(t.x,t.y):X.moveTo(t.x,t.y));X.stroke()}
+  // the puck; mode 1 shows the hold filling round it
+  X.beginPath();X.arc(q.x,q.y,11,0,7);X.fillStyle=WELL;X.fill();X.lineWidth=3;X.strokeStyle=HI;X.stroke();X.lineWidth=1;
+  X.beginPath();X.arc(q.x,q.y,5,0,7);X.fillStyle=ACC;X.fill();
+  if(mode==0&&g.lock&&act!=2||mode==0&&g.lock){X.lineWidth=4;X.strokeStyle=ACC;X.beginPath();X.arc(q.x,q.y,17,-Math.PI/2,-Math.PI/2+2*Math.PI*g.hold);X.stroke();X.lineWidth=1}
+  if(mode==1&&g.shake.at&&performance.now()-g.shake.at<250){X.strokeStyle=HI;X.beginPath();X.arc(q.x,q.y,22,0,7);X.stroke()}}
+
+function readout(){if(!g){txt(['Press on the wheel, swing round for the area, go out for the speed, hold for strength. Let go to keep.',
+  'Press on the wheel, swing round for the area, go out for strength, wiggle the dot for the speed. Let go to keep.',
+  'Press on the wheel, swing round for the area, go out for strength and speed together. Let go to keep.'][mode],20,24,FAINT,'left',11);return}
+  const s=settings();const n=preview?preview.idx.length:0;
+  let t=g.lock?'':'aiming · ';t+=n+' tones · '+(act==2?'calm '+Math.round(s.str*100)+' %':(act==0?Math.round(s.str*100)+' cents':Math.round(s.str*24)+' dB dip')+' · '+RS[s.rate][0]);
+  txt(t,20,24,HI,'left',13,'600');
+  if(mode==1&&act!=2)txt('wiggle the dot to set the rhythm (last one stays)',S.x,26,FAINT,'left',10);
+  if(mode==0&&g.lock&&act!=2)txt('strength builds while you hold',S.x,26,FAINT,'left',10)}
+
+const HELP=['<b>1 · Speed rings + hold.</b> Press, aim, cross the dashed ring. Swing round = area. <b>How far out = speed</b> (rings: 2 bars inside, 1/16T at the edge). <b>Strength fills while you hold</b> (full in 2 s, the ring round the dot). Let go to keep.',
+ '<b>2 · Shake for speed.</b> Press, aim, cross the dashed ring. Swing round = area. <b>How far out = strength.</b> <b>Wiggle the dot back and forth</b>: the tempo of your wiggle snaps to the nearest rhythm (a flash on each catch); stop wiggling and it stays. Let go to keep.',
+ '<b>3 · One intensity axis.</b> Press, aim, cross the dashed ring. Swing round = area. <b>How far out = stronger and faster together</b> (rings: slow and gentle inside, fast and deep at the edge). Let go to keep.'];
+function setMode(m){commit();g=null;mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',+b.dataset.mode==m));document.getElementById('help').innerHTML=HELP[m]}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(+b.dataset.mode));
+document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{act=+b.dataset.act;document.querySelectorAll('[data-act]').forEach(x=>x.classList.toggle('on',+x.dataset.act==act))});
+document.getElementById('snd').onclick=function(){if(!AC)startAudio();else if(AC.state=='suspended')AC.resume();sound=!sound;this.textContent='Sound: '+(sound?'on':'off');this.classList.toggle('on',sound)};
+document.getElementById('shape').onclick=function(){gate=!gate;this.textContent='Pulse: '+(gate?'gate':'smooth');this.classList.toggle('on',gate)};
+document.getElementById('clr').onclick=()=>{preview=null;tones.forEach(t=>t.mods=[])};
+Cv.addEventListener('pointerdown',e=>{Cv.setPointerCapture(e.pointerId);down(pos(e))});
+Cv.addEventListener('pointermove',e=>move(pos(e)));
+Cv.addEventListener('pointerup',up);Cv.addEventListener('pointercancel',up);
+function frame(){X.fillStyle=PANEL;X.fillRect(0,0,W,H);drawWheel();drawTones(g?{band:g.band,idx:preview?preview.idx:null}:null);readout();requestAnimationFrame(frame)}
+setMode(0);frame();
+}
+</script></body></html>
