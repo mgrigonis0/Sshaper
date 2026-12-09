@@ -49,7 +49,9 @@ _Last updated: 2026-12-09 (build 2026-12-08d)_
   no text on the wheel ("where = speed" dropped): the hover hint sits in the panel header ("→ amp ≈1/8"), the step text
   in the show-case; the **show-case**: from the press until the commit or cancel, the whole middle section shows the
   spectrum with what the pull does to each tone (old level dark behind, ADD candidates dashed, movement live). The
-  user liked the tone dots and the guide text; the rest to be judged.
+  user liked the tone dots and the guide text; the rest to be judged. v24c (user 10:08): on the press the dot starts in
+  the middle (it then moves with the mouse's movement), so aiming starts at once; noise is drawn apart from sines (a
+  soft smear on an inner track of the wheel; a soft hill as wide as its band in the show-case; sines thin bars).
 - BLEND stays (user 08:27 agreed it is not the same as a full-spread ADD: it swaps the range's tones for a new timbre's).
 
 ## Open questions

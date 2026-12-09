@@ -396,8 +396,8 @@ svg.innerHTML=out;
 <button id="snd">Sound: off</button><button id="shape">Pulse: smooth</button><button id="rst">Reset sound</button>
 <span>Device drawn 1.6x. Stand-in sound, 120 BPM.</span></div>
 <canvas id="hear"></canvas>
-<div id="guides"><b>How to use:</b> press on an arc of either wheel; the wheel turns into its sweep view; slide into the middle ring to aim; move out to lock the start; swing round either way to widen the band equally on both sides; further out = more; let go to keep (let go inside the middle ring: nothing kept). On MOVEMENT, <b>where along WOBBLE or AMP you press sets the speed</b> (free; the beat marks are guides).<br>
-<b>Guides for the eye in this mockup:</b> (1) <b>speed marks</b> on WOBBLE / AMP: one small tick per beat value, three named only on the arc under the mouse, a ghost tick follows the mouse; (2) <b>hover lights the arc</b> and the tag says what a press does; (3) <b>the next step pulses</b>: after the press the middle ring breathes and a dashed lead line points to it, until you have aimed; (4) <b>the tones are dots on the ring</b>, fading with their level as you pull (ADD's candidates are empty rings that fill in); (5) <b>depth rings</b> with their values (dB, cents, %) give "how far out" landmarks; (6) <b>the step text</b> (aim, lock, widen / deepen) sits in the show-case, off the wheel; the header says what a press on the arc under the mouse does; (7) <b>an after-glow</b>: the kept band stays faint on the wheel for a moment; (8) <b>the show-case</b>: while you hold, the whole middle section shows the spectrum, what the pull does to each tone (the old level dark behind, candidates dashed, movement live), and disappears on let-go.</div>
+<div id="guides"><b>How to use:</b> press on an arc of either wheel; the wheel turns into its sweep view; the dot starts in the middle, so you aim at once; move out to lock the start; swing round either way to widen the band equally on both sides; further out = more; let go to keep (let go inside the middle ring: nothing kept). On MOVEMENT, <b>where along WOBBLE or AMP you press sets the speed</b> (free; the beat marks are guides).<br>
+<b>Guides for the eye in this mockup:</b> (1) <b>speed marks</b> on WOBBLE / AMP: one small tick per beat value, three named only on the arc under the mouse, a ghost tick follows the mouse; (2) <b>hover lights the arc</b> and the tag says what a press does; (3) <b>the dot starts in the middle</b> on the press (it then moves with the mouse), and the middle ring breathes until you have aimed; (4) <b>the tones are dots on the ring</b> (noise: a soft smear on an inner track; in the show-case a soft hill as wide as its band, sines are thin bars), fading with their level as you pull (ADD's candidates are empty rings that fill in); (5) <b>depth rings</b> with their values (dB, cents, %) give "how far out" landmarks; (6) <b>the step text</b> (aim, lock, widen / deepen) sits in the show-case, off the wheel; the header says what a press on the arc under the mouse does; (7) <b>an after-glow</b>: the kept band stays faint on the wheel for a moment; (8) <b>the show-case</b>: while you hold, the whole middle section shows the spectrum, what the pull does to each tone (the old level dark behind, candidates dashed, movement live), and disappears on let-go.</div>
 <script>
 (function(){
 const SC=1.6,svgEl=document.getElementById('dev');
@@ -413,6 +413,7 @@ function resetSound(){seed=11;tones=[];
  for(let n=1;n<=16;n++)tones.push({f:F0*n,db:-18*Math.log10(n),on:1,mods:[]});
  for(let i=0;i<6;i++)tones.push({f:F0*Math.pow(2,2.2+rnd()*3.8),db:-22-rnd()*12,on:1,mods:[]});
  for(let i=0;i<26;i++)tones.push({f:F0*Math.pow(2,.3+rnd()*6.4),db:-16-rnd()*18,on:0,mods:[]});
+ for(let i=0;i<9;i++)tones.push({f:F0*Math.pow(2,1.5+rnd()*5.2),db:-24-rnd()*8,on:i<5?1:0,mods:[],noise:true,w:.25+rnd()*.5});   // noise bands (w: width, octaves)
  tones.forEach(t=>t.x=Math.log2(t.f/F0)/OCT);}
 resetSound();
 const beats=()=>performance.now()/1000*BPM/60;
@@ -435,9 +436,12 @@ function commit(gs){tones=tones.map((t,i)=>{const e=effect(i,t,gs);return Object
 // ---- audio
 let AC=null;const nodes=[];
 function startAudio(){AC=new (window.AudioContext||window.webkitAudioContext)();const m=AC.createGain();m.gain.value=.14;m.connect(AC.destination);
- tones.forEach(t=>{const o=AC.createOscillator();o.frequency.value=t.f;const g=AC.createGain();g.gain.value=0;o.connect(g);g.connect(m);o.start();nodes.push({o,g})})}
+ const nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+ tones.forEach(t=>{const g=AC.createGain();g.gain.value=0;g.connect(m);
+  if(t.noise){const src=AC.createBufferSource();src.buffer=nb;src.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=t.f;f.Q.value=1/(Math.pow(2,t.w/2)-Math.pow(2,-t.w/2));src.connect(f);f.connect(g);src.start();nodes.push({o:f,g,k:3})}
+  else{const o=AC.createOscillator();o.frequency.value=t.f;o.connect(g);o.start();nodes.push({o,g,k:1})}})}
 setInterval(()=>{if(!AC)return;const b=beats(),now=AC.currentTime;tones.forEach((t,i)=>{const s=stateOf(i,b);
- nodes[i].g.gain.setTargetAtTime(sound?Math.pow(10,t.db/20)*s.on*s.g:0,now,.006);nodes[i].o.frequency.setTargetAtTime(t.f*Math.pow(2,s.c/1200),now,.006)})},15);
+ nodes[i].g.gain.setTargetAtTime(sound?nodes[i].k*Math.pow(10,t.db/20)*s.on*s.g:0,now,.006);nodes[i].o.frequency.setTargetAtTime(t.f*Math.pow(2,s.c/1200),now,.006)})},15);
 // ---- speed along WOBBLE / AMP: free, log from 2 bars (slow end) to 1/32 (fast end)
 const SLOW=8,FAST=.125,MARKS=[['2 bars',8],['1 bar',4],['1/2',2],['1/4',1],['1/8',.5],['1/16',.25],['1/32',.125]];
 const rateAt=u=>SLOW*Math.pow(FAST/SLOW,u),uOf=r=>Math.log(r/SLOW)/Math.log(FAST/SLOW);
@@ -466,11 +470,11 @@ function Wheel(kind,ox){const S=137,SH=133,WX=ox+9,WY=27,CX=WX+S/2,CY=WY+SH/2,R=
  cv.addEventListener('pointermove',e=>{const p=dpos(e);if(me.g)move(p);else me.hov=arcAt(p)});
  cv.addEventListener('pointerleave',()=>{if(!me.g)me.hov=null});
  cv.addEventListener('pointerdown',e=>{const p=dpos(e),h=arcAt(p);if(!h||live)return;cv.setPointerCapture(e.pointerId);
-  me.g={kind,arc:h.arc,u:h.u,rate:rateAt(h.u),press:p,p,armed:false,aimed:false,out:false,a0:0,a1:0,str:0,seed:Math.random(),band:null,t0:performance.now()};
-  live=me.g;move(p)});
+  me.g={kind,arc:h.arc,u:h.u,rate:rateAt(h.u),press:p,off:{x:p.x-CX,y:p.y-CY},p:{x:CX,y:CY},armed:true,aimed:false,out:false,a0:0,a1:0,str:0,seed:Math.random(),band:null,t0:performance.now()};
+  live=me.g});
  const end=()=>{if(!me.g)return;if(me.g.out){commit(me.g);me.glow={band:me.g.band,t:performance.now()}}me.g=null;live=null};
  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
- function move(p){const g=me.g;g.p=p;const d=Math.hypot(p.x-CX,p.y-CY)/R,a=ang(p);
+ function move(m){const g=me.g,p={x:m.x-g.off.x,y:m.y-g.off.y};g.p=p;const d=Math.hypot(p.x-CX,p.y-CY)/R,a=ang(p);
   if(!g.armed){if(d<AIM)g.armed=true;else return}
   if(d<AIM){g.out=false;g.str=0;if(d>=SAFE){g.aimed=true;g.a0=g.a1=ringDeg(a)}}
   else{if(!g.out){g.out=true;g.aimed=true;g.a0=g.a1=ringDeg(a)}
@@ -514,6 +518,9 @@ function Wheel(kind,ox){const S=137,SH=133,WX=ox+9,WY=27,CX=WX+S/2,CY=WY+SH/2,R=
   // (4) the tones as dots on the ring; in the band they light up
   tones.forEach((t,i)=>{const st=stateOf(i,beats()),cand=kind==0&&g.arc!=2&&t.on<=0&&inBand(t,g.band);if(t.on<=0&&!cand)return;const a=135+270*t.x,inb=g.out&&inBand(t,g.band);
    const [x,y]=P2(R-5,a),lv=Math.max(0,Math.min(1,st.on));
+   if(t.noise){const hw=270*t.w/OCT/2;X.lineCap='round';
+    if(t.on<=0){X.strokeStyle=K.acc;X.globalAlpha=.35;X.lineWidth=.4;X.setLineDash([.8,.8]);X.beginPath();X.arc(CX,CY,R-9,rd(a-hw),rd(a+hw));X.stroke();X.setLineDash([])}
+    X.strokeStyle=inb?(t.on<=0?K.acc:K.text):K.label;X.globalAlpha=lv*.55;X.lineWidth=2.2;X.beginPath();X.arc(CX,CY,R-9,rd(a-hw),rd(a+hw));X.stroke();X.globalAlpha=1;X.lineCap='butt';return}   // noise: a soft smear on an inner track
    if(t.on<=0){X.strokeStyle=K.acc;X.globalAlpha=.35;X.lineWidth=.4;X.beginPath();X.arc(x,y,1.1,0,7);X.stroke()}   // a candidate: an empty ring
    X.fillStyle=inb?(t.on<=0?K.acc:K.text):K.label;X.globalAlpha=lv;X.beginPath();X.arc(x,y,1.15,0,7);X.fill();X.globalAlpha=1});   // (the fill fades with the level)
   // the band (equal both sides of the aim)
@@ -522,17 +529,16 @@ function Wheel(kind,ox){const S=137,SH=133,WX=ox+9,WY=27,CX=WX+S/2,CY=WY+SH/2,R=
    bandArc(a0,a1,R,3.2,K.acc,g.out?1:.5);
    const [ax,ay]=P2(R+3,g.a0),[bx,by]=P2(R-3,g.a0);X.strokeStyle=K.text;X.lineWidth=1;X.beginPath();X.moveTo(ax,ay);X.lineTo(bx,by);X.stroke()}
   // (3) the next step pulses: the middle ring breathes and a lead line points to it until aimed
-  const pulse=!g.armed?(.5+.5*Math.sin((now-g.t0)/180)):0;
+  const pulse=!g.aimed?(.5+.5*Math.sin((now-g.t0)/180)):0;
   X.fillStyle=`rgba(70,155,197,${g.out?0:(.06+.14*pulse)})`;X.beginPath();X.arc(CX,CY,R*AIM,0,7);X.fill();
-  X.strokeStyle=g.out?K.dim:K.acc;X.lineWidth=g.armed?.7:.7+1.2*pulse;X.setLineDash([2,2]);X.beginPath();X.arc(CX,CY,R*AIM,0,7);X.stroke();X.setLineDash([]);
-  if(!g.armed){X.strokeStyle='rgba(239,238,239,.5)';X.lineWidth=.7;X.setLineDash([1.5,1.5]);X.beginPath();X.moveTo(g.p.x,g.p.y);X.lineTo(CX,CY);X.stroke();X.setLineDash([])}
+  X.strokeStyle=g.out?K.dim:K.acc;X.lineWidth=g.aimed?.7:.7+1.2*pulse;X.setLineDash([2,2]);X.beginPath();X.arc(CX,CY,R*AIM,0,7);X.stroke();X.setLineDash([]);
   T(WORDS[kind][g.arc],CX,CY-1,g.out?K.dim:K.text,'center',5.4,700);
   if(kind==1&&g.arc<2)T(rateWord(g.rate),CX,CY+6,g.out?K.dim:K.acc,'center',4.2);
   // the puck
   X.fillStyle=K.well;X.strokeStyle=K.text;X.lineWidth=1.3;X.beginPath();X.arc(g.p.x,g.p.y,4,0,7);X.fill();X.stroke();X.fillStyle=K.acc;X.beginPath();X.arc(g.p.x,g.p.y,1.8,0,7);X.fill();
   // (6) the step tag
   const n=g.band?tones.filter(t=>inBand(t,g.band)&&(t.on>0||kind==0&&g.arc!=2)).length:0;
-  let s;if(!g.armed)s='slide into the middle to aim';else if(!g.out)s=g.aimed?'aim · move out to start':'aim: move round the middle';
+  let s;if(!g.out)s=g.aimed?'aim · move out to start':'aim: move round the middle';
   else s=n+' tones · '+Math.round(g.str*full)+' '+unit+(g.str<.05?' · swing to widen':'');
   me.step=s}
  function draw(){const now=performance.now();X.setTransform(SC*DPR,0,0,SC*DPR,-WX*SC*DPR,-WY*SC*DPR);X.fillStyle=K.well;X.fillRect(WX,WY,S,SH);
@@ -557,8 +563,14 @@ function drawShow(){const g=live;if(!g){sc.style.display='none';return}sc.style.
  for(let o=0;o<=OCT;o++){const x=X_(o/OCT);SX.strokeStyle=K.div;SX.lineWidth=.5;SX.beginPath();SX.moveTo(x,T0);SX.lineTo(x,B);SX.stroke();SX.font='6px Inter,Arial';SX.textAlign='left';SX.fillStyle=K.dim;SX.fillText('A'+(o+2),x+2,B+9)}
  if(g.aimed&&g.band){SX.fillStyle=g.out?'rgba(70,155,197,.10)':'rgba(70,155,197,.05)';SX.fillRect(X_(g.band[0]),T0,X_(g.band[1])-X_(g.band[0]),Hb);
   SX.strokeStyle='rgba(70,155,197,.5)';SX.lineWidth=.6;[g.band[0],g.band[1]].forEach(v=>{SX.beginPath();SX.moveTo(X_(v),T0);SX.lineTo(X_(v),B);SX.stroke()})}
+ const hill=(x,hw,h,fill,stroke,dash)=>{SX.beginPath();SX.moveTo(x-hw,B);for(let k=0;k<=24;k++){const u=k/24,xx=x-hw+2*hw*u,e=Math.exp(-Math.pow((u-.5)*4,2));SX.lineTo(xx,B-h*e)}SX.lineTo(x+hw,B);
+  if(fill){SX.fillStyle=fill;SX.fill()}if(stroke){SX.strokeStyle=stroke;SX.lineWidth=.6;if(dash)SX.setLineDash([1.2,1.2]);SX.stroke();SX.setLineDash([])}};
  tones.forEach((t,i)=>{const st=stateOf(i,b),inb=g.out&&inBand(t,g.band),full_=Hb*Math.max(0,(t.db+48)/48),x=X_(t.x)+st.c*.05;
   if(t.on<=0&&!(g.kind==0&&g.arc!=2&&inBand(t,g.band)))return;
+  if(t.noise){const hw=Wd*t.w/OCT/2,col=inb?(t.on<=0||g.kind==1?'70,155,197':'239,238,239'):(st.moving?'70,155,197':'150,151,153');
+   if(t.on>0&&inb&&st.on<t.on-.001)hill(x,hw,full_*t.on,null,'rgba(120,120,122,.6)');
+   if(t.on<=0)hill(x,hw,full_,null,'rgba(70,155,197,.45)',true);
+   hill(x,hw,full_*st.on*Math.pow(st.g,.5),`rgba(${col},.22)`,`rgba(${col},.8)`);return}
   if(t.on>0&&inb&&st.on<t.on-.001){SX.strokeStyle=K.div;SX.lineWidth=2;SX.beginPath();SX.moveTo(x,B);SX.lineTo(x,B-full_*t.on);SX.stroke()}   // what it was
   if(t.on<=0){SX.strokeStyle='rgba(70,155,197,.35)';SX.lineWidth=.5;SX.setLineDash([1.2,1.2]);SX.beginPath();SX.moveTo(x,B);SX.lineTo(x,B-full_);SX.stroke();SX.setLineDash([])}   // a candidate
   const h=full_*st.on*Math.pow(st.g,.5);SX.strokeStyle=inb?(t.on<=0||g.kind==1?K.acc:K.text):(st.moving?'rgba(70,155,197,.55)':'#8a8b8d');SX.lineWidth=2;SX.beginPath();SX.moveTo(x,B);SX.lineTo(x,B-h);SX.stroke()});
@@ -570,6 +582,7 @@ function drawHear(){HX.setTransform(DPR,0,0,DPR,0,0);HX.fillStyle=K.well;HX.fill
  for(let o=0;o<=OCT;o++){const x=12+(HW-24)*o/OCT;HX.strokeStyle=K.div;HX.beginPath();HX.moveTo(x,22);HX.lineTo(x,HH-14);HX.stroke();HX.fillStyle=K.dim;HX.fillText('A'+(o+2),x+3,HH-3)}
  if(live&&live.band){const x0=12+(HW-24)*live.band[0],x1=12+(HW-24)*live.band[1];HX.fillStyle='rgba(70,155,197,.12)';HX.fillRect(x0,22,x1-x0,HH-36)}
  tones.forEach((t,i)=>{const st=stateOf(i,b);if(st.on<=.01)return;const x=12+(HW-24)*t.x+st.c*.08,h=(HH-42)*Math.max(0,(t.db+48)/48)*st.on*Math.pow(st.g,.5);
+  if(t.noise){const hw=(HW-24)*t.w/OCT/2;HX.beginPath();HX.moveTo(x-hw,HH-14);for(let k=0;k<=24;k++){const u=k/24;HX.lineTo(x-hw+2*hw*u,HH-14-h*Math.exp(-Math.pow((u-.5)*4,2)))}HX.lineTo(x+hw,HH-14);HX.fillStyle=st.moving?'rgba(70,155,197,.2)':'rgba(150,151,153,.18)';HX.fill();HX.strokeStyle=st.moving?K.acc:'#8a8b8d';HX.lineWidth=.8;HX.stroke();return}
   HX.strokeStyle=live&&live.out&&inBand(t,live.band)?K.text:(st.moving?K.acc:'#8a8b8d');HX.lineWidth=2;HX.beginPath();HX.moveTo(x,HH-14);HX.lineTo(x,HH-14-h);HX.stroke()})}
 function frame(){wheels.forEach(w=>{w.draw();w.head()});drawShow();drawHear();requestAnimationFrame(frame)}frame();
 document.getElementById('snd').onclick=function(){if(!AC)startAudio();else if(AC.state=='suspended')AC.resume();sound=!sound;this.textContent='Sound: '+(sound?'on':'off');this.classList.toggle('on',sound)};
