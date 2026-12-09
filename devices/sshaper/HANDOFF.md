@@ -20,12 +20,19 @@ _Last updated: 2026-12-09 (build 2026-12-08d)_
    `node tools/ui/check_view.js Sshaper/sshaper.<view>.js` (header, tone, follow, adsr, anchor).
 
 ## Agreed and not yet built
-- Nothing. Everything agreed up to 12-09 is in 08d (the user's 12-09 "next build includes everything we talked about":
-  the gliding arcs, BLEND with SPREAD, deeper AMP, SWEEP, road-leg delete, envelope scale and drag, layer default
-  shape, cuts, Road ORDER, the plain sine start).
+- Everything agreed up to 12-09 morning is in 08d.
+- **AMP rhythms that vary** (user 12-09 03:16: "the amplitudes will be moved in different rhythms varying"; 03:36: "id
+  want the amp modulation variation change in then. Dont build yet"). Today each tone's AMP dip is one fixed
+  cosine of 1/2 .. 4 bars (`synth.h drift`). Proposed and wanted: each tone takes a tempo-synced rate from 1/16 .. 2
+  bars incl. dotted and triplet values; a further pull on a tone adds a second rate (a shifting pattern) instead of
+  only deepening the first; SYNC still pulls toward one shared pulse. Delivered as a ladder (today, rates down to
+  1/4, 1/8, 1/16, 1/16 + second rate). Not to be built until the user says go.
 
 ## Open questions
-- None waiting. The user's Live test of 08d decides what comes next (see "Next step").
+- AMP rhythms: smooth pulses (tremolo) or choppier (gate)?
+- AMP tone picking: today random (shuffled, by audible weight); proposed to aim it like the SOUND arcs (left low,
+  right high, SPREAD wide). Not yet agreed.
+- The user's Live test of 08d.
 
 ## What it does
 A Max for Live instrument that builds timbres sine by sine (harmonic, inharmonic and noise layers, each tone with its
