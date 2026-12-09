@@ -71,7 +71,7 @@ constexpr int ADD_LO = 15, ADD_HI = 60;          // agreed (user 12-03, round 2)
                                                  // until 05a: the add deal now rolls until EAR_TOP, below)
 constexpr int BLEND_LO = 60, BLEND_HI = 160;     // HAND-PICKED (12-03, round 2: "10 % of the complexity I expect" at 6-40):
                                                  // ~55-125 blocks once the slots fill (measured: 110 rolls -> 95 blocks)
-constexpr int START_LO = 3, START_HI = 8;        // agreed (12-03): the start is a simple rolled timbre with few elements
+constexpr int START_LO = 0, START_HI = 0;        // user 12-09: the first timbre is a plain sine (the fundamental alone; was 3 .. 8 rolls)
 constexpr double COMMIT_MIN = 0.02;              // a release under 2 % strength changes nothing: no commit
 // build 05a (agreed 12-05: strength as audible change, ear.h)
 constexpr double EAR_TOP = 1.7;                  // measured: the median audible change of an old add deal (15-60 rolls,

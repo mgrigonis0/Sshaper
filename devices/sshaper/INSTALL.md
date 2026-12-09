@@ -15,7 +15,8 @@ The Max window should print `sshaper~ 2026-12-08d`, `sshaper.circle: 2026-12-08d
 2. BLEND now aims like ADD (left low, right high) and keeps to SPREAD: with SPREAD small, only that range changes.
 3. MOVEMENT AMP: each pull makes the slow loudness dips deeper (up to near silence after a few); half a pull is half
    as deep.
-4. Everything from 08c below (SWEEP, cuts, Road ORDER, envelopes) should still be there.
+4. A fresh device (and Reset) starts as a plain sine.
+5. Everything from 08c below (SWEEP, cuts, Road ORDER, envelopes) should still be there.
 
 ## 2026-12-08c: what to check
 1. SWEEP (switch SOUND to SWEEP): press on ADD, BLEND or PRUNE and hold. Inside the small lit ring the start dot follows

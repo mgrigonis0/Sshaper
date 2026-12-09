@@ -1,6 +1,31 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-08 (build 2026-12-08d)_
+_Last updated: 2026-12-09 (build 2026-12-08d)_
+
+## Start here (a fresh chat)
+1. Read the repo's `RULEBOOK.md` first, then this file. The design's agreed decisions are in the project files
+   `shaper/timbre-test/RULES.md`; the latest mockups in `design/` (v23 is current).
+2. Code lives on branch `claude/project-thread-n4v31z` (and on `main` once the user merges its pull request). Earlier
+   thread branches (`claude/project-thread-4l1avz`: 08b-08c envelopes / SWEEP / cuts / CPU) are all merged in here.
+3. Build and release: every push to `main` or `claude/project-thread-n4v31z` that touches `devices/sshaper/**` runs
+   `.github/workflows/sshaper.yml`: the offline gate (engine_test, display_test, build_device.py, check_view.js on every
+   view), then the macOS build, then it replaces the release `sshaper-latest` (`sshaper-mac.zip`). So push only after
+   the user says go, and only from one branch at a time: a push from a branch without the newest build overwrites it
+   (that happened once, 12-08: 08b replaced 08c).
+4. Every build: bump `source/engine/version.h` (`YYYY-MM-DD` + letter), update this file and `INSTALL.md`, commit
+   subject `Sshaper <version>: ...`. Before an engine change that should not change the sound, render references with
+   `tools/tests/null_test.cpp` and compare after.
+5. Local checks (from `devices/sshaper`): `g++ -std=c++17 -O2 -Wall -Wextra -o et tools/tests/engine_test.cpp && ./et`
+   (about 30 s), `g++ -std=c++17 -O2 -o dt tools/tests/display_test.cpp && ./dt /tmp`, `python3 tools/build_device.py`,
+   `node tools/ui/check_view.js Sshaper/sshaper.<view>.js` (header, tone, follow, adsr, anchor).
+
+## Agreed and not yet built
+- Nothing. Everything agreed up to 12-09 is in 08d (the user's 12-09 "next build includes everything we talked about":
+  the gliding arcs, BLEND with SPREAD, deeper AMP, SWEEP, road-leg delete, envelope scale and drag, layer default
+  shape, cuts, Road ORDER, the plain sine start).
+
+## Open questions
+- None waiting. The user's Live test of 08d decides what comes next (see "Next step").
 
 ## What it does
 A Max for Live instrument that builds timbres sine by sine (harmonic, inharmonic and noise layers, each tone with its
@@ -125,7 +150,8 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   Measured: a 0.5 % slide changes the sound at most a tenth of a 30 -> 70 % move; new tones' mean octave 1.0 / 3.3 /
   6.2 (left / middle / right, as 06a). AMP pulls stack (+24 dB each, up to DRIFT_CEIL 60 dB), and the AMP arc's
   strength is straight (half a pull = 12 dB), the other arcs stay squared. The CPU test's level limit is 0.4 dB here (08d deals a different heaviest sound: 0.34 dB
-  measured on one tone in one block).
+  measured on one tone in one block). The first timbre (and Reset's) is a plain sine, the fundamental alone (user 12-09:
+  "the first one is a sine"; `START_LO = START_HI = 0`, was 3 .. 8 rolls).
 - Offline: worst case 8 voices x 326 blocks = ~52 % of one core (container); click probe 1.65 through a commit.
 - Render for listening: project files `shaper/prototype/engine-demo-01.wav`.
 
@@ -200,5 +226,5 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   as short as the layers' now (its boxes sit level with the layers' S / R and cut rows, a gap above them).
 
 ## Next step
-The user's Live test of 2026-12-08d (`INSTALL.md`'s lists for 08d and 08c): the glide on every sound arc, BLEND with SPREAD, AMP pulls going deeper, the SWEEP aim ring, the boxes' look and typing, the fixed
+The user's Live test of 2026-12-08d (`INSTALL.md`'s lists for 08d and 08c): the plain sine start, the glide on every sound arc, BLEND with SPREAD, AMP pulls going deeper, the SWEEP aim ring, the boxes' look and typing, the fixed
 envelope scale and steeper drag, Road ORDER, the layer cuts, and CPU in Live's meter against 08b.

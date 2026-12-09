@@ -459,6 +459,7 @@ static void test05a() {
     // glue (06b): every movement pull moves "together" toward SYNC, as far as its strength; - only calms tones
     {
         Brain g(5);
+        for (int k = 0; k < 2; k++) { g.pull(SOUND, ADD, 0.5, 1); g.release(); }   // (12-09: the start is one sine; give it tones)
         for (int k = 0; k < 3; k++) { g.pull(MOVE, ADD, 1, 1); g.release(); }
         CHECK(g.move(g.mcount() - 1).together == 0, "a new line starts apart (together 0, SYNC 0)");
         const int moving = g.movingAt(g.cursor(), g.mcursor());

@@ -7,3 +7,4 @@ This repo is the workspace for the user's Max for Live devices and holds the top
    point it out to the user instead of picking one silently.
 3. A new rule the user agrees on goes into `RULEBOOK.md` in the same session, so later chats inherit it.
 4. A new device repo gets `templates/CLAUDE.md` as its `CLAUDE.md`.
+5. Sshaper (`devices/sshaper/`): read its `HANDOFF.md` ("Start here") and continue from "Next step".
