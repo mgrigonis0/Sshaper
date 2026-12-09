@@ -40,6 +40,11 @@ _Last updated: 2026-12-09 (build 2026-12-09b)_
   tempo-based wobble would be a change to the engine's wobble. Asked of the user with 09a.
 - MOVEMENT is sweep-only in 09a (the old movement wheel was "not handy"); SOUND keeps its WHEEL | SWEEP switch.
 - The user's Live test of 09a (and what was left of 08d's).
+- Instant attack (user 12-09 22:04, for the next build: "not hit instantly, even though attack is 0"). Measured: with
+  attack 0 a note takes ~10-15 ms to full level: each tone's level glides from 0 over SMOOTH_S (5 ms one-pole) at a
+  new note; the AMP envelope's ENV_MIN_S 3 ms; (the limiter's 2 ms look-ahead is compensated by Live). Proposed, not
+  yet agreed: a fresh note's tones start at their level (the glide stays for changes while sounding), ENV_MIN_S ~1 ms,
+  oscillators start at a zero crossing so the short attack can't click.
 
 ## What it does
 A Max for Live instrument that builds timbres sine by sine (harmonic, inharmonic and noise layers, each tone with its
