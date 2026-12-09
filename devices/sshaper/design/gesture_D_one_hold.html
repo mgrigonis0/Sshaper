@@ -1,0 +1,53 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>ADD: one held press, heard as you go</title>
+<style>body{margin:0;background:#19181a}text{font-family:Inter,Arial,sans-serif}</style></head><body>
+<svg id="s" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+// ADD circle, idea D (12-08): one held press from start to finish, heard all the way (picture only, nothing built).
+const C={bg:'#19181a',panel:'#1f1f20',well:'#100f11',track:'#4b4c4e',div:'#2e2e30',text:'#efeeef',label:'#b7b7b8',dim:'#5e5f60',acc:'#469bc5'};
+let o='';const A=x=>o+=x;const R=a=>a*Math.PI/180,P=(cx,cy,r,a)=>[cx+r*Math.cos(R(a)),cy+r*Math.sin(R(a))];
+const arc=(cx,cy,r,a0,a1)=>{const[x0,y0]=P(cx,cy,r,a0),[x1,y1]=P(cx,cy,r,a1);return `M${x0},${y0} A${r},${r} 0 ${a1-a0>180?1:0} 1 ${x1},${y1}`;};
+const W=1600,H=740;const s=document.getElementById('s');s.setAttribute('width',W);s.setAttribute('height',H);s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+A(`<rect width="${W}" height="${H}" fill="${C.bg}"/>`);
+A(`<text x="24" y="44" font-size="24" font-weight="700" fill="${C.text}">D  One held press: where, how wide and how much, heard all the way</text>`);
+// the ADD circle: frequency round it, low (bottom-left, 135 deg) .. high (bottom-right, 405 deg)
+const LO=135,HI=405;
+function circle(cx,cy,r){A(`<path d="${arc(cx,cy,r,LO,HI)}" fill="none" stroke="${C.track}" stroke-width="5"/>`);
+ [[LO,'low',-18],[270,'mids',0],[HI,'high',18]].forEach(([a,t,dx])=>{const[x,y]=P(cx,cy,r+24,a);A(`<text x="${x+dx}" y="${y+5}" font-size="15" text-anchor="middle" fill="${C.dim}">${t}</text>`);});
+ A(`<circle cx="${cx}" cy="${cy}" r="18" fill="none" stroke="${C.dim}" stroke-dasharray="3 3"/><circle cx="${cx}" cy="${cy}" r="4" fill="${C.dim}"/>`);}
+function slice(cx,cy,r,a0,a1,op){const[x0,y0]=P(cx,cy,r,a0),[x1,y1]=P(cx,cy,r,a1);A(`<path d="M${cx},${cy} L${x0},${y0} A${r},${r} 0 ${a1-a0>180?1:0} 1 ${x1},${y1}Z" fill="${C.acc}" opacity="${op}"/>`);}
+function puck(x,y){A(`<circle cx="${x}" cy="${y}" r="11" fill="${C.well}" stroke="${C.text}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="5" fill="${C.acc}"/>`);}
+// "what you hear": tones on a frequency strip; grey = the sound now, blue = what the add brings in (height = level)
+const base=[0.05,0.12,0.19,0.25,0.31,0.37,0.44,0.52,0.6,0.7];
+const pool=[0.08,0.14,0.17,0.22,0.27,0.29,0.34,0.4,0.42,0.47,0.55,0.58,0.63,0.66,0.74,0.79,0.86,0.92];   // the candidates, dealt once at the press
+function hear(x,y,w,band,lev){A(`<rect x="${x}" y="${y}" width="${w}" height="70" rx="3" fill="${C.well}"/><text x="${x+10}" y="${y+18}" font-size="13" fill="${C.label}">what you hear</text>`);
+ const bx=f=>x+12+(w-24)*f,b0=y+62;A(`<line x1="${x+8}" y1="${b0}" x2="${x+w-8}" y2="${b0}" stroke="${C.div}"/>`);
+ base.forEach(f=>A(`<line x1="${bx(f)}" y1="${b0}" x2="${bx(f)}" y2="${b0-26+f*14}" stroke="${C.track}" stroke-width="3"/>`));
+ if(band){A(`<rect x="${bx(band[0])}" y="${y+24}" width="${bx(band[1])-bx(band[0])}" height="${b0-y-24}" fill="${C.acc}" opacity="0.08"/>`);
+  pool.forEach(f=>{if(f>=band[0]&&f<=band[1])A(`<line x1="${bx(f)+2}" y1="${b0}" x2="${bx(f)+2}" y2="${b0-30*lev}" stroke="${C.acc}" stroke-width="3"/>`);});}
+ A(`<text x="${x+12}" y="${y+76+12}" font-size="12" fill="${C.dim}">low</text><text x="${x+w-12}" y="${y+76+12}" font-size="12" text-anchor="end" fill="${C.dim}">high</text>`);}
+const pw=370,gap=18,px0=24,py=72;
+const steps=[
+ ['1  Press ADD',['Press on ADD (no pause, no wait): the ADD','circle opens that instant, centred on the','cursor. Just don\'t let go until step 4.'],null],
+ ['2  Drag out',['Leave the middle toward where the band','starts (here: low mids). Further out =','stronger. You hear it from the first pixel.'],{a0:200,a1:206,d:0.55,band:[0.2,0.24],lev:0.45}],
+ ['3  Swing round',['Still holding, swing round: the slice grows','to where you are. New tones join; the ones','you already hear stay. Swing back = narrower.'],{a0:200,a1:262,d:0.8,band:[0.2,0.45],lev:0.8}],
+ ['4  Let go',['Let go: it commits and the wheel goes back','to its 3 slices. Back in the dashed middle','and let go = nothing added.'],'end']];
+steps.forEach(([t,lines,st],i)=>{const x=px0+i*(pw+gap);A(`<rect x="${x}" y="${py}" width="${pw}" height="650" fill="${C.panel}"/><text x="${x+20}" y="${py+34}" font-size="18" font-weight="700" fill="${C.text}">${t}</text>`);
+ const wx=x+16,wy=py+52,ww=pw-32,wh=390,cx=wx+ww/2,cy=wy+180,r=140;A(`<rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="${C.well}"/>`);
+ if(i==0){// the 3-slice wheel, ADD on top, the press on it
+  A(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${C.track}" stroke-width="2"/>`);
+  [[210,330,'ADD'],[330,450,'BLEND'],[90,210,'PRUNE']].forEach(([a0,a1,n],k)=>{const[x1,y1]=P(cx,cy,r,a0);A(`<line x1="${cx}" y1="${cy}" x2="${x1}" y2="${y1}" stroke="${C.div}" stroke-width="2"/>`);const[tx,ty]=P(cx,cy,r*0.6,(a0+a1)/2);A(`<text x="${tx}" y="${ty+5}" font-size="15" font-weight="700" text-anchor="middle" fill="${k?C.dim:C.text}">${n}</text>`);});
+  slice(cx,cy,r,210,330,0.14);puck(cx,cy-r*0.6+26);
+  A(`<text x="${cx}" y="${wy+wh-16}" font-size="14" text-anchor="middle" fill="${C.acc}">press on ADD: the circle opens at once</text>`);}
+ else if(st=='end'){circle(cx,cy,r);slice(cx,cy,r*0.8,200,262,0.18);A(`<text x="${cx}" y="${cy-40}" font-size="17" text-anchor="middle" fill="${C.acc}">commit</text>`);
+  A(`<text x="${cx}" y="${wy+wh-16}" font-size="14" text-anchor="middle" fill="${C.label}">then back to the 3-slice wheel</text>`);}
+ else{circle(cx,cy,r);slice(cx,cy,r*st.d,st.a0,st.a1,0.22);A(`<path d="${arc(cx,cy,r,st.a0,st.a1)}" fill="none" stroke="${C.acc}" stroke-width="6"/>`);
+  A(`<circle cx="${cx}" cy="${cy}" r="${r*st.d}" fill="none" stroke="${C.acc}" stroke-dasharray="5 5" opacity="0.8"/>`);
+  // the cursor's path from the middle
+  const[ex,ey]=P(cx,cy,r*st.d,st.a1),[sx,sy]=P(cx,cy,r*0.55,st.a0);
+  let d=`M${cx},${cy} L${sx},${sy}`;if(st.a1-st.a0>10){for(let k=1;k<=20;k++){const a=st.a0+(st.a1-st.a0)*k/20,rr=r*(0.55+(st.d-0.55)*k/20);const[qx,qy]=P(cx,cy,rr,a);d+=` L${qx},${qy}`;}}
+  A(`<path d="${d}" fill="none" stroke="${C.text}" stroke-width="2"/>`);puck(ex,ey);
+  A(`<text x="${cx}" y="${wy+wh-36}" font-size="14" text-anchor="middle" fill="${C.acc}">first direction out = band's first edge</text><text x="${cx}" y="${wy+wh-16}" font-size="14" text-anchor="middle" fill="${C.acc}">swept slice = band · distance = strength</text>`);}
+ hear(wx,wy+wh+18,ww,st&&st!='end'?st.band:(st=='end'?[0.2,0.45]:null),st=='end'?0.8:(st?st.lev:0));
+ lines.forEach((l,k)=>A(`<text x="${x+20}" y="${wy+wh+130+k*24}" font-size="15" fill="${k?C.label:C.text}">${l}</text>`));});
+s.innerHTML=o;
+</script></body></html>

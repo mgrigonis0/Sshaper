@@ -1,0 +1,168 @@
+# Sshaper: install and first test
+
+## Install
+1. Download `sshaper-mac.zip` from the "Sshaper — latest build" release and unzip it.
+2. Move the `Sshaper` folder into `~/Documents/Max 8/Library/` (replace the old one).
+3. Once per download, in Terminal: `xattr -dr com.apple.quarantine ~/Documents/Max\ 8/Library/Sshaper`
+4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
+   `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
+
+The Max window should print `sshaper~ 2026-12-08d`, `sshaper.circle: 2026-12-08d`, `sshaper.line: 2026-12-08d`,
+`sshaper.eq: 2026-12-08d` and `patch 2026-12-08d`.
+
+## This build (2026-12-08d): what to check
+1. SOUND wheel: hold a pull and slide along ADD, BLEND or PRUNE: the sound should glide, no jumps between places.
+2. BLEND now aims like ADD (left low, right high) and keeps to SPREAD: with SPREAD small, only that range changes.
+3. MOVEMENT AMP: each pull makes the slow loudness dips deeper (up to near silence after a few); half a pull is half
+   as deep.
+4. A fresh device (and Reset) starts as a plain sine.
+5. Everything from 08c below (SWEEP, cuts, Road ORDER, envelopes) should still be there.
+
+## 2026-12-08c: what to check
+1. SWEEP (switch SOUND to SWEEP): press on ADD, BLEND or PRUNE and hold. Inside the small lit ring the start dot follows
+   the mouse round and you hear a quiet thin slice there. Move out past the ring: the start locks; further out is
+   stronger; swing round to widen the slice. Go back inside the ring to aim again. Let go inside the ring: nothing is kept.
+2. A / D / S / R boxes: they should look neat again (box, frame and letter as before, the number in the theme's mono
+   font, times in whole ms, the FILTER sustain "0.85"). Click one and type: what you type should show.
+3. Envelopes: drag a release longer or shorter: the other envelopes and the rest of the shape no longer rescale. Time
+   drags are steeper (0 to 100 ms in about 70 px); an attack box reaches 100 ms about a quarter of the way up.
+4. Roads: the ORDER buttons now work on a Road. Up = first marker to last; down = last marker to first; random = each
+   note starts from a random marker and travels on to the last.
+5. AMP page: under HARMONIC, INHARMONIC and NOISE a LO and a HI cut. Drag or type a box (plain Hz; 20 and 20000 are off,
+   the box is framed blue while its cut is on); click 12 or 24 for its slope. E.g. NOISE LO at 300: the noise loses its
+   lows. They are in Live's parameter list (Noise Low Cut etc.) for automation.
+6. CPU: play the same moving sound as with 08b and compare Live's CPU meter (it should be clearly lower).
+7. An older set opens (its cuts start off).
+
+## 2026-12-08b: what to check
+1. A / D / S / R boxes: click one and type a number. The box should show only what you type, in place of the old value,
+   until Enter (and check what clicking away does: commit or cancel). The values now show in Live's own format
+   (e.g. "5.00 ms", the FILTER sustain as "0.85"). If the boxes show no value at all, tell me (the strip leaves their
+   insides open for Live to draw in).
+2. Envelopes: drag a point; the shape should fill most of the box and not rescale while you drag; short times move
+   finely, long ones faster; Shift-drag on a point is 10x finer. Also try Shift-drag on an A / D / S / R box (that one
+   is Live's own).
+3. SPEED: right is faster (1.00x in the middle).
+4. FILTER page: with EQ FOLLOW at 0 the EQ dots stay still while you play different notes. The grey lines should move
+   with what you hear (the newest note, after the envelopes and the filter).
+5. SEQUENCE: click MOVEMENT or AMP: it opens in its own place (TIMBRE stays on top, AMP at the bottom). FADE is the
+   slider at the TIMBRE box's right wall.
+6. Roads and Seq short roads: click a time tag, a list opens (1/32 .. 4 bars); click one. Hover a leg: it lights up
+   white with a red x; click its bracket (not the tag) to delete it. Overlapping legs share the height evenly.
+7. ANCHOR: click it, pick an octave, then a note. The anchor is no longer selected for automation by a click (it is
+   still in Live's parameter list as Anchor).
+8. SOUND: the WHEEL | SWEEP switch next to its title. In SWEEP press ADD, BLEND or PRUNE and keep holding: move out
+   toward where the band starts, swing round to widen it, let go to keep it (let go in the middle: nothing). You
+   should hear it while you hold. No SPREAD knob in SWEEP.
+9. Margins: 5 px from the walls on every page; GAIN's word level with TONE.
+10. An older set opens (its envelopes keep their saved values; its road times keep their meaning).
+
+## 2026-12-08a: what to check
+1. Three pages: SEQUENCE, FILTER, AMP (tabs at the top left). Undo and Reset sit over the TONE column.
+2. SEQUENCE: three lines, TIMBRE, MOVEMENT and AMP. The one in focus is tall; click a slim strip under it to bring it
+   up. Each line has Drag / Road / Seq and its own ORDER (up, down, shuffle). The bar under a road shifts it; its two
+   ends stretch it. While you hold a wheel, a dashed ring waits at the end of the line it will add to.
+3. MOVEMENT wheel: WOBBLE (as + before), AMP (tones' loudness slowly rises and falls: a point on the AMP line), CALM
+   (steadies both, one Undo takes it back). The AMP DRIFT knob is gone.
+4. TONE column: SPEED (how fast the movement turns) and SYNC are sliders now; GAIN is the tall slider at the right
+   (bottom = off, up to +6 dB).
+5. Automation: click any TONE slider, GAIN, ANCHOR, EQ FOLLOW or an A / D / S / R box: Live should select it (its
+   name in the automation chooser), and dragging it should change it. Nothing of Live's own look should show.
+6. FILTER page: the EQ draws the filter as a real low-pass (12 or 24 dB per octave, a bump with resonance), and it
+   should sound like what is drawn. The FILTER envelope sits at the right with its A / D / S / R boxes under it.
+7. AMP page: HARMONIC, INHARMONIC and NOISE each have a level envelope (flat at first), then the master AMP.
+8. An older set opens (its two lines come back; the AMP line starts empty).
+
+## 2026-12-07b: what to check
+1. Play big chords (6-8 notes) of a rich sound and hold them: no crackle or pumping; levels are the same as 07a.
+2. The device now reports 96 samples of latency (2 ms at 48 kHz): with Live's delay compensation on, Sshaper stays in
+   time with other tracks.
+3. Everything from 07a below.
+
+## 2026-12-07a: what to check
+1. MOVEMENT's new AMP DRIFT knob (bottom-left): with tones wobbling, turn it up and hold a note for a few bars: each
+   moving tone gets quieter and louder again over 1/2 .. 4 bars, on its own timing (SYNC up: more together). 0 = 06b.
+2. Everything from 06b below.
+
+## 2026-12-06b: what to check
+1. SPREAD (SOUND circle) and SYNC (MOVEMENT circle) are small knobs in each circle's bottom-right corner: drag them
+   up / down. Their text no longer touches the arcs.
+2. SOUND -: along the arc is where the removed tones sit (low, mids, high), like +.
+3. MOVEMENT: + gives more tones a wobble (or a deeper one); the third arc (wavy icon) sets a speed, slow at the left,
+   fast at the right, and the distance from the centre says how many moving tones take it; - calms tones. SYNC sets
+   how much the tones move together; every movement pull moves toward it.
+4. While you hold a circle, the slice you are in glows a little more the further you drag; the arcs' ends have small
+   words (low / high, few / all, slow / fast).
+5. SHAPE: the FILTER envelope starts as a rise and fall; its AMOUNT knob (top right of the FILTER well) sets how far it
+   moves the filter (up = more, double-click = +3 oct). Envelope times go down to 0 ms.
+6. LINES: the FOLLOW knobs show their % beside them; LINES / SHAPE sit centred in their tabs; dim lines between groups.
+7. Everything from 06a below.
+
+## 2026-12-06a: what to check
+1. SOUND +: along the arc is where the new tones aim: left just above the note, middle the mids, right very high.
+   There is no "anywhere" in the middle any more. The header reads "+ low", "+ mids" or "+ high".
+2. SPREAD (the small dial in the SOUND circle's bottom-left corner): turn it down for tones close to the aim, up for
+   tones spread wide around it. It starts at 1 octave. Turning it gives the next + pull fresh tones.
+3. Everything from 05c below.
+
+## 2026-12-05c: what to check
+1. Keep pressing + on a held note: new tones keep sounding (the loudest 256 play), also after pruning.
+2. Everything from 05b below.
+
+## 2026-12-05b: what to check
+1. SOUND +: along the arc is now where the new tones go: left low, middle anywhere (as before), right high. They
+   still land at random around that place. The header reads "+ low", "+ wide" or "+ high". How much comes only from
+   the distance from the centre. Moving back to a place while holding brings back the same tones.
+2. Everything from 05a below.
+
+## 2026-12-05a: what to check
+1. Circles: along an arc now means how much you hear the sound change, not how many tones. The header's number is
+   what the pull really takes. A full + should feel like a clear but not huge step.
+2. The fundamental steps back on its own when harmonics 2..4 are strong (the missing fundamental).
+3. Glue: MOVEMENT - up to half-way along its arc makes the tones move together (no tone stops yet); past half-way it
+   calms tones as before. + and the wave loosen it a little.
+4. Seq with Random: a chord's notes each get their own step.
+5. Reset (was Reroll): one click shows "Again"; a second click within 0.4 s resets everything but the page (fresh
+   lines, every parameter to its default, the lanes' roads and steps cleared). Undo right after brings it all back.
+6. Double-click a lane to clear its road or steps, then Undo: they come back.
+7. The re-deal arrow wraps almost all the way round and flashes when clicked.
+8. LINES page: FOLLOW (Inh, Noise, anchor) now sits in the TONE column; the tabs are boxes.
+9. SHAPE page (was EQ): EQ FOLLOW dial and SLOPE 12 / 24 on the left; a third bump; alt-drag a bump up / down for its
+   width (Q); the filter starts at 15 kHz at A2 (double-click F: back there).
+10. An old set opens with its lines; its movement points start at 0 together.
+
+## 2026-12-04f: what to check
+1. CPU: play 4, then 8 notes of a rich, wobbling sound and watch Live's CPU meter (it was 70 % for 4 notes).
+2. Lines (mockup v09): the line sits at the bottom of each lane, the time tags in 3 rows above it. Stretch now
+   goes as far as the line's history allows (until the rightmost mark or step reaches the last commit).
+3. TONE: the fourth dial is MOVE (0 .. 200 %): 0 = no wobble at all, 100 % = as before, 200 % = twice as deep.
+4. Reroll and Undo sit right above the TONE column.
+5. EQ page envelopes (FILTER and AMP, Operator-style): drag the squares (initial, peak, sustain, end) sideways for
+   time and up / down for level; drag a diamond up / down to bend its segment; double-click a diamond = even.
+   AMP initial can start above silence; an AMP end above silence fades out over 30 ms.
+6. Everything from 04e below.
+
+## 2026-12-04e: what to check
+1. Seq: a press anywhere in a lane, top to bottom, picks up the drawing (the nearest commit). Double-click anywhere
+   in the lane (not on a time tag) clears all its steps.
+2. EQ page: the picture is pinned to the note. Play other notes: the curve, the handles and the dots stay put, the
+   Hz labels underneath slide. Every handle is on screen (an open filter sits at the right edge).
+3. Everything from 04d below.
+
+## 2026-12-04d (mockup v08): what to check
+1. Pages: LINES and EQ in the header switch the middle section; the circles stay on both sides.
+2. Two lines: the sound circle adds points to TIMBRE, the movement circle to MOVEMENT. Each line has its own
+   Drag / Road / Seq; in Seq a new note steps both lines. Shift (one commit a click) and stretch (1/2 .. 2x).
+3. Movement: + starts tones wobbling (each tone its own wobble), the wave gives picked tones a new wobble, - calms
+   them. Swells are slow (1/2 .. 4 bars). Header right of the movement circle: how many tones wobble.
+4. TONE (LINES page): Inh, Noise, Tilt, Stretch. The new tilt takes the high end first: at -3 dB/oct only above
+   about the 38th harmonic, at -6 above the 11th, at -12 from the fundamental (numbers picked to try: say if it
+   should bite sooner or later).
+5. EQ page: drag L, 1, 2, H (position and gain) and F (the filter; up / down = resonance); double-click resets.
+   The curve slides with the note you play. FOLLOW: Inh and Noise 5 .. 100 %, the anchor box (drag up / down,
+   double-click = A2). FILTER and AMP envelopes: drag the points.
+6. Saving: build two lines, a road and some steps, save the set, close and reopen it: everything should be back
+   (the Max window prints "the saved memory lines are back").
+
+## Known gaps in this build
+- Saving and page switching are new here: if either fails, the Max window text helps.

@@ -1,0 +1,188 @@
+// Sshaper: the controller (main thread): the brain and the engine together. The Max wrapper and the offline tests
+// drive the device only through this, so what the tests play is what Live plays.
+#pragma once
+#include "brain.h"
+#include "synth.h"
+
+#include <cstdio>
+#include <string>
+
+namespace sh {
+
+class Controller {
+public:
+    Brain brain;
+    Engine engine;
+
+    explicit Controller(uint64_t seed) : brain(seed) {
+        engine.send(SET_LINE, brain.makeLine().release());
+        engine.send(SET_MLINE, brain.makeMoveLine().release());
+        engine.send(SET_ALINE, brain.makeAmpLine().release());
+        engine.send(SET_PLAY, new PlayData());
+        setEq(eq_);
+    }
+
+    // a circle held (or dragged): arc 0 top (add), 1 lower right (blend / change), 2 lower left (prune);
+    // along 0..1 left to right seen from the centre; strength 0..1 (the distance from the centre)
+    void pull(int circle, int arc, double along, double strength) {
+        if (brain.pull(circle, arc, along, strength)) {
+            if (circle == SOUND) {
+                PreviewData* pd = new PreviewData(); pd->plan = brain.previewPlan();
+                engine.send(SET_MPREVIEW, nullptr);
+                engine.send(SET_APREVIEW, nullptr);
+                engine.send(SET_PREVIEW, pd);
+            } else {   // (08a: + previews the movement, AMP the drift, CALM both)
+                engine.send(SET_PREVIEW, nullptr);
+                MovePreviewData* pm = nullptr;
+                MovePreviewData* pa = nullptr;
+                if (brain.previewsMove()) { pm = new MovePreviewData(); pm->plan = brain.previewMove(); }
+                if (brain.previewsAmp()) { pa = new MovePreviewData(); pa->plan = brain.previewAmp(); }
+                engine.send(SET_MPREVIEW, pm);
+                engine.send(SET_APREVIEW, pa);
+            }
+        }
+        engine.previewT = (float)brain.strength();
+    }
+    // a SWEEP pull (08b): the sound circle, arc, the band f0 .. f1 (0 low .. 1 high), the strength
+    void sweep(int arc, double f0, double f1, double strength) {
+        if (brain.sweep(arc, f0, f1, strength)) {
+            PreviewData* pd = new PreviewData(); pd->plan = brain.previewPlan();
+            engine.send(SET_MPREVIEW, nullptr);
+            engine.send(SET_APREVIEW, nullptr);
+            engine.send(SET_PREVIEW, pd);
+        }
+        engine.previewT = (float)brain.strength();
+    }
+    // let go: commit what is heard; true when a commit was made
+    bool release() {
+        const bool made = brain.release();
+        if (made) sendLines(brain.lastLine());   // (before the preview goes: no gap)
+        dropPreviews();
+        return made;
+    }
+    bool undo() {
+        if (!brain.undo()) return false;
+        if (brain.lastLine() != CLEARED) sendLines(brain.lastLine());   // (a lane's clear: the wrapper puts it back)
+        return true;
+    }
+    // the Reset button (Reroll until 05a): a new simple start sound; both lines start over (the wrapper resets the
+    // parameters)
+    void reroll() {
+        brain.reroll();
+        sendLines(-1);
+        dropPreviews();
+    }
+    // a circle's re-deal button (nothing is committed; a hold in progress is dropped)
+    void redeal(int circle) {
+        brain.redeal(circle);
+        dropPreviews();
+    }
+    // the TONE dials (agreed 12-03, mockup v05; stretch 12-04)
+    void setTone(double inhDb, double noiseDb, double tiltDbOct, double stretchSt) {
+        engine.inhDb = (float)inhDb; engine.noiseDb = (float)noiseDb; engine.tiltDb = (float)tiltDbOct; engine.stretchSt = (float)stretchSt;
+    }
+    // FOLLOW (agreed 12-04): 5 .. 100 %, toward the anchor note (MIDI)
+    void setFollow(double inh, double noise, double anchorNote) {
+        engine.followInh = (float)std::max(0.05, std::min(1.0, inh));
+        engine.followNoise = (float)std::max(0.05, std::min(1.0, noise));
+        engine.anchorHz = (float)(440.0 * std::pow(2.0, (anchorNote - 69) / 12.0));
+    }
+    // the EQ curve (agreed 12-04; a third bump and the bumps' Q, 05a): p (EQ_P) = low shelf oct, dB; bump 1 oct, dB;
+    // bump 2 oct, dB; high shelf oct, dB; bump 3 oct, dB; the bumps' Q (octaves from the played note)
+    void setEq(const double* p) {
+        bool same = haveEq_;
+        for (int i = 0; i < EQ_P; i++) { if (eq_[i] != p[i]) same = false; eq_[i] = p[i]; }
+        if (same) return;
+        haveEq_ = true;
+        bool flat = true;
+        for (int i : {1, 3, 5, 7, 9}) if (std::fabs(p[i]) > 1e-9) flat = false;
+        if (flat) { engine.send(SET_EQ, nullptr); return; }
+        EqTable* t = new EqTable();
+        for (int i = 0; i < EQ_N; i++) t->db[i] = Engine::eqDb(EQ_LO + i / 32.0, p);
+        engine.send(SET_EQ, t);
+    }
+    void setFilter(double cutoffOct, double res) { engine.filterOct = (float)cutoffOct; engine.filterRes = (float)res; }
+    // 05a (agreed 12-05): the filter's slope (12 or 24 dB per octave), EQ FOLLOW (0 .. 1)
+    void setSlope(double dbPerOct) { engine.filterSlope = (float)(dbPerOct > 18 ? 24 : 12); }
+    void setEqFollow(double f) { engine.eqFollow = (float)std::max(0.0, std::min(1.0, f)); }
+    // the filter envelope (Operator-style, 04f): levels in octaves from the cutoff (initial, peak, sustain, end); times
+    // in seconds; the segments' bends -1 .. 1
+    void setFilterEnv(double init, double a, double peak, double d, double sus, double r, double end, double ca, double cd, double cr) {
+        engine.fStart = (float)init; engine.fA = (float)a; engine.fPeak = (float)peak; engine.fD = (float)d; engine.fHold = (float)sus;
+        engine.fR = (float)r; engine.fEnd = (float)end; engine.fCa = (float)ca; engine.fCd = (float)cd; engine.fCr = (float)cr;
+    }
+    // (the 04d form: the peak is the cutoff itself, the release goes back to the start)
+    void setFilterEnv(double start, double a, double d, double hold, double r) { setFilterEnv(start, a, 0, d, hold, r, start, 0, 0, 0); }
+    // the volume envelope (AMP, Operator-style, 04f): levels in dB (-60 or less: silence), seconds, bends
+    void setAmpEnv(double initDb, double a, double peakDb, double d, double sDb, double r, double endDb, double ca, double cd, double cr) {
+        auto g = [](double db) { return (float)(db <= -60 ? 0 : std::pow(10.0, db / 20)); };
+        engine.aInit = g(initDb); engine.aA = (float)a; engine.aPeak = g(peakDb); engine.aD = (float)d; engine.aS = g(sDb);
+        engine.aR = (float)r; engine.aEnd = g(endDb); engine.aCa = (float)ca; engine.aCd = (float)cd; engine.aCr = (float)cr;
+    }
+    // (the 04d form: from silence to 0 dB, release to silence)
+    void setAmpEnv(double a, double d, double sDb, double r) { setAmpEnv(-60, a, 0, d, sDb, r, -60, 0, 0, 0); }
+    // a layer envelope (08a): layer HARM / INH / NOISE; the AMP envelope's form (dB, -60 or less: silence; s; bends)
+    void setLayerEnv(int layer, double initDb, double a, double peakDb, double d, double sDb, double r, double endDb, double ca, double cd, double cr) {
+        if (layer < 0 || layer > 2) return;
+        auto g = [](double db) { return (float)(db <= -60 ? 0 : std::pow(10.0, std::min(0.0, db) / 20)); };
+        engine.lInit[layer] = g(initDb); engine.lA[layer] = (float)a; engine.lPeak[layer] = g(peakDb); engine.lD[layer] = (float)d;
+        engine.lSus[layer] = g(sDb); engine.lR[layer] = (float)r; engine.lEnd[layer] = g(endDb);
+        engine.lCa[layer] = (float)ca; engine.lCd[layer] = (float)cd; engine.lCr[layer] = (float)cr;
+    }
+    // a layer's cuts (08c, agreed 12-08): layer HARM / INH / NOISE; hz (CUT_LO_OFF or less / CUT_HI_OFF or more: off), slope 12 or 24
+    void setCut(int layer, bool high, double hz, double slope) {
+        if (layer < 0 || layer > 2) return;
+        const float s = slope > 18 ? 24.f : 12.f;
+        if (high) { engine.cutHi[layer] = (float)std::max(CUT_LO_OFF, std::min(CUT_HI_OFF, hz)); engine.cutHiS[layer] = s; }
+        else { engine.cutLo[layer] = (float)std::max(CUT_LO_OFF, std::min(CUT_HI_OFF, hz)); engine.cutLoS[layer] = s; }
+    }
+    // GAIN (08a, user 12-08): dB before the limiter, -inf (-90 or less) .. +6
+    void setGain(double db) { engine.gainDb = (float)std::min(GAIN_MAX_DB, db); }
+    // SPEED (08a): the wobble's turn in seconds (SPEED_LO .. SPEED_HI; GLUE_TURN = as committed)
+    void setSpeed(double s) { engine.speedS = (float)std::max(SPEED_LO, std::min(SPEED_HI, s)); }
+    // SPREAD (06a, agreed 12-06): how far around the + arc's aim new tones land, octaves
+    void setSpread(double o) { brain.setSpread(o); }
+    // SYNC (06b, agreed 12-06): the glue every movement pull moves toward, 0 .. TOGETHER_MAX
+    void setSync(double g) { brain.setSync(g); }
+    // MOVE AMOUNT (04f): every wobble's depth together, 0 .. 2 (1 = as committed)
+    void setMoveAmount(double a) { engine.moveAmount = (float)std::max(0.0, std::min(2.0, a)); }
+    void setCursor(int line, double p) {
+        if (line == TIMBRE) { brain.setCursor(p); engine.cursor = (float)brain.cursor(); }
+        else if (line == MOTION) { brain.setMCursor(p); engine.mcursor = (float)brain.mcursor(); }
+        else { brain.setACursor(p); engine.acursor = (float)brain.acursor(); }
+    }
+    void setFadeLen(double share) {
+        if (std::fabs(share - brain.fadeLen()) < 1e-9) return;
+        brain.setFadeLen(share);
+        engine.send(SET_LINE, brain.makeLine().release());
+    }
+    void setPlay(const PlayData& p) { engine.send(SET_PLAY, new PlayData(p)); }
+    void collect() { engine.collect(); }
+    // a saved state put back (state.h)
+    void restored() { sendLines(-1); }
+
+    // the header readouts
+    std::string soundInfo() const { char b[64]; std::snprintf(b, sizeof b, "%d blocks", brain.blocksAt(brain.cursor())); return b; }
+    std::string moveInfo() const { char b[64]; std::snprintf(b, sizeof b, "%d wobbling", brain.movingAt(brain.cursor(), brain.mcursor())); return b; }
+
+private:
+    double eq_[EQ_P] = {0, 0, 2, 0, 4, 0, 6, 0, 5, 0, EQ_Q0, EQ_Q0, EQ_Q0};
+    bool haveEq_ = false;
+
+    void dropPreviews() {
+        engine.send(SET_PREVIEW, nullptr);
+        engine.send(SET_MPREVIEW, nullptr);
+        engine.send(SET_APREVIEW, nullptr);
+    }
+    // the line(s) a commit / undo changed, and the cursors (a jump, no glide); -1: all (HIST_CALM: movement and AMP)
+    void sendLines(int which) {
+        const bool all = which < 0;
+        if (all || which == TIMBRE) engine.send(SET_LINE, brain.makeLine().release());
+        if (all || which == MOTION || which == HIST_CALM) engine.send(SET_MLINE, brain.makeMoveLine().release());
+        if (all || which == AMPL || which == HIST_CALM) engine.send(SET_ALINE, brain.makeAmpLine().release());
+        engine.cursor = (float)brain.cursor(); engine.mcursor = (float)brain.mcursor(); engine.acursor = (float)brain.acursor();
+        engine.cursorJumps++; engine.mcursorJumps++; engine.acursorJumps++;
+    }
+};
+
+}  // namespace sh

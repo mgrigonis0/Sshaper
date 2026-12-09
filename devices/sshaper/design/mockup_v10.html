@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Sshaper mockup v10</title>
+<style>
+ body{margin:0;background:#19181a}
+ svg{display:block}
+ .t{font-family:Inter,Arial;font-weight:700;font-size:7.5px;letter-spacing:1.2px;fill:#efeeef}
+ .h{font-family:'DejaVu Sans Mono',Menlo,monospace;font-size:7px;fill:#b7b7b8}
+ .l{font-family:Inter,Arial;font-weight:600;font-size:6.8px;letter-spacing:.25px;fill:#b7b7b8}
+ .v{font-family:'DejaVu Sans Mono',Menlo,monospace;font-size:6.5px;fill:#efeeef}
+ .s{font-family:'DejaVu Sans Mono',Menlo,monospace;font-size:6.5px;fill:#b7b7b8}
+ .n{font-family:Inter,Arial;font-weight:500;font-size:6.5px;fill:#b7b7b8}
+ .d{font-family:Inter,Arial;font-weight:500;font-size:6px;fill:#5e5f60}
+ .b{font-family:Inter,Arial;font-weight:600;font-size:7.5px}
+ .bb{font-family:Inter,Arial;font-weight:700;font-size:7.5px;letter-spacing:1.2px}
+</style></head><body>
+<svg id="dev" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+// Sshaper mockup v10 (the middle section only; the circles stay as they are): FOLLOW folded into the TONE column on the
+// LINES page; the second page renamed SHAPE with EQ FOLLOW and the 12 / 24 slope; outlined page tabs; a third bump
+// with Q; the Operator-style envelopes as built in 04f; the re-deal arrow (#arrow). Variants: #lines, #shape, #arrow.
+const C={bg:'#19181a',panel:'#1f1f20',well:'#100f11',grid:'#1c1c1d',track:'#4b4c4e',div:'#2e2e30',text:'#efeeef',
+ label:'#b7b7b8',dim:'#5e5f60',second:'#cdcdcf',acc:'#469bc5'};
+const mode=(location.hash||'#lines').slice(1);
+const svg=document.getElementById('dev');
+let out='';const add=s=>out+=s;
+const rad=a=>a*Math.PI/180, P=(cx,cy,r,a)=>[cx+r*Math.cos(rad(a)),cy+r*Math.sin(rad(a))];
+function arcPath(cx,cy,r,a0,a1){const [x0,y0]=P(cx,cy,r,a0),[x1,y1]=P(cx,cy,r,a1);
+ return `M${x0},${y0} A${r},${r} 0 ${a1-a0>180?1:0} 1 ${x1},${y1}`;}
+function btn(x,y,w,txt,on,dim){add(`<rect x="${x+.5}" y="${y+.5}" width="${w-1}" height="11" rx="1.5" fill="${on?C.acc:'none'}" stroke="${on?C.acc:(dim?C.dim:C.track)}"/>
+ <text class="b" x="${x+w/2}" y="${y+8.6}" text-anchor="middle" fill="${on?C.bg:(dim?C.dim:C.label)}">${txt}</text>`);}
+function dial(cx,cy,frac,bi,r){r=r||9.5;const a0=135,a1=405,av=a0+(a1-a0)*frac, am=bi?270:a0, w=r>7?2.8:2;
+ add(`<path d="${arcPath(cx,cy,r,a0,a1)}" fill="none" stroke="${C.track}" stroke-width="${w}"/>`);
+ if(Math.abs(av-am)>0.5)add(`<path d="${arcPath(cx,cy,r,Math.min(am,av),Math.max(am,av))}" fill="none" stroke="${C.acc}" stroke-width="${w}"/>`);
+ const [px,py]=P(cx,cy,r*0.25,av),[qx,qy]=P(cx,cy,r*0.95,av);
+ add(`<line x1="${px}" y1="${py}" x2="${qx}" y2="${qy}" stroke="${C.text}" stroke-width="${r>7?1.5:1.2}"/>`);}
+function tag(x,y,txt,lit){const w=txt.length*4.3+7; add(`<rect x="${x-w/2}" y="${y-6.5}" width="${w}" height="10" rx="1" fill="${C.well}" stroke="${lit?C.acc:C.track}" stroke-width="0.9"/><text class="s" x="${x}" y="${y+1}" text-anchor="middle" fill="${lit?C.text:C.label}">${txt}</text>`);}
+function vdiv(x){add(`<line x1="${x}" y1="27" x2="${x}" y2="160" stroke="${C.div}" stroke-width="0.8"/>`);}
+function sub(x,y,t,c){add(`<text class="l" x="${x}" y="${y}" fill="${c||C.text}">${t}</text>`);}
+
+// the re-deal arrow: now, proposed, proposed while pressed (4x)
+if(mode=='arrow'){
+ const W=300,H=110; svg.setAttribute('width',W*2);svg.setAttribute('height',H*2);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ add(`<rect width="${W}" height="${H}" fill="${C.bg}"/>`);
+ function arrow(cx,cy,a0,a1,col,pressed){const R=4.2*4;
+  if(pressed)add(`<circle cx="${cx}" cy="${cy}" r="${R+10}" fill="${C.acc}" opacity="0.22"/>`);
+  add(`<path d="${arcPath(cx,cy,R,a0,a1)}" fill="none" stroke="${col}" stroke-width="${1.3*4}"/>`);
+  const ae=rad(a1),[ex,ey]=P(cx,cy,R,a1),tx=-Math.sin(ae),ty=Math.cos(ae),nx=Math.cos(ae),ny=Math.sin(ae),k=a1-a0>300?3.2:4;
+  add(`<path d="M${ex+tx*2.6*k},${ey+ty*2.6*k} L${ex-tx*1.4*k+nx*2.6*k},${ey-ty*1.4*k+ny*2.6*k} L${ex-tx*1.4*k-nx*2.6*k},${ey-ty*1.4*k-ny*2.6*k}Z" fill="${col}"/>`);}
+ add(`<rect x="10" y="12" width="80" height="80" fill="${C.well}"/><rect x="110" y="12" width="80" height="80" fill="${C.well}"/><rect x="210" y="12" width="80" height="80" fill="${C.well}"/>`);
+ arrow(50,52,40,300,C.label,false); arrow(150,52,-52,262,C.label,false); arrow(250,52,-52,262,C.acc,true);
+ add(`<text class="n" x="50" y="104" text-anchor="middle">now (260°)</text><text class="n" x="150" y="104" text-anchor="middle">proposed (about 330°)</text><text class="n" x="250" y="104" text-anchor="middle">just pressed (150 ms)</text>`);
+ svg.innerHTML=out;
+}else{
+const W=510,H=169; svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+add(`<rect width="${W}" height="${H}" fill="${C.bg}"/>`);
+const mx=0, mw=510, page=mode=='shape'?'shape':'lines';
+add(`<rect x="${mx}" y="4" width="${mw}" height="161" rx="1" fill="${C.panel}"/><rect x="${mx+8}" y="11" width="2" height="10" fill="${C.acc}"/>`);
+// the page tabs: outlined like the Order buttons, the open one filled
+[['LINES',page=='lines',14,42],['SHAPE',page=='shape',58,42]].forEach(([t,on,x,w])=>{
+ add(`<rect x="${x+.5}" y="9.5" width="${w-1}" height="12" rx="1.5" fill="${on?C.acc:'none'}" stroke="${on?C.acc:C.track}"/>
+ <text class="bb" x="${x+w/2+0.6}" y="18.6" text-anchor="middle" fill="${on?C.bg:C.label}">${t}</text>`);});
+
+if(page=='lines'){
+ const hx=mx+mw-8, tx=mx+mw-110;   // the TONE column, 110 wide (was 76)
+ btn(tx+8,9,28,'Reroll',false); btn(tx+40,9,28,'Undo',false);
+ const ox=mx+112; add(`<text class="l" x="${ox}" y="18.3">ORDER</text>`);
+ ['Up','Dn','Rnd'].forEach((t,i)=>btn(ox+30+i*24+1,9,22,t,i==2));
+ add(`<text class="h" x="${tx-8}" y="19" text-anchor="end">timbre: road of 4 · movement: 3 steps</text>`);
+ // TONE + FOLLOW: one column; the follow dials sit right of the two layers they belong to
+ vdiv(tx-4); sub(tx+4,35,'TONE'); sub(tx+70,35,'FOLLOW');
+ const rows=[['INH','0.0 dB',0.667,0],['NOISE','-6.0 dB',0.5,0],['TILT','-3 dB/oct',0.5,1],['MOVE','100 %',0.5,0]];
+ rows.forEach(([n,v,f,bi],k)=>{const cy=56+k*30; dial(tx+16,cy,f,bi); add(`<text class="l" x="${tx+31}" y="${cy-3}">${n}</text><text class="v" x="${tx+31}" y="${cy+8}">${v}</text>`);});
+ [[1.0,'100 %'],[(60-5)/95,'60 %']].forEach(([f,v],k)=>{const cy=56+k*30; dial(tx+78,cy-2,f,0,6.2); add(`<text class="v" x="${tx+78}" y="${cy+13}" text-anchor="middle">${v}</text>`);});
+ add(`<line x1="${tx+70}" y1="37.5" x2="${tx+103}" y2="37.5" stroke="${C.div}" stroke-width="0.6"/>`);
+ add(`<text class="l" x="${tx+70}" y="112">ANCHOR</text><rect x="${tx+70.5}" y="116.5" width="33" height="12" rx="1.5" fill="${C.well}" stroke="${C.track}"/><text class="v" x="${tx+74}" y="125">A2</text>
+  <path d="M${tx+95},121 l2.5,-2.5 l2.5,2.5 M${tx+95},124 l2.5,2.5 l2.5,-2.5" fill="none" stroke="${C.label}" stroke-width="0.9"/>`);
+ add(`<text class="d" x="${tx+70}" y="142">where a</text><text class="d" x="${tx+70}" y="150">layer leans</text>`);
+ // the two lines (v09 layout), 34 px narrower
+ const lwx=mx+106, lww=tx-10-lwx;
+ add(`<rect x="${lwx}" y="27" width="${lww}" height="134" rx="1" fill="${C.well}"/><line x1="${lwx+4}" y1="94" x2="${lwx+lww-4}" y2="94" stroke="${C.div}" stroke-width="0.8"/>`);
+ function lane(y0,name,N,lmode,stretch,fade,content){
+  add(`<text class="l" x="${mx+8}" y="${y0+10}" fill="${C.text}">${name}</text><text class="s" x="${mx+102}" y="${y0+10}" text-anchor="end">${N} commits</text>`);
+  let bx=mx+8; ['Drag','Road','Seq'].forEach(t=>{btn(bx,y0+15,30,t,t.toLowerCase()==lmode);bx+=32;});
+  const dimShift=lmode=='drag', st=stretch!='1.00×';
+  btn(mx+8,y0+31,14,'◀',false,dimShift); btn(mx+24,y0+31,14,'▶',false,dimShift);
+  add(`<rect x="${mx+42.5}" y="${y0+31.5}" width="59" height="11" rx="1.5" fill="${C.well}" stroke="${st?C.acc:(dimShift?C.dim:C.track)}"/>
+  <text class="s" x="${mx+46}" y="${y0+39.5}" fill="${dimShift?C.dim:C.label}">stretch</text><text class="v" x="${mx+98}" y="${y0+39.5}" text-anchor="end" fill="${st?C.text:(dimShift?C.dim:C.label)}">${stretch}</text>`);
+  if(fade){add(`<text class="s" x="${mx+8}" y="${y0+56}">inharm fade</text><rect x="${mx+62.5}" y="${y0+47.5}" width="39" height="11" rx="1.5" fill="${C.well}" stroke="${C.track}"/><text class="v" x="${mx+98}" y="${y0+55.5}" text-anchor="end">40 %</text>`);}
+  const ly=y0+54, x0=lwx+12, x1=lwx+lww-12, cx=i=>x0+(x1-x0)*(i-1)/(N-1);
+  add(`<line x1="${x0}" y1="${ly}" x2="${x1}" y2="${ly}" stroke="${C.second}" stroke-width="1.1"/>`);
+  for(let i=1;i<=N;i++)add(`<line x1="${cx(i)}" y1="${y0+4}" x2="${cx(i)}" y2="${ly}" stroke="${C.grid}" stroke-width="0.6"/><circle cx="${cx(i)}" cy="${ly}" r="2.2" fill="${C.label}"/><text class="n" x="${cx(i)}" y="${ly+10.5}" text-anchor="middle">${i}</text>`);
+  const marker=i=>add(`<circle cx="${cx(i)}" cy="${ly}" r="5" fill="none" stroke="${C.acc}" stroke-width="1.4"/>`);
+  const head=content({ly,cx,marker});
+  add(`<line x1="${head}" y1="${y0+4}" x2="${head}" y2="${ly+4}" stroke="${C.text}" stroke-width="1.2"/><circle cx="${head}" cy="${ly}" r="7" fill="${C.acc}" opacity="0.18"/><circle cx="${head}" cy="${ly}" r="3" fill="${C.text}"/>`);}
+ const road=(m,times,rows,lit,at)=>({ly,cx,marker})=>{for(let k=0;k<m.length-1;k++){const a=cx(m[k]),b=cx(m[k+1]),ty=ly-12-rows[k]*13;
+   add(`<path d="M${a},${ly-5} L${a},${ty} L${b},${ty} L${b},${ly-5}" fill="none" stroke="${C.acc}" stroke-width="0.9" opacity="0.8"/>`);tag((a+b)/2,ty,times[k],k==lit);}
+  m.forEach(i=>marker(i)); return cx(at[0])+(cx(at[1])-cx(at[0]))*at[2];};
+ const seq=(steps,playing)=>({ly,cx,marker})=>{steps.forEach((s,k)=>{marker(s);add(`<text class="n" x="${cx(s)}" y="${ly-9}" text-anchor="middle" fill="${C.text}">${k+1}</text>`);}); return cx(steps[playing]);};
+ lane(27,'TIMBRE',12,'road','1.00×',true,road([2,5,9,11],['1 bar','1/2','2 bars'],[0,1,0],1,[5,9,0.35]));
+ lane(94,'MOVEMENT',7,'seq','1.00×',false,seq([2,6,4],1));
+}else{
+ add(`<text class="h" x="${mx+mw-8}" y="19" text-anchor="end">note A2 · F 8.6 kHz · res 30 % · 24 dB</text>`);
+ const fx=mx+8, ewx=mx+96, ewy=27, eww=236, ewh=134; const NOTE=110;
+ // left column: EQ FOLLOW and the filter's slope
+ vdiv(ewx-4); sub(fx+4,35,'FOLLOW');
+ dial(fx+16,56,0.75,0); add(`<text class="l" x="${fx+31}" y="53">EQ</text><text class="v" x="${fx+31}" y="64">75 %</text>`);
+ add(`<text class="d" x="${fx+4}" y="80">how far the curve</text><text class="d" x="${fx+4}" y="88">slides with the note</text>`);
+ sub(fx+4,108,'SLOPE'); btn(fx+4,113,22,'12',false); btn(fx+27,113,22,'24',true); add(`<text class="d" x="${fx+52}" y="121.6">dB/oct</text>`);
+ add(`<text class="d" x="${fx+4}" y="140">the filter F's</text><text class="d" x="${fx+4}" y="148">steepness</text>`);
+ // the EQ well: L, 1, 2, 3, H and F; bump 2 grabbed with alt: its width (Q)
+ add(`<rect x="${ewx}" y="${ewy}" width="${eww}" height="${ewh}" rx="1" fill="${C.well}"/>`);
+ const oMin=-2, oMax=10, dbR=18, gx=o=>ewx+6+(eww-12)*(o-oMin)/(oMax-oMin), hz=f=>gx(Math.log2(f/NOTE)), gy=d=>ewy+ewh/2-6-(ewh/2-16)*d/dbR;
+ [50,100,200,500,1000,2000,5000,10000,20000].forEach(f=>add(`<line x1="${hz(f)}" y1="${ewy+4}" x2="${hz(f)}" y2="${ewy+ewh-14}" stroke="${C.grid}" stroke-width="0.6"/>`));
+ [-12,0,12].forEach(d=>add(`<line x1="${ewx+4}" y1="${gy(d)}" x2="${ewx+eww-4}" y2="${gy(d)}" stroke="${d==0?C.div:C.grid}" stroke-width="0.6"/>`));
+ [[50,'50'],[200,'200'],[500,'500'],[1000,'1k'],[2000,'2k'],[5000,'5k'],[10000,'10k'],[20000,'20k']].forEach(([f,t])=>add(`<text class="d" x="${hz(f)}" y="${ewy+ewh-4}" text-anchor="middle">${t}</text>`));
+ add(`<line x1="${hz(NOTE)}" y1="${ewy+14}" x2="${hz(NOTE)}" y2="${ewy+ewh-14}" stroke="${C.acc}" stroke-width="0.8" stroke-dasharray="2 2" opacity="0.7"/><text class="s" x="${hz(NOTE)}" y="${ewy+ewh-4}" text-anchor="middle" fill="${C.text}">A2</text>`);
+ for(let h=1;h<=128;h++){const o=Math.log2(h); const lv=-6*o+(h%2?0:-3); add(`<line x1="${gx(o)}" y1="${gy(-dbR)}" x2="${gx(o)}" y2="${gy(Math.max(-dbR,lv+6))}" stroke="${C.track}" stroke-width="0.7" opacity="0.6"/>`);}
+ const LS=[0.5,3], B=[[1.6,4,0.45],[3.4,-6,1.1],[5.2,3,0.35]], HS=[7.5,-3], F=[6.3,0.3];
+ function eq(o){const sh=(c,g,s)=>g/(1+Math.exp(s*(o-c)));
+  let d=sh(LS[0],LS[1],4)+HS[1]-sh(HS[0],HS[1],4); B.forEach(b=>d+=b[1]*Math.exp(-(((o-b[0])/b[2])**2)));
+  const x=o-F[0]; d+=(x>0?-24*x:0)+9*F[1]*Math.exp(-((x/0.25)**2)); return Math.max(-dbR,Math.min(dbR,d));}
+ // bump 2's width while alt-dragging: two faint markers at its half-gain points
+ const w2=B[1][2]*0.83; add(`<rect x="${gx(B[1][0]-w2)}" y="${ewy+16}" width="${gx(B[1][0]+w2)-gx(B[1][0]-w2)}" height="${ewh-30}" fill="${C.acc}" opacity="0.07"/>`);
+ [B[1][0]-w2,B[1][0]+w2].forEach(o=>add(`<line x1="${gx(o)}" y1="${ewy+16}" x2="${gx(o)}" y2="${ewy+ewh-14}" stroke="${C.acc}" stroke-width="0.7" stroke-dasharray="1.5 1.5" opacity="0.8"/>`));
+ let pd='';for(let i=0;i<=200;i++){const o=oMin+(oMax-oMin)*i/200;pd+=(i?'L':'M')+gx(o).toFixed(1)+','+gy(eq(o)).toFixed(1);}
+ add(`<path d="${pd}" fill="none" stroke="${C.acc}" stroke-width="1.4"/>`);
+ function handle(o,d,l,sel){const x=gx(o),y=gy(d); add(`<circle cx="${x}" cy="${y}" r="${sel?5.2:4.4}" fill="${sel?C.text:C.well}" stroke="${sel?C.acc:C.label}" stroke-width="1.2"/><text class="n" x="${x}" y="${y+2.3}" text-anchor="middle" fill="${sel?C.bg:C.label}" style="font-weight:700">${l}</text>`);}
+ handle(LS[0]-0.6,eq(LS[0]-0.6),'L');B.forEach((b,i)=>handle(b[0],eq(b[0]),String(i+1),i==1));handle(HS[0]+0.6,eq(HS[0]+0.6),'H');handle(F[0],eq(F[0]),'F');
+ add(`<text class="s" x="${ewx+4}" y="${ewy+9}" fill="${C.text}">2 · 1.2 kHz · -6.0 dB · Q 0.9 (alt-drag)</text>`);
+ // ENVELOPES: Operator-style, as built in 04f
+ const vx=ewx+eww+8; vdiv(vx-4);
+ function envWell(y,h,name,right,lv,bends,read,ref){const wx=vx+4, ww=mx+mw-8-wx, t=y+15, b=y+h-16, X0=wx+6;
+  add(`<rect x="${wx}" y="${y}" width="${ww}" height="${h}" rx="1" fill="${C.well}"/><text class="l" x="${wx+4}" y="${y+9}" fill="${C.text}">${name}</text><text class="s" x="${wx+ww-4}" y="${y+9}" text-anchor="end">${right}</text>`);
+  if(ref)add(`<line x1="${wx+4}" y1="${t+(b-t)*0.4}" x2="${wx+ww-4}" y2="${t+(b-t)*0.4}" stroke="${C.grid}" stroke-width="0.6" stroke-dasharray="1.5 2"/>`);
+  const X=[X0,X0+14,X0+48,X0+78,X0+118], Y=lv.map(l=>b-(b-t)*l);
+  const sh=(u,c)=>{const g=c>=0?1-Math.pow(1-u,1+3*c):Math.pow(u,1-3*c);return g*g*(3-2*g);};
+  let d=`M${X[0]},${Y[0]}`; [[0,1,bends[0]],[1,2,bends[1]],[2,3,null],[3,4,bends[2]]].forEach(([a,c,k])=>{for(let j=1;j<=24;j++){const u=j/24;d+=` L${X[a]+(X[c]-X[a])*u},${k==null?Y[a]:Y[a]+(Y[c]-Y[a])*sh(u,k)}`;}});
+  add(`<path d="${d}" fill="none" stroke="${C.acc}" stroke-width="1.3"/>`);
+  [[0,1,bends[0]],[1,2,bends[1]],[3,4,bends[2]]].forEach(([a,c,k])=>{const x=(X[a]+X[c])/2,yy=Y[a]+(Y[c]-Y[a])*sh(0.5,k),s=2.8;
+   add(`<path d="M${x},${yy-s} L${x+s},${yy} L${x},${yy+s} L${x-s},${yy}Z" fill="${C.well}" stroke="${C.label}" stroke-width="1"/>`);});
+  [0,1,2,4].forEach(k=>add(`<rect x="${X[k]-2.6}" y="${Y[k]-2.6}" width="5.2" height="5.2" fill="${C.text}"/>`));
+  add(`<text class="s" x="${wx+4}" y="${y+h-4}">${read}</text>`);}
+ envWell(27,65,'FILTER','oct from F',[0.2,1,0.5,0.5,0.25],[0.5,-0.4,0.3],'A 12ms  D 300ms  R 200ms',true);
+ envWell(96,65,'AMP','level dB',[0,1,0.65,0.65,0],[0,0.5,-0.5],'A 5ms  D 300ms  R 1.0s',false);
+}
+svg.innerHTML=out;
+}
+</script></body></html>

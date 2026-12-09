@@ -321,11 +321,37 @@ restored on reopen, per device, no crosstalk. For a generated device:
 - Live controls (`live.dial`, `live.text`, `live.menu`) sit in front of the jsui; the jsui draws no knob under a dial,
   only labels, values and ticks around it. Dial boxes 24 x 24.
 - A `umenu` over a jsui never gets clicks: draw the menu inside the view.
+- **Never put a Live control (`live.dial`, `live.text`, `live.menu`) over a C++ (jbox) display.** In Live it ends up
+  behind the display, hidden and unclickable (Sshaper 06a's SPREAD dial). Inside a C++ view, draw the control
+  yourself and send its value to a hidden Live parameter ("p <name> <v>"). `tools/build_device.py` asserts that no
+  Live control's rectangle touches a C++ box's.
+- **Every label and control a view draws sits in free space**: the display test checks its bounds against the view's
+  own shapes (arcs, rings, wells, other labels), not only against the box (Sshaper 06a: the SPREAD label ran over the
+  circle's arc). Before pushing a new control, render the page as the user will see it, with every Live control drawn
+  in its place, and look at the picture. This mistake has recurred: check it every time.
 - A parameter's own value never comes back into it (no view writes back what automation sent).
 
 ### Look
 - Every device uses the shared "Carbon" theme (`mgrigonis0/Rshaper` `THEME.md`), one accent colour per device.
   Copy the colour table and gradient code from an existing device rather than re-deriving it.
+- **Accents already taken** (measured from the user's Live screenshots, 2026-12-03; a new device must pick a hue
+  clearly apart from all of these, and the user confirms it on a mockup):
+
+  | Device | Hex | Hue |
+  |---|---|---|
+  | Speaker | `#d8c6a8` | sand (pale, low saturation) |
+  | Tshaper | `#e7ab5b` | amber |
+  | Cshaper | `#9dbb53` | olive lime |
+  | Lifegiver | `#7cc870` | green (from `THEME.md`, not in the screenshots) |
+  | Rshaper | `#5baea4` | teal |
+  | Sshaper | `#469bc5` | sky blue, hue 200° (chosen by the user 2026-12-03; 5.3:1 on the panel) |
+  | Blue (~210°+) | | reserved by the user for a functional device (keep it clear of Sshaper's 200°) |
+  | Wanderer | `#9586d0` | violet (an orchid `#c07fd4` read as taken too) |
+  | Fshaper | `#de718b` | raspberry rose |
+  | Pshaper | `#d64552` | red |
+  | MultiFX | | not recorded yet |
+
+  `THEME.md` in Rshaper lists fewer devices: this table is the current list.
 
 ### Process
 - The UI comes first: a mockup approved by the user before any final build.
@@ -364,6 +390,18 @@ restored on reopen, per device, no crosstalk. For a generated device:
 - A jsui is drawn above Live controls whatever the patch order: where controls sit over a jsui, the jsui sets
   `ignoreclick` there and every clickable part gets its own invisible Live control.
 - live.text in Button mode sends a bang, not 1 (a `[sel 1]` after it drops the click).
+- A Live number box the user types into must draw its own value (a real text colour): Live's typing shows only in the
+  box, and a value drawn by the jsui under it stays and mixes with what is typed (Sshaper 08a, user 12-08). Live draws
+  the number box in front of the jsui, so give it every colour see-through but its text (a fixed font, e.g. Menlo 6)
+  and let the jsui under it draw the box, its frame and its label (Sshaper 08b drew the box's own background in front:
+  "lopsided"; 08c).
+- Live parameter unit styles by number: 0 Int, 1 Float, 2 Time, 3 Hertz, 4 deciBel, 5 %, 6 Pan, 7 Semitones, 8 MIDI,
+  9 Custom (with `parameter_units`, a sprintf format such as "%.0f ms"), 10 Native (Sshaper 08c: 7 was used by mistake
+  for Custom).
+- A menu that opens over Live controls: an invisible `live.text` (Button mode, `parameter_enable` 0) opens it; the menu
+  is its own jsui, in front (`background` 0, last in the patch), hidden until opened and shown / hidden by
+  `[thispatcher] script show / hide`; it sends its pick as "p <name> <v>" to the hidden parameter. (Sshaper 08b's
+  ANCHOR menu; to be confirmed in Live.)
 
 ## Patching
 

@@ -1,0 +1,161 @@
+// sshaper.line: the three memory lines (08a) as a Max UI object (source/display/line.h draws them and reads the mouse; this is
+// only the Max side).
+//   in:  line <lane> <n> <cursor>, mode / mmode / amode <m> (timbre, movement, AMP lane), order / morder / aorder <o>,
+//        fade <0..100>, pulling <lane mask>, heads <t m a  t m a ...>, setroad <lane> <i t ... i>, setseq <lane> <a b t ...>
+//   out: cursor <lane> <p>, road <lane> <i t i t ... i>, seq <lane> <a b t ...>  (to sshaper~; b = -1 for a point),
+//        cleared <lane> (05a: a double-click is about to clear the lane; sshaper~ keeps it for Undo),
+//        p mode|mmode|amode <m>, p order|morder|aorder <o>, p fade <v> (to the hidden parameters), hdr tcount|mcount|acount <n>
+// The back (panel, wells, dots, markers, the lanes' controls) is a stored box layer, rebuilt only when it changes; each
+// paint draws the cursors and the notes' playheads live (they move at most 25 times a second, only while notes sound).
+#include "ext.h"
+#include "ext_obex.h"
+#include "jpatcher_api.h"
+#include "jgraphics.h"
+
+#include "../maxpainter.h"
+#include "../../display/line.h"
+#include "../../engine/version.h"
+
+#include <cstring>
+#include <vector>
+
+struct OutSink : shd::LineSink {
+    void* out = nullptr;
+    void cursor(int lane, double p) override { t_atom a[2]; atom_setlong(a, lane); atom_setfloat(a + 1, p); outlet_anything(out, gensym("cursor"), 2, a); }
+    void road(int lane, const std::vector<int>& marks, const std::vector<int>& legs) override {
+        std::vector<t_atom> a(marks.size() * 2 + 2);
+        long n = 0;
+        atom_setlong(&a[n++], lane);
+        for (size_t i = 0; i < marks.size(); i++) {
+            atom_setlong(&a[n++], marks[i]);
+            if (i + 1 < marks.size()) atom_setlong(&a[n++], i < legs.size() ? legs[i] : 0);
+        }
+        outlet_anything(out, gensym("road"), n, a.data());
+    }
+    void seq(int lane, const std::vector<shd::Step>& steps) override {
+        std::vector<t_atom> a(steps.size() * 3 + 2);
+        long n = 0;
+        atom_setlong(&a[n++], lane);
+        for (const shd::Step& s : steps) { atom_setlong(&a[n++], s.a); atom_setlong(&a[n++], s.b); atom_setlong(&a[n++], s.t); }
+        outlet_anything(out, gensym("seq"), n, a.data());
+    }
+    void mode(int lane, int m) override {   // -> [route p] -> the hidden Mode / Move Mode parameter
+        static const char* N[3] = {"mode", "mmode", "amode"};
+        t_atom a[2]; atom_setsym(a, gensym(N[lane < 0 || lane > 2 ? 0 : lane])); atom_setlong(a + 1, m);
+        outlet_anything(out, gensym("p"), 2, a);
+    }
+    void order(int lane, int o) override {   // 08a: each lane its own order
+        static const char* N[3] = {"order", "morder", "aorder"};
+        t_atom a[2]; atom_setsym(a, gensym(N[lane < 0 || lane > 2 ? 0 : lane])); atom_setlong(a + 1, o);
+        outlet_anything(out, gensym("p"), 2, a);
+    }
+    void cleared(int lane) override { t_atom a; atom_setlong(&a, lane); outlet_anything(out, gensym("cleared"), 1, &a); }
+    void fade(double v) override { t_atom a[2]; atom_setsym(a, gensym("fade")); atom_setfloat(a + 1, v); outlet_anything(out, gensym("p"), 2, a); }
+    void count(int lane, int n) override {   // -> [route hdr] -> the header's status
+        static const char* N[3] = {"tcount", "mcount", "acount"};
+        t_atom a[2]; atom_setsym(a, gensym(N[lane < 0 || lane > 2 ? 0 : lane])); atom_setlong(a + 1, n);
+        outlet_anything(out, gensym("hdr"), 2, a);
+    }
+};
+
+struct t_shline {
+    t_jbox box;
+    void* out;
+    OutSink* sink;
+    shd::LineView* view;
+    unsigned backBuilt;
+};
+
+static t_class* s_class = nullptr;
+static t_symbol* s_back;
+
+static void shl_paint(t_shline* x, t_object* pv) {
+    t_jgraphics* g = (t_jgraphics*)patcherview_get_jgraphics(pv);
+    if (x->view->backVersion != x->backBuilt) { jbox_invalidate_layer((t_object*)x, nullptr, s_back); x->backBuilt = x->view->backVersion; }
+    if (t_jgraphics* lg = jbox_start_layer((t_object*)x, pv, s_back, shd::LineView::W, shd::LineView::H)) {
+        MaxPainter p; p.g = lg; x->view->paintBack(p);
+        jbox_end_layer((t_object*)x, pv, s_back);
+    }
+    jbox_paint_layer((t_object*)x, pv, s_back, 0, 0);
+    MaxPainter p; p.g = g; x->view->paintTop(p);
+}
+
+static void redraw(t_shline* x, bool yes) { if (yes) jbox_redraw(&x->box); }
+static void shl_mousedown(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDown(pt.x, pt.y)); }
+static void shl_mousedrag(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDrag(pt.x, pt.y)); }
+static void shl_mouseup(t_shline* x, t_object*, t_pt, long) { redraw(x, x->view->mouseUp()); }
+static void shl_mousedoubleclick(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->doubleClick(pt.x, pt.y)); }
+// 08b: the leg under the mouse lights up, and the open list of times follows it (only the live layer is drawn again)
+static void shl_mousemove(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseMove(pt.x, pt.y)); }
+static void shl_mouseleave(t_shline* x, t_object*, t_pt, long) { redraw(x, x->view->mouseLeave()); }
+
+static void shl_anything(t_shline* x, t_symbol* s, long argc, t_atom* argv) {
+    const char* m = s->s_name;
+    auto L = [&](long i) { return i < argc ? (int)atom_getlong(argv + i) : 0; };
+    if (!std::strcmp(m, "line") && argc >= 3) x->view->setLine(L(0), L(1), atom_getfloat(argv + 2));
+    else if (!std::strcmp(m, "mode") && argc >= 1) x->view->setMode(0, L(0));
+    else if (!std::strcmp(m, "mmode") && argc >= 1) x->view->setMode(1, L(0));
+    else if (!std::strcmp(m, "amode") && argc >= 1) x->view->setMode(2, L(0));
+    else if (!std::strcmp(m, "order") && argc >= 1) x->view->setOrder(0, L(0));
+    else if (!std::strcmp(m, "morder") && argc >= 1) x->view->setOrder(1, L(0));
+    else if (!std::strcmp(m, "aorder") && argc >= 1) x->view->setOrder(2, L(0));
+    else if (!std::strcmp(m, "pulling") && argc >= 1) x->view->setPulling(L(0));
+    else if (!std::strcmp(m, "fade") && argc >= 1) x->view->setFade(atom_getfloat(argv));
+    else if (!std::strcmp(m, "heads")) {
+        std::vector<double> h;
+        for (long i = 0; i < argc; i++) h.push_back(atom_getfloat(argv + i));
+        x->view->setHeads(h);
+    } else if (!std::strcmp(m, "setroad") && argc >= 1) {   // lane, i t i t ... i
+        std::vector<int> marks, legs;
+        for (long i = 1; i < argc; i += 2) { marks.push_back(L(i)); if (i + 1 < argc) legs.push_back(L(i + 1)); }
+        x->view->setRoad(L(0), marks, legs);
+    } else if (!std::strcmp(m, "setseq") && argc >= 1) {    // lane, a b t ...
+        std::vector<shd::Step> st;
+        for (long i = 1; i + 2 < argc; i += 3) st.push_back({L(i), L(i + 1), L(i + 2)});
+        x->view->setSeq(L(0), st);
+    } else return;
+    jbox_redraw(&x->box);
+}
+
+static void* shl_new(t_symbol*, long argc, t_atom* argv) {
+    t_dictionary* d = object_dictionaryarg(argc, argv);
+    if (!d) return nullptr;
+    t_shline* x = (t_shline*)object_alloc(s_class);
+    if (!x) return nullptr;
+    const long flags = JBOX_DRAWFIRSTIN | JBOX_NODRAWBOX | JBOX_DRAWINLAST | JBOX_GROWBOTH;
+    jbox_new(&x->box, flags, argc, argv);
+    x->box.b_firstin = (t_object*)x;
+    x->out = outlet_new((t_object*)x, nullptr);
+    x->sink = new OutSink(); x->sink->out = x->out;
+    x->view = new shd::LineView(x->sink);
+    x->backBuilt = 0;
+    attr_dictionary_process(x, d);
+    jbox_ready(&x->box);
+    return x;
+}
+
+static void shl_free(t_shline* x) { jbox_free(&x->box); delete x->view; delete x->sink; }
+
+static void shl_assist(t_shline*, void*, long m, long, char* s) {
+    std::snprintf(s, 256, "%s", m == ASSIST_INLET ? "line <lane n cursor>, mode, mmode, amode, order, morder, aorder, fade, pulling, heads, setroad, setseq" : "cursor / road / seq (to sshaper~), p, hdr");
+}
+
+void ext_main(void*) {
+    t_class* c = class_new("sshaper.line", (method)shl_new, (method)shl_free, sizeof(t_shline), 0L, A_GIMME, 0);
+    c->c_flags |= CLASS_FLAG_NEWDICTIONARY;
+    jbox_initclass(c, 0);
+    class_addmethod(c, (method)shl_paint, "paint", A_CANT, 0);
+    class_addmethod(c, (method)shl_mousedown, "mousedown", A_CANT, 0);
+    class_addmethod(c, (method)shl_mousedrag, "mousedrag", A_CANT, 0);
+    class_addmethod(c, (method)shl_mouseup, "mouseup", A_CANT, 0);
+    class_addmethod(c, (method)shl_mousedoubleclick, "mousedoubleclick", A_CANT, 0);
+    class_addmethod(c, (method)shl_mousemove, "mousemove", A_CANT, 0);
+    class_addmethod(c, (method)shl_mouseleave, "mouseleave", A_CANT, 0);
+    class_addmethod(c, (method)shl_anything, "anything", A_GIMME, 0);
+    class_addmethod(c, (method)shl_assist, "assist", A_CANT, 0);
+    CLASS_ATTR_DEFAULT(c, "patching_rect", 0, "0. 0. 392. 142.");
+    class_register(CLASS_BOX, c);
+    s_class = c;
+    s_back = gensym("sshaper_line_back");
+    post("sshaper.line: %s ready", sh::VERSION);
+}
