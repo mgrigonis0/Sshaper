@@ -38,7 +38,8 @@ _Last updated: 2026-12-09 (build 2026-12-08d)_
   snap). Supersedes "tempo-synced rates" in the AMP item above.
 - **Symmetric spread** (user 08:27: "whichever side I spread, both sides spread equally"; in mockup I): swinging either
   way widens the band equally on both sides of the aim point (clamped at the low / high ends, so aiming near an end
-  still gives a one-sided band). Proposed for SOUND SWEEP too, for one rule in both; the user to confirm.
+  still gives a one-sided band). The same in SOUND SWEEP (user 08:28: "can this be implemented in the tone wheel
+  too?"; agreed, `circle.h sweepTo`).
 - BLEND stays (user 08:27 agreed it is not the same as a full-spread ADD: it swaps the range's tones for a new timbre's).
 
 ## Open questions
