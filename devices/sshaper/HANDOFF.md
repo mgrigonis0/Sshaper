@@ -29,6 +29,10 @@ _Last updated: 2026-12-10 (build 2026-12-10b)_
   a POSITION knob next to FADE: a Live parameter, 0-100 % of the lane, sets the Drag position, follows a drag on the
   strip. The build fills the box (no empty band under SYNC): the rows share the height of the GAIN meter, the first
   header's top and the last row's bottom on the meter's top and bottom (RULEBOOK, UI Process).
+- **SOUND wheel: SWEEP only** (user 12-10 08:05): the WHEEL | SWEEP switch and the old wheel mode come out of the UI;
+  their code is kept (an archive tag on the last commit that has them, and the engine's wheel path for the tests).
+- **A high-pass dot in the FILTER section** (user 12-10 08:05), its own 12 or 24 dB/oct choice; the low-pass F dot as
+  it is. (The layers' cuts on the AMP page stay.)
 - Everything agreed up to 12-09 11:00 is in 09a (user 12-09: "for now, no extra lines, just go build what we have
   settled"): see Current state, 09a.
 - Mockup v24's after-glow of the kept band and the breathing middle ring were not built (they need a repaint clock on
