@@ -27,7 +27,8 @@ _Last updated: 2026-12-10 (build 2026-12-10b)_
   there, units dimmed. TILT removed completely (code and Live parameter: "nothing is tilted"). SYNC global and live (one
   value for PITCH MOD and AMP at every point, automatable; points no longer hold their own "together"). Each lane gets
   a POSITION knob next to FADE: a Live parameter, 0-100 % of the lane, sets the Drag position, follows a drag on the
-  strip.
+  strip. The build fills the box (no empty band under SYNC): the rows share the height of the GAIN meter, the first
+  header's top and the last row's bottom on the meter's top and bottom (RULEBOOK, UI Process).
 - Everything agreed up to 12-09 11:00 is in 09a (user 12-09: "for now, no extra lines, just go build what we have
   settled"): see Current state, 09a.
 - Mockup v24's after-glow of the kept band and the breathing middle ring were not built (they need a repaint clock on

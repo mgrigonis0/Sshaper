@@ -358,6 +358,9 @@ restored on reopen, per device, no crosstalk. For a generated device:
 
 ### Process
 - The UI comes first: a mockup approved by the user before any final build.
+- A mockup uses its whole box: no empty band left over (rows, gaps and controls grow to fill it), and every edge,
+  row and baseline lines up with the neighbouring UI (measured, e.g. a group's top and bottom against the meter or the
+  panel beside it), at the device's real size next to what surrounds it (user 12-10: "there's unused space here").
 - Every display and view is checked offline before a Live test: draw tests write their recorded ops and
   `tools/ui/render_view.py` renders them to a PNG for comparison with the mockup; `tools/ui/check_view.js` runs a
   jsui in a mock mgraphics (ES5 check, every state painted, clicks → messages).
