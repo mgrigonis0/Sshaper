@@ -5,6 +5,7 @@
 
 #pragma GCC diagnostic ignored "-Wmismatched-new-delete"
 
+#include <numeric>
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -1711,6 +1712,39 @@ static void testAmpScales() {
     std::printf("  10b: AMP drift span %.1f / %.1f / %.1f dB at MOVE 50 / 100 / 200 %%; %d / %d cycles in 2 s at SPEED 1x / 2x\n", s05, s1, s2, c1, c2);
     CHECK(s05 < s1 - 3 && s2 > s1 + 3, "MOVE scales the AMP drift both ways (%.1f / %.1f / %.1f dB)", s05, s1, s2);
     CHECK(c1 >= 3 && c1 <= 5 && c2 >= 2 * c1 - 2 && c2 <= 2 * c1 + 2, "SPEED scales the AMP rate (%d -> %d cycles)", c1, c2);
+    // SYNC (user 12-10: "add"): the shared part keeps each drift's speed and only lines the tones' timing up
+    auto together = [](bool sync, int& cycles) {
+        Run r(52);
+        rich(r.c);
+        r.c.msweep(ARC2, 0, 1, 0.25, 1); r.c.release();
+        if (sync) { r.c.setSync(TOGETHER_MAX); r.c.msweep(PRUNE, 0.999, 0.999, 0, 1); r.c.release(); }
+        r.c.engine.noteOn(45, 100);
+        r.play(0.2);
+        const Voice& v = r.c.engine.voice(0);
+        std::vector<uint32_t> keys;
+        for (int i = 0; i < v.ns && keys.size() < 12; i++) if (v.skey[i] != 1 && v.sampT[i] > 1e-3f) keys.push_back(v.skey[i]);
+        std::vector<std::vector<double>> db(keys.size());
+        for (int t = 0; t < 400; t++) {
+            r.play(0.005);
+            for (size_t j = 0; j < keys.size(); j++) for (int i = 0; i < v.ns; i++) if (v.skey[i] == keys[j]) db[j].push_back(20 * std::log10(std::max(1e-9f, v.sampT[i])));
+        }
+        double corr = 0; int n = 0;
+        for (auto& x : db) { const double m = std::accumulate(x.begin(), x.end(), 0.0) / x.size(); for (double& y : x) y -= m; }
+        for (size_t a = 0; a < db.size(); a++) for (size_t b = a + 1; b < db.size(); b++) {
+            if (db[a].size() != db[b].size()) continue;
+            double xy = 0, xx = 0, yy = 0;
+            for (size_t i = 0; i < db[a].size(); i++) { xy += db[a][i] * db[b][i]; xx += db[a][i] * db[a][i]; yy += db[b][i] * db[b][i]; }
+            corr += xy / std::sqrt(xx * yy + 1e-30); n++;
+        }
+        cycles = 0;
+        for (size_t i = 1; i < db[0].size(); i++) if ((db[0][i] > 0) != (db[0][i - 1] > 0)) cycles++;
+        cycles /= 2;
+        return corr / std::max(1, n);
+    };
+    int ca, cs;
+    const double apart = together(false, ca), synced = together(true, cs);
+    std::printf("  10b: AMP tones in step %.2f apart, %.2f with SYNC 70 %%; %d / %d cycles in 2 s (1/4 bar)\n", apart, synced, ca, cs);
+    CHECK(synced > apart + 0.3 && cs == ca, "SYNC lines the AMP tones up and keeps their speed (%.2f -> %.2f, %d / %d cycles)", apart, synced, ca, cs);
 }
 
 // 09c (user 12-09: "not hit instantly, even though attack is 0"): a new note's tones start at their levels, the AMP

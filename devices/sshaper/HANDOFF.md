@@ -243,9 +243,10 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
 - Build **2026-12-10b** (user 12-10 01:19: "wouldn't it make sense for amp to adhere to MOVE as well? Speed should
   also scale the amp"): MOVE scales the AMP drift 0 .. 2x like PITCH MOD (was: only turned down); SPEED scales AMP's
   rate too (the AMP line has its own beat clock, `Engine::aBeats_`, at SPEED x the tempo; at 1x it is the tempo's, so
-  the null test passes). Test `testAmpScales`. Open: SYNC's shared motion runs at fixed rates (PITCH MOD's turn 0.14 s
-  x SPEED with a 1-bar swell; AMP's a 1-bar swell); proposed to the user: AMP's shared part keeps each drift's own
-  rate, one phase per note.
+  the null test passes). SYNC on AMP (user 12-10 01:23: "yes, add"): the shared part of each drift
+  keeps that drift's own rate, and all of a note's tones share one timing (`NotePhase`; was a fixed 1-bar swell), so
+  at SYNC 70 % the tones pulse in step at the speed you swept. PITCH MOD's shared motion is unchanged (its turn 0.14 s
+  x SPEED, a 1-bar swell). Tests `testAmpScales` (MOVE, SPEED, SYNC). Not released: the user said not to build yet.
 
 ## Structure
 - `source/engine/`: `model.h` (blocks, wobbles, rolls with tension), `plan.h` (the way between two timbres or two

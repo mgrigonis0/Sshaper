@@ -13,6 +13,9 @@ The Max window should print `sshaper~ 2026-12-10b`, `sshaper.circle: 2026-12-10b
 ## This build (2026-12-10b): what to check
 1. MOVE now scales AMP like PITCH MOD: at 200 % the AMP pulses go twice as deep, at 50 % half, at 0 % none.
 2. SPEED now scales AMP's rate too: at 2x a 1/8 pulse runs twice as fast (off the tempo grid unless SPEED is 1x).
+3. SYNC on AMP: pull AMP at 1/8 on the highs and 1/2 on the lows, then raise SYNC and make a PITCH MOD or CALM pull
+   (that is when SYNC is taken). The highs should pulse together at 1/8 and the lows together at 1/2; nothing slows
+   to 1 bar.
 
 ## 2026-12-10a: what to check
 1. Your case: build a sound, sweep AMP (or PITCH MOD) on a place, then BLEND or PRUNE that same place so its tones

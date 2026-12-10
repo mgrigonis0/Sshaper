@@ -194,6 +194,10 @@ struct WobCache {
     const void* turnM = nullptr; float turnT = -1, turn = 0;   // (CPU, 08c) the turn of entry turnM at the line's place turnT
 };
 
+// 10b (user 12-10: SYNC on AMP keeps each pull's speed and only lines up the timing): a note's one place on every AMP
+// drift's curve (a share of 0 .. 1 of a cycle, its cos and sin), the same for all its tones
+struct NotePhase { float o = 0, c = 1, s = 0; };
+
 struct Voice {
     // the note
     bool held = false, sounding = false;
@@ -238,6 +242,7 @@ struct Voice {
     float livePeak = 0;            // (08b) the loudest tone this note has played (the live partials' 0 dB)
     double gph = 0;                // the note's shared motion: its place on its curves (glue, 05a)
     float gC = 0, gD = 0;          // the shared motion this block (-1 .. 1, times its swell)
+    NotePhase np;                  // (10b) the note's own place on the AMP drifts' curves (SYNC's shared timing)
     uint32_t noise = 12345;
     // reuse (CPU, build 04f): what the targets were worked out from last block; still = nothing wobbled then
     const void* lastPlan = nullptr; const void* lastMPlan = nullptr; const void* lastAPlan = nullptr;
@@ -638,6 +643,7 @@ private:
                 const uint32_t sd = (uint32_t)(v.age * 2654435761u) | 1u;
                 const float sw = (float)SWELL_LO + (1 - (float)SWELL_LO) * (0.5f - 0.5f * swCos_[GLUE_SWELL]);
                 v.gC = curveAt(sd, v.gph) * sw; v.gD = curveAt(sd * 2246822519u + 1, v.gph) * sw;
+                v.np.o = (float)hash01(sd, 91); v.np.c = (float)std::cos(2 * kPi * v.np.o); v.np.s = (float)std::sin(2 * kPi * v.np.o);
             }
             const bool shaping = pv || mv || av;
             for (int l = 0; l < 3; l++) v.pos[l] = shaping ? curS_[l] : positionOf(v, l);
@@ -712,14 +718,14 @@ private:
         return wobbleE(&e, mt, ph, dt, 1, c, d, k[0], g, gC, gD);
     }
     // the AMP drift of such a tone: each point's by its share (a drift has no place of its own to keep: exact)
-    bool driftBoth(const MovePair& ap, float at, uint32_t id, float t, float& d, WobCache* k, float g) const {
-        if (ap.a == ap.b || !ap.b.any()) return drift(ap.a, at, id, 1, d, k[0], g);
+    bool driftBoth(const MovePair& ap, float at, uint32_t id, float t, float& d, WobCache* k, float g, const NotePhase& np) const {
+        if (ap.a == ap.b || !ap.b.any()) return drift(ap.a, at, id, 1, d, k[0], g, np);
         const MEntry* a = findE(ap.a, id, k[0]);
         const MEntry* b = findE(ap.b, id, k[1]);
-        if (a && b && std::memcmp(a, b, sizeof(MEntry)) == 0) return drift(ap.a, at, id, 1, d, k[0], g);
+        if (a && b && std::memcmp(a, b, sizeof(MEntry)) == 0) return drift(ap.a, at, id, 1, d, k[0], g, np);
         bool r = false;
-        if (a) r |= drift(ap.a, at, id, 1 - t, d, k[0], g);
-        if (b) r |= drift(ap.b, at, id, t, d, k[1], g);
+        if (a) r |= drift(ap.a, at, id, 1 - t, d, k[0], g, np);
+        if (b) r |= drift(ap.b, at, id, t, d, k[1], g, np);
         return r;
     }
     // one tone's wobble (cents, dB) from the move plan, advancing its place on the curves; true when it moves.
@@ -771,17 +777,19 @@ private:
 
     // AMP drift (08a; 06c's SWELL knob made per tone, on its own line): the tone's loudness dips by up to its depth while
     // its slow swell (1/2 .. 4 bars, its own curve's offset) is high: quiet, then loud; glue shares the note's swell as
-    // it shares the motion. 10b (user 12-10): MOVE scales it like PITCH MOD (0 .. 2x: deeper too), SPEED its rate (its own
+    // it shares the timing (10b: at the drift's own rate). 10b (user 12-10): MOVE scales it like PITCH MOD (0 .. 2x: deeper too), SPEED its rate (its own
     // beat clock, aBeats_). True when the tone drifts.
-    bool drift(const MoveSrc& ap, float at, uint32_t id, float w, float& d, WobCache& k, float g) const {
+    bool drift(const MoveSrc& ap, float at, uint32_t id, float w, float& d, WobCache& k, float g, const NotePhase& np) const {
         if (!ap.any() || w <= 0) return false;
         const MEntry* m = findE(ap, id, k);
         if (!m) return false;
         const float depth = m->dA + (m->dB - m->dA) * at, depth2 = m->d2A + (m->d2B - m->d2A) * at;
         if (depth <= 0 && depth2 <= 0) return false;
         if (depth2 > 0) {   // 09a: the second drift, at its own rate (free: its own cosine), glued like the first
-            const float c2 = (float)std::cos(2 * kPi * (aBeats_ / (4.0 * std::max(0.01f, m->swell2)) + hash01(m->seed2, 77)));
-            d -= depth2 * (0.5f + 0.5f * ((1 - g) * c2 + g * aswCos_[GLUE_SWELL])) * w * moveAmt_;
+            const double u2 = aBeats_ / (4.0 * std::max(0.01f, m->swell2));
+            const float c2 = (float)std::cos(2 * kPi * (u2 + hash01(m->seed2, 77)));
+            const float s2 = g > 0 ? (float)std::cos(2 * kPi * (u2 + np.o)) : 0.f;   // (the shared part: its rate, the note's timing)
+            d -= depth2 * (0.5f + 0.5f * ((1 - g) * c2 + g * s2)) * w * moveAmt_;
         }
         if (depth <= 0) return true;
         if (k.seed != m->seed) {
@@ -793,7 +801,11 @@ private:
         for (int i = 0; i < 4; i++) if (m->swell == (float)SWELLS[i]) si = i;
         const float cs = si >= 0 ? aswCos_[si] * k.cosO - aswSin_[si] * k.sinO
                                  : (float)std::cos(2 * kPi * (aBeats_ / (4.0 * std::max(0.01f, m->swell)) + hash01(m->seed, 77)));
-        const float csm = (1 - g) * cs + g * aswCos_[GLUE_SWELL];
+        // 10b: SYNC's shared part runs at the drift's own rate, all of the note's tones at one timing (was a 1-bar swell)
+        float sh = 0;
+        if (g > 0) sh = si >= 0 ? aswCos_[si] * np.c - aswSin_[si] * np.s
+                                : (float)std::cos(2 * kPi * (aBeats_ / (4.0 * std::max(0.01f, m->swell)) + np.o));
+        const float csm = (1 - g) * cs + g * sh;
         d -= depth * (0.5f + 0.5f * csm) * w * moveAmt_;
         return true;
     }
@@ -908,18 +920,18 @@ private:
                 double ph2 = ph;
                 wobbled |= wobble(mp.a, mt, en.idA, ph, dt, 1 - t, wc, wd, wk[0], glue, v.gC, v.gD);
                 wobbled |= wobble(mp.b, mt, en.idB, ph2, dt, t, wc, wd, wk[1], glue, v.gC, v.gD);
-                wobbled |= drift(ap.a, at, en.idA, 1 - t, wd, dk[0], glue);
-                wobbled |= drift(ap.b, at, en.idB, t, wd, dk[1], glue);
+                wobbled |= drift(ap.a, at, en.idA, 1 - t, wd, dk[0], glue, v.np);
+                wobbled |= drift(ap.b, at, en.idB, t, wd, dk[1], glue, v.np);
                 if (t >= 0.5f) ph = ph2;
             } else if (en.idA && en.idB) {   // one tone at both points: its movement glides from the one point's to the other's
                 wobbled |= wobbleBoth(mp, mt, en.idA, ph, dt, t, wc, wd, wk, glue, v.gC, v.gD);
-                wobbled |= driftBoth(ap, at, en.idA, t, wd, dk, glue);
+                wobbled |= driftBoth(ap, at, en.idA, t, wd, dk, glue, v.np);
             } else if (en.idA) {
                 wobbled |= wobble(mp.a, mt, en.idA, ph, dt, 1, wc, wd, wk[0], glue, v.gC, v.gD);
-                wobbled |= drift(ap.a, at, en.idA, 1, wd, dk[0], glue);
+                wobbled |= drift(ap.a, at, en.idA, 1, wd, dk[0], glue, v.np);
             } else {
                 wobbled |= wobble(mp.b, mt, en.idB, ph, dt, 1, wc, wd, wk[0], glue, v.gC, v.gD);
-                wobbled |= drift(ap.b, at, en.idB, 1, wd, dk[0], glue);
+                wobbled |= drift(ap.b, at, en.idB, 1, wd, dk[0], glue, v.np);
             }
             cents += wc; db += wd;
             // the EQ curve and the filter, at the tone's pitch measured from the note
