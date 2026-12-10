@@ -20,6 +20,14 @@ _Last updated: 2026-12-10 (build 2026-12-10b)_
    `node tools/ui/check_view.js Sshaper/sshaper.<view>.js` (header, tone, follow, adsr, anchor).
 
 ## Agreed and not yet built
+- **The TONE panel and lane knobs** (user 12-10 06:59 .. 07:34; mockup `/mnt/project-files/sshaper/tone_panel_proposal_v2.png`;
+  waiting for the user's go): one row per layer (INHARM., NOISE) with LEVEL and FOLLOW sliders, the anchor in FOLLOW's
+  title; MOVEMENT: DEPTH (was MOVE), SPEED, SYNC; GAIN stays beside the sliders; sliders ~15 px (were ~10), the
+  position as a fill and a bottom tick off the numbers, bipolar ones filled from their normal value with a faint line
+  there, units dimmed. TILT removed completely (code and Live parameter: "nothing is tilted"). SYNC global and live (one
+  value for PITCH MOD and AMP at every point, automatable; points no longer hold their own "together"). Each lane gets
+  a POSITION knob next to FADE: a Live parameter, 0-100 % of the lane, sets the Drag position, follows a drag on the
+  strip.
 - Everything agreed up to 12-09 11:00 is in 09a (user 12-09: "for now, no extra lines, just go build what we have
   settled"): see Current state, 09a.
 - Mockup v24's after-glow of the kept band and the breathing middle ring were not built (they need a repaint clock on
