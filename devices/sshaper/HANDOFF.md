@@ -1,6 +1,6 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-09 (build 2026-12-09e)_
+_Last updated: 2026-12-10 (build 2026-12-10a)_
 
 ## Start here (a fresh chat)
 1. Read the repo's `RULEBOOK.md` first, then this file. The design's agreed decisions are in the project files
@@ -35,12 +35,11 @@ _Last updated: 2026-12-09 (build 2026-12-09e)_
 - BLEND stays (user 08:27 agreed it is not the same as a full-spread ADD: it swaps the range's tones for a new timbre's).
 
 ## Open questions
-- AMP and movement follow tone identity (block ids), not frequency: a TIMBRE step where those tones are absent plays
-  them still, and other tones in the same range there move only if they had their own pulls. Proposed to the user
-  (not agreed): store AMP / WOBBLE / CALM pulls as frequency bands (band, rate, depth) that act on whatever tones sit
-  there at every TIMBRE step.
+- Movement on TIMBRE points without the pull's tones: built in 10a (pulls, nearest stand-ins). To judge by ear: a
+  stand-in that already moves plays both movements; level counts as much as pitch at 12 dB per octave
+  (`STANDIN_DB_PER_OCT`, hand-picked); old sets get one pull per tone, an octave wide.
 - AMP rhythms: smooth pulses (tremolo) or choppier (gate)? 09a keeps them smooth.
-- WOBBLE's speed is in seconds (the engine's wobble turns every 0.05 .. 0.4 s, scaled by SPEED), not beats like AMP's:
+- PITCH MOD's speed (WOBBLE until 10a) is in seconds (the engine's wobble turns every 0.05 .. 0.4 s, scaled by SPEED), not beats like AMP's:
   tempo-based wobble would be a change to the engine's wobble. Asked of the user with 09a.
 - MOVEMENT is sweep-only in 09a (the old movement wheel was "not handy"); SOUND keeps its WHEEL | SWEEP switch.
 - The user's Live test of 09a (and what was left of 08d's).
@@ -222,6 +221,25 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   09d); GAIN reaches +18 dB (was +6; default 0 dB; the -1 dBTP limiter still guards the output, so past full scale it
   only limits harder).
 
+- Build **2026-12-10a** (agreed 12-09 23:39, plan `https://claude.ai/artifact/6pknqjVUf7gvdvkDaZE757`; user: "keep
+  their count of tones, and if the information is missing, apply its strength to the closest contender"): movement is
+  saved as pulls (`source/engine/pulls.h`): each MOVEMENT commit keeps its kind, its place (band, octaves over the
+  note), strength, speed and the tones it picked (pitch, level, own curve); a PITCH MOD / AMP point is a list of pulls
+  (indexes into the brain's pool, each at a share; a point made between two points holds both sides' at their
+  shares). One rule at every TIMBRE point: a pull moves the same number of tones inside its place, its own where
+  they're there, else the nearest (pitch and level), one to one, sines for sines first, the fundamental when the place
+  covers it; CALM calms every moving tone of its place. The audio thread gets each line once with every pull on its own
+  tones (`MoveLineData::base`) plus, per TIMBRE point, only the tones that differ there (`segs`); a note between two
+  TIMBRE points glides from the one's to the other's (`Engine::wobbleBoth` / `driftBoth`). Main-thread cost, measured
+  on 38 TIMBRE points of ~730 tones, 52 AMP points, 61 pulls: a commit 30-75 ms, a drag's preview ~4 ms (rows and
+  matchings are kept between builds; a hold keeps its base). Saved format 5 (the pulls at the end; the old per-tone
+  lists written empty, so an older build opens the set still); sets before it get one pull per tone, an octave wide
+  (`Brain::fromTones`). The null test against 09e passes (the sound is unchanged where every tone is there). Names
+  (user 12-09 23:41: "ok, go pitch mod"): WOBBLE is PITCH MOD (the arc, the gesture words, the lane); the wheel stays
+  MOVEMENT; Live parameter names unchanged. The MOVEMENT header counts tones moving on either line. The old wheel
+  path for MOVEMENT (`Brain::pull(MOVE, ...)`, tests only) makes pulls over the whole spectrum; its CALM calms every
+  moving tone (two glue tests now use a CALM on an empty place).
+
 ## Structure
 - `source/engine/`: `model.h` (blocks, wobbles, rolls with tension), `plan.h` (the way between two timbres or two
   movement states; `materialise` = a commit), `brain.h` (the two memory lines, cursors, deals, pull, release, undo),
@@ -299,4 +317,4 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   (mousemove / mouseleave on sshaper.circle); the Max wrappers were only syntax-checked here (CI builds them).
 
 ## Next step
-The user's Live test of 2026-12-09e (`INSTALL.md`'s lists for 09d, 09c and 09a; what was left of 08d's).
+The user's Live test of 2026-12-10a (`INSTALL.md`'s lists for 10a, 09e, 09d, 09c and 09a; what was left of 08d's).

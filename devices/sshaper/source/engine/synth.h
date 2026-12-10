@@ -109,8 +109,17 @@ struct Cmd { int type; void* ptr; };
 enum CmdType { SET_LINE = 1, SET_PREVIEW = 2, SET_PLAY = 3, SET_MLINE = 4, SET_MPREVIEW = 5, SET_EQ = 6, SET_ALINE = 7,
                SET_APREVIEW = 8, NCMD = 9 };
 constexpr uintptr_t EMPTY = 1;   // a mailbox with nothing new (no real pointer is odd)
-struct PreviewData { Plan plan; };
-struct MovePreviewData { MovePlan plan; };
+// a sound pull's preview: its plan, and (10a) the movement lines played on its two ends (the base, the target)
+struct PreviewData { Plan plan; MoveLineData m, a; };
+using MovePreviewData = MoveLineData;   // 10a: a movement pull's preview: the way base -> target (n = 2), on every TIMBRE point
+// a line's movement for one note: the plans on the TIMBRE point where the sound's way starts (a) and ends (b)
+// where a tone's movement is looked up: the timbre's own row (its stand-ins) first, else the line's base
+struct MoveSrc {
+    const MovePlan* over = nullptr; const MovePlan* base = nullptr;
+    bool operator==(const MoveSrc& o) const { return over == o.over && base == o.base; }
+    bool any() const { return over || base; }
+};
+struct MovePair { MoveSrc a, b; };
 struct Ev { uint8_t on, note, vel; };
 
 inline float curveAt(uint32_t seed, double u) {   // a tone's fixed smooth random curve, -1..1, a turn per unit
@@ -176,6 +185,7 @@ struct Lane {   // where a voice is on one line (copied at note-on: a later Play
 // random points of each curve around where it is now
 struct WobCache {
     const MovePlan* mp = nullptr;
+    const MovePlan* over = nullptr;     // (10a) the timbre's row the lookup was made with
     int idx = -1;
     uint32_t seed = 0;
     float cosO = 1, sinO = 0;          // the swell's own phase offset (cos, sin)
@@ -231,6 +241,7 @@ struct Voice {
     uint32_t noise = 12345;
     // reuse (CPU, build 04f): what the targets were worked out from last block; still = nothing wobbled then
     const void* lastPlan = nullptr; const void* lastMPlan = nullptr; const void* lastAPlan = nullptr;
+    const void* lastMPlanB = nullptr; const void* lastAPlanB = nullptr; const void* lastMBase = nullptr; const void* lastABase = nullptr;   // (10a: the movement on the way's end point)
     float lastT = -1, lastMT = -1, lastAT = -1, lastFc = 1e9f;
     unsigned lastTone = 0;         // the engine's tone settings' version they were made with
     bool wobbled = true;
@@ -627,16 +638,23 @@ private:
             for (int l = 0; l < 3; l++) v.pos[l] = shaping ? curS_[l] : positionOf(v, l);
             const Plan* plan = nullptr;
             float t = 0;
+            int ti = 0;   // (10a) the TIMBRE point where the sound's way starts (a sound preview: 0 = its base, 1 = its target)
             if (pv) { plan = &pv->plan; t = previewT.load(); }
-            else if (line_ && !line_->segs.empty()) segOf(line_->n, (int)line_->segs.size(), v.pos[0], t, [&](int s) { plan = &line_->segs[s]; });
-            const MovePlan* mplan = nullptr;
-            float mt = 0;
-            if (mv) { mplan = &mv->plan; mt = previewT.load(); }
-            else if (mline_ && !mline_->segs.empty()) segOf(mline_->n, (int)mline_->segs.size(), v.pos[1], mt, [&](int s) { mplan = &mline_->segs[s]; });
-            const MovePlan* aplan = nullptr;
-            float at = 0;
-            if (av) { aplan = &av->plan; at = previewT.load(); }
-            else if (aline_ && !aline_->segs.empty()) segOf(aline_->n, (int)aline_->segs.size(), v.pos[2], at, [&](int s) { aplan = &aline_->segs[s]; });
+            else if (line_ && !line_->segs.empty()) segOf(line_->n, (int)line_->segs.size(), v.pos[0], t, [&](int s) { plan = &line_->segs[s]; ti = s; });
+            // the movement lines, played on the way's two TIMBRE points (10a, pulls.h)
+            auto moveOf = [&](const MoveLineData* prev, const MoveLineData* line, const MoveLineData* inPv, float pos, float& mt) {
+                MovePair r;
+                const MoveLineData* L = prev ? prev : (inPv && !inPv->segs.empty() ? inPv : line);
+                if (!L || L->base.empty()) return r;
+                int ms = 0;
+                if (prev) mt = previewT.load();
+                else segOf(L->n, L->nsegs, pos, mt, [&](int s) { ms = s; });
+                r.a = {L->at(ti, ms), L->baseAt(ms)}; r.b = {L->at(ti + 1, ms), L->baseAt(ms)};
+                return r;
+            };
+            float mt = 0, at = 0;
+            const MovePair mplan = moveOf(mv, mline_, pv ? &pv->m : nullptr, v.pos[1], mt);
+            const MovePair aplan = moveOf(av, aline_, pv ? &pv->a : nullptr, v.pos[2], at);
             voicePos[vi] = v.pos[0]; voiceMPos[vi] = v.pos[1]; voiceAPos[vi] = v.pos[2];
             if (plan) target(v, *plan, t, mplan, mt, aplan, at, dt);
             else { for (int i = 0; i < v.ns; i++) v.sampT[i] = 0; for (int i = 0; i < v.nn; i++) v.nampT[i] = 0; v.lastPlan = nullptr; }
@@ -651,22 +669,68 @@ private:
         use(seg);
     }
 
+    // a tone's entry (10a: in its timbre's row, else in the line's base; found again only when the plans change)
+    static const MEntry* findE(const MoveSrc& s, uint32_t id, WobCache& k) {
+        if (k.over == s.over && k.mp && (k.mp == s.over || k.mp == s.base) && k.idx >= 0 && k.idx < (int)k.mp->e.size() &&
+            k.mp->e[k.idx].id == id) return &k.mp->e[k.idx];
+        const MEntry* m = s.over && !s.over->e.empty() ? findMove(*s.over, id) : nullptr;
+        k.over = s.over; k.mp = s.over;
+        if (!m && s.base && !s.base->e.empty()) { m = findMove(*s.base, id); k.mp = s.base; }
+        k.idx = m ? (int)(m - k.mp->e.data()) : -1;
+        return m;
+    }
+    static bool movesE(const MEntry& m) { return m.cA > 0 || m.cB > 0 || m.dA > 0 || m.dB > 0; }
+    // 10a: one tone that sits on both TIMBRE points of the way, whose movement may differ between them (a stand-in on
+    // one of them): the same on both, as before; one side still or both on one curve, one curve whose depth and turn
+    // glide along the way; two different curves, both, each by its share (as a glide between two tones)
+    bool wobbleBoth(const MovePair& mp, float mt, uint32_t id, double& ph, double dt, float t, float& c, float& d, WobCache* k,
+                    float g, float gC, float gD) const {
+        if (mp.a == mp.b || !mp.b.any()) return wobble(mp.a, mt, id, ph, dt, 1, c, d, k[0], g, gC, gD);
+        const MEntry* a = findE(mp.a, id, k[0]);
+        const MEntry* b = findE(mp.b, id, k[1]);
+        if (!a && !b) return false;
+        if (a && b && std::memcmp(a, b, sizeof(MEntry)) == 0) return wobble(mp.a, mt, id, ph, dt, 1, c, d, k[0], g, gC, gD);
+        const bool ma = a && movesE(*a), mb = b && movesE(*b);
+        if (ma && mb && (a->seed != b->seed || a->swell != b->swell)) {
+            double ph2 = ph;
+            bool r = wobble(mp.a, mt, id, ph, dt, 1 - t, c, d, k[0], g, gC, gD);
+            r |= wobble(mp.b, mt, id, ph2, dt, t, c, d, k[1], g, gC, gD);
+            if (t >= 0.5f) ph = ph2;
+            return r;
+        }
+        const MEntry& x = ma || !b ? *a : *b;   // (the curve of the side that moves)
+        MEntry e = x;
+        auto L = [&](float MEntry::*f) { return (a ? a->*f : 0.f) + ((b ? b->*f : 0.f) - (a ? a->*f : 0.f)) * t; };
+        e.cA = L(&MEntry::cA); e.cB = L(&MEntry::cB); e.dA = L(&MEntry::dA); e.dB = L(&MEntry::dB);
+        if (ma && mb) { e.tA = a->tA * std::pow(b->tA / a->tA, t); e.tB = a->tB * std::pow(b->tB / a->tB, t); }
+        k[0].turnM = nullptr;   // (a made entry: its turn is worked out again)
+        return wobbleE(&e, mt, ph, dt, 1, c, d, k[0], g, gC, gD);
+    }
+    // the AMP drift of such a tone: each point's by its share (a drift has no place of its own to keep: exact)
+    bool driftBoth(const MovePair& ap, float at, uint32_t id, float t, float& d, WobCache* k, float g) const {
+        if (ap.a == ap.b || !ap.b.any()) return drift(ap.a, at, id, 1, d, k[0], g);
+        const MEntry* a = findE(ap.a, id, k[0]);
+        const MEntry* b = findE(ap.b, id, k[1]);
+        if (a && b && std::memcmp(a, b, sizeof(MEntry)) == 0) return drift(ap.a, at, id, 1, d, k[0], g);
+        bool r = false;
+        if (a) r |= drift(ap.a, at, id, 1 - t, d, k[0], g);
+        if (b) r |= drift(ap.b, at, id, t, d, k[1], g);
+        return r;
+    }
     // one tone's wobble (cents, dB) from the move plan, advancing its place on the curves; true when it moves.
     // The same numbers as curveAt and the swell's cosine, kept per tone (CPU, build 04f; the engine test checks they
     // match): the entry is found again only when the plan changes, the curves' random points only when the tone
     // passes into a new unit, and the swell's cosine comes from the four swells' phases (worked out once a block)
     // turned by the tone's own fixed offset.
     // Glue (05a): g of the motion is the note's shared motion (gC, gD: the same for every tone), 1 - g the tone's own.
-    bool wobble(const MovePlan* mp, float mt, uint32_t id, double& ph, double dt, float w, float& c, float& d, WobCache& k,
+    bool wobble(const MoveSrc& mp, float mt, uint32_t id, double& ph, double dt, float w, float& c, float& d, WobCache& k,
                 float g = 0, float gC = 0, float gD = 0) const {
-        if (!mp || w <= 0 || mp->e.empty()) return false;
-        const MEntry* m = nullptr;
-        if (k.mp == mp && k.idx >= 0 && k.idx < (int)mp->e.size() && mp->e[k.idx].id == id) m = &mp->e[k.idx];
-        else {
-            m = findMove(*mp, id);
-            k.mp = mp; k.idx = m ? (int)(m - mp->e.data()) : -1;
-        }
-        if (!m) return false;
+        if (!mp.any() || w <= 0) return false;
+        return wobbleE(findE(mp, id, k), mt, ph, dt, w, c, d, k, g, gC, gD);
+    }
+    bool wobbleE(const MEntry* m, float mt, double& ph, double dt, float w, float& c, float& d, WobCache& k,
+                 float g = 0, float gC = 0, float gD = 0) const {
+        if (!m || w <= 0) return false;
         const float rc = m->cA + (m->cB - m->cA) * mt, rd = m->dA + (m->dB - m->dA) * mt;
         if (rc <= 0 && rd <= 0) return false;
         if (k.turnT != mt || k.turnM != m) { k.turnT = mt; k.turnM = m; k.turn = m->tA == m->tB ? m->tA : m->tA * std::pow(m->tB / m->tA, mt); }
@@ -703,11 +767,9 @@ private:
     // AMP drift (08a; 06c's SWELL knob made per tone, on its own line): the tone's loudness dips by up to its depth while
     // its slow swell (1/2 .. 4 bars, its own curve's offset) is high: quiet, then loud; glue shares the note's swell as
     // it shares the motion; MOVE AMOUNT turns it down (not up). True when the tone drifts.
-    bool drift(const MovePlan* ap, float at, uint32_t id, float w, float& d, WobCache& k, float g) const {
-        if (!ap || w <= 0 || ap->e.empty()) return false;
-        const MEntry* m = nullptr;
-        if (k.mp == ap && k.idx >= 0 && k.idx < (int)ap->e.size() && ap->e[k.idx].id == id) m = &ap->e[k.idx];
-        else { m = findMove(*ap, id); k.mp = ap; k.idx = m ? (int)(m - ap->e.data()) : -1; }
+    bool drift(const MoveSrc& ap, float at, uint32_t id, float w, float& d, WobCache& k, float g) const {
+        if (!ap.any() || w <= 0) return false;
+        const MEntry* m = findE(ap, id, k);
         if (!m) return false;
         const float depth = m->dA + (m->dB - m->dA) * at, depth2 = m->d2A + (m->d2B - m->d2A) * at;
         if (depth <= 0 && depth2 <= 0) return false;
@@ -731,7 +793,7 @@ private:
     }
 
     // the plans at t -> the voice's oscillators' targets
-    void target(Voice& v, const Plan& p, float t, const MovePlan* mp, float mt, const MovePlan* ap, float at, double dt) {
+    void target(Voice& v, const Plan& p, float t, const MovePair& mp, float mt, const MovePair& ap, float at, double dt) {
         const double noteHz = 440.0 * std::pow(2.0, (v.note - 69) / 12.0);
         // the layers' own base frequency: the harmonics follow the note; the inharmonic and the noise layer follow it by
         // their FOLLOW amount, leaning toward the anchor (on a log scale)
@@ -752,8 +814,8 @@ private:
         const float fc = fOct + v.filt.val;
         // reuse (CPU, build 04f): nothing moved since last block (the same plans at the same places, the same settings,
         // the filter envelope settled, no tone wobbling): last block's targets stand
-        const bool same = v.lastPlan == &p && v.lastMPlan == mp && v.lastT == t && v.lastMT == mt &&
-                          v.lastAPlan == ap && v.lastAT == at && v.lastTone == toneVersion_ && (!filterOn || v.lastFc == fc);
+        const bool same = v.lastPlan == &p && v.lastMPlan == mp.a.over && v.lastMPlanB == mp.b.over && v.lastMBase == mp.a.base &&
+                          v.lastT == t && v.lastMT == mt && v.lastAPlan == ap.a.over && v.lastAPlanB == ap.b.over && v.lastABase == ap.a.base && v.lastAT == at && v.lastTone == toneVersion_ && (!filterOn || v.lastFc == fc);
         const bool still = !v.wobbled && same;
         // CPU (08c): a voice that only wobbles works its targets out every other block (a wobble's turn is 50 ms or more,
         // a block 0.7 ms; its ratios and levels still glide every block); anything else changed: at once
@@ -779,10 +841,10 @@ private:
             }
             v.dtAcc = 0; v.ctlN = 1;
         }
-        v.lastPlan = &p; v.lastMPlan = mp; v.lastT = t; v.lastMT = mt; v.lastAPlan = ap; v.lastAT = at; v.lastTone = toneVersion_; v.lastFc = fc;
+        v.lastPlan = &p; v.lastMPlan = mp.a.over; v.lastMPlanB = mp.b.over; v.lastAPlanB = ap.b.over; v.lastMBase = mp.a.base; v.lastABase = ap.a.base; v.lastT = t; v.lastMT = mt; v.lastAPlan = ap.a.over; v.lastAT = at; v.lastTone = toneVersion_; v.lastFc = fc;
         finish(v, noteHz);
     }
-    void targets(Voice& v, const Plan& p, float t, const MovePlan* mp, float mt, const MovePlan* ap, float at, double dt, double noteHz, const double* base,
+    void targets(Voice& v, const Plan& p, float t, const MovePair& mp, float mt, const MovePair& ap, float at, double dt, double noteHz, const double* base,
                  const float* off, float fc, bool filterOn, float fRes, float eqShift) {
         for (int i = 0; i < v.ns; i++) v.sseen[i] = false;
         for (int i = 0; i < v.nn; i++) v.nseen[i] = false;
@@ -791,7 +853,8 @@ private:
         const float slope = filterSlope.load() > 18 ? 24.f : 12.f;
         const float fq = filterQ(fRes, slope), iq2 = 1 / (fq * fq);
         const bool two = slope > 18;
-        const float glue = mp ? std::max(0.f, std::min((float)TOGETHER_MAX, mp->gA + (mp->gB - mp->gA) * mt)) : 0.f;
+        const MovePlan* gp = mp.a.base ? mp.a.base : mp.a.over;
+        const float glue = gp ? std::max(0.f, std::min((float)TOGETHER_MAX, gp->gA + (gp->gB - gp->gA) * mt)) : 0.f;
         const float inhDb = this->inhDb.load(), noiseDb = this->noiseDb.load(), tiltS = this->tiltDb.load();
         const float stretch = 1 + this->stretchSt.load() / 36.f;
         const EqTable* eq = eq_;
@@ -834,17 +897,23 @@ private:
             float wc = 0, wd = 0;
             WobCache* wk = isN ? v.nwc[s] : v.swc[s];
             WobCache* dk = isN ? v.ndc[s] : v.sdc[s];
+            // (10a: each end's movement comes from its own TIMBRE point: A's from the way's start, B's from its end)
             if (en.idA && en.idB && en.idA != en.idB) {
                 double ph2 = ph;
-                wobbled |= wobble(mp, mt, en.idA, ph, dt, 1 - t, wc, wd, wk[0], glue, v.gC, v.gD);
-                wobbled |= wobble(mp, mt, en.idB, ph2, dt, t, wc, wd, wk[1], glue, v.gC, v.gD);
-                wobbled |= drift(ap, at, en.idA, 1 - t, wd, dk[0], glue);
-                wobbled |= drift(ap, at, en.idB, t, wd, dk[1], glue);
+                wobbled |= wobble(mp.a, mt, en.idA, ph, dt, 1 - t, wc, wd, wk[0], glue, v.gC, v.gD);
+                wobbled |= wobble(mp.b, mt, en.idB, ph2, dt, t, wc, wd, wk[1], glue, v.gC, v.gD);
+                wobbled |= drift(ap.a, at, en.idA, 1 - t, wd, dk[0], glue);
+                wobbled |= drift(ap.b, at, en.idB, t, wd, dk[1], glue);
                 if (t >= 0.5f) ph = ph2;
+            } else if (en.idA && en.idB) {   // one tone at both points: its movement glides from the one point's to the other's
+                wobbled |= wobbleBoth(mp, mt, en.idA, ph, dt, t, wc, wd, wk, glue, v.gC, v.gD);
+                wobbled |= driftBoth(ap, at, en.idA, t, wd, dk, glue);
+            } else if (en.idA) {
+                wobbled |= wobble(mp.a, mt, en.idA, ph, dt, 1, wc, wd, wk[0], glue, v.gC, v.gD);
+                wobbled |= drift(ap.a, at, en.idA, 1, wd, dk[0], glue);
             } else {
-                const uint32_t id = en.idA ? en.idA : en.idB;
-                wobbled |= wobble(mp, mt, id, ph, dt, 1, wc, wd, wk[0], glue, v.gC, v.gD);
-                wobbled |= drift(ap, at, id, 1, wd, dk[0], glue);
+                wobbled |= wobble(mp.b, mt, en.idB, ph, dt, 1, wc, wd, wk[0], glue, v.gC, v.gD);
+                wobbled |= drift(ap.b, at, en.idB, 1, wd, dk[0], glue);
             }
             cents += wc; db += wd;
             // the EQ curve and the filter, at the tone's pitch measured from the note

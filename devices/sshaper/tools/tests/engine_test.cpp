@@ -466,7 +466,8 @@ static void test05a() {
         g.setSync(TOGETHER_MAX);
         int k0[KMAP_N + 1]; g.kmap(MOVE, PRUNE, k0);
         CHECK(k0[0] <= 1 && k0[KMAP_N] == g.dealSize(MOVE, PRUNE) && k0[KMAP_N] > 2, "- along: few at its left end, all at its right");
-        g.pull(MOVE, PRUNE, 0, 1); CHECK(g.release(), "a - pull commits");
+        // (10a: CALM calms every moving tone of its place; a place with no tone in it only moves the glue)
+        g.msweep(PRUNE, 0.999, 0.999, 0, 1); CHECK(g.release(), "a - pull commits");
         CHECK(std::fabs(g.move(g.mcount() - 1).together - TOGETHER_MAX) < 1e-6 && g.movingAt(g.cursor(), g.mcursor()) >= moving - 1,
               "full strength: together %.2f (SYNC); at the left end at most one tone calmed", g.move(g.mcount() - 1).together);
         g.setSync(0);
@@ -506,7 +507,7 @@ static void test05a() {
             Run* r = new Run(9);
             rich(r->c);
             for (int k = 0; k < 3; k++) { r->c.pull(MOVE, ADD, 1, 1); r->c.release(); }
-            if (glue) { r->c.setSync(TOGETHER_MAX); r->c.pull(MOVE, PRUNE, 0, 1); r->c.release(); }
+            if (glue) { r->c.setSync(TOGETHER_MAX); r->c.msweep(PRUNE, 0.999, 0.999, 0, 1); r->c.release(); }
             r->c.engine.noteOn(45, 100); r->play(0.3);
             return r;
         };
@@ -1519,6 +1520,165 @@ static void testMoveSweep() {
     }
 }
 
+// 10a (user 12-09: "keep their count of tones, and if the information is missing, apply its strength to the closest
+// contender"): movement is saved as pulls; on a TIMBRE point without a pull's tones, the nearest tones of its place
+// stand in, one to one, the same count
+static void testStandIns() {
+    auto oct = [](const Block& x) { return std::log2(std::max(1.0, (double)x.ratio)); };
+    auto inBand = [&](const Block& x, double f0, double f1) { return oct(x) >= f0 * SWEEP_TOP - 1e-9 && oct(x) <= f1 * SWEEP_TOP + 1e-9; };
+    {   // the user's case: AMP on a place, then BLEND swaps the place's tones: the new ones drift the same
+        Brain b(41);
+        for (int k = 0; k < 3; k++) { b.pull(SOUND, ADD, 0.5, 1); b.release(); }
+        const Timbre before = b.commit(b.count() - 1);
+        int n = 0; for (const Block& x : before.blocks) if (inBand(x, 0.3, 0.6)) n++;
+        b.msweep(ARC2, 0.3, 0.6, 0.5, 1); CHECK(b.release(), "stand-ins: an AMP pull commits");
+        b.sweep(ARC2, 0.3, 0.6, 1); CHECK(b.release(), "stand-ins: a BLEND on the same place commits");
+        const Timbre after = b.commit(b.count() - 1);
+        int own = 0, m = 0;
+        for (const Block& x : after.blocks) if (inBand(x, 0.3, 0.6)) { m++; if (before.find(x.id)) own++; }
+        const MoveState a = b.amp(1);   // (played on the TIMBRE cursor: the new point)
+        int moving = 0; bool inside = true, rate = true, depth = true;
+        for (const Wob& w : a.w) {
+            const Block* x = after.find(w.id);
+            if (!x) continue;
+            moving++;
+            if (!inBand(*x, 0.3, 0.6)) inside = false;
+            if (std::fabs(w.swell - 0.5) > 1e-6) rate = false;
+            if (std::fabs(w.db - DRIFT_TOP) > 1e-4) depth = false;
+        }
+        std::printf("  stand-ins: AMP on %d tones; BLEND left %d of them and %d new in the place; on the new point %d drift\n", n, own, m - own, moving);
+        CHECK(n > 3 && own < n && moving == std::min(n, m), "the same count drifts on the new point (%d of %d, %d in the place)", moving, n, m);
+        CHECK(inside && rate && depth, "only inside the place, at the pull's rate and depth");
+        b.setCursor(b.count() - 2);
+        const MoveState o = b.amp(1);
+        bool exact = (int)o.w.size() == n;
+        for (const Wob& w : o.w) if (!before.find(w.id) || !inBand(*before.find(w.id), 0.3, 0.6)) exact = false;
+        CHECK(exact, "on the point it was made on, exactly its own tones (%d)", (int)o.w.size());
+        // saved and opened again (format 5): the pulls come back, and so do the stand-ins
+        LaneMarks L[3];
+        std::vector<double> v = encodeState(b, L);
+        for (double& x : v) x = (float)x;
+        Brain c(5);
+        bool same = decodeState(v, c, L);
+        for (int t = 0; same && t < 2; t++) {
+            b.setCursor(b.count() - 1 - t); c.setCursor(c.count() - 1 - t);
+            const MoveState x = b.amp(1), y = c.amp(1);
+            same = x.w.size() == y.w.size();
+            for (size_t j = 0; same && j < x.w.size(); j++) same = x.w[j].id == y.w[j].id && x.w[j].seed == y.w[j].seed && std::fabs(x.w[j].db - y.w[j].db) < 1e-3;
+        }
+        CHECK(same, "pulls save and open again, stand-ins and all");
+        // CALM on the same place at the new point stills the place on the old point too (each tone by its own pitch)
+        b.setCursor(b.count() - 1);
+        b.msweep(ADD, 0, 1, 0.2, 1); b.release();
+        b.msweep(PRUNE, 0.3, 0.6, 0, 1); CHECK(b.release(), "a CALM commits");
+        b.setCursor(b.count() - 2);
+        bool calm = true; int outside = 0;
+        for (const Wob& w : b.amp(b.acount() - 1).w) { const Block* x = before.find(w.id); if (x && inBand(*x, 0.3, 0.6)) calm = false; }
+        for (const Wob& w : b.move(b.mcount() - 1).w) { const Block* x = before.find(w.id); if (x && inBand(*x, 0.3, 0.6)) calm = false; else if (x) outside++; }
+        CHECK(calm && outside > 0, "CALM stills its place on another TIMBRE point, the rest keeps moving (%d)", outside);
+    }
+    {   // the rules, one by one
+        auto blk = [](uint32_t id, double o, double db, Layer l = HARM) { Block x; x.id = id; x.layer = l; x.ratio = std::pow(2.0, o); x.db = db; return x; };
+        auto tone = [](uint32_t id, double o, double db, bool noise = false) { PullTone t; t.id = id; t.oct = (float)o; t.db = (float)db; t.noise = noise; t.a = 10; return t; };
+        Pull p; p.kind = PULL_AMP; p.o0 = 2; p.o1 = 4;
+        p.t = {tone(10, 3.0, -20), tone(11, 3.05, -20), tone(12, 2.5, -30)};
+        Timbre T; T.blocks = {fundamental(), blk(12, 2.5, -30), blk(20, 3.02, -20), blk(21, 3.6, -20), blk(22, 4.5, -20)};
+        std::vector<uint32_t> w = matchPull(p, T);
+        CHECK(w[2] == 12, "a tone that is there is its own");
+        CHECK(w[0] && w[1] && w[0] != w[1] && (w[0] == 20 || w[1] == 20) && (w[0] == 21 || w[1] == 21),
+              "one to one, nearest first: two missing tones never share one (%u, %u)", w[0], w[1]);
+        Timbre few; few.blocks = {fundamental(), blk(20, 3.02, -20), blk(22, 4.5, -20)};
+        w = matchPull(p, few);
+        CHECK((w[0] != 0) + (w[1] != 0) + (w[2] != 0) == 1 && w[0] + w[1] + w[2] == 20, "fewer tones in the place: the nearest pair wins, the rest rest");
+        Timbre loud; loud.blocks = {fundamental(), blk(30, 3.1, -60), blk(31, 3.4, -20)};
+        Pull q = p; q.t = {tone(10, 3.0, -20)};
+        CHECK(matchPull(q, loud)[0] == 31, "nearest in pitch and level: the tone as loud, a little further, over a quiet one");
+        Timbre noisy; noisy.blocks = {fundamental(), blk(40, 3.0, -20, NOISE), blk(41, 3.7, -20)};
+        CHECK(matchPull(q, noisy)[0] == 41, "a sine for a sine first");
+        noisy.blocks = {fundamental(), blk(40, 3.0, -20, NOISE)};
+        CHECK(matchPull(q, noisy)[0] == 40, "the other kind when no sine is in the place");
+        Pull low = q; low.o0 = 0; low.o1 = 1; low.t = {tone(10, 0.5, -10)};
+        Timbre sine; sine.blocks = {fundamental()};
+        CHECK(matchPull(low, sine)[0] == 1, "the fundamental stands in when the place covers it");
+        Pull high = low; high.o0 = 0.2;
+        CHECK(matchPull(high, sine)[0] == 0, "and not when it does not");
+    }
+    {   // heard: the user's case played (AMP at 1/8 bar on a place, BLEND swaps the place; the new tones pulse)
+        double span[2] = {0, 0};
+        for (int k = 0; k < 2; k++) {
+            Run r(42);
+            rich(r.c);
+            if (k) { r.c.msweep(ARC2, 0.3, 0.6, 0.125, 1); r.c.release(); }
+            const Timbre before = r.c.brain.commit(r.c.brain.count() - 1);
+            r.c.sweep(ARC2, 0.3, 0.6, 1); r.c.release();
+            const Timbre after = r.c.brain.commit(r.c.brain.count() - 1);
+            r.c.engine.noteOn(45, 100);
+            r.play(0.3);
+            const Voice& v = r.c.engine.voice(0);
+            std::vector<uint32_t> keys;
+            for (const Block& x : after.blocks) if (!before.find(x.id) && inBand(x, 0.3, 0.6) && keys.size() < 12) keys.push_back(x.id);
+            std::vector<double> lo(keys.size(), 1e9), hi(keys.size(), -1e9);
+            for (int t = 0; t < 40; t++) {
+                r.play(0.025);
+                for (size_t j = 0; j < keys.size(); j++)
+                    for (int i = 0; i < v.ns; i++) if (v.skey[i] == keys[j] && v.sampT[i] > 0) {
+                        const double d = 20 * std::log10(v.sampT[i]); lo[j] = std::min(lo[j], d); hi[j] = std::max(hi[j], d); }
+            }
+            int c = 0;
+            for (size_t j = 0; j < keys.size(); j++) if (hi[j] > lo[j]) { span[k] += hi[j] - lo[j]; c++; }
+            span[k] /= std::max(1, c);
+            CHECK(finite(r.out) && peakOf(r.out) <= LIMIT + 1e-4, "stand-ins %d play clean", k);
+            if (!k) continue;
+            // the note glides from the point before (the pull's own tones) to this one (the stand-ins): no jump
+            r.c.setCursor(TIMBRE, r.c.brain.count() - 2);
+            r.play(0.3);
+            double worst = 0;
+            std::vector<std::pair<uint32_t, float>> was;
+            for (int step = 0; step <= 200; step++) {
+                r.c.setCursor(TIMBRE, r.c.brain.count() - 2 + step / 200.0);
+                r.play(0.005);
+                std::vector<std::pair<uint32_t, float>> now;
+                for (int i = 0; i < v.ns; i++) now.push_back({v.skey[i], v.sampT[i]});
+                for (const auto& x : now) for (const auto& y : was)
+                    if (x.first == y.first && std::max(x.second, y.second) > 3e-3f)
+                        worst = std::max(worst, (double)std::fabs(20 * std::log10(std::max(1e-6f, x.second) / std::max(1e-6f, y.second))));
+                was = now;
+            }
+            std::printf("  stand-ins: a note gliding from the pull's own point to the stand-ins' moves a tone at most %.1f dB in 5 ms\n", worst);
+            CHECK(worst < 6, "the glide to the stand-ins does not jump (%.1f dB in 5 ms)", worst);
+        }
+        std::printf("  stand-ins heard: the new tones' level over 1 s spans %.1f dB without the AMP pull, %.1f dB with it\n", span[0], span[1]);
+        CHECK(span[1] > span[0] + 6, "the tones that took the place pulse (%.1f -> %.1f dB)", span[0], span[1]);
+    }
+    {   // a set from before 10a: each tone's movement becomes its own pull; where its tones are, it sounds as it did
+        Brain b(43);
+        for (int k = 0; k < 3; k++) { b.pull(SOUND, ADD, 0.5, 1); b.release(); }
+        b.msweep(ADD, 0, 1, 0.15, 1); b.release();
+        b.msweep(ARC2, 0.2, 0.7, 0.25, 1); b.release();
+        b.msweep(ARC2, 0.2, 0.7, 1, 0.5); b.release();
+        std::vector<MoveState> ms, as;
+        for (int i = 0; i < b.mcount(); i++) ms.push_back(b.move(i));
+        for (int i = 0; i < b.acount(); i++) as.push_back(b.amp(i));
+        std::vector<Pull> pl; std::vector<MovePoint> mp, ap;
+        Brain::fromTones(b.timbres(), ms, as, pl, mp, ap);
+        Brain c(1);
+        c.restore(b.timbres(), pl, mp, ap, b.history(), b.idsNext(), b.cursor(), b.mcount() - 1, b.acount() - 1);
+        bool same = true;
+        for (int i = 0; same && i < b.acount(); i++) {
+            const MoveState x = b.amp(i), y = c.amp(i);
+            same = x.w.size() == y.w.size();
+            for (size_t j = 0; same && j < x.w.size(); j++)
+                same = x.w[j].id == y.w[j].id && std::fabs(x.w[j].db + x.w[j].db2 - y.w[j].db - y.w[j].db2) < 1e-3;
+        }
+        for (int i = 0; same && i < b.mcount(); i++) {
+            const MoveState x = b.move(i), y = c.move(i);
+            same = x.w.size() == y.w.size();
+            for (size_t j = 0; same && j < x.w.size(); j++) same = x.w[j].id == y.w[j].id && x.w[j].seed == y.w[j].seed && std::fabs(x.w[j].cents - y.w[j].cents) < 1e-3;
+        }
+        CHECK(same, "an old set's movement, made into pulls, is the same where its tones are");
+    }
+}
+
 // 09c (user 12-09: "not hit instantly, even though attack is 0"): a new note's tones start at their levels, the AMP
 // envelope's 3 ms is the onset
 static void testOnset() {
@@ -1571,6 +1731,7 @@ int main(int argc, char** argv) {
     test08a();
     testSweep();
     testMoveSweep();
+    testStandIns();
     testOnset();
     testRoadOrder();
     testCuts();

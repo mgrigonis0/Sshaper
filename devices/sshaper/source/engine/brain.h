@@ -44,16 +44,31 @@
 #include "ear.h"
 #include "model.h"
 #include "plan.h"
+#include "pulls.h"
 
+#include <map>
 #include <memory>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 namespace sh {
 
 // what the audio thread plays the lines from: one plan per gap between commits (one plan A->A for a single commit)
 struct LineData { std::vector<Plan> segs; int n = 1; };
-struct MoveLineData { std::vector<MovePlan> segs; int n = 1; };
+// 10a: a movement line is played on every TIMBRE point (pulls.h): segs[ti * nsegs + s] is gap s of the movement line
+// with its pulls played on TIMBRE point ti; a note between two TIMBRE points glides from the one to the other
+// (memory: the line once with every pull on its own tones, base[s]; per timbre only the tones that differ there, the
+// stand-ins: a tone not in segs[ti * nsegs + s] moves as in base[s])
+struct MoveLineData {
+    std::vector<MovePlan> base, segs; int n = 1, nsegs = 1, nt = 1;
+    const MovePlan* at(int ti, int s) const {
+        if (segs.empty()) return nullptr;
+        ti = std::max(0, std::min(ti, nt - 1)); s = std::max(0, std::min(s, nsegs - 1));
+        return &segs[(size_t)ti * nsegs + s];
+    }
+    const MovePlan* baseAt(int s) const { return base.empty() ? nullptr : &base[std::max(0, std::min(s, (int)base.size() - 1))]; }
+};
 
 enum Circle { SOUND = 0, MOVE = 1 };
 enum Arc { ADD = 0, ARC2 = 1, PRUNE = 2 };   // ARC2: blend (sound), AMP (movement, 08a); clockwise from the top
@@ -62,8 +77,6 @@ constexpr int NLINES = 3;       // the memory lines (08a: timbre, movement, AMP)
 constexpr int HIST_CLEAR = 3;   // in the undo order: a lane's road or steps cleared by a double-click (the wrapper keeps them)
 constexpr int HIST_CALM = 4;    // in the undo order (08a): a CALM, one point on the movement and one on the AMP line
 constexpr int UNDO_RESET = 5;   // undoWhat(): an Undo would bring back the lines a Reset replaced
-constexpr double DRIFT_TOP = 24;   // HAND-PICKED (08a): an AMP pull's full depth, dB (the 07a AMP DRIFT knob's top, AMP_CEIL)
-constexpr double DRIFT_CEIL = 60;  // HAND-PICKED (08b, user 12-08: "more and more"): AMP pulls stack up to this deep a dip
 
 // HAND-PICKED deal sizes (RULES.md only says "a random number of elements"): enough room to go from a touch to a
 // big change in one pull, without one add drowning the sound
@@ -95,7 +108,7 @@ class Brain {
 public:
     explicit Brain(uint64_t seed = 1) : r_(seed) {
         commits_.push_back(rollTimbre(r_, ids_, r_.irange(START_LO, START_HI)));
-        moves_.push_back(MoveState());
+        moves_.push_back(MovePoint());
         deal();
     }
 
@@ -108,9 +121,20 @@ public:
     double mcursor() const { return cursorM_; }
     double acursor() const { return cursorA_; }
     double cursorOf(int line) const { return line == TIMBRE ? cursorT_ : line == MOTION ? cursorM_ : cursorA_; }
-    const MoveState& amp(int i) const { return amps_[i]; }
+    // a movement / AMP point's movement, played on the timbre at the TIMBRE cursor (10a: points hold pulls)
+    MoveState amp(int i) const { return res(amps_[i], at(cursorT_), true); }
     const Timbre& commit(int i) const { return commits_[i]; }
-    const MoveState& move(int i) const { return moves_[i]; }
+    MoveState move(int i) const { return res(moves_[i], at(cursorT_), false); }
+    const MovePoint& movePoint(int i) const { return moves_[i]; }
+    const MovePoint& ampPoint(int i) const { return amps_[i]; }
+    // a point's pulls played on a timbre (pulls.h); amp: the AMP line's drift, else PITCH MOD's wobble
+    MoveState res(const MovePoint& P, const Timbre& T, bool amp) const { return res(P, TimbreView(T), amp); }
+    MoveState res(const MovePoint& P, const TimbreView& V, bool amp) const { return resolvePoint(P, V, amp, [this](uint32_t k) { return pullAt(k); }, (uint32_t)pulls_.size()); }
+    // pull k of the pool (the one being held: pulls_.size())
+    const Pull* pullAt(uint32_t k) const {
+        if (k < pulls_.size()) return &pulls_[k];
+        return havePending_ && k == pulls_.size() ? &pending_ : nullptr;
+    }
     void setCursor(double p) { cursorT_ = std::max(0.0, std::min(p, (double)count() - 1)); }
     void setMCursor(double p) { cursorM_ = std::max(0.0, std::min(p, (double)mcount() - 1)); }
     void setACursor(double p) { cursorA_ = std::max(0.0, std::min(p, (double)acount() - 1)); }
@@ -133,21 +157,188 @@ public:
         for (int i = 0; i + 1 < L->n; i++) L->segs.push_back(buildPlan(commits_[i], commits_[i + 1], ROAD, fadeLen_, (uint32_t)i + 1));
         return L;
     }
-    std::unique_ptr<MoveLineData> makeMoveLine() const {
+    // 10a: a movement line's points played on every timbre of ts (pulls.h). What the audio thread gets is small: the
+    // line once with every pull on its own tones (base), and for each timbre only the tones that differ there (the
+    // stand-ins). rows: the timbres' rows made before, by timbre and points (CPU: a commit makes only what changed)
+    std::unique_ptr<MoveLineData> makeMoveLineOf(const std::vector<MovePoint>& pts, const std::vector<Timbre>& ts, bool amp,
+                                                 std::map<std::pair<uint64_t, uint64_t>, std::vector<MovePlan>>* rows = nullptr) const {
         auto L = std::make_unique<MoveLineData>();
-        L->n = mcount();
-        if (L->n == 1) L->segs.push_back(buildMovePlan(moves_[0], moves_[0]));
-        for (int i = 0; i + 1 < L->n; i++) L->segs.push_back(buildMovePlan(moves_[i], moves_[i + 1]));
+        L->n = (int)pts.size(); L->nsegs = std::max(1, L->n - 1); L->nt = (int)ts.size();
+        const Timbre U = unionOf(ts, pts);
+        const TimbreView VU(U);
+        const std::vector<MoveState> su = statesOn(pts, VU, amp);
+        L->base = planRow(su, su, nullptr);
+        const uint64_t pk = rows ? hashPoints(pts) : 0;
+        std::map<std::pair<uint64_t, uint64_t>, std::vector<MovePlan>> kept;
+        std::map<uint64_t, std::shared_ptr<TimbreView>> views;
+        L->segs.reserve((size_t)L->nt * L->nsegs);
+        for (const Timbre& T : ts) {
+            const uint64_t tk = rows ? hashTimbre(T) : 0;
+            const std::pair<uint64_t, uint64_t> key{tk, pk};
+            if (rows) {
+                auto it = kept.find(key);
+                if (it == kept.end()) { auto r = rows->find(key); if (r != rows->end()) it = kept.emplace(key, std::move(r->second)).first; }
+                if (it != kept.end()) { L->segs.insert(L->segs.end(), it->second.begin(), it->second.end()); continue; }
+            }
+            // (each pull matched once per timbre; for the lines the matchings are kept from build to build)
+            std::shared_ptr<TimbreView> pv;
+            if (rows) {
+                auto v = views_.find(tk);
+                pv = v != views_.end() ? v->second : std::make_shared<TimbreView>(T, true);
+                views[tk] = pv;
+            } else pv = std::make_shared<TimbreView>(T);
+            const std::vector<MovePlan> row = planRow(statesOn(pts, *pv, amp), su, pv.get());
+            L->segs.insert(L->segs.end(), row.begin(), row.end());
+            if (rows) kept[key] = row;
+        }
+        if (rows) {   // (rows and views no timbre uses now are let go)
+            rows->swap(kept);
+            for (auto& v : views) views_[v.first] = v.second;
+            for (auto it = views_.begin(); it != views_.end();) {
+                bool used = views.count(it->first) > 0;
+                for (const Timbre& T : commits_) if (!used && hashTimbre(T) == it->first) used = true;
+                it = used ? std::next(it) : views_.erase(it);
+            }
+        }
         return L;
     }
-    // the AMP line (08a): each point is every tone's slow loudness drift (Wob: db = depth, seed, swell), played like
-    // the movement line
-    std::unique_ptr<MoveLineData> makeAmpLine() const {
+    std::unique_ptr<MoveLineData> makeMoveLine() const { return makeMoveLineOf(moves_, commits_, false, &rowsM_); }
+    // the AMP line (08a): each tone's slow loudness drift (Wob: db = depth, seed, swell), played like the movement line
+    std::unique_ptr<MoveLineData> makeAmpLine() const { return makeMoveLineOf(amps_, commits_, true, &rowsA_); }
+    // a movement pull's preview (10a): the way from the base point to the target, on every TIMBRE point. The base's
+    // movement on each timbre is worked out once a hold (CPU: a drag only plays the held pull on top)
+    std::unique_ptr<MoveLineData> previewMoveLine(bool amp) const {
+        const int l = amp ? 1 : 0;
+        const MovePoint& base = amp ? basePA_ : basePM_;
+        const MovePoint& target = amp ? atargetP_ : mtargetP_;
+        if (hc_.hold != holdN_) {
+            hc_ = HoldCache();
+            hc_.hold = holdN_;
+            for (const Timbre& T : commits_) {
+                const uint64_t tk = hashTimbre(T);
+                auto v = views_.find(tk);
+                hc_.V.push_back(v != views_.end() ? v->second : (views_[tk] = std::make_shared<TimbreView>(T, true)));
+            }
+        }
+        if (!hc_.have[l]) {
+            hc_.have[l] = true;
+            std::vector<MovePoint> both{base, target};
+            hc_.U[l] = unionOf(commits_, both);
+            hc_.VU[l] = std::make_shared<TimbreView>(hc_.U[l]);
+            auto get = [this](uint32_t k) { return pullAt(k); };
+            hc_.su[l] = resolvePoint(base, *hc_.VU[l], amp, get, (uint32_t)pulls_.size());
+            hc_.s[l].clear();
+            for (const auto& V : hc_.V) hc_.s[l].push_back(resolvePoint(base, *V, amp, get, (uint32_t)pulls_.size()));
+        }
+        auto onTop = [&](const MoveState& st, const TimbreView& V) {   // the held pull on top of the base's movement
+            MoveDense D((int)V.oct.size());
+            for (const Wob& w : st.w) { const int b = V.find(w.id); if (b >= 0) { D.d[b] = w; D.on[b] = 1; } }
+            if (havePending_) {
+                const bool matched = pending_.kind != PULL_CALM && (pending_.kind == PULL_AMP) == amp;
+                std::vector<int> fresh;
+                applyPull(D, pending_, 1, V, amp, matched ? &matchOn(0, pending_, V, fresh, 0) : nullptr);
+            }
+            return finishDense(D, V, amp, target.together);
+        };
         auto L = std::make_unique<MoveLineData>();
-        L->n = acount();
-        if (L->n == 1) L->segs.push_back(buildMovePlan(amps_[0], amps_[0]));
-        for (int i = 0; i + 1 < L->n; i++) L->segs.push_back(buildMovePlan(amps_[i], amps_[i + 1]));
+        L->n = 2; L->nsegs = 1; L->nt = count();
+        const std::vector<MoveState> su{hc_.su[l], onTop(hc_.su[l], *hc_.VU[l])};
+        L->base = planRow(su, su, nullptr);
+        for (int ti = 0; ti < count(); ti++) {
+            const std::vector<MoveState> st{hc_.s[l][ti], onTop(hc_.s[l][ti], *hc_.V[ti])};
+            L->segs.push_back(planRow(st, su, hc_.V[ti].get())[0]);
+        }
         return L;
+    }
+    // a sound pull's preview (10a): the movement lines on the two ends of the sound's way (the base, the target)
+    std::unique_ptr<MoveLineData> soundPreviewMoves(bool amp) const {
+        return makeMoveLineOf(amp ? amps_ : moves_, std::vector<Timbre>{baseT_, target_}, amp);
+    }
+    // every tone of the timbres, and every tone the points' pulls picked (where no timbre has it: as the pull saw it),
+    // so that on it each pull finds all its own tones
+    Timbre unionOf(const std::vector<Timbre>& ts, const std::vector<MovePoint>& pts) const {
+        Timbre U;
+        std::unordered_set<uint32_t> have;
+        auto add = [&](const Block& b) { if (have.insert(b.id).second) U.blocks.push_back(b); };
+        for (const Timbre& T : ts) for (const Block& b : T.blocks) add(b);
+        for (const MovePoint& P : pts) for (const auto& r : P.refs) if (const Pull* p = pullAt(r.first)) for (const PullTone& t : p->t) {
+            Block x; x.id = t.id; x.layer = t.noise ? NOISE : HARM; x.ratio = std::exp2((double)t.oct); x.db = t.db;
+            add(x);
+        }
+        return U;
+    }
+    // each point's movement on a view (CPU: a point that holds the one before it and more pulls after them, as a commit
+    // at the end of the line does, starts from that point's movement and plays only the new pulls on top)
+    std::vector<MoveState> statesOn(const std::vector<MovePoint>& pts, const TimbreView& V, bool amp) const {
+        std::vector<MoveState> st(pts.size());
+        MoveDense D;
+        const uint32_t pend = (uint32_t)pulls_.size();
+        for (size_t j = 0; j < pts.size(); j++) {
+            const MovePoint& P = pts[j];
+            const MovePoint* Q = j ? &pts[j - 1] : nullptr;
+            const bool grows = Q && P.refs.size() >= Q->refs.size() && std::equal(Q->refs.begin(), Q->refs.end(), P.refs.begin());
+            if (!grows) D = densePoint(P, V, amp, [this](uint32_t k) { return pullAt(k); }, pend);
+            std::vector<int> fresh;
+            for (size_t r = grows ? Q->refs.size() : P.refs.size(); r < P.refs.size(); r++) {
+                const Pull* p = pullAt(P.refs[r].first);
+                if (!p) continue;
+                const bool matched = p->kind != PULL_CALM && (p->kind == PULL_AMP) == amp;
+                applyPull(D, *p, P.refs[r].second, V, amp, matched ? &matchOn(P.refs[r].first, *p, V, fresh, pend) : nullptr);
+            }
+            st[j] = finishDense(D, V, amp, P.together);
+        }
+        return st;
+    }
+    // a row of plans, one per gap of the line (one point: a plan from it to itself). V: the states are on a timbre, and
+    // only its tones whose movement differs from the base's (su, every pull on its own tones) go in (a tone still there
+    // but moving in the base: a still entry)
+    static std::vector<MovePlan> planRow(const std::vector<MoveState>& st, const std::vector<MoveState>& su, const TimbreView* V) {
+        std::vector<MovePlan> row;
+        const int n = (int)st.size();
+        for (int i = 0; i == 0 || i + 1 < n; i++) {
+            const int j = i, k = n == 1 ? 0 : i + 1;
+            if (!V) { row.push_back(buildMovePlan(st[j], st[k])); continue; }
+            auto same = [](const Wob* a, const Wob* b) {
+                if (!a || !b) return !a && !b;
+                return a->cents == b->cents && a->db == b->db && a->turn == b->turn && a->seed == b->seed && a->swell == b->swell &&
+                       a->db2 == b->db2 && a->seed2 == b->seed2 && a->swell2 == b->swell2;
+            };
+            MoveState A, B;
+            A.together = st[j].together; B.together = st[k].together;
+            const std::vector<Wob>* L4[4] = {&st[j].w, &st[k].w, &su[j].w, &su[k].w};
+            size_t at[4] = {0, 0, 0, 0};
+            for (;;) {   // (the four lists, sorted by id, walked together)
+                uint32_t id = 0xffffffffu;
+                for (int q = 0; q < 4; q++) if (at[q] < L4[q]->size()) id = std::min(id, (*L4[q])[at[q]].id);
+                if (id == 0xffffffffu) break;
+                const Wob* w4[4];
+                for (int q = 0; q < 4; q++) {
+                    w4[q] = at[q] < L4[q]->size() && (*L4[q])[at[q]].id == id ? &(*L4[q])[at[q]] : nullptr;
+                    if (w4[q]) at[q]++;
+                }
+                if (same(w4[0], w4[2]) && same(w4[1], w4[3])) continue;
+                if (V->find(id) < 0) continue;
+                Wob z; z.id = id;
+                A.w.push_back(w4[0] ? *w4[0] : z); B.w.push_back(w4[1] ? *w4[1] : z);
+            }
+            row.push_back(buildMovePlan(A, B));
+        }
+        return row;
+    }
+    static uint64_t hashTimbre(const Timbre& T) {
+        uint64_t h = 1469598103934665603ull;
+        auto mix = [&](const void* p, size_t n) { const unsigned char* c = (const unsigned char*)p; for (size_t i = 0; i < n; i++) h = (h ^ c[i]) * 1099511628211ull; };
+        for (const Block& b : T.blocks) { mix(&b.id, 4); mix(&b.ratio, 8); mix(&b.db, 8); mix(&b.layer, 1); }
+        return h;
+    }
+    static uint64_t hashPoints(const std::vector<MovePoint>& pts) {
+        uint64_t h = 1469598103934665603ull;
+        auto mix = [&](const void* p, size_t n) { const unsigned char* c = (const unsigned char*)p; for (size_t i = 0; i < n; i++) h = (h ^ c[i]) * 1099511628211ull; };
+        for (const MovePoint& P : pts) {
+            const size_t n = P.refs.size(); mix(&n, sizeof n); mix(&P.together, 8);
+            for (const auto& r : P.refs) { mix(&r.first, 4); mix(&r.second, 4); }
+        }
+        return h;
     }
 
     // the timbre / the movement at a position on its line (the shaping bases)
@@ -161,24 +352,21 @@ public:
         const Plan pl = buildPlan(commits_[i], commits_[i + 1], ROAD, fadeLen_, (uint32_t)i + 1);
         return materialise(pl, f, commits_[i], commits_[i + 1]);
     }
-    MoveState atM(double p) const {
-        const int n = mcount();
+    // the point at a place on a movement line (10a): between two points, both sides' pulls at their shares
+    static MovePoint pointOn(const std::vector<MovePoint>& L, double p) {
+        const int n = (int)L.size();
         p = std::max(0.0, std::min(p, (double)n - 1));
         int i = (int)std::floor(p);
-        if (i >= n - 1) return moves_[n - 1];
+        if (i >= n - 1) return L[n - 1];
         const double f = p - i;
-        if (f < 1e-9) return moves_[i];
-        return materialiseMove(buildMovePlan(moves_[i], moves_[i + 1]), f);
+        if (f < 1e-9) return L[i];
+        return mixPoints(L[i], L[i + 1], f);
     }
-    MoveState atA(double p) const {
-        const int n = acount();
-        p = std::max(0.0, std::min(p, (double)n - 1));
-        int i = (int)std::floor(p);
-        if (i >= n - 1) return amps_[n - 1];
-        const double f = p - i;
-        if (f < 1e-9) return amps_[i];
-        return materialiseMove(buildMovePlan(amps_[i], amps_[i + 1]), f);
-    }
+    MovePoint pointM(double p) const { return pointOn(moves_, p); }
+    MovePoint pointA(double p) const { return pointOn(amps_, p); }
+    // the movement there, played on the timbre at the TIMBRE cursor
+    MoveState atM(double p) const { return res(pointM(p), at(cursorT_), false); }
+    MoveState atA(double p) const { return res(pointA(p), at(cursorT_), true); }
 
     // ---- the circles
     int dealSize(int circle, int arc) const {
@@ -197,8 +385,9 @@ public:
         strength = std::max(0.0, std::min(1.0, strength));
         if (!holding_) {   // a new hold: the bases are the sound and the movement at the cursors; deal again if they moved
             if (dealtT_ != cursorT_ || dealtM_ != cursorM_ || dealtA_ != cursorA_) deal();
-            else { baseT_ = at(cursorT_); baseM_ = atM(cursorM_); baseA_ = atA(cursorA_); }
+            else takeBases();
             holding_ = true;
+            holdN_++;
         }
         // agreed (12-03, round 3): squared, so a small pull is near silent (10 % -> -40 dB); 08b (user 12-08): the AMP arc
         // straight, so half a pull is half the depth
@@ -211,12 +400,26 @@ public:
             havePlan_ = true;
             return true;
         }
-        const int q = (int)std::lround(strength * 20);   // (the glue moves with the strength)
+        const int q = (int)std::lround(strength * 200);   // (10a: the strength is in the pull, in 0.5 % steps)
         const int k = kOf(circle, arc, std::round(along * KMAP_N) / KMAP_N);   // (on the circle's K map: 1 % steps)
         if (havePlan_ && circle == pc_ && arc == pa_ && k == pk_ && q == pq_) return false;
         pc_ = circle; pa_ = arc; pk_ = k; pq_ = q;
-        if (arc != ARC2) { mtarget_ = mtargetFor(arc, k); mplan_ = buildMovePlan(baseM_, mtarget_); }
-        if (arc != ADD) { atarget_ = atargetFor(arc, k); aplan_ = buildMovePlan(baseA_, atarget_); }
+        // the wheel's movement arcs (10a: as pulls over the whole spectrum): + the first k tones' rolled wobbles, AMP
+        // their drifts at full depth (both faded by the strength), CALM every moving tone
+        const double tt = t_;
+        Pull p;
+        if (arc == ADD) {
+            p.kind = PULL_PITCH; p.s = 0;   // (a tone already moving keeps its turn)
+            for (int i = 0; i < k && i < (int)madd_.size(); i++) {
+                const Wob& a = madd_[i];
+                p.t.push_back(toneOf(a.id, a.cents * tt, a.db * tt, a.turn, a.swell, a.seed));
+            }
+        } else if (arc == ARC2) {
+            p.kind = PULL_AMP;
+            for (int i = 0; i < k && i < (int)mdrift_.size(); i++) { const Wob& d = mdrift_[i]; p.t.push_back(toneOf(d.id, DRIFT_TOP * tt, 0, 0.2, d.swell, d.seed)); }
+        } else { p.kind = PULL_CALM; p.s = (float)tt; }
+        setPending(arc, std::move(p), tt);
+        t_ = tt >= COMMIT_MIN ? 1.0 : 0.0;
         havePlan_ = true;
         return true;
     }
@@ -226,8 +429,9 @@ public:
         strength = std::max(0.0, std::min(1.0, strength));
         if (!holding_) {
             if (dealtT_ != cursorT_ || dealtM_ != cursorM_ || dealtA_ != cursorA_) deal();
-            else { baseT_ = at(cursorT_); baseM_ = atM(cursorM_); baseA_ = atA(cursorA_); }
+            else takeBases();
             holding_ = true;
+            holdN_++;
             dealSweep(arc);
         } else if (arc != sweepArc_) dealSweep(arc);
         const double o0 = std::min(f0, f1) * SWEEP_TOP, o1 = std::max(f0, f1) * SWEEP_TOP;
@@ -276,8 +480,9 @@ public:
         strength = std::max(0.0, std::min(1.0, strength));
         if (!holding_) {
             if (dealtT_ != cursorT_ || dealtM_ != cursorM_ || dealtA_ != cursorA_) deal();
-            else { baseT_ = at(cursorT_); baseM_ = atM(cursorM_); baseA_ = atA(cursorA_); }
+            else takeBases();
             holding_ = true;
+            holdN_++;
             mseed_ = (uint32_t)(r_.next() >> 32) | 1u;
         }
         const double o0 = std::min(f0, f1) * SWEEP_TOP, o1 = std::max(f0, f1) * SWEEP_TOP;
@@ -297,47 +502,22 @@ public:
         if (havePlan_ && pc_ == MOVE && pa_ == arc && pk_ == k && pq_ == qk) return false;
         pc_ = MOVE; pa_ = arc; pk_ = k; pq_ = qk;
         const double s = strength;
-        if (arc == ADD) {
-            MoveState t = baseM_;
-            t.together = baseM_.together + (sync_ - baseM_.together) * s;
+        Pull p;
+        p.o0 = (float)o0; p.o1 = (float)o1;
+        if (arc == ADD) {   // PITCH MOD: each tone's rolled wobble (the deal's), squared as the wheel (a small pull is a touch)
+            p.kind = PULL_PITCH; p.s = (float)s;   // (a tone already moving goes toward the speed, as far as the strength)
             const double turn = std::max(TURN_LO, std::min(TURN_HI, speed));
             for (uint32_t id : in) {
                 const Wob* r = nullptr;
                 for (const Wob& x : madd_) if (x.id == id) { r = &x; break; }
-                if (!r) continue;
-                Wob& w = t.at(id);
-                if (!w.moving()) { w.seed = r->seed; w.swell = r->swell; w.turn = turn; }
-                else w.turn = w.turn * std::pow(turn / w.turn, s);   // (a tone already wobbling goes toward the speed)
-                w.cents = std::min(PITCH_CEIL, w.cents + r->cents * s * s);   // (squared, as the wheel: a small pull is a touch)
-                w.db = std::min(AMP_CEIL, w.db + r->db * s * s);
+                if (r) p.t.push_back(toneOf(id, r->cents * s * s, r->db * s * s, turn, r->swell, r->seed));
             }
-            mtarget_ = t; mplan_ = buildMovePlan(baseM_, mtarget_);
-        }
-        if (arc == ARC2) {
-            MoveState t = baseA_;
-            const double sw = std::max(SWELL_MIN, std::min(SWELL_MAX, speed)), dep = s * DRIFT_TOP;
-            auto same = [&](double a) { return std::fabs(std::log2(a / sw)) < 0.05; };   // HAND-PICKED: within ~3.5 %: one rate
-            for (uint32_t id : in) {
-                Wob& w = t.at(id);
-                const uint32_t sd = (uint32_t)(hash01(id, mseed_) * 4294967295.0) | 1u;   // (each tone its own place on the curve)
-                if (w.db <= 1e-6) { w.db = dep; w.swell = sw; w.seed = sd; }
-                else if (same(w.swell)) w.db = std::min(DRIFT_CEIL, w.db + dep);
-                else if (w.db2 > 1e-6 && same(w.swell2)) w.db2 = std::min(DRIFT_CEIL, w.db2 + dep);
-                else { w.db2 = dep; w.swell2 = sw; w.seed2 = sd; }   // (a third rate takes the second's place)
-                w.cents = 0;
-            }
-            atarget_ = t; aplan_ = buildMovePlan(baseA_, atarget_);
-        }
-        if (arc == PRUNE) {
-            MoveState m = baseM_, a = baseA_;
-            m.together = baseM_.together + (sync_ - baseM_.together) * s;
-            for (uint32_t id : in) {
-                if (baseM_.find(id)) { Wob& w = m.at(id); w.cents *= 1 - s; w.db *= 1 - s; }
-                if (baseA_.find(id)) { Wob& w = a.at(id); w.db *= 1 - s; w.db2 *= 1 - s; }
-            }
-            mtarget_ = m; mplan_ = buildMovePlan(baseM_, mtarget_);
-            atarget_ = a; aplan_ = buildMovePlan(baseA_, atarget_);
-        }
+        } else if (arc == ARC2) {   // AMP: a drift at the speed, each tone its own place on the curve
+            p.kind = PULL_AMP;
+            const double sw = std::max(SWELL_MIN, std::min(SWELL_MAX, speed));
+            for (uint32_t id : in) p.t.push_back(toneOf(id, s * DRIFT_TOP, 0, 0.2, sw, (uint32_t)(hash01(id, mseed_) * 4294967295.0) | 1u));
+        } else { p.kind = PULL_CALM; p.s = (float)s; }   // CALM: every moving tone of the place, toward still
+        setPending(arc, std::move(p), s);
         t_ = strength >= COMMIT_MIN ? 1.0 : 0.0;
         havePlan_ = true;
         return true;
@@ -353,8 +533,6 @@ public:
     int pullCircle() const { return pc_; }
     const Timbre& previewTarget() const { return target_; }   // (the tests: what a sound pull goes toward)
     const Plan& previewPlan() const { return plan_; }
-    const MovePlan& previewMove() const { return mplan_; }
-    const MovePlan& previewAmp() const { return aplan_; }
     // what a movement pull previews (08a): + the movement, AMP the drift, CALM both
     bool previewsMove() const { return pc_ == MOVE && pa_ != ARC2; }
     bool previewsAmp() const { return pc_ == MOVE && pa_ != ADD; }
@@ -367,13 +545,16 @@ public:
         const bool wasHolding = holding_;
         holding_ = false;
         const bool commit = wasHolding && havePlan_ && t_ >= COMMIT_MIN &&
-                            (pk_ > 0 || (pc_ == MOVE && pa_ != ARC2 && std::fabs(mtarget_.together - baseM_.together) > 1e-6));
+                            (pk_ > 0 || (pc_ == MOVE && pa_ != ARC2 && std::fabs(mtargetP_.together - basePM_.together) > 1e-6));
         havePlan_ = false;
-        if (!commit) return false;
+        const bool pend = havePending_;
+        havePending_ = false;
+        if (!commit || (pc_ == MOVE && !pend)) return false;
         if (pc_ == SOUND) { commits_.push_back(materialise(plan_, t_, baseT_, target_)); cursorT_ = count() - 1; lastLine_ = TIMBRE; }
-        else {
-            if (pa_ != ARC2) { moves_.push_back(materialiseMove(mplan_, t_)); cursorM_ = mcount() - 1; }
-            if (pa_ != ADD) { amps_.push_back(materialiseMove(aplan_, t_)); cursorA_ = acount() - 1; }
+        else {   // (10a: the pull joins the pool; the new points hold it)
+            pulls_.push_back(pending_);
+            if (pa_ != ARC2) { moves_.push_back(mtargetP_); cursorM_ = mcount() - 1; }
+            if (pa_ != ADD) { amps_.push_back(atargetP_); cursorA_ = acount() - 1; }
             lastLine_ = pa_ == ADD ? MOTION : pa_ == ARC2 ? AMPL : HIST_CALM;
         }
         hist_.push_back(lastLine_);
@@ -382,7 +563,7 @@ public:
         return true;
     }
     int lastLine() const { return lastLine_; }   // the line the last commit or undo changed (HIST_CALM: movement and AMP)
-    void cancel() { holding_ = false; havePlan_ = false; }
+    void cancel() { holding_ = false; havePlan_ = false; havePending_ = false; }
 
     // undo: the last commit, on whichever line it went (an undo straight after a reroll brings the old lines back)
     bool undo() {
@@ -423,8 +604,8 @@ public:
         cancel();
         before_.reset(new Before{commits_, moves_, amps_, hist_, cursorT_, cursorM_, cursorA_});
         commits_.assign(1, rollTimbre(r_, ids_, r_.irange(START_LO, START_HI)));
-        moves_.assign(1, MoveState());
-        amps_.assign(1, MoveState());
+        moves_.assign(1, MovePoint());
+        amps_.assign(1, MovePoint());
         hist_.clear();
         cursorT_ = cursorM_ = cursorA_ = 0;
         lastLine_ = -1;
@@ -433,7 +614,7 @@ public:
     // one circle dealt again (its re-deal button); the other keeps its deal
     void redeal(int circle) {
         cancel();
-        baseT_ = at(cursorT_); baseM_ = atM(cursorM_); baseA_ = atA(cursorA_);
+        takeBases();
         dealtT_ = cursorT_; dealtM_ = cursorM_; dealtA_ = cursorA_;
         if (circle == SOUND) dealSound(); else dealMove();
     }
@@ -465,7 +646,7 @@ public:
 
     // ---- the deal (after every commit and undo, and when a hold starts somewhere new)
     void deal() {
-        baseT_ = at(cursorT_); baseM_ = atM(cursorM_); baseA_ = atA(cursorA_);
+        takeBases();
         dealtT_ = cursorT_; dealtM_ = cursorM_; dealtA_ = cursorA_;
         dealSound();
         dealMove();
@@ -569,10 +750,14 @@ public:
 
     // counts for the views
     int blocksAt(double p) const { return at(p).count(); }
-    int movingAt(double pT, double pM) const {
-        const Timbre t = at(pT); const MoveState m = atM(pM);
+    int movingAt(double pT, double pM, double pA = -1) const {
+        const Timbre t = at(pT); const MoveState m = res(pointM(pM), t, false);
+        const MoveState a = pA >= 0 ? res(pointA(pA), t, true) : MoveState();
         int n = 0;
-        for (const Block& b : t.blocks) { const Wob* w = m.find(b.id); if (w && w->moving()) n++; }
+        for (const Block& b : t.blocks) {
+            const Wob* w = m.find(b.id); const Wob* d = a.find(b.id);
+            if ((w && w->moving()) || (d && d->moving())) n++;
+        }
         return n;
     }
     const Timbre& base() const { return baseT_; }
@@ -580,16 +765,22 @@ public:
 
     // ---- saving (state.h)
     const std::vector<Timbre>& timbres() const { return commits_; }
-    const std::vector<MoveState>& moves() const { return moves_; }
-    const std::vector<MoveState>& amps() const { return amps_; }
+    const std::vector<MovePoint>& moves() const { return moves_; }
+    const std::vector<MovePoint>& amps() const { return amps_; }
+    const std::vector<Pull>& pulls() const { return pulls_; }
     const std::vector<int>& history() const { return hist_; }
     uint32_t idsNext() const { return ids_.next; }
-    void restore(std::vector<Timbre> t, std::vector<MoveState> m, std::vector<int> h, uint32_t next, double cT, double cM,
-                 std::vector<MoveState> a = {}, double cA = 0) {
+    void restore(std::vector<Timbre> t, std::vector<Pull> pl, std::vector<MovePoint> m, std::vector<MovePoint> a, std::vector<int> h,
+                 uint32_t next, double cT, double cM, double cA = 0) {
         if (t.empty() || m.empty()) return;
         cancel();
-        if (a.empty()) a.assign(1, MoveState());   // (a set saved before 08a: the AMP line starts still)
-        commits_ = std::move(t); moves_ = std::move(m); amps_ = std::move(a); hist_ = std::move(h);
+        if (a.empty()) a.assign(1, MovePoint());   // (a set saved before 08a: the AMP line starts still)
+        for (std::vector<MovePoint>* L : {&m, &a}) for (MovePoint& P : *L) {   // (refs to no pull are dropped; in pull order)
+            P.refs.erase(std::remove_if(P.refs.begin(), P.refs.end(), [&](const std::pair<uint32_t, float>& r) { return r.first >= pl.size(); }), P.refs.end());
+            std::sort(P.refs.begin(), P.refs.end());
+        }
+        rowsM_.clear(); rowsA_.clear(); views_.clear(); hc_ = HoldCache();   // (pull numbers change: nothing made before holds)
+        commits_ = std::move(t); pulls_ = std::move(pl); moves_ = std::move(m); amps_ = std::move(a); hist_ = std::move(h);
         ids_.next = std::max(ids_.next, next);
         for (const Timbre& x : commits_) for (const Block& b : x.blocks) ids_.next = std::max(ids_.next, b.id + 1);
         before_.reset();
@@ -599,22 +790,82 @@ public:
         cursorA_ = std::max(0.0, std::min(cA, (double)acount() - 1));
         deal();
     }
+    // a set saved before 10a (each point held each tone's summed movement): each tone's movement on a point becomes a
+    // pull of its own, one octave wide around the tone (the same movement on several points: one pull). A tone no
+    // timbre holds is dropped (it never sounded).
+    static void fromTones(const std::vector<Timbre>& ts, const std::vector<MoveState>& ms, const std::vector<MoveState>& as,
+                          std::vector<Pull>& pl, std::vector<MovePoint>& mp, std::vector<MovePoint>& ap) {
+        std::map<uint32_t, const Block*> where;
+        for (const Timbre& T : ts) for (const Block& b : T.blocks) where.emplace(b.id, &b);
+        std::map<std::vector<double>, uint32_t> seen;
+        auto pullOf = [&](uint8_t kind, const Block& b, double x, double y, double turn, double swell, uint32_t seed) -> uint32_t {
+            const std::vector<double> key = {(double)kind, (double)b.id, x, y, turn, swell, (double)seed};
+            auto it = seen.find(key);
+            if (it != seen.end()) return it->second;
+            Pull p;
+            p.kind = kind; p.s = 1;
+            const double o = octOf(b);
+            p.o0 = (float)std::max(0.0, o - 0.5); p.o1 = (float)(o + 0.5);
+            PullTone t;
+            t.id = b.id; t.oct = (float)o; t.db = (float)b.db; t.noise = b.layer == NOISE;
+            t.a = (float)x; t.b = (float)y; t.turn = (float)turn; t.swell = (float)swell; t.seed = seed;
+            p.t.push_back(t);
+            pl.push_back(p);
+            return seen[key] = (uint32_t)(pl.size() - 1);
+        };
+        mp.clear(); ap.clear();
+        for (const MoveState& m : ms) {
+            MovePoint P; P.together = m.together;
+            for (const Wob& w : m.w) {
+                auto it = where.find(w.id);
+                if (it == where.end() || !w.moving()) continue;
+                P.refs.push_back({pullOf(PULL_PITCH, *it->second, w.cents, w.db, w.turn, w.swell, w.seed), 1.f});
+            }
+            std::sort(P.refs.begin(), P.refs.end());
+            mp.push_back(P);
+        }
+        for (const MoveState& m : as) {
+            MovePoint P;
+            for (const Wob& w : m.w) {
+                auto it = where.find(w.id);
+                if (it == where.end()) continue;
+                if (w.db > 1e-6) P.refs.push_back({pullOf(PULL_AMP, *it->second, w.db, 0, 0.2, w.swell, w.seed), 1.f});
+                if (w.db2 > 1e-6) P.refs.push_back({pullOf(PULL_AMP, *it->second, w.db2, 0, 0.2, w.swell2, w.seed2), 1.f});
+            }
+            std::sort(P.refs.begin(), P.refs.end());
+            ap.push_back(P);
+        }
+    }
 
 private:
-    struct Before { std::vector<Timbre> commits; std::vector<MoveState> moves, amps; std::vector<int> hist; double cT, cM, cA; };
+    struct Before { std::vector<Timbre> commits; std::vector<MovePoint> moves, amps; std::vector<int> hist; double cT, cM, cA; };
     Rng r_;
     Ids ids_;
     std::vector<Timbre> commits_;
-    std::vector<MoveState> moves_;
-    std::vector<MoveState> amps_ = std::vector<MoveState>(1);   // the AMP line (08a)
+    std::vector<MovePoint> moves_;
+    std::vector<MovePoint> amps_ = std::vector<MovePoint>(1);   // the AMP line (08a)
+    std::vector<Pull> pulls_;                // 10a: every movement commit's pull (the points hold them by index)
+    Pull pending_;                           // the pull being held (its index: pulls_.size())
+    bool havePending_ = false;
+    uint64_t holdN_ = 0;                     // (CPU) which hold this is
+    struct HoldCache {
+        uint64_t hold = ~0ull;
+        std::vector<std::shared_ptr<TimbreView>> V;   // the committed timbres
+        bool have[2] = {false, false};                // (per line: movement, AMP)
+        Timbre U[2]; std::shared_ptr<TimbreView> VU[2];
+        MoveState su[2]; std::vector<MoveState> s[2];  // the base point's movement on the union, on each timbre
+    };
+    mutable HoldCache hc_;                   // the base's movement on every timbre, for this hold's previews
+    mutable std::map<std::pair<uint64_t, uint64_t>, std::vector<MovePlan>> rowsM_, rowsA_;   // the lines' rows made before
+    mutable std::map<uint64_t, std::shared_ptr<TimbreView>> views_;   // each committed timbre's view, its pulls' matchings kept
     std::vector<int> hist_;                  // which line each commit went on, in order (for undo)
     std::unique_ptr<Before> before_;         // the lines a reroll replaced (until the next commit)
     double cursorT_ = 0, cursorM_ = 0, cursorA_ = 0, dealtT_ = -1, dealtM_ = -1, dealtA_ = -1, fadeLen_ = 0.4;   // agreed: fade length default 40 %
     int lastLine_ = -1;
     Timbre baseT_, target_;
-    MoveState baseM_, mtarget_, baseA_, atarget_;
+    MoveState baseM_, baseA_;                  // the movement at the cursors, played on baseT_ (what a press sees)
+    MovePoint basePM_, basePA_, mtargetP_, atargetP_;   // 10a: the points at the cursors, and a held pull's targets
     Plan plan_;
-    MovePlan mplan_, aplan_;
     bool holding_ = false, havePlan_ = false;
     int pc_ = -1, pa_ = -1, pk_ = -1, pq_ = -1;
     std::vector<double> cumM_[3];   // each arc's summed audible change after 0 .. all of its deal's picks
@@ -642,37 +893,26 @@ private:
         for (int i = (int)v.size() - 1; i > 0; i--) std::swap(v[i], v[r_.irange(0, i)]);
     }
 
-    // agreed (12-04): + adds a rolled wobble on top of any wobble already there, up to +-600 cents and +-24 dB; - calms
-    // picks (full strength = still). Glue: + and - move "together" toward SYNC (the strength fades it like the rest)
-    MoveState mtargetFor(int arc, int k) const {
-        MoveState t = baseM_;
-        t.together = sync_;
-        if (arc == ADD) {
-            for (int i = 0; i < k && i < (int)madd_.size(); i++) {
-                const Wob& a = madd_[i];
-                Wob& w = t.at(a.id);
-                if (!w.moving()) { w.turn = a.turn; w.seed = a.seed; w.swell = a.swell; }
-                w.cents = std::min(PITCH_CEIL, w.cents + a.cents);
-                w.db = std::min(AMP_CEIL, w.db + a.db);
-            }
-        } else {
-            for (int i = 0; i < k && i < (int)mprune_.size(); i++) if (baseM_.find(mprune_[i])) { Wob& w = t.at(mprune_[i]); w.cents = 0; w.db = 0; }
-        }
+    // the bases at the cursors: the sound, the movement points, and their movement played on the sound
+    void takeBases() {
+        baseT_ = at(cursorT_); basePM_ = pointM(cursorM_); basePA_ = pointA(cursorA_);
+        baseM_ = res(basePM_, baseT_, false); baseA_ = res(basePA_, baseT_, true);
+    }
+    // a tone a pull picks (10a): where it sits and how loud (what a stand-in is matched by), and what the pull does to it
+    PullTone toneOf(uint32_t id, double a, double b, double turn, double swell, uint32_t seed) const {
+        PullTone t;
+        t.id = id; t.a = (float)a; t.b = (float)b; t.turn = (float)turn; t.swell = (float)swell; t.seed = seed;
+        if (const Block* x = baseT_.find(id)) { t.oct = (float)octOf(*x); t.db = (float)x->db; t.noise = x->layer == NOISE; }
         return t;
     }
-    // AMP (08a): the first k tones drift DRIFT_TOP deep (the strength fades it in); CALM: the picks' drift goes still
-    MoveState atargetFor(int arc, int k) const {
-        MoveState t = baseA_;
-        if (arc == ARC2) {
-            for (int i = 0; i < k && i < (int)mdrift_.size(); i++) {
-                const Wob& d = mdrift_[i];
-                Wob& w = t.at(d.id);
-                w.seed = d.seed; w.swell = d.swell; w.cents = 0; w.db = std::min(DRIFT_CEIL, w.db + DRIFT_TOP);   // (08b: on top)
-            }
-        } else {
-            for (int i = 0; i < k && i < (int)mprune_.size(); i++) if (baseA_.find(mprune_[i])) t.at(mprune_[i]).db = 0;
-        }
-        return t;
+    // a held movement pull: the target points are the bases with it on top (+: the movement line; AMP: the AMP line;
+    // CALM: both). + and CALM move the glue toward SYNC as far as s
+    void setPending(int arc, Pull p, double s) {
+        pending_ = std::move(p); havePending_ = true;
+        const uint32_t k = (uint32_t)pulls_.size();
+        mtargetP_ = basePM_; atargetP_ = basePA_;
+        if (arc != ARC2) { mtargetP_.refs.push_back({k, 1.f}); mtargetP_.together = basePM_.together + (sync_ - basePM_.together) * s; }
+        if (arc != ADD) atargetP_.refs.push_back({k, 1.f});
     }
 };
 

@@ -7,10 +7,21 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-09e`, `sshaper.circle: 2026-12-09e`, `sshaper.line: 2026-12-09e`,
-`sshaper.eq: 2026-12-09e`, `sshaper.show: 2026-12-09e` (new) and `patch 2026-12-09e`.
+The Max window should print `sshaper~ 2026-12-10a`, `sshaper.circle: 2026-12-10a`, `sshaper.line: 2026-12-10a`,
+`sshaper.eq: 2026-12-10a`, `sshaper.show: 2026-12-10a` and `patch 2026-12-10a`.
 
-## This build (2026-12-09e): what to check
+## This build (2026-12-10a): what to check
+1. Your case: build a sound, sweep AMP (or PITCH MOD) on a place, then BLEND or PRUNE that same place so its tones
+   change. On the new TIMBRE point the tones now in that place should pulse (or wobble) the same, with as many tones as
+   the pull moved (fewer only if the place has fewer). Go back to the earlier TIMBRE point: exactly as before.
+2. Play the TIMBRE line through both points (Road or Seq): the movement should hand over smoothly, no jump.
+3. CALM a place, then play an earlier TIMBRE point: that place is calm there too; other places keep moving.
+4. Names: the MOVEMENT wheel's first arc reads PITCH MOD, and so does the middle lane under SEQUENCE.
+5. An older set: it should open sounding as it did where its tones are there (each tone's movement becomes its own
+   small pull). Save it again and reopen.
+6. Anything slow: a commit or a drag on a long history should not hitch.
+
+## 2026-12-09e: what to check
 1. A fresh device: the AMP attack reads 1 ms.
 2. GAIN goes up to +18 dB (0 dB still the default). An older set's GAIN should keep its value.
 

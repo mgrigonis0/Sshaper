@@ -221,11 +221,11 @@ public:
     void paint(Painter& p) { paintBack(p); paintTop(p); }
 
     static const char* word(int k, int a) { return gestureWord(k, a); }
-    static const char* LW(int k, int a) { static const char* W[2][3] = {{"add", "blend", "prune"}, {"wobble", "amp", "calm"}}; return W[k & 1][a]; }
+    static const char* LW(int k, int a) { static const char* W[2][3] = {{"add", "blend", "prune"}, {"pitch mod", "amp", "calm"}}; return W[k & 1][a]; }
     // the pull in words (the header and the tag by the puck): the arc, where / how many, how strong
     static const char* bandWord(double f) { return f < 0.2 ? "low" : f < 0.4 ? "low mids" : f < 0.6 ? "mids" : f < 0.8 ? "high mids" : "high"; }
     std::string readout() const {
-        static const char* LW[2][3] = {{"add", "blend", "prune"}, {"wobble", "amp", "calm"}};
+        static const char* LW[2][3] = {{"add", "blend", "prune"}, {"pitch mod", "amp", "calm"}};
         std::string s = LW[kind][arc];
         if (sweeping) {
             const std::string a = bandWord(bandLo), b = bandWord(bandHi);

@@ -588,7 +588,7 @@ private:
         d_.text(OW[o], ox + ow / 2, oy + oh + 8, 6, C::label, SANS, 1);
     }
 
-    static const char* laneName(int l) { static const char* N[NL] = {"TIMBRE", "MOVEMENT", "AMP"}; return N[l]; }
+    static const char* laneName(int l) { static const char* N[NL] = {"TIMBRE", "PITCH MOD", "AMP"}; return N[l]; }
 
     void back() {
         d_.box(0, 0, W, H, 0, C::bg);

@@ -12,6 +12,9 @@
 //   (format 3, 08a) the AMP line: n, per commit: drifts, per drift: id (hi, lo), dB, seed (hi, lo), swell; cursor A;
 //   the AMP lane's markers, legs and steps (as above). The undo order may then hold AMPL and HIST_CALM too.
 //   (format 4, 09a) per AMP commit, per drift: its second drift: dB, seed (hi, lo), swell
+//   (format 5, 10a: movement as pulls, pulls.h) the movement and AMP points above are written with no wobbles (a build
+//   before 10a opens the set still), then: pulls: n, per pull: kind, from, to (octaves), s, tones, per tone: id (hi, lo),
+//   octave, dB, noise, a, b, turn, swell, seed (hi, lo); per movement point, then per AMP point: refs, (pull, share)...
 // The undo order keeps no lane clears (what they cleared is not saved): an undo after a reload skips them.
 // Each store holds: CHUNK_MAGIC, save id, its index, how many stores this save uses, then its part of the list.
 // Numbers may come back as 32-bit floats: whole numbers above 2^24 are split in two (hi * 4096 + lo).
@@ -25,7 +28,7 @@
 namespace sh {
 
 constexpr double STATE_MAGIC = 5150, CHUNK_MAGIC = 5151;
-constexpr int STATE_FORMAT = 4;
+constexpr int STATE_FORMAT = 5;
 constexpr int STORES = 8;          // pattrs in the device
 constexpr int STORE_MAX = 29000;   // numbers each (RULEBOOK: under 30000)
 
@@ -53,29 +56,42 @@ inline std::vector<double> encodeState(const Brain& b, const LaneMarks* lanes) {
         }
     }
     v.push_back((double)b.moves().size());
-    for (const MoveState& m : b.moves()) {
-        v.push_back((double)m.w.size());
-        for (const Wob& w : m.w) {
-            putId(v, w.id); v.push_back(f32(w.cents)); v.push_back(f32(w.db)); v.push_back(f32(w.turn));
-            put32(v, w.seed); v.push_back(f32(w.swell));
-        }
-    }
+    for (size_t k = 0; k < b.moves().size(); k++) v.push_back(0);   // (10a: the points' pulls come at the end)
     auto lane = [&](const LaneMarks& L) {
         v.push_back((double)L.marks.size()); for (int x : L.marks) v.push_back(x);
         v.push_back((double)L.legs.size()); for (int x : L.legs) v.push_back(x);
         v.push_back((double)(L.steps.size() / 3)); for (int x : L.steps) v.push_back(x);
     };
     lane(lanes[0]); lane(lanes[1]);
-    for (const MoveState& m : b.moves()) v.push_back(f32(m.together));
+    for (const MovePoint& m : b.moves()) v.push_back(f32(m.together));
     v.push_back((double)b.amps().size());
-    for (const MoveState& m : b.amps()) {
-        v.push_back((double)m.w.size());
-        for (const Wob& w : m.w) { putId(v, w.id); v.push_back(f32(w.db)); put32(v, w.seed); v.push_back(f32(w.swell)); }
-    }
+    for (size_t k = 0; k < b.amps().size(); k++) v.push_back(0);
     v.push_back(f32(b.acursor()));
     lane(lanes[2]);
-    for (const MoveState& m : b.amps())
-        for (const Wob& w : m.w) { v.push_back(f32(w.db2)); put32(v, w.seed2); v.push_back(f32(w.swell2)); }
+    // format 5: the pulls the points hold (only those: a pull an undo left behind is not saved), renumbered
+    std::vector<int> map(b.pulls().size(), -1);
+    std::vector<uint32_t> used;
+    for (const std::vector<MovePoint>* L : {&b.moves(), &b.amps()})
+        for (const MovePoint& P : *L) for (const auto& r : P.refs) if (r.first < map.size() && map[r.first] < 0) { map[r.first] = 0; used.push_back(r.first); }
+    std::sort(used.begin(), used.end());
+    for (size_t k = 0; k < used.size(); k++) map[used[k]] = (int)k;
+    v.push_back((double)used.size());
+    for (uint32_t k : used) {
+        const Pull& p = b.pulls()[k];
+        v.push_back(p.kind); v.push_back(f32(p.o0)); v.push_back(f32(std::min(p.o1, 1e6f))); v.push_back(f32(p.s));
+        v.push_back((double)p.t.size());
+        for (const PullTone& t : p.t) {
+            putId(v, t.id); v.push_back(f32(t.oct)); v.push_back(f32(t.db)); v.push_back(t.noise ? 1 : 0);
+            v.push_back(f32(t.a)); v.push_back(f32(t.b)); v.push_back(f32(t.turn)); v.push_back(f32(t.swell)); put32(v, t.seed);
+        }
+    }
+    for (const std::vector<MovePoint>* L : {&b.moves(), &b.amps()})
+        for (const MovePoint& P : *L) {
+            int n = 0;
+            for (const auto& r : P.refs) if (r.first < map.size()) n++;
+            v.push_back(n);
+            for (const auto& r : P.refs) if (r.first < map.size()) { v.push_back(map[r.first]); v.push_back(f32(r.second)); }
+        }
     return v;
 }
 
@@ -139,7 +155,31 @@ inline bool decodeState(const std::vector<double>& v, Brain& b, LaneMarks* lanes
         for (MoveState& m : as) std::sort(m.w.begin(), m.w.end(), [](const Wob& a, const Wob& c) { return a.id < c.id; });
     }
     if (!ok || ts.empty() || ms.empty() || (fmt >= 3 && as.empty())) return false;
-    b.restore(std::move(ts), std::move(ms), std::move(hist), next, cT, cM, std::move(as), cA);
+    std::vector<Pull> pl;
+    std::vector<MovePoint> mp, ap;
+    Brain::fromTones(ts, ms, as, pl, mp, ap);   // (before 10a: each tone's movement as a pull of its own)
+    if (fmt >= 5) {
+        pl.clear();
+        pl.resize(cnt(1e6));
+        for (Pull& p : pl) {
+            p.kind = (uint8_t)std::max(0, std::min(2, (int)std::lround(num())));
+            p.o0 = (float)num(); p.o1 = (float)num(); p.s = (float)num();
+            p.t.resize(cnt(1e5));
+            for (PullTone& t : p.t) {
+                t.id = id(); t.oct = (float)num(); t.db = (float)num(); t.noise = num() > 0.5;
+                t.a = (float)num(); t.b = (float)num(); t.turn = (float)std::max(0.01, num()); t.swell = (float)std::max(SWELL_MIN, num());
+                t.seed = u32() | 1u;
+            }
+            if (!ok) return false;
+        }
+        for (std::vector<MovePoint>* L : {&mp, &ap})
+            for (MovePoint& P : *L) {
+                P.refs.resize(cnt(1e6));
+                for (auto& r : P.refs) { r.first = (uint32_t)cnt(1e6); r.second = (float)num(); }
+            }
+        if (!ok) return false;
+    }
+    b.restore(std::move(ts), std::move(pl), std::move(mp), std::move(ap), std::move(hist), next, cT, cM, cA);
     if (lanes) { lanes[0] = L[0]; lanes[1] = L[1]; lanes[2] = L[2]; }
     return true;
 }

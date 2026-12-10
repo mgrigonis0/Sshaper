@@ -105,7 +105,7 @@ struct Gesture {
 };
 
 inline const char* gestureWord(int kind, int arc) {
-    static const char* W[2][3] = {{"ADD", "BLEND", "PRUNE"}, {"WOBBLE", "AMP", "CALM"}};
+    static const char* W[2][3] = {{"ADD", "BLEND", "PRUNE"}, {"PITCH MOD", "AMP", "CALM"}};   // (10a, user 12-09: WOBBLE is PITCH MOD)
     return W[kind & 1][arc < 0 ? 0 : arc > 2 ? 2 : arc];
 }
 

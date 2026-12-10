@@ -26,44 +26,19 @@ public:
     // along 0..1 left to right seen from the centre; strength 0..1 (the distance from the centre)
     void pull(int circle, int arc, double along, double strength) {
         if (brain.pull(circle, arc, along, strength)) {
-            if (circle == SOUND) {
-                PreviewData* pd = new PreviewData(); pd->plan = brain.previewPlan();
-                engine.send(SET_MPREVIEW, nullptr);
-                engine.send(SET_APREVIEW, nullptr);
-                engine.send(SET_PREVIEW, pd);
-            } else {   // (08a: + previews the movement, AMP the drift, CALM both)
-                engine.send(SET_PREVIEW, nullptr);
-                MovePreviewData* pm = nullptr;
-                MovePreviewData* pa = nullptr;
-                if (brain.previewsMove()) { pm = new MovePreviewData(); pm->plan = brain.previewMove(); }
-                if (brain.previewsAmp()) { pa = new MovePreviewData(); pa->plan = brain.previewAmp(); }
-                engine.send(SET_MPREVIEW, pm);
-                engine.send(SET_APREVIEW, pa);
-            }
+            if (circle == SOUND) soundPreview();
+            else movePreview();   // (08a: + previews the movement, AMP the drift, CALM both)
         }
         engine.previewT = (float)brain.strength();
     }
     // a SWEEP pull (08b): the sound circle, arc, the band f0 .. f1 (0 low .. 1 high), the strength
     void sweep(int arc, double f0, double f1, double strength) {
-        if (brain.sweep(arc, f0, f1, strength)) {
-            PreviewData* pd = new PreviewData(); pd->plan = brain.previewPlan();
-            engine.send(SET_MPREVIEW, nullptr);
-            engine.send(SET_APREVIEW, nullptr);
-            engine.send(SET_PREVIEW, pd);
-        }
+        if (brain.sweep(arc, f0, f1, strength)) soundPreview();
         engine.previewT = (float)brain.strength();
     }
     // a MOVEMENT sweep (09a): arc, the band f0 .. f1, the speed the press set (WOBBLE: turn s; AMP: bars), the strength
     void msweep(int arc, double f0, double f1, double speed, double strength) {
-        if (brain.msweep(arc, f0, f1, speed, strength)) {
-            engine.send(SET_PREVIEW, nullptr);
-            MovePreviewData* pm = nullptr;
-            MovePreviewData* pa = nullptr;
-            if (brain.previewsMove()) { pm = new MovePreviewData(); pm->plan = brain.previewMove(); }
-            if (brain.previewsAmp()) { pa = new MovePreviewData(); pa->plan = brain.previewAmp(); }
-            engine.send(SET_MPREVIEW, pm);
-            engine.send(SET_APREVIEW, pa);
-        }
+        if (brain.msweep(arc, f0, f1, speed, strength)) movePreview();
         engine.previewT = (float)brain.strength();
     }
     // let go: commit what is heard; true when a commit was made
@@ -176,12 +151,29 @@ public:
 
     // the header readouts
     std::string soundInfo() const { char b[64]; std::snprintf(b, sizeof b, "%d blocks", brain.blocksAt(brain.cursor())); return b; }
-    std::string moveInfo() const { char b[64]; std::snprintf(b, sizeof b, "%d wobbling", brain.movingAt(brain.cursor(), brain.mcursor())); return b; }
+    // (10a: the tones that move on either line, PITCH MOD or AMP)
+    std::string moveInfo() const { char b[64]; std::snprintf(b, sizeof b, "%d moving", brain.movingAt(brain.cursor(), brain.mcursor(), brain.acursor())); return b; }
 
 private:
     double eq_[EQ_P] = {0, 0, 2, 0, 4, 0, 6, 0, 5, 0, EQ_Q0, EQ_Q0, EQ_Q0};
     bool haveEq_ = false;
 
+    // a sound pull's preview: its plan, and the movement lines played on its base and its target (10a)
+    void soundPreview() {
+        PreviewData* pd = new PreviewData();
+        pd->plan = brain.previewPlan();
+        pd->m = std::move(*brain.soundPreviewMoves(false));
+        pd->a = std::move(*brain.soundPreviewMoves(true));
+        engine.send(SET_MPREVIEW, nullptr);
+        engine.send(SET_APREVIEW, nullptr);
+        engine.send(SET_PREVIEW, pd);
+    }
+    // a movement pull's preview: the way from the base point to the target on every TIMBRE point (10a)
+    void movePreview() {
+        engine.send(SET_PREVIEW, nullptr);
+        engine.send(SET_MPREVIEW, brain.previewsMove() ? brain.previewMoveLine(false).release() : nullptr);
+        engine.send(SET_APREVIEW, brain.previewsAmp() ? brain.previewMoveLine(true).release() : nullptr);
+    }
     void dropPreviews() {
         engine.send(SET_PREVIEW, nullptr);
         engine.send(SET_MPREVIEW, nullptr);
@@ -191,8 +183,9 @@ private:
     void sendLines(int which) {
         const bool all = which < 0;
         if (all || which == TIMBRE) engine.send(SET_LINE, brain.makeLine().release());
-        if (all || which == MOTION || which == HIST_CALM) engine.send(SET_MLINE, brain.makeMoveLine().release());
-        if (all || which == AMPL || which == HIST_CALM) engine.send(SET_ALINE, brain.makeAmpLine().release());
+        // (10a: the movement lines are played on every TIMBRE point, so a TIMBRE change makes them again too)
+        if (all || which == TIMBRE || which == MOTION || which == HIST_CALM) engine.send(SET_MLINE, brain.makeMoveLine().release());
+        if (all || which == TIMBRE || which == AMPL || which == HIST_CALM) engine.send(SET_ALINE, brain.makeAmpLine().release());
         engine.cursor = (float)brain.cursor(); engine.mcursor = (float)brain.mcursor(); engine.acursor = (float)brain.acursor();
         engine.cursorJumps++; engine.mcursorJumps++; engine.acursorJumps++;
     }
