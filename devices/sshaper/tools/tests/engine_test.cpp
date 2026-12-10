@@ -1679,6 +1679,40 @@ static void testStandIns() {
     }
 }
 
+// 10b (user 12-10: "wouldn't it make sense for amp to adhere to MOVE as well? Speed should also scale the amp"): MOVE
+// scales the AMP drift's depth 0 .. 2x like PITCH MOD's, SPEED its rate
+static void testAmpScales() {
+    // one drifting tone's level over 2 s (1/4 bar a rise and fall at 120 bpm: 4 cycles at 1x)
+    auto trace = [](double move, double rate, double& span) {
+        Run r(51);
+        rich(r.c);
+        r.c.msweep(ARC2, 0, 1, 0.25, 1); r.c.release();
+        r.c.setMoveAmount(move);
+        r.c.setSpeed(GLUE_TURN / rate);
+        r.c.engine.noteOn(45, 100);
+        r.play(0.2);
+        const Voice& v = r.c.engine.voice(0);
+        uint32_t key = 0; float best = 0;
+        for (int i = 0; i < v.ns; i++) if (v.skey[i] != 1 && v.sampT[i] > best) { best = v.sampT[i]; key = v.skey[i]; }
+        std::vector<double> db;
+        for (int t = 0; t < 400; t++) {
+            r.play(0.005);
+            for (int i = 0; i < v.ns; i++) if (v.skey[i] == key) db.push_back(20 * std::log10(std::max(1e-9f, v.sampT[i])));
+        }
+        span = *std::max_element(db.begin(), db.end()) - *std::min_element(db.begin(), db.end());
+        const double mid = (*std::max_element(db.begin(), db.end()) + *std::min_element(db.begin(), db.end())) / 2;
+        int cross = 0;
+        for (size_t i = 1; i < db.size(); i++) if ((db[i] > mid) != (db[i - 1] > mid)) cross++;
+        return cross / 2;
+    };
+    double s05, s1, s2, sx;
+    trace(0.5, 1, s05); const int c1 = trace(1, 1, s1); trace(2, 1, s2);
+    const int c2 = trace(1, 2, sx);
+    std::printf("  10b: AMP drift span %.1f / %.1f / %.1f dB at MOVE 50 / 100 / 200 %%; %d / %d cycles in 2 s at SPEED 1x / 2x\n", s05, s1, s2, c1, c2);
+    CHECK(s05 < s1 - 3 && s2 > s1 + 3, "MOVE scales the AMP drift both ways (%.1f / %.1f / %.1f dB)", s05, s1, s2);
+    CHECK(c1 >= 3 && c1 <= 5 && c2 >= 2 * c1 - 2 && c2 <= 2 * c1 + 2, "SPEED scales the AMP rate (%d -> %d cycles)", c1, c2);
+}
+
 // 09c (user 12-09: "not hit instantly, even though attack is 0"): a new note's tones start at their levels, the AMP
 // envelope's 3 ms is the onset
 static void testOnset() {
@@ -1732,6 +1766,7 @@ int main(int argc, char** argv) {
     testSweep();
     testMoveSweep();
     testStandIns();
+    testAmpScales();
     testOnset();
     testRoadOrder();
     testCuts();

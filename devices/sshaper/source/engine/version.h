@@ -3,5 +3,5 @@
 #pragma once
 
 namespace sh {
-constexpr const char* VERSION = "2026-12-10a";
+constexpr const char* VERSION = "2026-12-10b";
 }  // namespace sh

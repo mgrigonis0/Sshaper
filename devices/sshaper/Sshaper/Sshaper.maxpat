@@ -361,7 +361,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "patch 2026-12-10a"
+					"text": "patch 2026-12-10b"
 				}
 			},
 			{

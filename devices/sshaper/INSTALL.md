@@ -7,10 +7,14 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-10a`, `sshaper.circle: 2026-12-10a`, `sshaper.line: 2026-12-10a`,
-`sshaper.eq: 2026-12-10a`, `sshaper.show: 2026-12-10a` and `patch 2026-12-10a`.
+The Max window should print `sshaper~ 2026-12-10b`, `sshaper.circle: 2026-12-10b`, `sshaper.line: 2026-12-10b`,
+`sshaper.eq: 2026-12-10b`, `sshaper.show: 2026-12-10b` and `patch 2026-12-10b`.
 
-## This build (2026-12-10a): what to check
+## This build (2026-12-10b): what to check
+1. MOVE now scales AMP like PITCH MOD: at 200 % the AMP pulses go twice as deep, at 50 % half, at 0 % none.
+2. SPEED now scales AMP's rate too: at 2x a 1/8 pulse runs twice as fast (off the tempo grid unless SPEED is 1x).
+
+## 2026-12-10a: what to check
 1. Your case: build a sound, sweep AMP (or PITCH MOD) on a place, then BLEND or PRUNE that same place so its tones
    change. On the new TIMBRE point the tones now in that place should pulse (or wobble) the same, with as many tones as
    the pull moved (fewer only if the place has fewer). Go back to the earlier TIMBRE point: exactly as before.

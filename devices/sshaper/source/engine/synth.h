@@ -448,6 +448,10 @@ private:
     EqTable* eq_ = nullptr;
     double sr_ = 48000, beats_ = 0;
     float swCos_[4] = {1, 1, 1, 1}, swSin_[4] = {0, 0, 0, 0};   // the four swells' phases this block (cos, sin)
+    // 10b (user 12-10: "speed should also scale the amp"): the AMP line's own beat clock, run at SPEED times the tempo,
+    // and its four swells' phases (at SPEED 1x the same as the tempo's)
+    double aBeats_ = 0;
+    float aswCos_[4] = {1, 1, 1, 1}, aswSin_[4] = {0, 0, 0, 0};
     float moveAmt_ = 1;                                        // the global movement amount this block
     float spd_ = 1;                                            // SPEED this block: the rate scale (GLUE_TURN / speedS)
     float toneSig_[24] = {};                                   // the tone settings last block (a change: toneVersion_++)
@@ -590,10 +594,11 @@ private:
             curS_[l] += (cur[l]->load() - curS_[l]) * kSmooth_;   // the dragged cursor glides
         }
         const double dt = BLOCK / sr_;
-        { const double t = bpm.load(); beats_ += dt * (t > 1 ? t : 120) / 60; }
-        for (int i = 0; i < 4; i++) { const double a = 2 * kPi * (beats_ / (4.0 * SWELLS[i]) - std::floor(beats_ / (4.0 * SWELLS[i]))); swCos_[i] = (float)std::cos(a); swSin_[i] = (float)std::sin(a); }
         moveAmt_ = std::max(0.f, std::min(2.f, moveAmount.load()));
         spd_ = (float)GLUE_TURN / std::max((float)SPEED_LO, std::min((float)SPEED_HI, speedS.load()));
+        { const double t = bpm.load(); beats_ += dt * (t > 1 ? t : 120) / 60; aBeats_ += dt * (t > 1 ? t : 120) / 60 * spd_; }
+        for (int i = 0; i < 4; i++) { const double a = 2 * kPi * (beats_ / (4.0 * SWELLS[i]) - std::floor(beats_ / (4.0 * SWELLS[i]))); swCos_[i] = (float)std::cos(a); swSin_[i] = (float)std::sin(a); }
+        for (int i = 0; i < 4; i++) { const double a = 2 * kPi * (aBeats_ / (4.0 * SWELLS[i]) - std::floor(aBeats_ / (4.0 * SWELLS[i]))); aswCos_[i] = (float)std::cos(a); aswSin_[i] = (float)std::sin(a); }
         {   // the tone settings: any change and every voice works its targets out again
             const float sig[24] = {inhDb.load(), noiseDb.load(), tiltDb.load(), stretchSt.load(), followInh.load(), followNoise.load(),
                                    anchorHz.load(), filterOct.load(), filterRes.load(), moveAmt_, eqFollow.load(), filterSlope.load(),
@@ -766,7 +771,8 @@ private:
 
     // AMP drift (08a; 06c's SWELL knob made per tone, on its own line): the tone's loudness dips by up to its depth while
     // its slow swell (1/2 .. 4 bars, its own curve's offset) is high: quiet, then loud; glue shares the note's swell as
-    // it shares the motion; MOVE AMOUNT turns it down (not up). True when the tone drifts.
+    // it shares the motion. 10b (user 12-10): MOVE scales it like PITCH MOD (0 .. 2x: deeper too), SPEED its rate (its own
+    // beat clock, aBeats_). True when the tone drifts.
     bool drift(const MoveSrc& ap, float at, uint32_t id, float w, float& d, WobCache& k, float g) const {
         if (!ap.any() || w <= 0) return false;
         const MEntry* m = findE(ap, id, k);
@@ -774,8 +780,8 @@ private:
         const float depth = m->dA + (m->dB - m->dA) * at, depth2 = m->d2A + (m->d2B - m->d2A) * at;
         if (depth <= 0 && depth2 <= 0) return false;
         if (depth2 > 0) {   // 09a: the second drift, at its own rate (free: its own cosine), glued like the first
-            const float c2 = (float)std::cos(2 * kPi * (beats_ / (4.0 * std::max(0.01f, m->swell2)) + hash01(m->seed2, 77)));
-            d -= depth2 * (0.5f + 0.5f * ((1 - g) * c2 + g * swCos_[GLUE_SWELL])) * w * std::min(1.f, moveAmt_);
+            const float c2 = (float)std::cos(2 * kPi * (aBeats_ / (4.0 * std::max(0.01f, m->swell2)) + hash01(m->seed2, 77)));
+            d -= depth2 * (0.5f + 0.5f * ((1 - g) * c2 + g * aswCos_[GLUE_SWELL])) * w * moveAmt_;
         }
         if (depth <= 0) return true;
         if (k.seed != m->seed) {
@@ -785,10 +791,10 @@ private:
         }
         int si = -1;
         for (int i = 0; i < 4; i++) if (m->swell == (float)SWELLS[i]) si = i;
-        const float cs = si >= 0 ? swCos_[si] * k.cosO - swSin_[si] * k.sinO
-                                 : (float)std::cos(2 * kPi * (beats_ / (4.0 * std::max(0.01f, m->swell)) + hash01(m->seed, 77)));
-        const float csm = (1 - g) * cs + g * swCos_[GLUE_SWELL];
-        d -= depth * (0.5f + 0.5f * csm) * w * std::min(1.f, moveAmt_);
+        const float cs = si >= 0 ? aswCos_[si] * k.cosO - aswSin_[si] * k.sinO
+                                 : (float)std::cos(2 * kPi * (aBeats_ / (4.0 * std::max(0.01f, m->swell)) + hash01(m->seed, 77)));
+        const float csm = (1 - g) * cs + g * aswCos_[GLUE_SWELL];
+        d -= depth * (0.5f + 0.5f * csm) * w * moveAmt_;
         return true;
     }
 

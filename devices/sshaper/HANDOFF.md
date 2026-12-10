@@ -1,6 +1,6 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-10 (build 2026-12-10a)_
+_Last updated: 2026-12-10 (build 2026-12-10b)_
 
 ## Start here (a fresh chat)
 1. Read the repo's `RULEBOOK.md` first, then this file. The design's agreed decisions are in the project files
@@ -240,6 +240,13 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   path for MOVEMENT (`Brain::pull(MOVE, ...)`, tests only) makes pulls over the whole spectrum; its CALM calms every
   moving tone (two glue tests now use a CALM on an empty place).
 
+- Build **2026-12-10b** (user 12-10 01:19: "wouldn't it make sense for amp to adhere to MOVE as well? Speed should
+  also scale the amp"): MOVE scales the AMP drift 0 .. 2x like PITCH MOD (was: only turned down); SPEED scales AMP's
+  rate too (the AMP line has its own beat clock, `Engine::aBeats_`, at SPEED x the tempo; at 1x it is the tempo's, so
+  the null test passes). Test `testAmpScales`. Open: SYNC's shared motion runs at fixed rates (PITCH MOD's turn 0.14 s
+  x SPEED with a 1-bar swell; AMP's a 1-bar swell); proposed to the user: AMP's shared part keeps each drift's own
+  rate, one phase per note.
+
 ## Structure
 - `source/engine/`: `model.h` (blocks, wobbles, rolls with tension), `plan.h` (the way between two timbres or two
   movement states; `materialise` = a commit), `brain.h` (the two memory lines, cursors, deals, pull, release, undo),
@@ -317,4 +324,4 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   (mousemove / mouseleave on sshaper.circle); the Max wrappers were only syntax-checked here (CI builds them).
 
 ## Next step
-The user's Live test of 2026-12-10a (`INSTALL.md`'s lists for 10a, 09e, 09d, 09c and 09a; what was left of 08d's).
+The user's Live test of 2026-12-10b (`INSTALL.md`'s lists for 10b, 10a, 09e, 09d, 09c and 09a; what was left of 08d's).
