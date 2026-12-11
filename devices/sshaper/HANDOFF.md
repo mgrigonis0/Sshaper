@@ -32,7 +32,7 @@ _Last updated: 2026-12-10 (build 2026-12-10b)_
 - **A HARMONIC level slider** (user 12-11 09:37: "add a gain slider for harmonic layer gain"): a HARMONIC row on top of
   INHARM. and NOISE in the new TONE panel, LEVEL only (the harmonics always follow the note, so no FOLLOW). Same range
   as the other two (-24 .. +12 dB, default 0, a Live parameter); it moves the whole harmonic layer, the fundamental
-  included, before the limiter. Engine: `harmDb` added like `inhDb` / `noiseDb` in synth.h's per-tone level.
+  included (user 12-11 09:38: "the fundamental too"), before the limiter. Engine: `harmDb` added like `inhDb` / `noiseDb` in synth.h's per-tone level.
 - The ADD / BLEND layer mix (12-10 suggestion: each press rolls its own mix around 40 / 40 / 20) is parked (user
   12-11: "let's not touch this for now").
 - **SOUND wheel: SWEEP only** (user 12-10 08:05): the WHEEL | SWEEP switch and the old wheel mode come out of the UI;
