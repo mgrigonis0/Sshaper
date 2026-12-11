@@ -33,7 +33,7 @@
 //
 //   11a (user 12-10: "remove the old one for now, but keep the code somewhere. leave only the newest design in"): SOUND
 //   is SWEEP only. The WHEEL | SWEEP switch and WHEEL (with its SPREAD knob) are off: SOUND_WHEEL below; their code
-//   stays (and git tag sshaper-sound-wheel-archive holds the last build with them in the UI).
+//   stays (and branch claude/sound-wheel-archive holds the last commit with them in the UI).
 //
 //   09a (agreed 12-08, mockups I, v24 a-c; user: "just go build what we have settled"): MOVEMENT is a sweep, like
 //   SOUND's SWEEP: press on WOBBLE or AMP and where along the arc you press is the speed (free; the arc's small ticks are

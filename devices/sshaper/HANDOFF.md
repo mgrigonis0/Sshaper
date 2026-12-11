@@ -255,7 +255,7 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   x SPEED, a 1-bar swell). Tests `testAmpScales` (MOVE, SPEED, SYNC). Not released on its own: released with 11a.
 
 - Build **2026-12-11a** (user 12-11 09:46: "ok, good, build"; mockup `/mnt/project-files/sshaper/tone_panel_proposal_v3.png`;
-  sshaper-sound-wheel-archive tags the last commit with SOUND's WHEEL in the UI):
+  branch `claude/sound-wheel-archive` keeps the last commit with SOUND's WHEEL in the UI; a tag push was refused):
   - TONE panel (sshaper.tone.js rewritten): TONE rows HARM. / INHARM. / NOISE, each LEVEL (and FOLLOW, the anchor
     note in FOLLOW's caption; HARM.'s reads "follows the note"); MOVEMENT DEPTH (the Move Amount parameter) / SPEED /
     SYNC; VOICE SPREAD row with DRIFT and WIDTH; GAIN at the side, its track from the first row's top to the last row's
