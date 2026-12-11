@@ -494,8 +494,8 @@ private:
     float moveAmt_ = 1;                                        // the global movement amount this block
     float widthS_ = 0;                                         // (11a) WIDTH this block (glided)
     float spd_ = 1;                                            // SPEED this block: the rate scale (GLUE_TURN / speedS)
-    static constexpr int NSIG = 28;
-    float toneSig_[NSIG] = {};                                 // the tone settings last block (a change: toneVersion_++)
+    static constexpr int TONE_NSIG = 28;
+    float toneSig_[TONE_NSIG] = {};                                 // the tone settings last block (a change: toneVersion_++)
     unsigned toneVersion_ = 1;
     unsigned eqVersion_ = 0, planVersion_ = 0, seenEq_ = 0, seenPlan_ = 0;                // counted up as a new EQ / line / preview arrives
     float kDuck_ = 0.01f, kHold1_ = 0.004f;
@@ -647,14 +647,14 @@ private:
         for (int i = 0; i < 4; i++) { const double a = 2 * kPi * (beats_ / (4.0 * SWELLS[i]) - std::floor(beats_ / (4.0 * SWELLS[i]))); swCos_[i] = (float)std::cos(a); swSin_[i] = (float)std::sin(a); }
         for (int i = 0; i < 4; i++) { const double a = 2 * kPi * (aBeats_ / (4.0 * SWELLS[i]) - std::floor(aBeats_ / (4.0 * SWELLS[i]))); aswCos_[i] = (float)std::cos(a); aswSin_[i] = (float)std::sin(a); }
         {   // the tone settings: any change and every voice works its targets out again
-            const float sig[NSIG] = {inhDb.load(), noiseDb.load(), harmDb.load(), stretchSt.load(), followInh.load(), followNoise.load(),
+            const float sig[TONE_NSIG] = {inhDb.load(), noiseDb.load(), harmDb.load(), stretchSt.load(), followInh.load(), followNoise.load(),
                                    anchorHz.load(), filterOct.load(), filterRes.load(), moveAmt_, eqFollow.load(), filterSlope.load(),
                                    cutLo[0].load(), cutLo[1].load(), cutLo[2].load(), cutHi[0].load(), cutHi[1].load(), cutHi[2].load(),
                                    cutLoS[0].load(), cutLoS[1].load(), cutLoS[2].load(), cutHiS[0].load(), cutHiS[1].load(), cutHiS[2].load(),
                                    driftCt.load(), hpOct.load(), hpSlope.load(), syncAmt.load()};
             // (SPEED needs no entry: a moving tone is worked out every block anyway)
             bool same = true;
-            for (int i = 0; i < NSIG; i++) if (sig[i] != toneSig_[i]) { same = false; toneSig_[i] = sig[i]; }
+            for (int i = 0; i < TONE_NSIG; i++) if (sig[i] != toneSig_[i]) { same = false; toneSig_[i] = sig[i]; }
             if (eqVersion_ != seenEq_ || planVersion_ != seenPlan_) { same = false; seenEq_ = eqVersion_; seenPlan_ = planVersion_; }
             if (!same) toneVersion_++;
         }
