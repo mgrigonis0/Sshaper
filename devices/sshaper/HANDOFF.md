@@ -29,6 +29,12 @@ _Last updated: 2026-12-10 (build 2026-12-10b)_
   a POSITION knob next to FADE: a Live parameter, 0-100 % of the lane, sets the Drag position, follows a drag on the
   strip. The build fills the box (no empty band under SYNC): the rows share the height of the GAIN meter, the first
   header's top and the last row's bottom on the meter's top and bottom (RULEBOOK, UI Process).
+- **A HARMONIC level slider** (user 12-11 09:37: "add a gain slider for harmonic layer gain"): a HARMONIC row on top of
+  INHARM. and NOISE in the new TONE panel, LEVEL only (the harmonics always follow the note, so no FOLLOW). Same range
+  as the other two (-24 .. +12 dB, default 0, a Live parameter); it moves the whole harmonic layer, the fundamental
+  included, before the limiter. Engine: `harmDb` added like `inhDb` / `noiseDb` in synth.h's per-tone level.
+- The ADD / BLEND layer mix (12-10 suggestion: each press rolls its own mix around 40 / 40 / 20) is parked (user
+  12-11: "let's not touch this for now").
 - **SOUND wheel: SWEEP only** (user 12-10 08:05): the WHEEL | SWEEP switch and the old wheel mode come out of the UI;
   their code is kept (an archive tag on the last commit that has them, and the engine's wheel path for the tests).
 - **A high-pass dot in the FILTER section** (user 12-10 08:05), its own 12 or 24 dB/oct choice; the low-pass F dot as
