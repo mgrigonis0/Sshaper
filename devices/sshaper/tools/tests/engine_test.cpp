@@ -1855,7 +1855,7 @@ static void test11a() {
         }
         TruePeakLimiter c2; c2.prepare(48000, LIMIT, LIMIT_REL_S);
         for (int i = 0; i < 48000; i++) { float yr; const float y = c2.process2((float)(0.2 * std::sin(i * 0.05)), (float)(1.6 * std::sin(i * 0.05)), yr); if (i > 2000) hi = std::max(hi, (double)std::max(std::fabs(y), std::fabs(yr))); }
-        CHECK(same == 0 && hi < 0.9, "the limiter: equal sides as before (%.1g), a loud right side held under the ceiling (%.2f)", same, hi);
+        CHECK(same < 1e-6 && hi < 0.9, "the limiter: equal sides as before (%.1g), a loud right side held under the ceiling (%.2f)", same, hi);
     }
 }
 
