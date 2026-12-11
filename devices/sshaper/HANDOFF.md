@@ -33,6 +33,14 @@ _Last updated: 2026-12-10 (build 2026-12-10b)_
   INHARM. and NOISE in the new TONE panel, LEVEL only (the harmonics always follow the note, so no FOLLOW). Same range
   as the other two (-24 .. +12 dB, default 0, a Live parameter); it moves the whole harmonic layer, the fundamental
   included (user 12-11 09:38: "the fundamental too"), before the limiter. Engine: `harmDb` added like `inhDb` / `noiseDb` in synth.h's per-tone level.
+- **Per-note drift** (user 12-11 09:41: "per note drift, yes"): each new note gives every tone its own small random
+  detune, fixed for that note, so repeated notes are never identical. One DRIFT knob (cents, 0 .. ~10, default small;
+  range HAND-PICKED, to settle by ear), a Live parameter. Old sets load with it at 0.
+- **WIDTH** (user 12-11 09:41: "Width, yes"): one knob, 0 .. 100 %, a Live parameter. Each tone gets a fixed pan from
+  its seed (the same patch always sits the same way); the fundamental and the low harmonics stay centred, higher tones
+  and noise spread further. 0 % = mono as now (the engine and the device output go stereo). Old sets load at 0 %.
+- DRIVE: not now (user 12-11: only as a new lane, otherwise they add a drive after the device). Velocity today only
+  scales each note's level (linear amplitude, VOICE_LEVEL * vel/127); nothing else reacts to it.
 - The ADD / BLEND layer mix (12-10 suggestion: each press rolls its own mix around 40 / 40 / 20) is parked (user
   12-11: "let's not touch this for now").
 - **SOUND wheel: SWEEP only** (user 12-10 08:05): the WHEEL | SWEEP switch and the old wheel mode come out of the UI;
