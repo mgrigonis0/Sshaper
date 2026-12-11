@@ -1,6 +1,6 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-11 (build 2026-12-11b)_
+_Last updated: 2026-12-11 (build 2026-12-11c)_
 
 ## Start here (a fresh chat)
 1. Read the repo's `RULEBOOK.md` first, then this file. The design's agreed decisions are in the project files
@@ -275,6 +275,7 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   - SYNC global and live: Engine::syncAmt is the glue at every point; pulls no longer change a point's "together"
     (kept in the saved format, not heard); a CALM pull on an empty place no longer commits.
   - DRIFT (0..10 ct): each sine of a note its own fixed random detune (hash of its key and the note); a new note, new.
+    (11c: the whole note one amount instead.)
   - WIDTH (0..100 %): stereo. Each tone a fixed place from its key, scaled by its pitch (none up to 1 octave over the
     note, all from 4 octaves); equal-power gains, 1 / 1 in the middle, so WIDTH 0 is exactly the mono sound (the mono
     render path is unchanged: null test vs 10b passed). The limiter is linked over both sides (process2).
@@ -308,6 +309,11 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   - CPU: a still tone's missed movement lookup is remembered (WobCache idx -2, with the plan count).
   - RULEBOOK: automated controls are real Live controls (moving ones placed by their jsui); sliders sharing a row
     at least 9 px apart.
+
+- Build **2026-12-11c** (user 12-11 11:25: "I expect a 10ct randomised to be heard pretty clearly when triggering a
+  note"): DRIFT detunes the whole note by one random amount (-DRIFT .. +DRIFT, hash of the note's dseed), every tone
+  the same; 11a/11b gave each tone its own, which left the note's pitch nearly where it was. Measured (engine_test):
+  10 ct averages 4.8 ct off, notes 5.4 ct apart from one to the next. DRIFT 0 is unchanged (null test).
 
 ## Structure
 - `source/engine/`: `model.h` (blocks, wobbles, rolls with tension), `plan.h` (the way between two timbres or two
@@ -389,5 +395,5 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   (mousemove / mouseleave on sshaper.circle); the Max wrappers were only syntax-checked here (CI builds them).
 
 ## Next step
-The user's Live test of 2026-12-11b (`INSTALL.md`'s lists for 11b, 11a, 10b, 10a, 09e, 09d, 09c and 09a; what was left of
+The user's Live test of 2026-12-11c (`INSTALL.md`'s lists for 11c, 11b, 11a, 10b, 10a, 09e, 09d, 09c and 09a; what was left of
 08d's). Then the CPU options under Agreed and not yet built.

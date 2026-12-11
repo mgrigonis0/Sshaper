@@ -7,10 +7,16 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-11b`, `sshaper.circle: 2026-12-11b`, `sshaper.line: 2026-12-11b`,
-`sshaper.eq: 2026-12-11b`, `sshaper.show: 2026-12-11b` and `patch 2026-12-11b`.
+The Max window should print `sshaper~ 2026-12-11c`, `sshaper.circle: 2026-12-11c`, `sshaper.line: 2026-12-11c`,
+`sshaper.eq: 2026-12-11c`, `sshaper.show: 2026-12-11c` and `patch 2026-12-11c`.
 
-## This build (2026-12-11b): what to check
+## This build (2026-12-11c): what to check
+1. DRIFT at 10 ct now detunes the whole note by one random amount (up to 10 cents up or down), new every note. Play
+   the same note several times, or a chord against another track: the notes sit slightly apart in pitch. (11b gave
+   each tone inside the note its own detune, which barely moved the note's pitch.)
+Then 11b's list (11b was released but not yet checked).
+
+## 2026-12-11b: what to check
 The device is 50 px wider (870). Use a fresh copy of `Sshaper.amxd`.
 1. TONE (mockup sequence_page_11b_v2): two columns, one slider a row with its name inside: TONE (HARMONIC, INHARM.,
    NOISE), FOLLOW (INHARM., NOISE; the anchor note at the end of FOLLOW's line opens its menu), MOVEMENT (DEPTH, SPEED,

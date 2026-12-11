@@ -1815,14 +1815,15 @@ static void test11b() {
 }
 
 static void test11a() {
-    {   // DRIFT: each tone its own few cents for a note, fixed while it sounds; a new note, new ones
+    {   // DRIFT (11b): the whole note one random amount, -DRIFT .. +DRIFT, fixed while it sounds; a new note, a new one
         auto cents = [](double drift, int notes, std::vector<double>* atEnd) {
             Run run(41); rich(run.c);
             run.c.setDrift(drift);
             std::vector<std::vector<double>> got;
             for (int k = 0; k < notes; k++) {
                 run.c.engine.noteOn(45, 100); run.play(0.2);
-                const Voice& v = run.c.engine.voice(0);
+                int nv = 0; for (int i = 1; i < VOICES; i++) if (run.c.engine.voice(i).age > run.c.engine.voice(nv).age) nv = i;   // (the newest note)
+                const Voice& v = run.c.engine.voice(nv);
                 std::vector<double> c;
                 for (int i = 0; i < v.ns; i++) c.push_back(1200 * std::log2(v.scur[i]));
                 got.push_back(c);
@@ -1832,19 +1833,21 @@ static void test11a() {
             return got;
         };
         std::vector<double> later;
-        const auto d0 = cents(0, 1, nullptr), d10 = cents(10, 2, &later);
-        double most = 0, moved = 0, held = 0, renote = 0; int n = 0;
-        for (size_t i = 0; i < d0[0].size() && i < d10[0].size(); i++) {
-            const double d = d10[0][i] - d0[0][i];
-            most = std::max(most, std::fabs(d)); moved += std::fabs(d); n++;
-            if (i < later.size()) held = std::max(held, std::fabs(later[i] - d10[0][i]));
-            if (i < d10[1].size()) renote += std::fabs(d10[1][i] - d10[0][i]);
+        const int N = 12;
+        const auto d0 = cents(0, 1, nullptr), d10 = cents(10, N, &later);
+        double spread = 0, held = 0, sum = 0, most = 0; std::vector<double> off;
+        for (int k = 0; k < N; k++) {
+            double lo = 1e9, hi = -1e9;
+            for (size_t i = 0; i < d0[0].size() && i < d10[k].size(); i++) { const double d = d10[k][i] - d0[0][i]; lo = std::min(lo, d); hi = std::max(hi, d); }
+            spread = std::max(spread, hi - lo); off.push_back((lo + hi) / 2); sum += std::fabs((lo + hi) / 2); most = std::max(most, std::fabs((lo + hi) / 2));
         }
-        std::printf("  11a DRIFT 10: tones off by %.1f cents on average, %.1f at most; %.3f later in the note; a new note %.1f apart\n",
-                    moved / std::max(1, n), most, held, renote / std::max(1, n));
-        CHECK(n > 10 && most <= 10.01 && moved / n > 2, "DRIFT: each tone its own few cents (at most the knob's)");
+        for (size_t i = 0; i < later.size() && i < d10[0].size(); i++) held = std::max(held, std::fabs(later[i] - d10[0][i]));
+        double step = 0; for (int k = 1; k < N; k++) step += std::fabs(off[k] - off[k - 1]);
+        std::printf("  11b DRIFT 10: the whole note off by %.1f cents on average, %.1f at most (tones within %.3f of each other); %.3f later in the note; note to note %.1f apart\n",
+                    sum / N, most, spread, held, step / (N - 1));
+        CHECK(spread < 0.05 && most <= 10.01 && sum / N > 3, "DRIFT: the whole note moves by one amount, at most the knob's");
         CHECK(held < 0.01, "DRIFT: fixed while the note sounds (%.3f cents)", held);
-        CHECK(renote / n > 1, "DRIFT: a new note, new detunes");
+        CHECK(step / (N - 1) > 3, "DRIFT: a new note, a new amount");
     }
     {   // WIDTH: 0 = both sides the same; 100 % = the high tones spread, the low ones stay in the middle
         auto play = [](double w, int seed) { Run* r = new Run(seed); rich(r->c); r->c.setWidth(w); r->c.engine.noteOn(45, 100); r->play(1.0); return r; };

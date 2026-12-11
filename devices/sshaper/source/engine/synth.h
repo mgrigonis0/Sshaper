@@ -922,7 +922,10 @@ private:
         // 11a (user 12-10: "yes, make sync global"): SYNC is one live value; a point's own "together" is no longer heard
         const float glue = std::max(0.f, std::min((float)TOGETHER_MAX, syncAmt.load()));
         const float harmDb = this->harmDb.load(), inhDb = this->inhDb.load(), noiseDb = this->noiseDb.load();
-        const float noteDrift = std::max(0.f, std::min((float)DRIFT_MAX, driftCt.load()));
+        // 11b (user 12-11: "I expect a 10ct randomised to be heard pretty clearly when triggering a note"): DRIFT detunes the
+        // whole note by one random amount, -DRIFT .. +DRIFT, new each note (11a gave each tone its own, which mostly cancelled
+        // out to the ear: the note's pitch hardly moved)
+        const float noteDrift = std::max(0.f, std::min((float)DRIFT_MAX, driftCt.load())) * (float)(hash01(0xD41F7u, v.dseed) * 2 - 1);
         const float hpO = hpOct.load();
         const bool hpOn = hpO > (float)HP_OFF + 1e-3f, hp2 = hpSlope.load() > 18;
         const float stretch = 1 + this->stretchSt.load() / 36.f;
@@ -942,7 +945,7 @@ private:
             else if (en.layer == INH) db += inhDb;
             else db += harmDb;   // (11a: the whole harmonic layer, the fundamental too: user 12-11)
             const bool isN = en.layer == NOISE;
-            if (noteDrift > 0 && !isN) cents += noteDrift * (float)(hash01(en.key, v.dseed) * 2 - 1);   // (11a: the note's DRIFT)
+            cents += noteDrift;   // (the note's DRIFT: every tone the same, so the whole note moves)
             // its oscillator (the hint first: plans change rarely)
             int s = -1;
             const int h = ei < MAXE ? v.hint[ei] : -1;
