@@ -153,21 +153,23 @@ wire(tinit, 3, tpath, 0); wire(tpath, 0, lpath, 0); wire(lpath, 0, lobs, 1)
 wire(tinit, 2, tprop, 0); wire(tprop, 0, lobs, 0); wire(lobs, 0, ptempo, 0); wire(ptempo, 0, eng, 0)
 
 # --------------------------------------------------------------------------------------------- the displays and views
-INFO = ("Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into "
-        "+ (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims "
-        "low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you "
-        "slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP "
-        "(the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the "
-        "dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out "
-        "for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On "
+INFO = ("Sshaper: a sound built sine by sine. Hold a note or a chord. Both wheels sweep: on SOUND (left) press on ADD, "
+        "BLEND (into a newly rolled sound) or PRUNE, on MOVEMENT (right) on PITCH MOD, AMP or CALM, and the wheel turns "
+        "into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at "
+        "the lower right), move out for how much, swing round either way to widen the band on both sides; let go to keep "
+        "it (a new point on its line), let go in the middle to keep nothing. On "
         "PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch "
         "and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; "
         "another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and "
         "its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its "
         "movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has "
-        "Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: "
-        "the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F "
-        "is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level "
+        "Drag, Road and Seq and its own ORDER and a POS knob (where Drag plays, 0 .. 100 % of the line: automate it); the "
+        "bar under a line shifts it, its ends stretch it. The TONE column: each layer's LEVEL and FOLLOW (the anchor "
+        "note in FOLLOW's title), MOVEMENT's DEPTH, SPEED and SYNC (how much of every tone's PITCH MOD and AMP the note's "
+        "tones share), VOICE's DRIFT (each note's tones a few random cents apart) and WIDTH (the higher tones spread "
+        "left and right), GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: "
+        "resonance), HP the high-pass (off at the left end), each with its own 12 / 24 dB SLOPE; the FILTER envelope "
+        "and its AMOUNT. AMP: each layer's level "
         "envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the "
         "last point; Reset (click twice) starts everything over, and Undo right after brings it back.")
 SEQ = 0; FILTER = 1; AMP = 2
@@ -204,7 +206,10 @@ CPP = {snd: SOUND_R, mov: MOVE_R, lin: LINE_R, eqv: EQ_R, fenv: FENV_R, ampv: AM
 ANCHOR_BTN_R = (TONE_R[0] + jsconst(TONE_JS, "ANCHOR_X"), TONE_R[1] + jsconst(TONE_JS, "ANCHOR_Y"),
                 jsconst(TONE_JS, "ANCHOR_W"), jsconst(TONE_JS, "ANCHOR_H"))
 AMENU_W, AMENU_H = jsconst(ANCHOR_JS, "W"), jsconst(ANCHOR_JS, "H")
-AMENU_R = (TONE_R[0] + max(0, ANCHOR_BTN_R[0] - TONE_R[0] + ANCHOR_BTN_R[2] - AMENU_W), ANCHOR_BTN_R[1] - AMENU_H - 2, AMENU_W, AMENU_H)
+# the menu just above the box, or (11a: the anchor sits in FOLLOW's caption, near the top) just under it
+_amy = ANCHOR_BTN_R[1] - AMENU_H - 2
+AMENU_R = (TONE_R[0] + max(0, ANCHOR_BTN_R[0] - TONE_R[0] + ANCHOR_BTN_R[2] - AMENU_W),
+           _amy if _amy >= 0 else ANCHOR_BTN_R[1] + ANCHOR_BTN_R[3] + 2, AMENU_W, AMENU_H)
 abtn = box("live.text", (960, 680, 40, 15), ins=1, outs=2, pres=ANCHOR_BTN_R, varname="sh_anchorbtn", parameter_enable=0,
            mode=0, text="", texton="", bgcolor=CLEAR, bgoncolor=CLEAR, activebgcolor=CLEAR, activebgoncolor=CLEAR,
            bordercolor=CLEAR, focusbordercolor=CLEAR, textcolor=CLEAR, textoncolor=CLEAR, activetextcolor=CLEAR,
@@ -273,11 +278,10 @@ PARAMS = [
     ("order", "Order", "Order", 2, 0, 2, 0, 0, 1.0, ["Up", "Down", "Random"]),
     # agreed (12-03): "Inharmonic fade length", 0-100 %, default 40 %, 0 % allowed on purpose
     ("fade", "Inharm Fade", "Inh Fade", 0, 0, 100, 40, 5, 1.0, None),
-    # TONE (user, 12-03, mockup v05; ranges HAND-PICKED): the inharmonic and noise layers' levels, and the tilt
+    # TONE (user, 12-03, mockup v05; ranges HAND-PICKED): the inharmonic and noise layers' levels (11a, user 12-10: the
+    # tilt is gone, its parameter too: "nothing is tilted, code is out")
     ("inh", "Inharmonic", "Inharmonic", 0, -24, 12, 0, 4, 1.0, None),
     ("noise", "Noise", "Noise", 0, -24, 12, 0, 4, 1.0, None),
-    # 04d (user 12-04: the high end goes first): -12 .. +6 dB/oct, the corner comes down as the slope grows (synth.h)
-    ("tilt", "Tilt", "Tilt", 0, -12, 6, 0, 1, 1.0, None),
     # ---- 04d (mockup v08)
     ("mmode", "Move Mode", "Move Mode", 2, 0, 2, 0, 0, 1.0, ["Drag", "Road", "Seq"]),
     ("page", "Page", "Page", 2, 0, 2, 0, 0, 1.0, ["Sequence", "Filter", "Amp"]),   # (08a: three pages)
@@ -384,6 +388,21 @@ for pre, longp, shortp in (("h", "Harm", "H"), ("j", "Inh", "I"), ("n", "Noise",
         (pre + "hcs", f"{longp} High Cut Slope", f"{shortp} Hi Slope", 2, 0, 1, 0, 0, 1.0, ["12 dB", "24 dB"]),
     ]
 CUT_NAMES = [p[0] for p in PARAMS[-12:]]
+# 11a (agreed 12-10 .. 12-11, mockup tone_panel_proposal_v3): the harmonic layer's level (the fundamental with it; as the
+# other two); DRIFT, each note's tones a few random cents apart (0 .. 10 ct, HAND-PICKED top); WIDTH; the high-pass
+# (octaves over the note, -2 = off at the EQ's left end; its own 12 / 24 dB, hidden: the FILTER page's buttons); each
+# lane's POSITION (0 .. 100 % of the lane: its Drag cursor, automatable; hidden, the line display's knobs). New sets and
+# old ones start them at 0 / off: an old set sounds as before.
+PARAMS += [
+    ("harm", "Harmonic", "Harmonic", 0, -24, 12, 0, 4, 1.0, None),
+    ("drift", "Drift", "Drift", 0, 0, 10, 0, 1, 1.0, None),
+    ("width", "Width", "Width", 0, 0, 100, 0, 5, 1.0, None),
+    ("hpo", "High-pass", "High-pass", 0, -2, 10, -2, 1, 1.0, None),
+    ("hps", "High-pass Slope", "HP Slope", 2, 0, 1, 0, 0, 1.0, ["12 dB", "24 dB"]),
+    ("tpos", "Timbre Position", "T Pos", 0, 0, 100, 0, 5, 1.0, None),
+    ("mpos", "Pitch Mod Position", "PM Pos", 0, 0, 100, 0, 5, 1.0, None),
+    ("apos", "Amp Position", "Amp Pos", 0, 0, 100, 0, 5, 1.0, None),
+]
 NAMES = [p[0] for p in PARAMS]
 proute = obj("route " + " ".join(NAMES), (40, 760, 1400, 22), ins=2, outs=len(NAMES) + 1)
 for r in [lroute, hroute, froute, croute, mroute] + eroutes:
@@ -405,10 +424,10 @@ NUMBOX = dict(appearance=0, activebgcolor=CLEAR, activeslidercolor=CLEAR, border
 # (Menlo 6 as the views), and the jsui under it draws the box and its letter
 ADSR_BOX = dict(NUMBOX, textcolor=c255(0xef, 0xee, 0xef), fontname="Menlo", fontsize=6.0)
 CONTROLS = {}   # name -> (maxclass, presentation rect, attributes, page, host rect)
-TONE_SLIDERS = re.findall(r'\["(\w+)", "[A-Z ]+", ', TONE_JS)
-SX, SW, SH, SY = (jsconst(TONE_JS, k) for k in ("SX", "SW", "SH", "SY"))
+TONE_SLIDERS = re.findall(r'"(\w+)"', re.search(r"var SLN = \[(.*?)\];", TONE_JS).group(1))   # (11a: each its own place)
+SLX, SLY, SLW, SH = (jsconst(TONE_JS, k) for k in ("SLX", "SLY", "SLW", "SH"))
 for i, n in enumerate(TONE_SLIDERS):
-    CONTROLS[n] = ("live.slider", (TONE_R[0] + SX, TONE_R[1] + SY[i], SW, SH), dict(orientation=1, **SLIDER), SEQ, TONE_R)
+    CONTROLS[n] = ("live.slider", (TONE_R[0] + SLX[i], TONE_R[1] + SLY[i], SLW[i], SH), dict(orientation=1, **SLIDER), SEQ, TONE_R)
 GY0, GY1 = jsconst(TONE_JS, "GY0"), jsconst(TONE_JS, "GY1")
 CONTROLS["gain"] = ("live.slider", (TONE_R[0] + jsconst(TONE_JS, "GX"), TONE_R[1] + GY0, jsconst(TONE_JS, "GW"), GY1 - GY0),
                     dict(orientation=0, **SLIDER), SEQ, TONE_R)
@@ -437,16 +456,20 @@ for l, wx in enumerate(jsconst(ADSR_JS, "AMP_WX")[:3]):
                        ADSR_BOX, AMP, ASTRIP_R)
 
 # varnames: the old parameters keep theirs (their long names); new ones get sh_<name> (the page script uses them)
-VARNAME = {p[0]: (p[1] if i < 6 else "sh_" + p[0]) for i, p in enumerate(PARAMS)}
+# (11a: by name, so taking Tilt out moved no other parameter's varname)
+VARNAME = {p[0]: (p[1] if p[0] in ("mode", "order", "fade", "inh", "noise") else "sh_" + p[0]) for p in PARAMS}
 for n, c in CONTROLS.items():
     PAGES[c[3]].append(VARNAME[n])
 EQ_NAMES = [n for n in NAMES[NAMES.index("eqlo"):NAMES.index("gain")]
             if n not in ("mamt", "eqfol", "fslope", "spread", "sync", "adrift", "speed")]
 TARGETS = {"mode": [eng, lin], "mmode": [eng, lin], "amode": [eng, lin], "order": [eng, lin], "morder": [eng, lin],
            "aorder": [eng, lin], "fade": [eng, lin], "page": [hdr, amenu],
-           "inh": [eng, tone], "noise": [eng, tone], "tilt": [eng, tone], "mamt": [eng, tone], "speed": [eng], "rate": [eng, tone],
+           "inh": [eng, tone], "noise": [eng, tone], "harm": [eng, tone], "mamt": [eng, tone], "speed": [eng], "rate": [eng, tone],
            "sync": [eng, tone], "gain": [eng, tone], "finh": [eng, tone], "fnoise": [eng, tone], "anchor": [eng, tone, eqv, amenu],
-           "eqfol": [eng, eqv, fol], "fslope": [eng, eqv, fol, hdr], "spread": [eng, snd], "adrift": [eng], "smode": [snd]}
+           "eqfol": [eng, eqv, fol], "fslope": [eng, eqv, fol, hdr], "spread": [eng, snd], "adrift": [eng], "smode": [snd],
+           # 11a
+           "drift": [eng, tone], "width": [eng, tone], "hpo": [eng, eqv], "hps": [eng, eqv, fol],
+           "tpos": [eng, lin], "mpos": [eng, lin], "apos": [eng, lin]}
 for n in EQ_NAMES:   # the EQ's, the FILTER envelope's and the master AMP envelope's
     TARGETS[n] = [eng, eqv if n.startswith("eq") else (fenv if n.startswith("fe") or n[0] == "f" else ampv)]
     if n in ("eqfo", "eqfr"):
@@ -462,6 +485,8 @@ for i, (name, longn, short, ptype, lo, hi, init, ustyle, expo, enum) in enumerat
     cls, extra, units = "live.dial", {}, None
     if name in CUT_NAMES and ustyle == 3:   # 08c: the cut boxes read plain whole Hz ("300", "20000": "20.0 kHz" does not fit)
         ustyle, units = 9, "%.0f"
+    if name == "drift":   # (11a) DRIFT reads cents ("3.0 ct")
+        ustyle, units = 9, "%.1f ct"
     if name in ADSR_NAMES and ustyle == 2:   # 08c (user 12-08): the boxes read whole ms ("5 ms", "1500 ms"), Custom units
         ustyle, units = 9, "%.0f ms"   # (Live's unit styles: 0 Int, 1 Float, 2 Time, 3 Hertz, 4 dB, 5 %, 6 Pan, 7 Semitones, 8 MIDI, 9 Custom)
     if name in CONTROLS:
@@ -623,7 +648,17 @@ def check():
     assert (jsconst(ADSR_JS, "FILTER_W"), jsconst(ADSR_JS, "H")) == (FSTRIP_R[2], FSTRIP_R[3]), "sshaper.adsr.js's FILTER box differs"
     assert (jsconst(ADSR_JS, "AMP_W"), jsconst(ADSR_JS, "AMP_H")) == (ASTRIP_R[2], ASTRIP_R[3]), "sshaper.adsr.js's AMP box differs"
     assert re.findall(r'"(\w+)"', re.search(r"var CUTS = \[(.*?)\];", ADSR_JS).group(1)) == CUT_NAMES, "sshaper.adsr.js's CUTS differ"
-    assert TONE_SLIDERS == ["inh", "noise", "tilt", "mamt", "rate", "sync", "finh", "fnoise"], TONE_SLIDERS
+    assert TONE_SLIDERS == ["harm", "inh", "finh", "noise", "fnoise", "mamt", "rate", "sync", "drift", "width"], TONE_SLIDERS
+    assert len(SLX) == len(SLY) == len(SLW) == len(TONE_SLIDERS)
+    assert "tilt" not in NAMES and VARNAME["mmode"] == "sh_mmode", "11a: Tilt is out; the others keep their varnames"
+    for n in TONE_SLIDERS:   # (the TONE view's ranges are the parameters')
+        r = re.search(rf"\b{n}: \[(-?[\d.]+), (-?[\d.]+), ", TONE_JS)
+        p = PARAMS[NAMES.index(n)]
+        assert r and (float(r.group(1)), float(r.group(2))) == (p[4], p[5]), f"sshaper.tone.js's range for {n} differs"
+    # 11a (RULEBOOK, UI Process: the box is used, the edges line up): GAIN's track from the first row's top to the last
+    # row's bottom
+    assert jsconst(TONE_JS, "GY0") == min(SLY) and abs(jsconst(TONE_JS, "GY1") - (max(SLY) + SH)) < 0.01, "GAIN's track and the rows differ"
+    assert re.search(r"HOFF = -2;", eh := (ROOT / "source/display/eq.h").read_text()) and PARAMS[NAMES.index("hpo")][4] == -2 == PARAMS[NAMES.index("hpo")][6]
     g = PARAMS[NAMES.index("gain")]
     assert (jsconst(TONE_JS, "GAIN_LO"), jsconst(TONE_JS, "GAIN_HI"), jsconst(TONE_JS, "GAIN_EXP")) == (g[4], g[5], g[8]), "GAIN's range differs"
     assert jsconst(TONE_JS, "RATE_EXP") == PARAMS[NAMES.index("rate")][8] == RATE_EXP, "SPEED's taper differs"

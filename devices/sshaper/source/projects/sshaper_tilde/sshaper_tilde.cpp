@@ -5,7 +5,8 @@
 // Inlet 0 (messages):
 //   note <pitch> <velocity>            MIDI (velocity 0 = off)
 //   tempo <bpm>                        Live's tempo (roads and short roads are tempo-synced)
-//   the Live parameters, by name:      mode, mmode, amode, order, morder, aorder, fade, gain, speed (unused), rate, inh, noise, tilt, mamt, finh, fnoise, anchor,
+//   the Live parameters, by name:      mode, mmode, amode, order, morder, aorder, fade, gain, speed (unused), rate, harm, inh, noise, mamt, finh, fnoise, anchor,
+//                                      (11a) drift, width, hpo, hps, tpos mpos apos (each lane's POSITION, 0 .. 100 % of it)
 //                                      eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eq3o eq3g eq1q eq2q eq3q, eqfo eqfr, eqfol, fslope, spread, sync, feamt, adrift,
 //                                      fes fea fep fed feh fer fee fca fcd fcr, ai aa ap ad as ar ae aca acd acr,
 //                                      the layer envelopes (08a): h.. (harmonic), j.. (inharmonic), n.. (noise) + i a p d s r e ca cd cr
@@ -70,7 +71,8 @@ struct t_shaper {
     int lastDeal[2][3];
     int lastCanUndo;
     int pulling;           // 08a: the lanes the pull in progress would commit to (bits; the lines' ghost point)
-    double tone[4];        // inharmonic dB, noise dB, tilt dB/oct, (harmonic stretch: 0, on the Later list)
+    double tone[4];        // inharmonic dB, noise dB, harmonic dB (11a; the tilt is gone), (harmonic stretch: 0, on the Later list)
+    double hp[2];          // (11a) the high-pass: octaves over the note (sh::HP_OFF: off), slope (0 = 12, 1 = 24 dB per octave)
     double follow[3];      // inharmonic %, noise %, anchor note
     double eq[EQ_P];       // the EQ curve (controller.h setEq)
     double filt[2];        // cutoff oct, resonance
@@ -117,8 +119,26 @@ static void outList(void* o, const char* sel, const std::vector<double>& v, long
     outlet_anything(o, gensym(sel), n, a.data());
 }
 
+// 11a (user 12-10): each lane's POSITION knob (tpos, mpos, apos: 0 .. 100 % of the lane) follows the cursor: when the
+// cursor sits somewhere else than the knob says (a drag on the strip, a commit, an Undo, a saved set), the knob is moved
+// (its Live parameter echoes back here and changes nothing more)
+static const char* POSN[3] = {"tpos", "mpos", "apos"};
+static void syncPos(t_shaper* x, int lane) {
+    Controller& c = *x->c;
+    const int n = c.brain.countOf(lane);
+    const double cur = c.brain.cursorOf(lane);
+    const auto it = x->params->find(POSN[lane]);
+    // (not before Live has sent the knob's own value at load: that value must not be overwritten)
+    if (it == x->params->end() || std::fabs((n > 1 ? it->second / 100 * (n - 1) : 0) - cur) < 1e-3) return;
+    const double pct = n > 1 ? std::max(0.0, std::min(100.0, cur / (n - 1) * 100)) : 0;
+    (*x->params)[POSN[lane]] = pct;
+    t_atom a; atom_setfloat(&a, pct);
+    outlet_anything(x->out[6], gensym(POSN[lane]), 1, &a);
+}
+
 static void sendLine(t_shaper* x, int lane) {
     Controller& c = *x->c;
+    syncPos(x, lane);
     t_atom l[3];
     atom_setlong(l, lane);
     atom_setlong(l + 1, c.brain.countOf(lane));
@@ -377,9 +397,26 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     if (is(n, "rate")) { c.setSpeed(sh::GLUE_TURN / std::max(0.05, f(0))); return; }   // SPEED as a rate, 1 = as committed (08b)
     if (is(n, "fade")) { c.setFadeLen(std::max(0.0, std::min(100.0, f(0))) / 100.0); return; }
     if (is(n, "mamt")) { c.setMoveAmount(f(0) / 100); return; }   // MOVE AMOUNT 0 .. 200 %
-    if (is(n, "inh") || is(n, "noise") || is(n, "tilt")) {
+    if (is(n, "inh") || is(n, "noise") || is(n, "harm")) {   // (11a: HARMONIC's level; the tilt is gone)
         x->tone[is(n, "inh") ? 0 : is(n, "noise") ? 1 : 2] = f(0);
         c.setTone(x->tone[0], x->tone[1], x->tone[2], x->tone[3]);
+        return;
+    }
+    if (is(n, "drift")) { c.setDrift(f(0)); return; }          // (11a) DRIFT, cents
+    if (is(n, "width")) { c.setWidth(f(0) / 100); return; }    // (11a) WIDTH 0 .. 100 %
+    if (is(n, "hpo") || is(n, "hps")) {                         // (11a) the high-pass: octaves over the note, 12 / 24 dB
+        x->hp[is(n, "hpo") ? 0 : 1] = f(0);
+        c.setHighpass(x->hp[0], x->hp[1] >= 0.5 ? 24 : 12);
+        return;
+    }
+    for (int lane = 0; lane < 3; lane++) if (is(n, POSN[lane])) {   // (11a) a lane's POSITION knob: its Drag cursor
+        const int cnt = c.brain.countOf(lane);
+        c.setCursor(lane, std::max(0.0, std::min(100.0, f(0))) / 100 * std::max(0, cnt - 1));
+        sendLine(x, lane);
+        if (lane == 0) sendPartials(x);
+        t_atom a; atom_setsym(&a, gensym((lane == 0 ? c.soundInfo() : c.moveInfo()).c_str()));
+        outlet_anything(x->out[lane == 0 ? 0 : 1], gensym("info"), 1, &a);
+        markDirty(x);
         return;
     }
     if (is(n, "finh") || is(n, "fnoise") || is(n, "anchor")) {
@@ -578,6 +615,7 @@ static void* sh_new(t_symbol*, long argc, t_atom* argv) {
     x->lastCanUndo = -1;
     x->pulling = 0;
     for (int i = 0; i < 4; i++) x->tone[i] = 0;
+    x->hp[0] = sh::HP_OFF; x->hp[1] = 0;
     x->follow[0] = x->follow[1] = 100; x->follow[2] = 45;
     const double eq0[EQ_P] = {0, 0, 2, 0, 4, 0, 6, 0, 5, 0, EQ_Q0, EQ_Q0, EQ_Q0};
     for (int i = 0; i < EQ_P; i++) x->eq[i] = eq0[i];

@@ -33,7 +33,7 @@ constexpr double SR = 48000;
 
 struct Run {
     Controller c;
-    std::vector<float> out;
+    std::vector<float> out, outR;   // (11a: the right side too)
     explicit Run(uint64_t seed) : c(seed) { c.engine.prepare(SR); }
     void play(double seconds) {
         const int n = (int)(seconds * SR);
@@ -44,6 +44,7 @@ struct Run {
             c.engine.process(L, R, m);
             g_count = false;
             out.insert(out.end(), L, L + m);
+            outR.insert(outR.end(), R, R + m);
             c.collect();
         }
     }
@@ -457,7 +458,7 @@ static void test05a() {
         CHECK(m[0] < 2 && m[1] > 4.5, "- left takes low tones, right high ones");
     }
 
-    // glue (06b): every movement pull moves "together" toward SYNC, as far as its strength; - only calms tones
+    // glue (06b; 11a: SYNC is global and live, the engine plays it at every point; pulls leave the points' glue alone)
     {
         Brain g(5);
         for (int k = 0; k < 2; k++) { g.pull(SOUND, ADD, 0.5, 1); g.release(); }   // (12-09: the start is one sine; give it tones)
@@ -467,14 +468,11 @@ static void test05a() {
         g.setSync(TOGETHER_MAX);
         int k0[KMAP_N + 1]; g.kmap(MOVE, PRUNE, k0);
         CHECK(k0[0] <= 1 && k0[KMAP_N] == g.dealSize(MOVE, PRUNE) && k0[KMAP_N] > 2, "- along: few at its left end, all at its right");
-        // (10a: CALM calms every moving tone of its place; a place with no tone in it only moves the glue)
-        g.msweep(PRUNE, 0.999, 0.999, 0, 1); CHECK(g.release(), "a - pull commits");
-        CHECK(std::fabs(g.move(g.mcount() - 1).together - TOGETHER_MAX) < 1e-6 && g.movingAt(g.cursor(), g.mcursor()) >= moving - 1,
-              "full strength: together %.2f (SYNC); at the left end at most one tone calmed", g.move(g.mcount() - 1).together);
-        g.setSync(0);
+        // (10a: CALM calms every moving tone of its place; 11a: a place with no tone in it changes nothing, so nothing commits)
+        g.msweep(PRUNE, 0.999, 0.999, 0, 1);
+        CHECK(!g.release() && g.movingAt(g.cursor(), g.mcursor()) == moving, "11a: a - pull on an empty place commits nothing");
         g.pull(MOVE, ADD, 0.5, std::sqrt(0.5)); g.release();
-        CHECK(std::fabs(g.move(g.mcount() - 1).together - TOGETHER_MAX * 0.5) < 1e-6, "half the strength (squared) moves it half way to SYNC (%.2f)",
-              g.move(g.mcount() - 1).together);
+        CHECK(g.move(g.mcount() - 1).together == 0, "11a: a pull leaves the point's glue alone with SYNC up (%.2f)", g.move(g.mcount() - 1).together);
         g.pull(MOVE, PRUNE, 1, 1); g.release();
         CHECK(g.movingAt(g.cursor(), g.mcursor()) == 0, "- at its right end, full strength: every tone still");
     }
@@ -508,7 +506,7 @@ static void test05a() {
             Run* r = new Run(9);
             rich(r->c);
             for (int k = 0; k < 3; k++) { r->c.pull(MOVE, ADD, 1, 1); r->c.release(); }
-            if (glue) { r->c.setSync(TOGETHER_MAX); r->c.msweep(PRUNE, 0.999, 0.999, 0, 1); r->c.release(); }
+            if (glue) r->c.setSync(TOGETHER_MAX);   // (11a: live, at every point)
             r->c.engine.noteOn(45, 100); r->play(0.3);
             return r;
         };
@@ -608,25 +606,27 @@ static void test05a() {
 
 // ------------------------------------------------------------------------------------------------ TONE, FOLLOW, stretch
 static void testTone() {
-    auto power = [](double inh, double noise, double tilt) {
+    double fund[3] = {0, 0, 0};   // (11a: the fundamental's own target level, for HARMONIC)
+    auto power = [&](double inh, double noise, double harm, int k = -1) {
         Run run(21);
         rich(run.c);
-        run.c.setTone(inh, noise, tilt, 0);
+        run.c.setTone(inh, noise, harm, 0);
         run.c.engine.noteOn(33, 100);
         run.play(0.3);
-        return layerPowers(run.c, run.c.engine.voice(0));
+        const Voice& v = run.c.engine.voice(0);
+        for (int i = 0; i < v.ns; i++) if (v.skey[i] == 1 && k >= 0) fund[k] = 20 * std::log10(v.sampT[i] / std::pow(10.0, v.duck / 20.0));
+        return layerPowers(run.c, v);
     };
-    const Pw p0 = power(0, 0, 0), ph = power(-12, 0, 0), pn = power(0, -12, 0), t3 = power(0, 0, -3), t12 = power(0, 0, -12);
+    const Pw p0 = power(0, 0, 0, 0), ph = power(-12, 0, 0), pn = power(0, -12, 0), hm = power(0, 0, -12, 1), hp = power(0, 0, 6, 2);
     std::printf("  tone: inharmonic %.1f -> %.1f at -12 dB; noise %.1f -> %.1f at -12 dB\n", p0.inh, ph.inh, p0.noise, pn.noise);
-    std::printf("  tilt (high end first): harmonics 2-16 %.1f -> %.1f (-3) -> %.1f (-12); 64+ %.1f -> %.1f (-3) -> %.1f (-12) dB\n",
-                p0.harmLo, t3.harmLo, t12.harmLo, p0.harmHi, t3.harmHi, t12.harmHi);
+    std::printf("  HARMONIC (11a): the fundamental %.1f -> %.1f (-12) / %.1f (+6) dB; inharmonic against it %.1f -> %.1f / %.1f\n",
+                fund[0], fund[1], fund[2], p0.inh, hm.inh, hp.inh);
     CHECK(std::fabs((p0.inh - ph.inh) - 12) < 0.5, "inharmonic -12 dB moves the inharmonic layer 12 dB");
     CHECK(std::fabs(p0.harm8 - ph.harm8) < 0.05, "and leaves the harmonics");
     CHECK(std::fabs((p0.noise - pn.noise) - 12) < 0.5, "noise -12 dB moves the noise layer 12 dB");
-    CHECK(std::fabs(p0.harmLo - t3.harmLo) < 0.05, "tilt -3: harmonics 2-16 untouched (%.2f dB)", p0.harmLo - t3.harmLo);
-    CHECK(p0.harmHi - t3.harmHi > 1.5, "tilt -3: the 64th harmonic and up go down (%.1f dB)", p0.harmHi - t3.harmHi);
-    CHECK(p0.harmLo - t12.harmLo > 12, "tilt -12: down to the low harmonics (%.1f dB)", p0.harmLo - t12.harmLo);
-    CHECK(Engine::tiltPart(1, -12) == -12 && Engine::tiltPart(5, -3) == 0 && Engine::tiltPart(6.25f, -3) == -3, "the corner: 2^7 at 0, comes down as the slope grows");
+    CHECK(std::fabs(fund[0] - fund[1] - 12) < 0.05 && std::fabs(fund[2] - fund[0] - 6) < 0.05, "HARMONIC moves the fundamental with it (-12, +6 dB)");
+    CHECK(std::fabs(p0.harmLo - hm.harmLo) < 0.05 && std::fabs(p0.harmHi - hp.harmHi) < 0.05, "and every harmonic by as much (against the fundamental: unchanged)");
+    CHECK(std::fabs((hp.inh - p0.inh) + 6) < 0.5, "HARMONIC +6: the inharmonic layer 6 dB under where it was against it");
 
     // follow: noise at 5 % on a note 2 octaves above the anchor stays near the anchor; harmonics follow fully
     Run run(31);
@@ -956,7 +956,7 @@ static void testQuiet() {
         c.engine.quietSkip = k == 1;
         richSound(c, true);
         const auto eq = eq8({0, 0, 2, 0, 4, -12, 6, -18});
-        c.setEq(eq.data()); c.setFilter(2, 0.4); c.setTone(0, -6, -12, 0);   // a closed filter, steep tilt: many tones far down
+        c.setEq(eq.data()); c.setFilter(2, 0.4); c.setTone(0, -6, -12, 0);   // a closed filter, harmonics 12 dB down: many tones far down
         for (int n : {33, 45, 52}) c.engine.noteOn(n, 100);
         run.play(3.0);
         c.engine.noteOff(45); run.play(1.0);
@@ -981,7 +981,7 @@ static void render(const char* path) {
     for (int i = 0; i <= 30; i++) { c.pull(SOUND, ARC2, 0.4, i / 30.0 * 0.7); run.play(0.05); } c.release(); run.play(1.0);
     for (int i = 0; i <= 30; i++) { c.pull(MOVE, ADD, 0.5, i / 30.0 * 0.8); run.play(0.05); } c.release(); run.play(3.0);   // movement
     for (int i = 0; i <= 30; i++) { c.pull(SOUND, PRUNE, 0.5, i / 30.0); run.play(0.05); } c.release(); run.play(1.0);
-    c.setTone(0, 0, -4, 0); run.play(1.5);                                              // the new tilt
+    c.setTone(0, 0, -4, 0); run.play(1.5);                                              // the harmonics 4 dB down (11a)
     c.setTone(0, 0, -4, 1.5); run.play(1.5);                                            // harmonic stretch
     const auto eq = eq8({0, 2, 2, 6, 4, -6, 6, -3});
     c.setEq(eq.data()); c.setFilter(4, 0.5); c.setFilterEnv(-3, 0.02, 0.4, -1, 0.3); c.setAmpEnv(0.01, 0.5, -6, 0.4);
@@ -1717,7 +1717,7 @@ static void testAmpScales() {
         Run r(52);
         rich(r.c);
         r.c.msweep(ARC2, 0, 1, 0.25, 1); r.c.release();
-        if (sync) { r.c.setSync(TOGETHER_MAX); r.c.msweep(PRUNE, 0.999, 0.999, 0, 1); r.c.release(); }
+        if (sync) r.c.setSync(TOGETHER_MAX);   // (11a: live, at every point)
         r.c.engine.noteOn(45, 100);
         r.play(0.2);
         const Voice& v = r.c.engine.voice(0);
@@ -1777,6 +1777,88 @@ static void testOnset() {
     }
 }
 
+// 11a (user 12-10 / 12-11): DRIFT, WIDTH, the high-pass, the two-sided limiter
+static void test11a() {
+    {   // DRIFT: each tone its own few cents for a note, fixed while it sounds; a new note, new ones
+        auto cents = [](double drift, int notes, std::vector<double>* atEnd) {
+            Run run(41); rich(run.c);
+            run.c.setDrift(drift);
+            std::vector<std::vector<double>> got;
+            for (int k = 0; k < notes; k++) {
+                run.c.engine.noteOn(45, 100); run.play(0.2);
+                const Voice& v = run.c.engine.voice(0);
+                std::vector<double> c;
+                for (int i = 0; i < v.ns; i++) c.push_back(1200 * std::log2(v.scur[i]));
+                got.push_back(c);
+                if (atEnd && k == 0) { run.play(0.4); atEnd->clear(); for (int i = 0; i < v.ns; i++) atEnd->push_back(1200 * std::log2(v.scur[i])); }
+                run.c.engine.noteOff(45); run.play(0.6);
+            }
+            return got;
+        };
+        std::vector<double> later;
+        const auto d0 = cents(0, 1, nullptr), d10 = cents(10, 2, &later);
+        double most = 0, moved = 0, held = 0, renote = 0; int n = 0;
+        for (size_t i = 0; i < d0[0].size() && i < d10[0].size(); i++) {
+            const double d = d10[0][i] - d0[0][i];
+            most = std::max(most, std::fabs(d)); moved += std::fabs(d); n++;
+            if (i < later.size()) held = std::max(held, std::fabs(later[i] - d10[0][i]));
+            if (i < d10[1].size()) renote += std::fabs(d10[1][i] - d10[0][i]);
+        }
+        std::printf("  11a DRIFT 10: tones off by %.1f cents on average, %.1f at most; %.3f later in the note; a new note %.1f apart\n",
+                    moved / std::max(1, n), most, held, renote / std::max(1, n));
+        CHECK(n > 10 && most <= 10.01 && moved / n > 2, "DRIFT: each tone its own few cents (at most the knob's)");
+        CHECK(held < 0.01, "DRIFT: fixed while the note sounds (%.3f cents)", held);
+        CHECK(renote / n > 1, "DRIFT: a new note, new detunes");
+    }
+    {   // WIDTH: 0 = both sides the same; 100 % = the high tones spread, the low ones stay in the middle
+        auto play = [](double w, int seed) { Run* r = new Run(seed); rich(r->c); r->c.setWidth(w); r->c.engine.noteOn(45, 100); r->play(1.0); return r; };
+        Run* m = play(0, 42); Run* st = play(1, 42);
+        double dm = 0, el = 0, er = 0, ed = 0, lm = 0;
+        for (size_t i = 0; i < m->out.size(); i++) {
+            dm = std::max(dm, (double)std::fabs(m->out[i] - m->outR[i]));
+            el += (double)st->out[i] * st->out[i]; er += (double)st->outR[i] * st->outR[i];
+            ed += (double)(st->out[i] - st->outR[i]) * (st->out[i] - st->outR[i]);
+            lm += (double)m->out[i] * m->out[i];
+        }
+        const double side = 10 * std::log10(ed / (el + er)), bal = 10 * std::log10(el / er), lvl = 10 * std::log10((el + er) / 2 / lm);
+        std::printf("  11a WIDTH: at 0 the sides differ by %.0g; at 100 %% the side signal %.1f dB under the sound, balance %.1f dB, level %+.1f dB\n",
+                    dm, -side, bal, lvl);
+        CHECK(dm == 0, "WIDTH 0: left and right exactly the same");
+        CHECK(side > -30 && std::fabs(bal) < 3 && std::fabs(lvl) < 1.5, "WIDTH 100 %%: wide, balanced, about as loud");
+        Run one(43); one.c.setWidth(1); one.c.engine.noteOn(45, 100); one.play(0.5);   // (the start: one sine, the fundamental)
+        double d1 = 0; for (size_t i = 0; i < one.out.size(); i++) d1 = std::max(d1, (double)std::fabs(one.out[i] - one.outR[i]));
+        CHECK(d1 < 1e-6, "WIDTH 100 %%: the fundamental stays in the middle (%.1g)", d1);
+        CHECK(Engine::panOf(7, 0.5f) == 0 && Engine::panOf(7, 1.0f) == 0 && std::fabs(Engine::panOf(7, 5)) > 0, "the low tones never move, the high ones do");
+        delete m; delete st;
+    }
+    {   // the high-pass (11a): Butterworth, 12 or 24 dB per octave under its cutoff; open above
+        const double s12 = Engine::hpDb(-3, 12) - Engine::hpDb(-4, 12), s24 = Engine::hpDb(-3, 24) - Engine::hpDb(-4, 24);
+        CHECK(std::fabs(s12 - 12) < 0.1 && std::fabs(s24 - 24) < 0.2 && std::fabs(Engine::hpDb(0, 12) + 3.01) < 0.05 &&
+              std::fabs(Engine::hpDb(0, 24) + 6.02) < 0.1 && std::fabs(Engine::hpDb(4, 12)) < 0.01, "the high-pass's shape (%.1f, %.1f dB an octave)", s12, s24);
+        auto fund = [](double hp, double slope) {
+            Run r(44); rich(r.c); r.c.setHighpass(hp, slope); r.c.engine.noteOn(45, 100); r.play(0.3);
+            const Voice& v = r.c.engine.voice(0);
+            for (int i = 0; i < v.ns; i++) if (v.skey[i] == 1) return 20 * std::log10(std::max(1e-9, (double)v.sampT[i]));
+            return -200.0;
+        };
+        const double f0 = fund(HP_OFF, 12), f2 = fund(2, 12), f2b = fund(2, 24), fo = fund(HP_OFF - 1, 12);
+        std::printf("  11a high-pass 2 octaves over the note: the fundamental %.1f -> %.1f (12) / %.1f (24) dB\n", f0, f2, f2b);
+        CHECK(f0 - f2 > 20 && f0 - f2b > 40 && fo == f0, "the high-pass cuts under it, off at its left end");
+    }
+    {   // the limiter's two sides: equal sides = the one-sided limiter; one side loud: both turned down together
+        TruePeakLimiter a, b; a.prepare(48000, LIMIT, LIMIT_REL_S); b.prepare(48000, LIMIT, LIMIT_REL_S);
+        double same = 0, hi = 0;
+        for (int i = 0; i < 48000; i++) {
+            const float x = (float)(1.6 * std::sin(i * 0.05) * (i > 10000 ? 1 : 0.3));
+            float yr; const float y = b.process2(x, x, yr);
+            same = std::max(same, (double)std::fabs(a.process(x) - y) + std::fabs(y - yr));
+        }
+        TruePeakLimiter c2; c2.prepare(48000, LIMIT, LIMIT_REL_S);
+        for (int i = 0; i < 48000; i++) { float yr; const float y = c2.process2((float)(0.2 * std::sin(i * 0.05)), (float)(1.6 * std::sin(i * 0.05)), yr); if (i > 2000) hi = std::max(hi, (double)std::max(std::fabs(y), std::fabs(yr))); }
+        CHECK(same == 0 && hi < 0.9, "the limiter: equal sides as before (%.1g), a loud right side held under the ceiling (%.2f)", same, hi);
+    }
+}
+
 int main(int argc, char** argv) {
     testModel();
     testPlans();
@@ -1805,6 +1887,7 @@ int main(int argc, char** argv) {
     testRoadOrder();
     testCuts();
     testHalveControl();
+    test11a();
     test08b();
     if (argc > 1) render(argv[1]);
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);

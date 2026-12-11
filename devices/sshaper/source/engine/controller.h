@@ -65,10 +65,15 @@ public:
         brain.redeal(circle);
         dropPreviews();
     }
-    // the TONE dials (agreed 12-03, mockup v05; stretch 12-04)
-    void setTone(double inhDb, double noiseDb, double tiltDbOct, double stretchSt) {
-        engine.inhDb = (float)inhDb; engine.noiseDb = (float)noiseDb; engine.tiltDb = (float)tiltDbOct; engine.stretchSt = (float)stretchSt;
+    // the TONE levels (agreed 12-03, mockup v05; stretch 12-04; 11a: the harmonic layer's level, the tilt gone), dB
+    void setTone(double inhDb, double noiseDb, double harmDb = 0, double stretchSt = 0) {
+        engine.inhDb = (float)inhDb; engine.noiseDb = (float)noiseDb; engine.harmDb = (float)harmDb; engine.stretchSt = (float)stretchSt;
     }
+    // 11a (user 12-11): DRIFT, cents (0 .. DRIFT_MAX); WIDTH, 0 .. 1
+    void setDrift(double ct) { engine.driftCt = (float)std::max(0.0, std::min(DRIFT_MAX, ct)); }
+    void setWidth(double w) { engine.width = (float)std::max(0.0, std::min(1.0, w)); }
+    // 11a (user 12-10): the high-pass, octaves over the note (HP_OFF or less: off), 12 or 24 dB per octave
+    void setHighpass(double oct, double slope) { engine.hpOct = (float)std::max(HP_OFF, oct); engine.hpSlope = (float)(slope > 18 ? 24 : 12); }
     // FOLLOW (agreed 12-04): 5 .. 100 %, toward the anchor note (MIDI)
     void setFollow(double inh, double noise, double anchorNote) {
         engine.followInh = (float)std::max(0.05, std::min(1.0, inh));
@@ -130,8 +135,9 @@ public:
     void setSpeed(double s) { engine.speedS = (float)std::max(SPEED_LO, std::min(SPEED_HI, s)); }
     // SPREAD (06a, agreed 12-06): how far around the + arc's aim new tones land, octaves
     void setSpread(double o) { brain.setSpread(o); }
-    // SYNC (06b, agreed 12-06): the glue every movement pull moves toward, 0 .. TOGETHER_MAX
-    void setSync(double g) { brain.setSync(g); }
+    // SYNC (06b, agreed 12-06; 11a, user 12-10: "make sync global"): the share of every tone's PITCH MOD and AMP that
+    // the note's tones share, one live value for every point, 0 .. TOGETHER_MAX
+    void setSync(double g) { brain.setSync(g); engine.syncAmt = (float)brain.sync(); }
     // MOVE AMOUNT (04f): every wobble's depth together, 0 .. 2 (1 = as committed)
     void setMoveAmount(double a) { engine.moveAmount = (float)std::max(0.0, std::min(2.0, a)); }
     void setCursor(int line, double p) {

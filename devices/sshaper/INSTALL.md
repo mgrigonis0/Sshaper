@@ -7,10 +7,26 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-10b`, `sshaper.circle: 2026-12-10b`, `sshaper.line: 2026-12-10b`,
-`sshaper.eq: 2026-12-10b`, `sshaper.show: 2026-12-10b` and `patch 2026-12-10b`.
+The Max window should print `sshaper~ 2026-12-11a`, `sshaper.circle: 2026-12-11a`, `sshaper.line: 2026-12-11a`,
+`sshaper.eq: 2026-12-11a`, `sshaper.show: 2026-12-11a` and `patch 2026-12-11a`.
 
-## This build (2026-12-10b): what to check
+## This build (2026-12-11a): what to check
+It also carries 10b (never released on its own): check 10b's list below too.
+1. The TONE panel (mockup v3): HARM., INHARM. and NOISE rows with LEVEL (and FOLLOW for the last two), the anchor note
+   in FOLLOW's caption (click it: the menu opens under it); DEPTH, SPEED, SYNC; DRIFT and WIDTH; GAIN at the side.
+   Every slider clicks into automation. No TILT anywhere.
+2. HARM. -12 dB: the whole harmonic layer, the fundamental too, goes 12 dB down; INHARM. and NOISE stay.
+3. SYNC is live and global: with PITCH MOD and AMP points on the lines, move SYNC while a note holds: the tones move
+   more together at once, on every point (no pull needed).
+4. DRIFT at 10: each new note sounds slightly differently tuned inside (a few cents per tone); a held note stays put.
+5. WIDTH at 100 %: the high tones spread left and right; one plain sine stays in the middle; at 0 % it is mono.
+6. FILTER page: the HP dot at the EQ's left end; drag it right: the low end goes; double-click: off. SLOPE has an LP
+   and an HP row (12 / 24 each).
+7. Each lane in focus has a POS knob left of FADE (TIMBRE) / at the same place (PITCH MOD, AMP): drag it, the Drag
+   cursor moves; drag on the strip, the knob follows; automate it (Timbre / Pitch Mod / Amp Position).
+8. SOUND has no WHEEL | SWEEP switch any more: every press is a sweep.
+
+## 2026-12-10b: what to check
 1. MOVE now scales AMP like PITCH MOD: at 200 % the AMP pulses go twice as deep, at 50 % half, at 0 % none.
 2. SPEED now scales AMP's rate too: at 2x a 1/8 pulse runs twice as fast (off the tempo grid unless SPEED is 1x).
 3. SYNC on AMP: pull AMP at 1/8 on the highs and 1/2 on the lows, then raise SYNC and make a PITCH MOD or CALM pull

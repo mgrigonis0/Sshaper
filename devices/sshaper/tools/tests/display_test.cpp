@@ -76,6 +76,8 @@ struct LS : LineSink {
     void seq(int l, const std::vector<Step>& s) override { steps[l] = s; }
     void mode(int l, int x) override { m[l] = x; }
     void fade(double v) override { fadeV = v; }
+    double posV[3] = {-1, -1, -1};
+    void pos(int l, double v) override { posV[l] = v; }
     void count(int l, int n) override { counts[l] = n; }
     int clears = 0, clearLane = -1; std::vector<Step> clearedSteps; std::vector<int> clearedMarks;
     void cleared(int l) override { clears++; clearLane = l; clearedSteps = steps[l]; clearedMarks = marks[l]; }
@@ -97,6 +99,7 @@ int main(int argc, char** argv) {
     // ---- the circle: angles and distances to arcs, along and strength
     CS cs;
     CircleView c(&cs, 0);
+    c.sweepMode = false;   // (11a: the old WHEEL is off in the UI; its code is kept, tested here)
     c.m[0] = 22; c.m[1] = 30; c.m[2] = 9; c.info = "23 blocks";
     const double R = CircleView::R, CX = CircleView::CX, CY = CircleView::CY;
     c.mouseDown(CX, CY - R);   // straight up: add, the middle, full strength
@@ -147,7 +150,7 @@ int main(int argc, char** argv) {
             double x, y; w.endWordAt(ar, e, x, y);
             CHECK(std::hypot(x - cx, y - cy) < R - 6, "wheel %d arc %d's end word sits inside the ring", k, ar);
         }
-        CS ks; CircleView k(&ks, 0); k.knobV = 1;
+        CS ks; CircleView k(&ks, 0); k.knobV = 1; k.sweepMode = false;
         CHECK(k.mouseDown(CircleView::KX, CircleView::KY) && !k.held, "a click on the knob grabs it, no pull");
         k.mouseDrag(CircleView::KX, CircleView::KY - 40); k.mouseUp();
         CHECK(std::fabs(k.knobV - 2) < 1e-9 && ks.lastParam == "spread" && std::fabs(ks.lastValue - 2) < 1e-9, "40 px up doubles SPREAD (%.2f)", k.knobV);
@@ -172,12 +175,13 @@ int main(int argc, char** argv) {
         c.held = false; c.knobV = -1;
     }
 
-    // ---- 08b: SOUND's WHEEL | SWEEP switch and the SWEEP gesture
+    // ---- 08b: the SWEEP gesture (11a: SOUND is SWEEP only; the switch is gone)
     {
         CS ss; CircleView v(&ss, 0); v.knobV = 1;
-        v.mouseDown(CircleView::SWX + CircleView::SWW * 0.75, CircleView::SWY + 5);
-        CHECK(ss.lastParam == "smode" && ss.lastValue == 1 && !v.sweepMode, "the switch's SWEEP half asks for the mode (it echoes back)");
-        v.setSweepMode(true);
+        v.mouseDown(CircleView::SWX + CircleView::SWW * 0.25, CircleView::SWY + 5);
+        CHECK(ss.lastParam.empty() && v.sweepMode && !v.sweeping, "11a: SOUND starts in SWEEP; the switch's place is no switch");
+        v.setSweepMode(false);
+        CHECK(v.sweepMode, "11a: an old set's WHEEL setting leaves it in SWEEP");
         const double cx = CircleView::CX, cy = CircleView::CY, R = CircleView::R;
         CHECK(!v.mouseDown(cx, cy) && ss.sweeps == 0, "SWEEP: a press in the middle is no slice");
         const double px = cx, py = cy - 0.55 * R;   // on ADD
@@ -462,6 +466,20 @@ int main(int argc, char** argv) {
         CHECK(g.ghostX(0) <= LineView::WX + LineView::WW - 8 && g.ghostX(0) > LineView::X1, "the ghost sits past the line, in the well");
     }
 
+    // ---- 11a: the lanes' POSITION knobs: on the lane in focus, a drag up sends its parameter (1 % a pixel)
+    {
+        LS ps; LineView v(&ps);
+        v.setLine(0, 12, 0); v.setLine(1, 7, 0);
+        const double kx = LineView::POS_X, ky = v.fy() + LineView::POS_Y;
+        CHECK(kx + LineView::POS_R < LineView::FADE_X - 4 && kx - LineView::POS_R > LineView::X1 + 4, "11a: the knob sits between the line's end and FADE");
+        v.mouseDown(kx, ky); v.mouseDrag(kx, ky - 30); v.mouseUp();
+        CHECK(std::fabs(ps.posV[0] - 30) < 1e-9 && ps.cur[0] < 0, "11a: 30 px up = 30 %% on TIMBRE, and no cursor drag (%.1f)", ps.posV[0]);
+        v.focus = 1; v.mouseDown(kx, v.fy() + LineView::POS_Y); v.mouseDrag(kx, v.fy() + LineView::POS_Y - 200); v.mouseUp();
+        CHECK(ps.posV[1] == 100, "11a: PITCH MOD's own knob, up to 100 %%");
+        SvgPainter sp; v.setPos(1, 42); v.paint(sp);
+        CHECK(sp.o.str().find(">42<") != std::string::npos && sp.o.str().find(">POS<") != std::string::npos, "11a: the knob's word and value are drawn");
+    }
+
     // ---- the EQ page
     {
         ES es; EqView e(&es);
@@ -471,6 +489,16 @@ int main(int argc, char** argv) {
             if (std::fabs(eqCurve(o, p) - sh::Engine::eqDb(o, p)) > 1e-4) same = false;
             if (std::fabs(filterCurve(o - 4, 0.3) - sh::Engine::filterDb((float)(o - 4), 0.3f)) > 1e-3) same = false;
             if (std::fabs(filterCurve(o - 4, 0.3, 24) - sh::Engine::filterDb((float)(o - 4), 0.3f, 24)) > 1e-3) same = false;
+            if (std::fabs(hpCurve(o - 4) - sh::Engine::hpDb((float)(o - 4))) > 1e-3) same = false;            // (11a)
+            if (std::fabs(hpCurve(o - 4, 24) - sh::Engine::hpDb((float)(o - 4), 24)) > 1e-3) same = false;
+        }
+        CHECK(EqView::HOFF == sh::HP_OFF && EqView::HOFF == EqView::O_LO, "11a: the high-pass is off at the axis' left end, as the engine");
+        {   // 11a: the HP dot sits on the curve at the left end; dragged sideways it sends hpo (only)
+            ES hs; EqView h(&hs);
+            double hx, hy; h.handle(6, hx, hy);
+            CHECK(std::fabs(hx - e.xOfO(EqView::HOFF)) < 1e-9, "11a: HP starts at the left end (off)");
+            h.mouseDown(hx, hy); h.mouseDrag(hx + 60, hy - 30); h.mouseUp();
+            CHECK(hs.last == "hpo" && h.v[EqView::HPO] > EqView::HOFF + 1 && std::fabs(h.curve(-1)) > 3, "11a: dragged right, HP cuts the low end (%s %.2f)", hs.last.c_str(), h.v[EqView::HPO]);
         }
         CHECK(same, "the drawn curve is the engine's");
         // the note's Hz: A2 = 110 Hz sits where 110 Hz is

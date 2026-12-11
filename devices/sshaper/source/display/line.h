@@ -25,8 +25,12 @@
 //   around the other end (snapping to commits); double-click a handle: back to 1x.
 //   Double-click the lane: clear its steps (Seq: anywhere but a time tag or a leg) or its road (Road: off the dots).
 //   Live: a vertical line where each sounding note is on each lane; a small triangle at each cursor.
+//   11a (user 12-10: "the drag section for each lane needs a knob"): the lane in focus has its POSITION knob at the top
+//   right (left of FADE on TIMBRE): a Live parameter (tpos, mpos, apos), 0 .. 100 % of the lane, so the Drag cursor can
+//   be automated; drag it up / down (1 % a pixel); it follows a drag on the strip (sshaper~ moves the parameter).
 //
 // in:  line <lane> <n> <cursor>, mode <lane> <0|1|2>, order <lane> <0|1|2>, heads <t m a  t m a ...>, fade <0..100>,
+//      tpos / mpos / apos <0..100> (11a: the POSITION knobs' parameters),
 //      pulling <lane mask> (0: none), setroad <lane> <i t i t ... i>, setseq <lane> <a b t ...> (a saved set put back)
 // out: Sink: cursor, road, seq (to sshaper~), mode, order, fade (to the hidden parameters), count (to the header)
 #pragma once
@@ -57,6 +61,7 @@ struct LineSink {
     virtual void mode(int lane, int m) = 0;   // a tab clicked: the Live parameter (it echoes back as setMode)
     virtual void order(int, int) {}           // 08a: a lane's order part clicked (it echoes back as setOrder)
     virtual void fade(double v) = 0;          // the fade dragged: the Live parameter (it echoes back)
+    virtual void pos(int, double) {}          // 11a: a POSITION knob turned: its Live parameter, 0 .. 100 (it echoes back)
     virtual void count(int lane, int n) = 0;  // markers (Road) / steps (Seq) on a lane, for the header's status
     // a lane's road or steps about to be cleared by a double-click (05a: the wrapper keeps them for Undo); what was
     // published just before is what was there
@@ -81,6 +86,8 @@ public:
     static constexpr double BAR_DY = 9, BAR_H = 5, HANDLE_W = 7, HANDLE_H = 10;   // the shift bar under the line
     // FADE (mockup v22): 11 px wide, 3 px from the well's right wall, from 19 to 82 px; its word and value above
     static constexpr double FADE_W = 11, FADE_X = WX + WW - FADE_W - 3, FADE_Y0 = 19, FADE_Y1 = 82;
+    // 11a: the POSITION knob, left of FADE (its word and value above it, as FADE's), the same place on every lane
+    static constexpr double POS_X = FADE_X - 19, POS_Y = 27, POS_R = 6.2;
     static constexpr int ROAD_DEFAULT = 4, SEQ_DEFAULT = 2;   // HAND-PICKED: a road leg starts at 1 bar, a short road at 1/4
     static constexpr int STRETCH_MIN = 2;                     // agreed (12-04): from 1/2x, in quarters (4 = 1x); the most:
                                                               // until the far end reaches the line's end (user, 04f)
@@ -99,6 +106,7 @@ public:
     int focus = 0;
     int pulling = 0;                    // the lanes a pull would commit to (bits), for the ghost point
     double fadeV = 40;
+    double posV[NL] = {0, 0, 0};        // (11a) the POSITION knobs, 0 .. 100
     unsigned backVersion = 1;
 
     explicit LineView(LineSink* s) : sink_(s) {}
@@ -227,6 +235,7 @@ public:
         for (size_t i = 0; i + 3 <= h.size(); i += 3) for (int l = 0; l < NL; l++) lane[l].heads.push_back(h[i + l]);
     }
     void setFade(double v) { if (std::fabs(v - fadeV) > 1e-9) { fadeV = v; backVersion++; } }
+    void setPos(int l, double v) { if (l >= 0 && l < NL && std::fabs(v - posV[l]) > 1e-9) { posV[l] = v; backVersion++; } }
     void setRoad(int l, const std::vector<int>& marks, const std::vector<int>& legs) {
         if (l < 0 || l >= NL) return;
         lane[l].marks = marks; lane[l].legs = legs; lane[l].stretch = 4; lane[l].fromRight = false;
@@ -275,6 +284,9 @@ public:
             if (x >= ordX(k) && x < ordX(k) + COL_W / 3 && y >= ordY() - 2 && y < ordY() + ORD_H + 2) { if (sink_) sink_->order(l, k); return false; }
         if (l == 0 && x >= FADE_X - 2 && x <= FADE_X + FADE_W + 2 && y >= y0 + FADE_Y0 - 4 && y <= y0 + FADE_Y1 + 4) {
             grab_ = FADE; fadeAt(y); return true;
+        }
+        if (std::hypot(x - POS_X, y - (y0 + POS_Y)) <= POS_R + 3) {   // (11a) the POSITION knob
+            grab_ = POS; grabX_ = y; grabV_ = posV[l]; grabLane_ = l; backVersion++; return true;
         }
         double xa, xb, by;
         if (bar(xa, xb, by)) {
@@ -380,6 +392,12 @@ public:
             return true;
         }
         if (grab_ == FADE) return fadeAt(y);
+        if (grab_ == POS) {   // HAND-PICKED: 1 % a pixel, up = further along
+            const double v = std::max(0.0, std::min(100.0, std::round((grabV_ + (grabX_ - y)) * 10) / 10));
+            if (v == posV[grabLane_]) return false;
+            posV[grabLane_] = v; backVersion++; if (sink_) sink_->pos(grabLane_, v);
+            return true;
+        }
         const int l = act_;
         if (l < 0) return false;
         Lane& L = lane[l];
@@ -467,7 +485,7 @@ private:
     Snap pre_, prePrev_;   // the lane as it was at the last two presses (a double-click clear keeps the first)
     Snap shift0_;          // the lane as the shift bar was grabbed
     int shifted_ = 0;
-    enum { NONE, STRETCH, SHIFT, FADE } grab_ = NONE;
+    enum { NONE, STRETCH, SHIFT, FADE, POS } grab_ = NONE;
     int grabLane_ = 0, grabA_ = 0, grabB_ = 0;
     double grabX_ = 0, grabV_ = 0;
     int pop_ = -1, popLane_ = 0, popSel_ = -1, popCur_ = -1;
@@ -603,6 +621,7 @@ private:
                 orderControl(L.order);
                 d_.text(laneName(l), WX + 4, y0 + 9, 6.8, C::text, BOLDF, 0, 1, 0.25);
                 if (l == 0) fadeSlider();
+                posKnob(l);
                 focusBody(l);
             } else {
                 d_.frame(COL_X, y0, COL_W, h, 0, C::track, 1, 1);
@@ -622,6 +641,14 @@ private:
         d_.frame(fx + 0.4, ya, FADE_W - 0.8, yb - ya, 1.2, C::track, 1, 0.8);
         if (yb - ey > 1) d_.box(fx + 1.2, ey, FADE_W - 2.4, yb - ey - 0.8, 0, C::accent, 0.45);
         d_.line(fx, ey, fx + FADE_W, ey, C::text, 1.4);
+    }
+    // 11a: the POSITION knob, its word and value centred above it
+    void posKnob(int l) {
+        const double y0 = fy();
+        d_.text("POS", POS_X, y0 + 9, 5.4, C::label, SANS, 1);
+        char b[8]; std::snprintf(b, sizeof b, "%d", (int)std::lround(posV[l]));
+        d_.text(b, POS_X, y0 + 16, 5.4, grab_ == POS ? C::text : C::second, MONOF, 1);
+        d_.knob(POS_X, y0 + POS_Y, POS_R, std::max(0.0, std::min(1.0, posV[l] / 100)));
     }
     void ghost(int l) {
         if (!(pulling >> l & 1)) return;

@@ -47,6 +47,8 @@ public:
     void reset() {
         for (float& v : hist_) v = 0;
         for (float& v : delay_) v = 0;
+        for (float& v : histR_) v = 0;
+        for (float& v : delayR_) v = 0;
         for (int i = 0; i < LIMIT_Q; i++) { minQv_[i] = 1; minQi_[i] = 0; }
         for (float& v : box1_) v = 1;
         for (float& v : box2_) v = 1;
@@ -63,6 +65,7 @@ public:
             for (int t = 0; t < TP_TAPS; t++) s += h_[p][t] * hist_[(hp_ + t) % TP_TAPS];
             pk = std::max(pk, std::fabs(s));
         }
+        pk = std::max(pk, extra_);   // (process2: the right side's peak)
         const float need = pk > ceil_ ? ceil_ / pk : 1.f;
         // the running minimum of the needed gain over the window (a monotonic queue: O(1) a sample)
         while (qn_ > 0 && minQv_[(qt_ + LIMIT_Q - 1) % LIMIT_Q] >= need) { qt_ = (qt_ + LIMIT_Q - 1) % LIMIT_Q; qn_--; }
@@ -83,12 +86,31 @@ public:
         delay_[dp_] = x; dp_ = (dp_ + 1) % LIMIT_LATENCY;
         return y * gain_;
     }
+    // 11a (WIDTH): two sides, one gain, made from the louder side's true peak; the same left as process() while the
+    // two sides are equal (the right side's history and delay run alongside)
+    float process2(float x, float xr, float& yr) {
+        histR_[hp_] = xr;
+        float pkR = std::fabs(histR_[(hp_ + 1 + TP_TAPS / 2 - 1) % TP_TAPS]);
+        for (int p = 0; p < 3; p++) {
+            float s = 0;
+            for (int t = 0; t < TP_TAPS; t++) s += h_[p][t] * histR_[(hp_ + 1 + t) % TP_TAPS];
+            pkR = std::max(pkR, std::fabs(s));
+        }
+        extra_ = pkR;
+        const int dp = dp_;
+        const float y = process(x);
+        yr = delayR_[dp] * gain_;
+        delayR_[dp] = xr;
+        extra_ = 0;
+        return y;
+    }
     float gain() const { return gain_; }
 
 private:
     static double bessel0(double x) { double s = 1, t = 1; for (int k = 1; k < 30; k++) { t *= (x / (2 * k)) * (x / (2 * k)); s += t; } return s; }
     float h_[3][TP_TAPS] = {};
     float hist_[TP_TAPS] = {}, delay_[LIMIT_LATENCY] = {};
+    float histR_[TP_TAPS] = {}, delayR_[LIMIT_LATENCY] = {}, extra_ = 0;
     float minQv_[LIMIT_Q] = {}; long long minQi_[LIMIT_Q] = {};
     float box1_[LIMIT_BOX] = {}, box2_[LIMIT_BOX] = {};
     double sum1_ = LIMIT_BOX, sum2_ = LIMIT_BOX;

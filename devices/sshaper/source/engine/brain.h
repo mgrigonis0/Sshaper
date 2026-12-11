@@ -20,7 +20,8 @@
 //   of the moving tones take it; - only calms tones (along: how many, reach: how far toward still).
 //   Glue (agreed 12-05): every movement point also holds a "together" amount: that share of each tone's motion is one
 //   motion all the note's tones share. 06b: the SYNC dial says what it should be; every movement pull moves the new
-//   point's glue toward SYNC, as far as the pull's strength.
+//   point's glue toward SYNC, as far as the pull's strength. 11a (user 12-10: "yes, make sync global"): SYNC is one live
+//   value the engine plays at every point; the points' own glue is kept in the saved sets but no longer heard.
 //   08a (agreed 12-08, mockups v13-v21): the movement circle's third arc is AMP: along = how many tones (few .. all, by
 //   how much the ear hears them), the pull's distance = how deep their slow loudness drift goes. It commits onto a
 //   third line, AMP (each tone's drift: depth, curve, swell), with its own road and steps. CALM (-) calms the tones it
@@ -545,7 +546,7 @@ public:
         const bool wasHolding = holding_;
         holding_ = false;
         const bool commit = wasHolding && havePlan_ && t_ >= COMMIT_MIN &&
-                            (pk_ > 0 || (pc_ == MOVE && pa_ != ARC2 && std::fabs(mtargetP_.together - basePM_.together) > 1e-6));
+                            pk_ > 0;
         havePlan_ = false;
         const bool pend = havePending_;
         havePending_ = false;
@@ -906,12 +907,12 @@ private:
         return t;
     }
     // a held movement pull: the target points are the bases with it on top (+: the movement line; AMP: the AMP line;
-    // CALM: both). + and CALM move the glue toward SYNC as far as s
-    void setPending(int arc, Pull p, double s) {
+    // CALM: both). (Until 11a + and CALM moved the point's glue toward SYNC as far as the strength; SYNC is global now.)
+    void setPending(int arc, Pull p, double /*s*/) {
         pending_ = std::move(p); havePending_ = true;
         const uint32_t k = (uint32_t)pulls_.size();
         mtargetP_ = basePM_; atargetP_ = basePA_;
-        if (arc != ARC2) { mtargetP_.refs.push_back({k, 1.f}); mtargetP_.together = basePM_.together + (sync_ - basePM_.together) * s; }
+        if (arc != ARC2) mtargetP_.refs.push_back({k, 1.f});   // (11a: SYNC is global and live; a point's glue stays as it was)
         if (arc != ADD) atargetP_.refs.push_back({k, 1.f});
     }
 };

@@ -29,7 +29,7 @@ const found = banned.filter(b => b[0].test(code)).map(b => b[1]);
 expect(found.length === 0, "ES5 only (no " + (found.join(", ") || "later syntax") + ")");
 expect(!/[^\x00-\x7f]/.test(src), "plain ASCII");
 const INS = {header: ["page", "canundo", "note", "eqfo", "eqfr", "fslope"],
-    tone: ["inh", "noise", "tilt", "mamt", "rate", "sync", "finh", "fnoise", "anchor", "gain"], follow: ["eqfol", "fslope"],
+    tone: ["harm", "inh", "noise", "mamt", "rate", "sync", "finh", "fnoise", "anchor", "gain", "drift", "width"], follow: ["eqfol", "fslope", "hps"],
     anchor: ["anchor", "page"], adsr: ["fea", "fed", "feh", "fer", "aa", "ad", "as", "ar", "ha", "hd", "hs", "hr", "ja", "jd", "js", "jr", "na", "nd", "ns", "nr",
         "hlc", "hhc", "hlcs", "hhcs", "jlc", "jhc", "jlcs", "jhcs", "nlc", "nhc", "nlcs", "nhcs"]}[kind];
 for (const name of INS) expect(!new RegExp("function\\s+" + name + "\\s*\\(").test(code), `no function named ${name} (Max would call it instead of anything)`);
@@ -66,45 +66,58 @@ function texts() {
 }
 const W = (t) => t[0].length * t[3] * 0.6;   // (the mock's measure)
 if (kind === "tone") {
+    // 11a (mockup tone_panel_proposal_v3): one row a layer (LEVEL, FOLLOW), MOVEMENT, VOICE; GAIN at the side
+    const all = (v) => { send("harm", v); send("inh", v); send("noise", v); send("mamt", (v + 24) * 5); send("rate", 0.35 + (v + 24) / 15);
+        send("sync", v + 24); send("finh", v + 30); send("fnoise", v + 30); send("anchor", v + 60); send("gain", v * 2); send("drift", (v + 24) / 3.6); send("width", (v + 24) * 2.7); };
     let painted = 0;
-    for (const v of [-24, 0, 12]) {
-        send("inh", v); send("noise", v); send("tilt", v / 2); send("mamt", (v + 24) * 5); send("rate", 0.35 + (v + 24) / 15);
-        send("sync", v + 24); send("finh", v + 30); send("fnoise", v + 30); send("anchor", v + 60); send("gain", v * 2);
-        if (paints() > 30) painted++;
-    }
+    for (const v of [-24, 0, 12]) { all(v); if (paints() > 30) painted++; }
     expect(painted === 3, `paints every state (${painted} of 3)`);
     expect(typeof ctx.onclick !== "function" && typeof ctx.ondrag !== "function", "no mouse here: the Live controls over it take every click");
-    // every slider: its word ends before its value starts (the longest values)
-    send("inh", -24); send("noise", -23.5); send("tilt", -11.5); send("mamt", 200); send("rate", 2.8); send("sync", 70); send("finh", 100); send("fnoise", 100);
-    const t = texts(), SX = 6, SW = 86;
-    const vals = t.filter(x => /( dB| dB\/oct| s| %|\dx)$/.test(x[0]) && x[1] > SX + 20 && x[1] < SX + SW);
-    let clear = vals.length === 8;
-    for (const v of vals) {
-        const words = t.filter(x => Math.abs(x[2] - v[2]) < 0.01 && x[1] < v[1] && /^[A-Z]$/.test(x[0]));   // (spaced: letter by letter)
-        const end = Math.max(...words.map(x => x[1] + W(x)));
-        if (!(end < v[1] - 2 && v[1] + W(v) <= SX + SW - 3)) clear = false;
+    // every slider: its number and unit centred inside it, at the longest values
+    send("harm", -23.5); send("inh", -24); send("noise", -23.5); send("mamt", 200); send("rate", 2.8); send("sync", 70); send("finh", 100); send("fnoise", 100);
+    send("drift", 10); send("width", 100);
+    const t = texts();
+    let inside = true, n = 0;
+    for (let i = 0; i < ctx.SLN.length; i++) {
+        const x = ctx.SLX[i], y = ctx.SLY[i], w = ctx.SLW[i];
+        const mine = t.filter(e => e[2] > y && e[2] < y + ctx.SH && e[1] >= x - 0.01 && e[1] < x + w && e[3] >= 4.5);   // (not HARM.'s "follows the note")
+        if (mine.length < 2) { inside = false; continue; }
+        n++;
+        const a = Math.min(...mine.map(e => e[1])), b = Math.max(...mine.map(e => e[1] + W(e)));
+        if (a < x + 1 || b > x + w - 1) { inside = false; console.log("    " + mine.map(e => e[0]).join("") + " " + a.toFixed(1) + ".." + b.toFixed(1) + " in " + x + ".." + (x + w)); }
     }
-    expect(clear, "every slider's word ends before its value, the value inside the slider (" + vals.map(v => v[0]).join(" | ") + ")");
+    expect(inside && n === ctx.SLN.length, `every slider's value and unit inside it (${n} of ${ctx.SLN.length})`);
+    // the row words end before the sliders start
+    const words = t.filter(e => e[1] < ctx.SX - 1 && Math.abs(e[3] - 5.6) < 1e-9);
+    expect(words.length > 0 && words.every(e => e[1] + W(e) <= ctx.SX - 1), "the row words end before the sliders (" + words.map(e => e[0]).join("") + ")");
+    // the rows use the box (RULEBOOK): the first header at the top, the last row on GAIN's track's bottom
+    expect(Math.abs(ctx.HEAD_Y[0] - 4) < 1e-9 && Math.abs(ctx.ROW_Y[6] + ctx.SH - ctx.GY1) < 0.01 && Math.abs(ctx.ROW_Y[0] - ctx.GY0) < 1e-9,
+        "the rows fill the box: GAIN's track runs from the first row's top to the last row's bottom");
     send("anchor", 45); send("gain", -70);
     let s = texts().map(x => x[0]);
     expect(s.indexOf("A2") >= 0 && s.indexOf("-inf") >= 0, "MIDI 45 reads A2; GAIN at -70 reads -inf");
     send("gain", 0); send("rate", 1);
     s = texts().map(x => x[0]);
-    expect(s.indexOf("0.0") >= 0 && s.indexOf("1.00x") >= 0, "GAIN 0 dB reads 0.0; SPEED (08b: a rate) 1.00x");
+    expect(s.indexOf("0.0") >= 0 && s.indexOf("1.00") >= 0 && s.indexOf("x") >= 0, "GAIN 0 dB reads 0.0; SPEED (08b: a rate) 1.00x");
+    expect(["HARM.", "INHARM.", "NOISE", "DEPTH", "SPEED", "SYNC", "SPREAD"].every(w => s.join("").indexOf(w) >= 0) && s.indexOf("TILT") < 0,
+        "the rows' words, and no TILT");
     process.exit(failures ? 1 : 0);
 }
 if (kind === "follow") {
     let painted = 0;
-    for (const v of [0, 60, 100]) { send("eqfol", v); send("fslope", v > 50 ? 1 : 0); if (paints() > 8) painted++; }
+    for (const v of [0, 60, 100]) { send("eqfol", v); send("fslope", v > 50 ? 1 : 0); send("hps", v > 50 ? 0 : 1); if (paints() > 8) painted++; }
     expect(painted === 3, `paints every state (${painted} of 3)`);
-    send("fslope", 0);
+    send("fslope", 0); send("hps", 0);
     sent.length = 0;
-    ctx.onclick(38 + 14, 55);   // 24
+    ctx.onclick(52, 55);        // LP 24
     send("fslope", 1);          // (Live echoes the parameter)
-    ctx.onclick(38 + 14, 55);   // 24 again: nothing
-    ctx.onclick(8 + 14, 55);    // 12
+    ctx.onclick(52, 55);        // 24 again: nothing
+    ctx.onclick(28, 55);        // LP 12
+    ctx.onclick(52, 71);        // (11a) HP 24
     ctx.onclick(30, 18);        // (the EQ FOLLOW slider: the Live slider's) nothing
-    expect(sent.join(", ") === "p fslope 1, p fslope 0", "SLOPE: 24, 24 again, 12; elsewhere nothing (" + sent.join(", ") + ")");
+    expect(sent.join(", ") === "p fslope 1, p fslope 0, p hps 1", "SLOPE: LP 24, 24 again, 12, HP 24; elsewhere nothing (" + sent.join(", ") + ")");
+    const s = texts().map(x => x[0]);
+    expect(s.indexOf("LP") >= 0 && s.indexOf("HP") >= 0, "the two rows are named LP and HP");
     process.exit(failures ? 1 : 0);
 }
 if (kind === "anchor") {   // 08b: click ANCHOR, the menu opens; an octave, then a note: set, closed

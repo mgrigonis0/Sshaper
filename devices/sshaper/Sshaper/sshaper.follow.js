@@ -5,12 +5,13 @@
 //   | [EQ        60 %]   EQ FOLLOW (05a: how far the EQ curve and the filter slide with the note): a value slider; the
 //   |                    Live slider lies over it, see-through (a click selects it for automation; tools/build_device.py)
 //   | SLOPE
-//   | [12][24]           the filter's 12 / 24 dB per octave (behind a hidden Live parameter)
+//   | LP [12][24]        the filter's 12 / 24 dB per octave (behind a hidden Live parameter)
+//   | HP [12][24]        (11a, user 12-10) the high-pass's (the HP dot in the EQ; hidden parameter hps)
 //   | dB / oct
 // It repaints only when a value changes.
 //
-// in:  eqfol <0..100>, fslope <0|1>
-// out: "p fslope <0|1>" (to the hidden Slope parameter, which echoes back)
+// in:  eqfol <0..100>, fslope <0|1>, hps <0|1>
+// out: "p fslope <0|1>", "p hps <0|1>" (to the hidden parameters, which echo back)
 // Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
 inlets = 1;
@@ -29,9 +30,10 @@ var C = {
 // layout (1x, this box's own coordinates). tools/build_device.py places the Live slider from these (it checks them).
 var W = 67, H = 142, PANEL_H = 138;
 var SX = 5, SY = 13, SW = 58, SH = 11;                             // the EQ FOLLOW slider
-var SLOPE_X = [5, 35], SLOPE_Y = 49, SLOPE_W = 28, SLOPE_H = 12;    // the 12 and 24 buttons
+var SLOPE_X = [17, 41], SLOPE_Y = [49, 65], SLOPE_W = 22, SLOPE_H = 12;   // the 12 and 24 buttons; rows LP, HP (11a)
+var SLOPE_P = ["fslope", "hps"], SLOPE_T = ["LP", "HP"];
 
-var P = { eqfol: 100, fslope: 0 };
+var P = { eqfol: 100, fslope: 0, hps: 0 };
 
 function col(c, a) { mgraphics.set_source_rgba(c[0], c[1], c[2], a === undefined ? 1 : a); }
 function rect(x, y, w, h, c, a) { col(c, a); mgraphics.rectangle(x, y, w, h); mgraphics.fill(); }
@@ -59,12 +61,16 @@ function paint() {
     text(Math.round(v) + " %", SX + SW - 4, SY + SH / 2 + 2.4, 6.5, C.text, MONO, 2);
     line(SX, 33, SX + SW, 33, C.divider, 0.6);
     text("SLOPE", SX, 44, 6.8, C.text, FONT, 0, 0.25);
-    var on = Math.round(P.fslope) === 1 ? 1 : 0, T = ["12", "24"];
-    for (var k = 0; k < 2; k++) {
-        if (k === on) { rect(SLOPE_X[k], SLOPE_Y, SLOPE_W, SLOPE_H, C.accent); text(T[k], SLOPE_X[k] + SLOPE_W / 2, SLOPE_Y + 8.6, 7.5, C.bg, BOLD, 1); }
-        else { frame(SLOPE_X[k], SLOPE_Y, SLOPE_W, SLOPE_H, C.track, 1); text(T[k], SLOPE_X[k] + SLOPE_W / 2, SLOPE_Y + 8.6, 7.5, C.label, FONT, 1); }
+    var T = ["12", "24"];
+    for (var r = 0; r < 2; r++) {
+        var on = Math.round(P[SLOPE_P[r]]) === 1 ? 1 : 0, y = SLOPE_Y[r];
+        text(SLOPE_T[r], SX, y + 8.4, 6, C.label, FONT, 0);
+        for (var k = 0; k < 2; k++) {
+            if (k === on) { rect(SLOPE_X[k], y, SLOPE_W, SLOPE_H, C.accent); text(T[k], SLOPE_X[k] + SLOPE_W / 2, y + 8.6, 7.5, C.bg, BOLD, 1); }
+            else { frame(SLOPE_X[k], y, SLOPE_W, SLOPE_H, C.track, 1); text(T[k], SLOPE_X[k] + SLOPE_W / 2, y + 8.6, 7.5, C.label, FONT, 1); }
+        }
     }
-    text("dB / oct", SX, 70, 6, C.dim, FONT, 0);
+    text("dB / oct", SX, 86, 6, C.dim, FONT, 0);
 }
 
 function anything() {
@@ -76,9 +82,9 @@ function anything() {
 }
 
 function onclick(x, y, but, cmd, shift, capslock, option, ctrl) {
-    for (var k = 0; k < 2; k++)
-        if (x >= SLOPE_X[k] - 1 && x < SLOPE_X[k] + SLOPE_W + 1 && y >= SLOPE_Y - 3 && y < SLOPE_Y + SLOPE_H + 3) {
-            if (Math.round(P.fslope) !== k) outlet(0, "p", "fslope", k);
+    for (var r = 0; r < 2; r++) for (var k = 0; k < 2; k++)
+        if (x >= SLOPE_X[k] - 1 && x < SLOPE_X[k] + SLOPE_W + 1 && y >= SLOPE_Y[r] - 2 && y < SLOPE_Y[r] + SLOPE_H + 2) {
+            if (Math.round(P[SLOPE_P[r]]) !== k) outlet(0, "p", SLOPE_P[r], k);
             return;
         }
 }

@@ -58,6 +58,8 @@ inline double envShape(double u, double c) {
 // the low-pass at x octaves over its cutoff (08a: as Engine::filterDb): one (12 dB/oct) or two (24) two-pole stages,
 // each 1 / sqrt((1 - r^2)^2 + (r / q)^2), r = 2^x; the resonance raises q (HAND-PICKED: about +12 dB at full)
 inline double filterQ(double res, double slope) { return 0.70710678 * std::exp2(std::max(0.0, std::min(1.0, res)) * (slope > 18 ? 1.5 : 2.5)); }
+// 11a: the high-pass at x octaves over its cutoff (as Engine::hpDb): Butterworth, one or two stages, no resonance
+inline double hpCurve(double x, double slope = 12) { return -10 * std::log10(1 + std::exp2(-4 * std::max(-14.0, x))) * (slope > 18 ? 2 : 1); }
 inline double filterCurve(double x, double res, double slope = 12) {
     const double q = filterQ(res, slope), r2 = std::exp2(2 * std::min(x, 14.0));
     const double m = (1 - r2) * (1 - r2) + r2 / (q * q);
@@ -77,7 +79,8 @@ public:
                                                                         // HAND-PICKED range
     static constexpr double AMT_LO = -6, AMT_HI = 6, AMT_DEF = 0;      // the FILTER envelope's AMOUNT, octaves (build_device.py;
                                                                         // 08b, user 12-08: starts at 0)
-    static constexpr int NH = 6;                                        // the handles: L, 1, 2, 3, H, F
+    static constexpr int NH = 7;                                        // the handles: L, 1, 2, 3, H, F, HP (11a)
+    static constexpr double HOFF = -2;                                  // (11a) the high-pass at the axis' left end: off (synth.h HP_OFF)
     static constexpr double O_LO = -2, O_HI = 10;                       // the axis: octaves from the note (the handles' range)
     static constexpr double ENV_WH = 134;                               // an envelope's well, all the way down (its last
                                                                         // 26 px drawn by the A / D / S / R strip)
@@ -90,12 +93,13 @@ public:
              FEP, FEE, FCA, FCD, FCR, AI, AP, AE, ACA, ACD, ACR,   // (04f: the Operator-style envelopes' peak, end, bends)
              B3O, B3G, Q1, Q2, Q3, EQFOL, ANCHOR, FSLOPE,   // (05a: bump 3, the bumps' Q, EQ FOLLOW, the anchor, slope)
              FEAMT,                                        // (06b: the FILTER envelope's AMOUNT)
+             HPO, HPS,                                     // (11a: the high-pass, octaves; its slope 0 / 1 = 12 / 24 dB)
              LAY0, NP = LAY0 + 30 };                       // (08a: the layer envelopes, 10 each: i a p d s r e ca cd cr)
     static const char* name(int i) {
         static const char* N[NP] = {"eqlo", "eqlg", "eq1o", "eq1g", "eq2o", "eq2g", "eqho", "eqhg", "eqfo", "eqfr",
                                     "fes", "fea", "fed", "feh", "fer", "aa", "ad", "as", "ar",
                                     "fep", "fee", "fca", "fcd", "fcr", "ai", "ap", "ae", "aca", "acd", "acr",
-                                    "eq3o", "eq3g", "eq1q", "eq2q", "eq3q", "eqfol", "anchor", "fslope", "feamt",
+                                    "eq3o", "eq3g", "eq1q", "eq2q", "eq3q", "eqfol", "anchor", "fslope", "feamt", "hpo", "hps",
                                     "hi", "ha", "hp", "hd", "hs", "hr", "he", "hca", "hcd", "hcr",
                                     "ji", "ja", "jp", "jd", "js", "jr", "je", "jca", "jcd", "jcr",
                                     "ni", "na", "np", "nd", "ns", "nr", "ne", "nca", "ncd", "ncr"};
@@ -108,7 +112,7 @@ public:
     // (08b, user 12-08, mockup v22: FILTER 5 / 600 ms, sustain 85 %, 200 ms; each layer an amp shape that leaves the
     // sound as it was: from silence in 0 ms, full, 2 s down to silence, so the master's release alone ends a note)
     double v[NP] = {0, 0, 2, 0, 4, 0, 6, 0, FDEF, 0, 0, 5, 600, 0.85, 200, 5, 300, 0, 80, 1, 0, 0, 0, 0, -60, 0, -60, 0, 0, 0,
-                    5, 0, Q0, Q0, Q0, 100, 45, 0, AMT_DEF,
+                    5, 0, Q0, Q0, Q0, 100, 45, 0, AMT_DEF, HOFF, 0,
                     -60, 0, 0, 300, 0, 2000, -60, 0, 0, 0,  -60, 0, 0, 300, 0, 2000, -60, 0, 0, 0,  -60, 0, 0, 300, 0, 2000, -60, 0, 0, 0};
     int note = 45;
     std::vector<double> partials;   // o, dB pairs (dB against the fundamental)
@@ -159,15 +163,16 @@ public:
         const double s = shift();
         double d = eqCurve(o + s, p);
         if (v[FO] < FOFF - 1e-3) d += filterCurve(o + s - v[FO], v[FR], v[FSLOPE] > 0.5 ? 24 : 12);
+        if (v[HPO] > HOFF + 1e-3) d += hpCurve(o + s - v[HPO], v[HPS] > 0.5 ? 24 : 12);
         return d;
     }
-    static int hO(int h) { static const int O[NH] = {LO, B1O, B2O, B3O, HO, FO}; return O[h]; }
-    static int hG(int h) { static const int G[NH] = {LG, B1G, B2G, B3G, HG, -1}; return G[h]; }
-    static int hQ(int h) { static const int Q[NH] = {-1, Q1, Q2, Q3, -1, -1}; return Q[h]; }
+    static int hO(int h) { static const int O[NH] = {LO, B1O, B2O, B3O, HO, FO, HPO}; return O[h]; }
+    static int hG(int h) { static const int G[NH] = {LG, B1G, B2G, B3G, HG, -1, -1}; return G[h]; }
+    static int hQ(int h) { static const int Q[NH] = {-1, Q1, Q2, Q3, -1, -1, -1}; return Q[h]; }
     void handle(int h, double& x, double& y) const {
         const double o = v[hO(h)] - shift();          // (from the note, for the curve)
         x = xOfO(std::max(O_LO, std::min(O_HI, v[hO(h)])));   // (08b: the picture is the EQ's own, so a handle sits at its setting)
-        y = yOfDb(h == 5 ? std::max(-DBR, std::min(DBR, curve(o))) : v[hG(h)]);
+        y = yOfDb(h >= 5 ? std::max(-DBR, std::min(DBR, curve(o))) : v[hG(h)]);   // (F and HP sit on the curve)
     }
 
     // ---- the envelopes
@@ -265,6 +270,7 @@ public:
                 return true;
             }
             const int o = hO(grab_), g = hG(grab_);
+            if (grab_ == 6) { put(o, std::round((g0_[o] + dx * opx) * 48) / 48, HOFF, FOFF); return true; }   // (11a: HP sideways only)
             put(o, std::round((g0_[o] + dx * opx) * 48) / 48, grab_ == 5 ? -1 : -2, grab_ == 5 ? FOFF : 9);
             if (grab_ == 5) put(FR, g0_[FR] - dy / 60, 0, 1);   // HAND-PICKED: 60 px from none to full resonance
             else put(g, std::round((g0_[g] - dy * DBR / (GH / 2 - 16)) * 10) / 10, -18, 18);
@@ -311,6 +317,7 @@ public:
             for (int h = 0; h < NH; h++) { double hx, hy; handle(h, hx, hy); const double dd = std::hypot(x - hx, y - hy); if (dd < bd) { bd = dd; best = h; } }
             if (best >= 0) {
                 if (best < 5) { put(hG(best), 0); if (hQ(best) >= 0) put(hQ(best), Q0); }
+                else if (best == 6) put(HPO, HOFF);   // (11a: HP back off)
                 else { put(FO, FDEF); put(FR, 0); }
                 backVersion++;
                 return true;
@@ -404,19 +411,20 @@ private:
         d_.col(C::accent); d_.P->lineWidth(1.4); d_.P->newPath();
         for (int i = 0; i <= N; i++) { if (i == 0) d_.P->moveTo(xs[i], ys[i]); else d_.P->lineTo(xs[i], ys[i]); }
         d_.P->stroke();
-        static const char* HL[NH] = {"L", "1", "2", "3", "H", "F"};
+        static const char* HL[NH] = {"L", "1", "2", "3", "H", "F", "HP"};
         for (int hh = 0; hh < NH; hh++) {
             double x, y; handle(hh, x, y);
             const bool sel = grab_ == hh;
             d_.disc(x, y, sel ? 5.2 : 4.4, sel ? C::text : C::well);
             d_.ring(x, y, sel ? 5.2 : 4.4, sel ? C::accent : C::label, 1.2);
-            d_.text(HL[hh], x, y + 2.3, 6.5, sel ? C::bg : C::label, BOLDF, 1);
+            d_.text(HL[hh], x, y + (hh == 6 ? 1.8 : 2.3), hh == 6 ? 4.6 : 6.5, sel ? C::bg : C::label, BOLDF, 1);   // (11a: HP, two letters)
         }
         std::string info = "F up/down = res \xC2\xB7 alt-drag a bump = Q";
         if (grab_ >= 0 && grab_ < NH) {
             char b[80];
             const double at = noteHz() * std::pow(2.0, v[hO(grab_)] - shift());
-            if (grab_ == 5) std::snprintf(b, sizeof b, "F %s \xC2\xB7 res %d %% \xC2\xB7 %d dB/oct", v[FO] >= FOFF - 1e-3 ? "open" : hz(at).c_str(), (int)std::lround(v[FR] * 100), v[FSLOPE] > 0.5 ? 24 : 12);
+            if (grab_ == 6) std::snprintf(b, sizeof b, "HP %s \xC2\xB7 %d dB/oct", v[HPO] <= HOFF + 1e-3 ? "off" : hz(at).c_str(), v[HPS] > 0.5 ? 24 : 12);
+            else if (grab_ == 5) std::snprintf(b, sizeof b, "F %s \xC2\xB7 res %d %% \xC2\xB7 %d dB/oct", v[FO] >= FOFF - 1e-3 ? "open" : hz(at).c_str(), (int)std::lround(v[FR] * 100), v[FSLOPE] > 0.5 ? 24 : 12);
             else if (hQ(grab_) >= 0) std::snprintf(b, sizeof b, "%s \xC2\xB7 %s \xC2\xB7 %+.1f dB \xC2\xB7 Q %.1f", HL[grab_], hz(at).c_str(), v[hG(grab_)], v[hQ(grab_)]);
             else std::snprintf(b, sizeof b, "%s \xC2\xB7 %s \xC2\xB7 %+.1f dB", HL[grab_], hz(at).c_str(), v[hG(grab_)]);
             info = b;

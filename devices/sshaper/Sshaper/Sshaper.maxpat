@@ -71,7 +71,7 @@
 					"parameter_enable": 0,
 					"varname": "sh_hdr",
 					"border": 0,
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Both wheels sweep: on SOUND (left) press on ADD, BLEND (into a newly rolled sound) or PRUNE, on MOVEMENT (right) on PITCH MOD, AMP or CALM, and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go to keep it (a new point on its line), let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER and a POS knob (where Drag plays, 0 .. 100 % of the line: automate it); the bar under a line shifts it, its ends stretch it. The TONE column: each layer's LEVEL and FOLLOW (the anchor note in FOLLOW's title), MOVEMENT's DEPTH, SPEED and SYNC (how much of every tone's PITCH MOD and AMP the note's tones share), VOICE's DRIFT (each note's tones a few random cents apart) and WIDTH (the higher tones spread left and right), GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass (off at the left end), each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"background": 1
 				}
@@ -99,7 +99,7 @@
 						142.0
 					],
 					"varname": "sh_tone",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Both wheels sweep: on SOUND (left) press on ADD, BLEND (into a newly rolled sound) or PRUNE, on MOVEMENT (right) on PITCH MOD, AMP or CALM, and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go to keep it (a new point on its line), let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER and a POS knob (where Drag plays, 0 .. 100 % of the line: automate it); the bar under a line shifts it, its ends stretch it. The TONE column: each layer's LEVEL and FOLLOW (the anchor note in FOLLOW's title), MOVEMENT's DEPTH, SPEED and SYNC (how much of every tone's PITCH MOD and AMP the note's tones share), VOICE's DRIFT (each note's tones a few random cents apart) and WIDTH (the higher tones spread left and right), GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass (off at the left end), each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"filename": "sshaper.tone.js",
 					"parameter_enable": 0,
@@ -130,7 +130,7 @@
 						142.0
 					],
 					"varname": "sh_follow",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Both wheels sweep: on SOUND (left) press on ADD, BLEND (into a newly rolled sound) or PRUNE, on MOVEMENT (right) on PITCH MOD, AMP or CALM, and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go to keep it (a new point on its line), let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER and a POS knob (where Drag plays, 0 .. 100 % of the line: automate it); the bar under a line shifts it, its ends stretch it. The TONE column: each layer's LEVEL and FOLLOW (the anchor note in FOLLOW's title), MOVEMENT's DEPTH, SPEED and SYNC (how much of every tone's PITCH MOD and AMP the note's tones share), VOICE's DRIFT (each note's tones a few random cents apart) and WIDTH (the higher tones spread left and right), GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass (off at the left end), each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"filename": "sshaper.follow.js",
@@ -162,7 +162,7 @@
 						34.0
 					],
 					"varname": "sh_fstrip",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Both wheels sweep: on SOUND (left) press on ADD, BLEND (into a newly rolled sound) or PRUNE, on MOVEMENT (right) on PITCH MOD, AMP or CALM, and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go to keep it (a new point on its line), let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER and a POS knob (where Drag plays, 0 .. 100 % of the line: automate it); the bar under a line shifts it, its ends stretch it. The TONE column: each layer's LEVEL and FOLLOW (the anchor note in FOLLOW's title), MOVEMENT's DEPTH, SPEED and SYNC (how much of every tone's PITCH MOD and AMP the note's tones share), VOICE's DRIFT (each note's tones a few random cents apart) and WIDTH (the higher tones spread left and right), GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass (off at the left end), each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"filename": "sshaper.adsr.js",
@@ -194,7 +194,7 @@
 						46.0
 					],
 					"varname": "sh_astrip",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Both wheels sweep: on SOUND (left) press on ADD, BLEND (into a newly rolled sound) or PRUNE, on MOVEMENT (right) on PITCH MOD, AMP or CALM, and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go to keep it (a new point on its line), let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER and a POS knob (where Drag plays, 0 .. 100 % of the line: automate it); the bar under a line shifts it, its ends stretch it. The TONE column: each layer's LEVEL and FOLLOW (the anchor note in FOLLOW's title), MOVEMENT's DEPTH, SPEED and SYNC (how much of every tone's PITCH MOD and AMP the note's tones share), VOICE's DRIFT (each note's tones a few random cents apart) and WIDTH (the higher tones spread left and right), GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass (off at the left end), each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"filename": "sshaper.adsr.js",
@@ -361,7 +361,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "patch 2026-12-10b"
+					"text": "patch 2026-12-11a"
 				}
 			},
 			{
@@ -531,7 +531,7 @@
 						169.0
 					],
 					"kind": 0,
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Both wheels sweep: on SOUND (left) press on ADD, BLEND (into a newly rolled sound) or PRUNE, on MOVEMENT (right) on PITCH MOD, AMP or CALM, and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go to keep it (a new point on its line), let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER and a POS knob (where Drag plays, 0 .. 100 % of the line: automate it); the bar under a line shifts it, its ends stretch it. The TONE column: each layer's LEVEL and FOLLOW (the anchor note in FOLLOW's title), MOVEMENT's DEPTH, SPEED and SYNC (how much of every tone's PITCH MOD and AMP the note's tones share), VOICE's DRIFT (each note's tones a few random cents apart) and WIDTH (the higher tones spread left and right), GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass (off at the left end), each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper"
 				}
 			},
@@ -558,7 +558,7 @@
 						169.0
 					],
 					"kind": 1,
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Both wheels sweep: on SOUND (left) press on ADD, BLEND (into a newly rolled sound) or PRUNE, on MOVEMENT (right) on PITCH MOD, AMP or CALM, and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go to keep it (a new point on its line), let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER and a POS knob (where Drag plays, 0 .. 100 % of the line: automate it); the bar under a line shifts it, its ends stretch it. The TONE column: each layer's LEVEL and FOLLOW (the anchor note in FOLLOW's title), MOVEMENT's DEPTH, SPEED and SYNC (how much of every tone's PITCH MOD and AMP the note's tones share), VOICE's DRIFT (each note's tones a few random cents apart) and WIDTH (the higher tones spread left and right), GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass (off at the left end), each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper"
 				}
 			},
@@ -585,7 +585,7 @@
 						142.0
 					],
 					"varname": "sh_line",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Both wheels sweep: on SOUND (left) press on ADD, BLEND (into a newly rolled sound) or PRUNE, on MOVEMENT (right) on PITCH MOD, AMP or CALM, and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go to keep it (a new point on its line), let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER and a POS knob (where Drag plays, 0 .. 100 % of the line: automate it); the bar under a line shifts it, its ends stretch it. The TONE column: each layer's LEVEL and FOLLOW (the anchor note in FOLLOW's title), MOVEMENT's DEPTH, SPEED and SYNC (how much of every tone's PITCH MOD and AMP the note's tones share), VOICE's DRIFT (each note's tones a few random cents apart) and WIDTH (the higher tones spread left and right), GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass (off at the left end), each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper"
 				}
 			},
@@ -612,7 +612,7 @@
 						142.0
 					],
 					"varname": "sh_eq",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Both wheels sweep: on SOUND (left) press on ADD, BLEND (into a newly rolled sound) or PRUNE, on MOVEMENT (right) on PITCH MOD, AMP or CALM, and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go to keep it (a new point on its line), let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER and a POS knob (where Drag plays, 0 .. 100 % of the line: automate it); the bar under a line shifts it, its ends stretch it. The TONE column: each layer's LEVEL and FOLLOW (the anchor note in FOLLOW's title), MOVEMENT's DEPTH, SPEED and SYNC (how much of every tone's PITCH MOD and AMP the note's tones share), VOICE's DRIFT (each note's tones a few random cents apart) and WIDTH (the higher tones spread left and right), GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass (off at the left end), each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"kind": 0
@@ -641,7 +641,7 @@
 						108.0
 					],
 					"varname": "sh_fenv",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Both wheels sweep: on SOUND (left) press on ADD, BLEND (into a newly rolled sound) or PRUNE, on MOVEMENT (right) on PITCH MOD, AMP or CALM, and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go to keep it (a new point on its line), let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER and a POS knob (where Drag plays, 0 .. 100 % of the line: automate it); the bar under a line shifts it, its ends stretch it. The TONE column: each layer's LEVEL and FOLLOW (the anchor note in FOLLOW's title), MOVEMENT's DEPTH, SPEED and SYNC (how much of every tone's PITCH MOD and AMP the note's tones share), VOICE's DRIFT (each note's tones a few random cents apart) and WIDTH (the higher tones spread left and right), GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass (off at the left end), each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"kind": 1
@@ -670,7 +670,7 @@
 						96.0
 					],
 					"varname": "sh_amp",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Both wheels sweep: on SOUND (left) press on ADD, BLEND (into a newly rolled sound) or PRUNE, on MOVEMENT (right) on PITCH MOD, AMP or CALM, and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go to keep it (a new point on its line), let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER and a POS knob (where Drag plays, 0 .. 100 % of the line: automate it); the bar under a line shifts it, its ends stretch it. The TONE column: each layer's LEVEL and FOLLOW (the anchor note in FOLLOW's title), MOVEMENT's DEPTH, SPEED and SYNC (how much of every tone's PITCH MOD and AMP the note's tones share), VOICE's DRIFT (each note's tones a few random cents apart) and WIDTH (the higher tones spread left and right), GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass (off at the left end), each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"kind": 2
@@ -695,10 +695,10 @@
 					"text": "",
 					"presentation": 1,
 					"presentation_rect": [
-						617.0,
-						125.0,
-						22.0,
-						10.0
+						630.0,
+						40.5,
+						10.0,
+						7.0
 					],
 					"varname": "sh_anchorbtn",
 					"parameter_enable": 0,
@@ -764,7 +764,7 @@
 						0.0,
 						0
 					],
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Both wheels sweep: on SOUND (left) press on ADD, BLEND (into a newly rolled sound) or PRUNE, on MOVEMENT (right) on PITCH MOD, AMP or CALM, and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go to keep it (a new point on its line), let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER and a POS knob (where Drag plays, 0 .. 100 % of the line: automate it); the bar under a line shifts it, its ends stretch it. The TONE column: each layer's LEVEL and FOLLOW (the anchor note in FOLLOW's title), MOVEMENT's DEPTH, SPEED and SYNC (how much of every tone's PITCH MOD and AMP the note's tones share), VOICE's DRIFT (each note's tones a few random cents apart) and WIDTH (the higher tones spread left and right), GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass (off at the left end), each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper"
 				}
 			},
@@ -1630,7 +1630,7 @@
 					"id": "obj-67",
 					"maxclass": "newobj",
 					"numinlets": 2,
-					"numoutlets": 103,
+					"numoutlets": 110,
 					"patching_rect": [
 						40.0,
 						760.0,
@@ -1740,9 +1740,16 @@
 						"",
 						"",
 						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
 						""
 					],
-					"text": "route mode order fade inh noise tilt mmode page finh fnoise anchor eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eqfo eqfr fes fea fed feh fer aa ad as ar mamt fep fee fca fcd fcr ai ap ae aca acd acr eq3o eq3g eq1q eq2q eq3q eqfol fslope spread sync feamt adrift gain speed amode morder aorder hi ha hp hd hs hr he hca hcd hcr ji ja jp jd js jr je jca jcd jcr ni na np nd ns nr ne nca ncd ncr rate smode hlc hhc hlcs hhcs jlc jhc jlcs jhcs nlc nhc nlcs nhcs"
+					"text": "route mode order fade inh noise mmode page finh fnoise anchor eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eqfo eqfr fes fea fed feh fer aa ad as ar mamt fep fee fca fcd fcr ai ap ae aca acd acr eq3o eq3g eq1q eq2q eq3q eqfol fslope spread sync feamt adrift gain speed amode morder aorder hi ha hp hd hs hr he hca hcd hcr ji ja jp jd js jr je jca jcd jcr ni na np nd ns nr ne nca ncd ncr rate smode hlc hhc hlcs hhcs jlc jhc jlcs jhcs nlc nhc nlcs nhcs harm drift width hpo hps tpos mpos apos"
 				}
 			},
 			{
@@ -1760,7 +1767,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "defaults mode 0 order 0 fade 40 inh 0 noise 0 tilt 0 mmode 0 finh 100 fnoise 100 anchor 45 eqlo 0 eqlg 0 eq1o 2 eq1g 0 eq2o 4 eq2g 0 eqho 6 eqhg 0 eqfo 7.09 eqfr 0 fes 0 fea 5 fed 600 feh 0.85 fer 200 aa 1 ad 300 as 0 ar 80 mamt 100 fep 1 fee 0 fca 0 fcd 0 fcr 0 ai -60 ap 0 ae -60 aca 0 acd 0 acr 0 eq3o 5 eq3g 0 eq1q 0.83 eq2q 0.83 eq3q 0.83 eqfol 100 fslope 0 spread 1 sync 0 feamt 0 adrift 12 gain 0 speed 0.14 amode 0 morder 0 aorder 0 hi -60 ha 0 hp 0 hd 300 hs 0 hr 2000 he -60 hca 0 hcd 0 hcr 0 ji -60 ja 0 jp 0 jd 300 js 0 jr 2000 je -60 jca 0 jcd 0 jcr 0 ni -60 na 0 np 0 nd 300 ns 0 nr 2000 ne -60 nca 0 ncd 0 ncr 0 rate 1 hlc 20 hhc 20000 hlcs 0 hhcs 0 jlc 20 jhc 20000 jlcs 0 jhcs 0 nlc 20 nhc 20000 nlcs 0 nhcs 0"
+					"text": "defaults mode 0 order 0 fade 40 inh 0 noise 0 mmode 0 finh 100 fnoise 100 anchor 45 eqlo 0 eqlg 0 eq1o 2 eq1g 0 eq2o 4 eq2g 0 eqho 6 eqhg 0 eqfo 7.09 eqfr 0 fes 0 fea 5 fed 600 feh 0.85 fer 200 aa 1 ad 300 as 0 ar 80 mamt 100 fep 1 fee 0 fca 0 fcd 0 fcr 0 ai -60 ap 0 ae -60 aca 0 acd 0 acr 0 eq3o 5 eq3g 0 eq1q 0.83 eq2q 0.83 eq3q 0.83 eqfol 100 fslope 0 spread 1 sync 0 feamt 0 adrift 12 gain 0 speed 0.14 amode 0 morder 0 aorder 0 hi -60 ha 0 hp 0 hd 300 hs 0 hr 2000 he -60 hca 0 hcd 0 hcr 0 ji -60 ja 0 jp 0 jd 300 js 0 jr 2000 je -60 jca 0 jcd 0 jcr 0 ni -60 na 0 np 0 nd 300 ns 0 nr 2000 ne -60 nca 0 ncd 0 ncr 0 rate 1 hlc 20 hhc 20000 hlcs 0 hhcs 0 jlc 20 jhc 20000 jlcs 0 jhcs 0 nlc 20 nhc 20000 nlcs 0 nhcs 0 harm 0 drift 0 width 0 hpo -2 hps 0 tpos 0 mpos 0 apos 0"
 				}
 			},
 			{
@@ -1963,10 +1970,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						553.0,
-						38.0,
-						86.0,
-						10.0
+						578.0,
+						59.86,
+						29.5,
+						10.86
 					],
 					"orientation": 1,
 					"showname": 0,
@@ -2068,10 +2075,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						553.0,
-						50.5,
-						86.0,
-						10.0
+						578.0,
+						72.71000000000001,
+						29.5,
+						10.86
 					],
 					"orientation": 1,
 					"showname": 0,
@@ -2142,7 +2149,7 @@
 			{
 				"box": {
 					"id": "obj-79",
-					"maxclass": "live.slider",
+					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
@@ -2155,28 +2162,142 @@
 						"",
 						"float"
 					],
-					"varname": "Tilt",
+					"varname": "sh_mmode",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Tilt",
-							"parameter_shortname": "Tilt",
-							"parameter_type": 0,
-							"parameter_mmin": -12,
-							"parameter_mmax": 6,
+							"parameter_longname": "Move Mode",
+							"parameter_shortname": "Move Mode",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 1,
+							"parameter_unitstyle": 0,
 							"parameter_initial": [
 								0
+							],
+							"parameter_enum": [
+								"Drag",
+								"Road",
+								"Seq"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-80",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						490.0,
+						855.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend mmode"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-81",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						580.0,
+						800.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_page",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Page",
+							"parameter_shortname": "Page",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"Sequence",
+								"Filter",
+								"Amp"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-82",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						580.0,
+						855.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend page"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-83",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						670.0,
+						800.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_finh",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Inh Follow",
+							"parameter_shortname": "Inh Follow",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								100
 							]
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						553.0,
-						63.0,
-						86.0,
-						10.0
+						610.5,
+						59.86,
+						29.5,
+						10.86
 					],
 					"orientation": 1,
 					"showname": 0,
@@ -2228,120 +2349,6 @@
 			},
 			{
 				"box": {
-					"id": "obj-80",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						490.0,
-						855.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend tilt"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-81",
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						580.0,
-						800.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_mmode",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Move Mode",
-							"parameter_shortname": "Move Mode",
-							"parameter_type": 2,
-							"parameter_mmin": 0,
-							"parameter_mmax": 2,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 0,
-							"parameter_initial": [
-								0
-							],
-							"parameter_enum": [
-								"Drag",
-								"Road",
-								"Seq"
-							]
-						}
-					}
-				}
-			},
-			{
-				"box": {
-					"id": "obj-82",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						580.0,
-						855.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend mmode"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-83",
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						670.0,
-						800.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_page",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Page",
-							"parameter_shortname": "Page",
-							"parameter_type": 2,
-							"parameter_mmin": 0,
-							"parameter_mmax": 2,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 0,
-							"parameter_initial": [
-								0
-							],
-							"parameter_enum": [
-								"Sequence",
-								"Filter",
-								"Amp"
-							]
-						}
-					}
-				}
-			},
-			{
-				"box": {
 					"id": "obj-84",
 					"maxclass": "newobj",
 					"numinlets": 1,
@@ -2355,7 +2362,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend page"
+					"text": "prepend finh"
 				}
 			},
 			{
@@ -2374,12 +2381,12 @@
 						"",
 						"float"
 					],
-					"varname": "sh_finh",
+					"varname": "sh_fnoise",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Inh Follow",
-							"parameter_shortname": "Inh Follow",
+							"parameter_longname": "Noise Follow",
+							"parameter_shortname": "Nse Follow",
 							"parameter_type": 0,
 							"parameter_mmin": 5,
 							"parameter_mmax": 100,
@@ -2392,10 +2399,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						553.0,
-						137.5,
-						86.0,
-						10.0
+						610.5,
+						72.71000000000001,
+						29.5,
+						10.86
 					],
 					"orientation": 1,
 					"showname": 0,
@@ -2460,122 +2467,17 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend finh"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-87",
-					"maxclass": "live.slider",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						850.0,
-						800.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_fnoise",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Noise Follow",
-							"parameter_shortname": "Nse Follow",
-							"parameter_type": 0,
-							"parameter_mmin": 5,
-							"parameter_mmax": 100,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 5,
-							"parameter_initial": [
-								100
-							]
-						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						553.0,
-						150.0,
-						86.0,
-						10.0
-					],
-					"orientation": 1,
-					"showname": 0,
-					"shownumber": 0,
-					"relative": 0,
-					"slidercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"trioncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tribordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"modulationcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-88",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						850.0,
-						855.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
 					"text": "prepend fnoise"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-89",
+					"id": "obj-87",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						940.0,
+						850.0,
 						800.0,
 						44.0,
 						48.0
@@ -2604,12 +2506,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-90",
+					"id": "obj-88",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						940.0,
+						850.0,
 						855.0,
 						80.0,
 						22.0
@@ -2622,12 +2524,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-91",
+					"id": "obj-89",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1030.0,
+						940.0,
 						800.0,
 						44.0,
 						48.0
@@ -2656,12 +2558,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-92",
+					"id": "obj-90",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1030.0,
+						940.0,
 						855.0,
 						80.0,
 						22.0
@@ -2674,12 +2576,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-93",
+					"id": "obj-91",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1120.0,
+						1030.0,
 						800.0,
 						44.0,
 						48.0
@@ -2708,12 +2610,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-94",
+					"id": "obj-92",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1120.0,
+						1030.0,
 						855.0,
 						80.0,
 						22.0
@@ -2726,12 +2628,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-95",
+					"id": "obj-93",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1210.0,
+						1120.0,
 						800.0,
 						44.0,
 						48.0
@@ -2760,12 +2662,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-96",
+					"id": "obj-94",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1210.0,
+						1120.0,
 						855.0,
 						80.0,
 						22.0
@@ -2778,12 +2680,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-97",
+					"id": "obj-95",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1300.0,
+						1210.0,
 						800.0,
 						44.0,
 						48.0
@@ -2812,12 +2714,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-98",
+					"id": "obj-96",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1300.0,
+						1210.0,
 						855.0,
 						80.0,
 						22.0
@@ -2830,12 +2732,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-99",
+					"id": "obj-97",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1390.0,
+						1300.0,
 						800.0,
 						44.0,
 						48.0
@@ -2864,12 +2766,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-100",
+					"id": "obj-98",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1390.0,
+						1300.0,
 						855.0,
 						80.0,
 						22.0
@@ -2882,13 +2784,13 @@
 			},
 			{
 				"box": {
-					"id": "obj-101",
+					"id": "obj-99",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						40.0,
-						910.0,
+						1390.0,
+						800.0,
 						44.0,
 						48.0
 					],
@@ -2916,13 +2818,13 @@
 			},
 			{
 				"box": {
-					"id": "obj-102",
+					"id": "obj-100",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						40.0,
-						965.0,
+						1390.0,
+						855.0,
 						80.0,
 						22.0
 					],
@@ -2934,12 +2836,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-103",
+					"id": "obj-101",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						130.0,
+						40.0,
 						910.0,
 						44.0,
 						48.0
@@ -2968,12 +2870,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-104",
+					"id": "obj-102",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						130.0,
+						40.0,
 						965.0,
 						80.0,
 						22.0
@@ -2986,12 +2888,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-105",
+					"id": "obj-103",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						220.0,
+						130.0,
 						910.0,
 						44.0,
 						48.0
@@ -3020,12 +2922,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-106",
+					"id": "obj-104",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						220.0,
+						130.0,
 						965.0,
 						80.0,
 						22.0
@@ -3038,12 +2940,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-107",
+					"id": "obj-105",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						310.0,
+						220.0,
 						910.0,
 						44.0,
 						48.0
@@ -3072,12 +2974,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-108",
+					"id": "obj-106",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						310.0,
+						220.0,
 						965.0,
 						80.0,
 						22.0
@@ -3090,12 +2992,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-109",
+					"id": "obj-107",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						400.0,
+						310.0,
 						910.0,
 						44.0,
 						48.0
@@ -3124,12 +3026,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-110",
+					"id": "obj-108",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						400.0,
+						310.0,
 						965.0,
 						80.0,
 						22.0
@@ -3142,12 +3044,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-111",
+					"id": "obj-109",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						490.0,
+						400.0,
 						910.0,
 						44.0,
 						48.0
@@ -3176,12 +3078,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-112",
+					"id": "obj-110",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						490.0,
+						400.0,
 						965.0,
 						80.0,
 						22.0
@@ -3194,12 +3096,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-113",
+					"id": "obj-111",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						580.0,
+						490.0,
 						910.0,
 						44.0,
 						48.0
@@ -3313,12 +3215,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-114",
+					"id": "obj-112",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						580.0,
+						490.0,
 						965.0,
 						80.0,
 						22.0
@@ -3331,12 +3233,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-115",
+					"id": "obj-113",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						670.0,
+						580.0,
 						910.0,
 						44.0,
 						48.0
@@ -3450,12 +3352,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-116",
+					"id": "obj-114",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						670.0,
+						580.0,
 						965.0,
 						80.0,
 						22.0
@@ -3468,12 +3370,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-117",
+					"id": "obj-115",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						760.0,
+						670.0,
 						910.0,
 						44.0,
 						48.0
@@ -3585,12 +3487,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-118",
+					"id": "obj-116",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						760.0,
+						670.0,
 						965.0,
 						80.0,
 						22.0
@@ -3603,12 +3505,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-119",
+					"id": "obj-117",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						850.0,
+						760.0,
 						910.0,
 						44.0,
 						48.0
@@ -3722,12 +3624,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-120",
+					"id": "obj-118",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						850.0,
+						760.0,
 						965.0,
 						80.0,
 						22.0
@@ -3740,12 +3642,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-121",
+					"id": "obj-119",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						940.0,
+						850.0,
 						910.0,
 						44.0,
 						48.0
@@ -3859,12 +3761,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-122",
+					"id": "obj-120",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						940.0,
+						850.0,
 						965.0,
 						80.0,
 						22.0
@@ -3877,12 +3779,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-123",
+					"id": "obj-121",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1030.0,
+						940.0,
 						910.0,
 						44.0,
 						48.0
@@ -3996,12 +3898,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-124",
+					"id": "obj-122",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1030.0,
+						940.0,
 						965.0,
 						80.0,
 						22.0
@@ -4014,12 +3916,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-125",
+					"id": "obj-123",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1120.0,
+						1030.0,
 						910.0,
 						44.0,
 						48.0
@@ -4131,12 +4033,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-126",
+					"id": "obj-124",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1120.0,
+						1030.0,
 						965.0,
 						80.0,
 						22.0
@@ -4149,12 +4051,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-127",
+					"id": "obj-125",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1210.0,
+						1120.0,
 						910.0,
 						44.0,
 						48.0
@@ -4268,12 +4170,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-128",
+					"id": "obj-126",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1210.0,
+						1120.0,
 						965.0,
 						80.0,
 						22.0
@@ -4286,12 +4188,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-129",
+					"id": "obj-127",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1300.0,
+						1210.0,
 						910.0,
 						44.0,
 						48.0
@@ -4318,10 +4220,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						553.0,
-						87.25,
-						86.0,
-						10.0
+						578.0,
+						95.57,
+						62.0,
+						10.86
 					],
 					"orientation": 1,
 					"showname": 0,
@@ -4373,12 +4275,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-130",
+					"id": "obj-128",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1300.0,
+						1210.0,
 						965.0,
 						80.0,
 						22.0
@@ -4391,12 +4293,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-131",
+					"id": "obj-129",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1390.0,
+						1300.0,
 						910.0,
 						44.0,
 						48.0
@@ -4425,12 +4327,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-132",
+					"id": "obj-130",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1390.0,
+						1300.0,
 						965.0,
 						80.0,
 						22.0
@@ -4443,13 +4345,13 @@
 			},
 			{
 				"box": {
-					"id": "obj-133",
+					"id": "obj-131",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						40.0,
-						1020.0,
+						1390.0,
+						910.0,
 						44.0,
 						48.0
 					],
@@ -4477,13 +4379,13 @@
 			},
 			{
 				"box": {
-					"id": "obj-134",
+					"id": "obj-132",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						40.0,
-						1075.0,
+						1390.0,
+						965.0,
 						80.0,
 						22.0
 					],
@@ -4495,12 +4397,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-135",
+					"id": "obj-133",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						130.0,
+						40.0,
 						1020.0,
 						44.0,
 						48.0
@@ -4529,12 +4431,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-136",
+					"id": "obj-134",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						130.0,
+						40.0,
 						1075.0,
 						80.0,
 						22.0
@@ -4547,12 +4449,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-137",
+					"id": "obj-135",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						220.0,
+						130.0,
 						1020.0,
 						44.0,
 						48.0
@@ -4581,12 +4483,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-138",
+					"id": "obj-136",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						220.0,
+						130.0,
 						1075.0,
 						80.0,
 						22.0
@@ -4599,12 +4501,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-139",
+					"id": "obj-137",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						310.0,
+						220.0,
 						1020.0,
 						44.0,
 						48.0
@@ -4633,12 +4535,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-140",
+					"id": "obj-138",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						310.0,
+						220.0,
 						1075.0,
 						80.0,
 						22.0
@@ -4651,12 +4553,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-141",
+					"id": "obj-139",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						400.0,
+						310.0,
 						1020.0,
 						44.0,
 						48.0
@@ -4685,12 +4587,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-142",
+					"id": "obj-140",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						400.0,
+						310.0,
 						1075.0,
 						80.0,
 						22.0
@@ -4703,12 +4605,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-143",
+					"id": "obj-141",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						490.0,
+						400.0,
 						1020.0,
 						44.0,
 						48.0
@@ -4737,12 +4639,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-144",
+					"id": "obj-142",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						490.0,
+						400.0,
 						1075.0,
 						80.0,
 						22.0
@@ -4755,12 +4657,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-145",
+					"id": "obj-143",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						580.0,
+						490.0,
 						1020.0,
 						44.0,
 						48.0
@@ -4789,12 +4691,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-146",
+					"id": "obj-144",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						580.0,
+						490.0,
 						1075.0,
 						80.0,
 						22.0
@@ -4807,12 +4709,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-147",
+					"id": "obj-145",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						670.0,
+						580.0,
 						1020.0,
 						44.0,
 						48.0
@@ -4841,12 +4743,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-148",
+					"id": "obj-146",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						670.0,
+						580.0,
 						1075.0,
 						80.0,
 						22.0
@@ -4859,12 +4761,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-149",
+					"id": "obj-147",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						760.0,
+						670.0,
 						1020.0,
 						44.0,
 						48.0
@@ -4893,12 +4795,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-150",
+					"id": "obj-148",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						760.0,
+						670.0,
 						1075.0,
 						80.0,
 						22.0
@@ -4911,12 +4813,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-151",
+					"id": "obj-149",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						850.0,
+						760.0,
 						1020.0,
 						44.0,
 						48.0
@@ -4945,12 +4847,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-152",
+					"id": "obj-150",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						850.0,
+						760.0,
 						1075.0,
 						80.0,
 						22.0
@@ -4963,12 +4865,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-153",
+					"id": "obj-151",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						940.0,
+						850.0,
 						1020.0,
 						44.0,
 						48.0
@@ -4997,12 +4899,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-154",
+					"id": "obj-152",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						940.0,
+						850.0,
 						1075.0,
 						80.0,
 						22.0
@@ -5015,12 +4917,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-155",
+					"id": "obj-153",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1030.0,
+						940.0,
 						1020.0,
 						44.0,
 						48.0
@@ -5049,12 +4951,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-156",
+					"id": "obj-154",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1030.0,
+						940.0,
 						1075.0,
 						80.0,
 						22.0
@@ -5067,12 +4969,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-157",
+					"id": "obj-155",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1120.0,
+						1030.0,
 						1020.0,
 						44.0,
 						48.0
@@ -5101,12 +5003,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-158",
+					"id": "obj-156",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1120.0,
+						1030.0,
 						1075.0,
 						80.0,
 						22.0
@@ -5119,12 +5021,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-159",
+					"id": "obj-157",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1210.0,
+						1120.0,
 						1020.0,
 						44.0,
 						48.0
@@ -5153,12 +5055,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-160",
+					"id": "obj-158",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1210.0,
+						1120.0,
 						1075.0,
 						80.0,
 						22.0
@@ -5171,12 +5073,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-161",
+					"id": "obj-159",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1300.0,
+						1210.0,
 						1020.0,
 						44.0,
 						48.0
@@ -5205,12 +5107,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-162",
+					"id": "obj-160",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1300.0,
+						1210.0,
 						1075.0,
 						80.0,
 						22.0
@@ -5223,12 +5125,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-163",
+					"id": "obj-161",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1390.0,
+						1300.0,
 						1020.0,
 						44.0,
 						48.0
@@ -5311,12 +5213,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-164",
+					"id": "obj-162",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1390.0,
+						1300.0,
 						1075.0,
 						80.0,
 						22.0
@@ -5329,13 +5231,13 @@
 			},
 			{
 				"box": {
-					"id": "obj-165",
+					"id": "obj-163",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						40.0,
-						1130.0,
+						1390.0,
+						1020.0,
 						44.0,
 						48.0
 					],
@@ -5367,13 +5269,13 @@
 			},
 			{
 				"box": {
-					"id": "obj-166",
+					"id": "obj-164",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						40.0,
-						1185.0,
+						1390.0,
+						1075.0,
 						80.0,
 						22.0
 					],
@@ -5385,12 +5287,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-167",
+					"id": "obj-165",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						130.0,
+						40.0,
 						1130.0,
 						44.0,
 						48.0
@@ -5419,12 +5321,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-168",
+					"id": "obj-166",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						130.0,
+						40.0,
 						1185.0,
 						80.0,
 						22.0
@@ -5437,12 +5339,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-169",
+					"id": "obj-167",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						220.0,
+						130.0,
 						1130.0,
 						44.0,
 						48.0
@@ -5469,10 +5371,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						553.0,
-						112.25,
-						86.0,
-						10.0
+						578.0,
+						121.29,
+						62.0,
+						10.86
 					],
 					"orientation": 1,
 					"showname": 0,
@@ -5524,12 +5426,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-170",
+					"id": "obj-168",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						220.0,
+						130.0,
 						1185.0,
 						80.0,
 						22.0
@@ -5542,12 +5444,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-171",
+					"id": "obj-169",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						310.0,
+						220.0,
 						1130.0,
 						44.0,
 						48.0
@@ -5576,12 +5478,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-172",
+					"id": "obj-170",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						310.0,
+						220.0,
 						1185.0,
 						80.0,
 						22.0
@@ -5594,12 +5496,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-173",
+					"id": "obj-171",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						400.0,
+						310.0,
 						1130.0,
 						44.0,
 						48.0
@@ -5628,12 +5530,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-174",
+					"id": "obj-172",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						400.0,
+						310.0,
 						1185.0,
 						80.0,
 						22.0
@@ -5646,12 +5548,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-175",
+					"id": "obj-173",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						490.0,
+						400.0,
 						1130.0,
 						44.0,
 						48.0
@@ -5680,9 +5582,9 @@
 					"presentation": 1,
 					"presentation_rect": [
 						647.0,
-						44.0,
+						47.0,
 						13.0,
-						116.0
+						114.0
 					],
 					"orientation": 0,
 					"showname": 0,
@@ -5734,12 +5636,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-176",
+					"id": "obj-174",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						490.0,
+						400.0,
 						1185.0,
 						80.0,
 						22.0
@@ -5752,12 +5654,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-177",
+					"id": "obj-175",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						580.0,
+						490.0,
 						1130.0,
 						44.0,
 						48.0
@@ -5786,12 +5688,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-178",
+					"id": "obj-176",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						580.0,
+						490.0,
 						1185.0,
 						80.0,
 						22.0
@@ -5804,12 +5706,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-179",
+					"id": "obj-177",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						670.0,
+						580.0,
 						1130.0,
 						44.0,
 						48.0
@@ -5843,12 +5745,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-180",
+					"id": "obj-178",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						670.0,
+						580.0,
 						1185.0,
 						80.0,
 						22.0
@@ -5861,12 +5763,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-181",
+					"id": "obj-179",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						760.0,
+						670.0,
 						1130.0,
 						44.0,
 						48.0
@@ -5900,12 +5802,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-182",
+					"id": "obj-180",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						760.0,
+						670.0,
 						1185.0,
 						80.0,
 						22.0
@@ -5918,12 +5820,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-183",
+					"id": "obj-181",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						850.0,
+						760.0,
 						1130.0,
 						44.0,
 						48.0
@@ -5957,12 +5859,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-184",
+					"id": "obj-182",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						850.0,
+						760.0,
 						1185.0,
 						80.0,
 						22.0
@@ -5975,12 +5877,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-185",
+					"id": "obj-183",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						940.0,
+						850.0,
 						1130.0,
 						44.0,
 						48.0
@@ -6009,12 +5911,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-186",
+					"id": "obj-184",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						940.0,
+						850.0,
 						1185.0,
 						80.0,
 						22.0
@@ -6027,12 +5929,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-187",
+					"id": "obj-185",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1030.0,
+						940.0,
 						1130.0,
 						44.0,
 						48.0
@@ -6146,12 +6048,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-188",
+					"id": "obj-186",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1030.0,
+						940.0,
 						1185.0,
 						80.0,
 						22.0
@@ -6164,12 +6066,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-189",
+					"id": "obj-187",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1120.0,
+						1030.0,
 						1130.0,
 						44.0,
 						48.0
@@ -6198,12 +6100,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-190",
+					"id": "obj-188",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1120.0,
+						1030.0,
 						1185.0,
 						80.0,
 						22.0
@@ -6216,12 +6118,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-191",
+					"id": "obj-189",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1210.0,
+						1120.0,
 						1130.0,
 						44.0,
 						48.0
@@ -6335,12 +6237,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-192",
+					"id": "obj-190",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1210.0,
+						1120.0,
 						1185.0,
 						80.0,
 						22.0
@@ -6353,12 +6255,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-193",
+					"id": "obj-191",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1300.0,
+						1210.0,
 						1130.0,
 						44.0,
 						48.0
@@ -6470,12 +6372,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-194",
+					"id": "obj-192",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1300.0,
+						1210.0,
 						1185.0,
 						80.0,
 						22.0
@@ -6488,12 +6390,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-195",
+					"id": "obj-193",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1390.0,
+						1300.0,
 						1130.0,
 						44.0,
 						48.0
@@ -6607,12 +6509,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-196",
+					"id": "obj-194",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1390.0,
+						1300.0,
 						1185.0,
 						80.0,
 						22.0
@@ -6625,13 +6527,13 @@
 			},
 			{
 				"box": {
-					"id": "obj-197",
+					"id": "obj-195",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						40.0,
-						1240.0,
+						1390.0,
+						1130.0,
 						44.0,
 						48.0
 					],
@@ -6659,13 +6561,13 @@
 			},
 			{
 				"box": {
-					"id": "obj-198",
+					"id": "obj-196",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						40.0,
-						1295.0,
+						1390.0,
+						1185.0,
 						80.0,
 						22.0
 					],
@@ -6677,12 +6579,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-199",
+					"id": "obj-197",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						130.0,
+						40.0,
 						1240.0,
 						44.0,
 						48.0
@@ -6711,12 +6613,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-200",
+					"id": "obj-198",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						130.0,
+						40.0,
 						1295.0,
 						80.0,
 						22.0
@@ -6729,12 +6631,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-201",
+					"id": "obj-199",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						220.0,
+						130.0,
 						1240.0,
 						44.0,
 						48.0
@@ -6763,12 +6665,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-202",
+					"id": "obj-200",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						220.0,
+						130.0,
 						1295.0,
 						80.0,
 						22.0
@@ -6781,12 +6683,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-203",
+					"id": "obj-201",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						310.0,
+						220.0,
 						1240.0,
 						44.0,
 						48.0
@@ -6815,12 +6717,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-204",
+					"id": "obj-202",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						310.0,
+						220.0,
 						1295.0,
 						80.0,
 						22.0
@@ -6833,12 +6735,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-205",
+					"id": "obj-203",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						400.0,
+						310.0,
 						1240.0,
 						44.0,
 						48.0
@@ -6867,12 +6769,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-206",
+					"id": "obj-204",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						400.0,
+						310.0,
 						1295.0,
 						80.0,
 						22.0
@@ -6885,12 +6787,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-207",
+					"id": "obj-205",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						490.0,
+						400.0,
 						1240.0,
 						44.0,
 						48.0
@@ -7004,12 +6906,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-208",
+					"id": "obj-206",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						490.0,
+						400.0,
 						1295.0,
 						80.0,
 						22.0
@@ -7022,12 +6924,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-209",
+					"id": "obj-207",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						580.0,
+						490.0,
 						1240.0,
 						44.0,
 						48.0
@@ -7056,12 +6958,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-210",
+					"id": "obj-208",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						580.0,
+						490.0,
 						1295.0,
 						80.0,
 						22.0
@@ -7074,12 +6976,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-211",
+					"id": "obj-209",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						670.0,
+						580.0,
 						1240.0,
 						44.0,
 						48.0
@@ -7193,12 +7095,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-212",
+					"id": "obj-210",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						670.0,
+						580.0,
 						1295.0,
 						80.0,
 						22.0
@@ -7211,12 +7113,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-213",
+					"id": "obj-211",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						760.0,
+						670.0,
 						1240.0,
 						44.0,
 						48.0
@@ -7328,12 +7230,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-214",
+					"id": "obj-212",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						760.0,
+						670.0,
 						1295.0,
 						80.0,
 						22.0
@@ -7346,12 +7248,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-215",
+					"id": "obj-213",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						850.0,
+						760.0,
 						1240.0,
 						44.0,
 						48.0
@@ -7465,12 +7367,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-216",
+					"id": "obj-214",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						850.0,
+						760.0,
 						1295.0,
 						80.0,
 						22.0
@@ -7483,12 +7385,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-217",
+					"id": "obj-215",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						940.0,
+						850.0,
 						1240.0,
 						44.0,
 						48.0
@@ -7517,12 +7419,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-218",
+					"id": "obj-216",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						940.0,
+						850.0,
 						1295.0,
 						80.0,
 						22.0
@@ -7535,12 +7437,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-219",
+					"id": "obj-217",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1030.0,
+						940.0,
 						1240.0,
 						44.0,
 						48.0
@@ -7569,12 +7471,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-220",
+					"id": "obj-218",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1030.0,
+						940.0,
 						1295.0,
 						80.0,
 						22.0
@@ -7587,12 +7489,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-221",
+					"id": "obj-219",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1120.0,
+						1030.0,
 						1240.0,
 						44.0,
 						48.0
@@ -7621,12 +7523,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-222",
+					"id": "obj-220",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1120.0,
+						1030.0,
 						1295.0,
 						80.0,
 						22.0
@@ -7639,12 +7541,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-223",
+					"id": "obj-221",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1210.0,
+						1120.0,
 						1240.0,
 						44.0,
 						48.0
@@ -7673,12 +7575,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-224",
+					"id": "obj-222",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1210.0,
+						1120.0,
 						1295.0,
 						80.0,
 						22.0
@@ -7691,12 +7593,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-225",
+					"id": "obj-223",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1300.0,
+						1210.0,
 						1240.0,
 						44.0,
 						48.0
@@ -7725,12 +7627,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-226",
+					"id": "obj-224",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1300.0,
+						1210.0,
 						1295.0,
 						80.0,
 						22.0
@@ -7743,12 +7645,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-227",
+					"id": "obj-225",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1390.0,
+						1300.0,
 						1240.0,
 						44.0,
 						48.0
@@ -7862,12 +7764,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-228",
+					"id": "obj-226",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1390.0,
+						1300.0,
 						1295.0,
 						80.0,
 						22.0
@@ -7880,13 +7782,13 @@
 			},
 			{
 				"box": {
-					"id": "obj-229",
+					"id": "obj-227",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						40.0,
-						1350.0,
+						1390.0,
+						1240.0,
 						44.0,
 						48.0
 					],
@@ -7914,13 +7816,13 @@
 			},
 			{
 				"box": {
-					"id": "obj-230",
+					"id": "obj-228",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						40.0,
-						1405.0,
+						1390.0,
+						1295.0,
 						80.0,
 						22.0
 					],
@@ -7932,12 +7834,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-231",
+					"id": "obj-229",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						130.0,
+						40.0,
 						1350.0,
 						44.0,
 						48.0
@@ -8051,12 +7953,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-232",
+					"id": "obj-230",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						130.0,
+						40.0,
 						1405.0,
 						80.0,
 						22.0
@@ -8069,12 +7971,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-233",
+					"id": "obj-231",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						220.0,
+						130.0,
 						1350.0,
 						44.0,
 						48.0
@@ -8186,12 +8088,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-234",
+					"id": "obj-232",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						220.0,
+						130.0,
 						1405.0,
 						80.0,
 						22.0
@@ -8204,12 +8106,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-235",
+					"id": "obj-233",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						310.0,
+						220.0,
 						1350.0,
 						44.0,
 						48.0
@@ -8323,12 +8225,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-236",
+					"id": "obj-234",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						310.0,
+						220.0,
 						1405.0,
 						80.0,
 						22.0
@@ -8341,12 +8243,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-237",
+					"id": "obj-235",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						400.0,
+						310.0,
 						1350.0,
 						44.0,
 						48.0
@@ -8375,12 +8277,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-238",
+					"id": "obj-236",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						400.0,
+						310.0,
 						1405.0,
 						80.0,
 						22.0
@@ -8393,12 +8295,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-239",
+					"id": "obj-237",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						490.0,
+						400.0,
 						1350.0,
 						44.0,
 						48.0
@@ -8427,12 +8329,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-240",
+					"id": "obj-238",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						490.0,
+						400.0,
 						1405.0,
 						80.0,
 						22.0
@@ -8445,12 +8347,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-241",
+					"id": "obj-239",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						580.0,
+						490.0,
 						1350.0,
 						44.0,
 						48.0
@@ -8479,12 +8381,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-242",
+					"id": "obj-240",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						580.0,
+						490.0,
 						1405.0,
 						80.0,
 						22.0
@@ -8497,12 +8399,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-243",
+					"id": "obj-241",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						670.0,
+						580.0,
 						1350.0,
 						44.0,
 						48.0
@@ -8531,12 +8433,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-244",
+					"id": "obj-242",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						670.0,
+						580.0,
 						1405.0,
 						80.0,
 						22.0
@@ -8549,12 +8451,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-245",
+					"id": "obj-243",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						760.0,
+						670.0,
 						1350.0,
 						44.0,
 						48.0
@@ -8582,10 +8484,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						553.0,
-						99.75,
-						86.0,
-						10.0
+						578.0,
+						108.43,
+						62.0,
+						10.86
 					],
 					"orientation": 1,
 					"showname": 0,
@@ -8637,12 +8539,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-246",
+					"id": "obj-244",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						760.0,
+						670.0,
 						1405.0,
 						80.0,
 						22.0
@@ -8655,12 +8557,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-247",
+					"id": "obj-245",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						850.0,
+						760.0,
 						1350.0,
 						44.0,
 						48.0
@@ -8693,12 +8595,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-248",
+					"id": "obj-246",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						850.0,
+						760.0,
 						1405.0,
 						80.0,
 						22.0
@@ -8711,12 +8613,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-249",
+					"id": "obj-247",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						940.0,
+						850.0,
 						1350.0,
 						44.0,
 						48.0
@@ -8830,12 +8732,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-250",
+					"id": "obj-248",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						940.0,
+						850.0,
 						1405.0,
 						80.0,
 						22.0
@@ -8848,12 +8750,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-251",
+					"id": "obj-249",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1030.0,
+						940.0,
 						1350.0,
 						44.0,
 						48.0
@@ -8967,12 +8869,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-252",
+					"id": "obj-250",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1030.0,
+						940.0,
 						1405.0,
 						80.0,
 						22.0
@@ -8985,12 +8887,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-253",
+					"id": "obj-251",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1120.0,
+						1030.0,
 						1350.0,
 						44.0,
 						48.0
@@ -9023,12 +8925,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-254",
+					"id": "obj-252",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1120.0,
+						1030.0,
 						1405.0,
 						80.0,
 						22.0
@@ -9041,12 +8943,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-255",
+					"id": "obj-253",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1210.0,
+						1120.0,
 						1350.0,
 						44.0,
 						48.0
@@ -9079,12 +8981,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-256",
+					"id": "obj-254",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1210.0,
+						1120.0,
 						1405.0,
 						80.0,
 						22.0
@@ -9097,12 +8999,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-257",
+					"id": "obj-255",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1300.0,
+						1210.0,
 						1350.0,
 						44.0,
 						48.0
@@ -9216,12 +9118,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-258",
+					"id": "obj-256",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1300.0,
+						1210.0,
 						1405.0,
 						80.0,
 						22.0
@@ -9234,12 +9136,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-259",
+					"id": "obj-257",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1390.0,
+						1300.0,
 						1350.0,
 						44.0,
 						48.0
@@ -9353,12 +9255,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-260",
+					"id": "obj-258",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1390.0,
+						1300.0,
 						1405.0,
 						80.0,
 						22.0
@@ -9371,13 +9273,13 @@
 			},
 			{
 				"box": {
-					"id": "obj-261",
+					"id": "obj-259",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						40.0,
-						1460.0,
+						1390.0,
+						1350.0,
 						44.0,
 						48.0
 					],
@@ -9409,13 +9311,13 @@
 			},
 			{
 				"box": {
-					"id": "obj-262",
+					"id": "obj-260",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						40.0,
-						1515.0,
+						1390.0,
+						1405.0,
 						80.0,
 						22.0
 					],
@@ -9427,12 +9329,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-263",
+					"id": "obj-261",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						130.0,
+						40.0,
 						1460.0,
 						44.0,
 						48.0
@@ -9465,12 +9367,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-264",
+					"id": "obj-262",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						130.0,
+						40.0,
 						1515.0,
 						80.0,
 						22.0
@@ -9483,12 +9385,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-265",
+					"id": "obj-263",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						220.0,
+						130.0,
 						1460.0,
 						44.0,
 						48.0
@@ -9602,12 +9504,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-266",
+					"id": "obj-264",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						220.0,
+						130.0,
 						1515.0,
 						80.0,
 						22.0
@@ -9620,12 +9522,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-267",
+					"id": "obj-265",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						310.0,
+						220.0,
 						1460.0,
 						44.0,
 						48.0
@@ -9739,12 +9641,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-268",
+					"id": "obj-266",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						310.0,
+						220.0,
 						1515.0,
 						80.0,
 						22.0
@@ -9757,12 +9659,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-269",
+					"id": "obj-267",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						400.0,
+						310.0,
 						1460.0,
 						44.0,
 						48.0
@@ -9795,12 +9697,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-270",
+					"id": "obj-268",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						400.0,
+						310.0,
 						1515.0,
 						80.0,
 						22.0
@@ -9813,12 +9715,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-271",
+					"id": "obj-269",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						490.0,
+						400.0,
 						1460.0,
 						44.0,
 						48.0
@@ -9851,6 +9753,111 @@
 			},
 			{
 				"box": {
+					"id": "obj-270",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						400.0,
+						1515.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend nhcs"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-271",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						490.0,
+						1460.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_harm",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Harmonic",
+							"parameter_shortname": "Harmonic",
+							"parameter_type": 0,
+							"parameter_mmin": -24,
+							"parameter_mmax": 12,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 4,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						578.0,
+						47.0,
+						29.5,
+						10.86
+					],
+					"orientation": 1,
+					"showname": 0,
+					"shownumber": 0,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					]
+				}
+			},
+			{
+				"box": {
 					"id": "obj-272",
 					"maxclass": "newobj",
 					"numinlets": 1,
@@ -9864,7 +9871,482 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend nhcs"
+					"text": "prepend harm"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-273",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						580.0,
+						1460.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_drift",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Drift",
+							"parameter_shortname": "Drift",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 10,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								0
+							],
+							"parameter_units": "%.1f ct"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						578.0,
+						150.14,
+						29.5,
+						10.86
+					],
+					"orientation": 1,
+					"showname": 0,
+					"shownumber": 0,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-274",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						580.0,
+						1515.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend drift"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-275",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						670.0,
+						1460.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_width",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Width",
+							"parameter_shortname": "Width",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						610.5,
+						150.14,
+						29.5,
+						10.86
+					],
+					"orientation": 1,
+					"showname": 0,
+					"shownumber": 0,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-276",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						670.0,
+						1515.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend width"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-277",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						760.0,
+						1460.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_hpo",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "High-pass",
+							"parameter_shortname": "High-pass",
+							"parameter_type": 0,
+							"parameter_mmin": -2,
+							"parameter_mmax": 10,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 1,
+							"parameter_initial": [
+								-2
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-278",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						760.0,
+						1515.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend hpo"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-279",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						850.0,
+						1460.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_hps",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "High-pass Slope",
+							"parameter_shortname": "HP Slope",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-280",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						850.0,
+						1515.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend hps"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-281",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						940.0,
+						1460.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_tpos",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Timbre Position",
+							"parameter_shortname": "T Pos",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								0
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-282",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						940.0,
+						1515.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend tpos"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-283",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1030.0,
+						1460.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_mpos",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Pitch Mod Position",
+							"parameter_shortname": "PM Pos",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								0
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-284",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1030.0,
+						1515.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend mpos"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-285",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1120.0,
+						1460.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_apos",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Amp Position",
+							"parameter_shortname": "Amp Pos",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								0
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-286",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1120.0,
+						1515.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend apos"
 				}
 			},
 			{
@@ -9885,7 +10367,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						547.0,
-						68.0,
+						49.5,
 						94.0,
 						55.0
 					],
@@ -9895,13 +10377,13 @@
 					"border": 0,
 					"background": 0,
 					"hidden": 1,
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Both wheels sweep: on SOUND (left) press on ADD, BLEND (into a newly rolled sound) or PRUNE, on MOVEMENT (right) on PITCH MOD, AMP or CALM, and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go to keep it (a new point on its line), let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER and a POS knob (where Drag plays, 0 .. 100 % of the line: automate it); the bar under a line shifts it, its ends stretch it. The TONE column: each layer's LEVEL and FOLLOW (the anchor note in FOLLOW's title), MOVEMENT's DEPTH, SPEED and SYNC (how much of every tone's PITCH MOD and AMP the note's tones share), VOICE's DRIFT (each note's tones a few random cents apart) and WIDTH (the higher tones spread left and right), GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass (off at the left end), each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-273",
+					"id": "obj-287",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 4,
@@ -9922,7 +10404,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-274",
+					"id": "obj-288",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -9941,7 +10423,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-275",
+					"id": "obj-289",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -9954,12 +10436,12 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_line, script show sh_tone, script show sh_anchorbtn, script show Inharmonic, script show Noise, script show Tilt, script show sh_mamt, script show sh_rate, script show sh_sync, script show sh_finh, script show sh_fnoise, script show sh_gain, script hide sh_follow, script hide sh_eq, script hide sh_fenv, script hide sh_fstrip, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fer, script hide sh_amp, script hide sh_astrip, script hide sh_ha, script hide sh_hd, script hide sh_hs, script hide sh_hr, script hide sh_ja, script hide sh_jd, script hide sh_js, script hide sh_jr, script hide sh_na, script hide sh_nd, script hide sh_ns, script hide sh_nr, script hide sh_aa, script hide sh_ad, script hide sh_as, script hide sh_ar, script hide sh_hlc, script hide sh_hhc, script hide sh_jlc, script hide sh_jhc, script hide sh_nlc, script hide sh_nhc"
+					"text": "script show sh_line, script show sh_tone, script show sh_anchorbtn, script show sh_harm, script show Inharmonic, script show sh_finh, script show Noise, script show sh_fnoise, script show sh_mamt, script show sh_rate, script show sh_sync, script show sh_drift, script show sh_width, script show sh_gain, script hide sh_follow, script hide sh_eq, script hide sh_fenv, script hide sh_fstrip, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fer, script hide sh_amp, script hide sh_astrip, script hide sh_ha, script hide sh_hd, script hide sh_hs, script hide sh_hr, script hide sh_ja, script hide sh_jd, script hide sh_js, script hide sh_jr, script hide sh_na, script hide sh_nd, script hide sh_ns, script hide sh_nr, script hide sh_aa, script hide sh_ad, script hide sh_as, script hide sh_ar, script hide sh_hlc, script hide sh_hhc, script hide sh_jlc, script hide sh_jhc, script hide sh_nlc, script hide sh_nhc"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-276",
+					"id": "obj-290",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -9972,12 +10454,12 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_follow, script show sh_eq, script show sh_fenv, script show sh_fstrip, script show sh_eqfol, script show sh_fea, script show sh_fed, script show sh_feh, script show sh_fer, script hide sh_line, script hide sh_tone, script hide sh_anchorbtn, script hide Inharmonic, script hide Noise, script hide Tilt, script hide sh_mamt, script hide sh_rate, script hide sh_sync, script hide sh_finh, script hide sh_fnoise, script hide sh_gain, script hide sh_amp, script hide sh_astrip, script hide sh_ha, script hide sh_hd, script hide sh_hs, script hide sh_hr, script hide sh_ja, script hide sh_jd, script hide sh_js, script hide sh_jr, script hide sh_na, script hide sh_nd, script hide sh_ns, script hide sh_nr, script hide sh_aa, script hide sh_ad, script hide sh_as, script hide sh_ar, script hide sh_hlc, script hide sh_hhc, script hide sh_jlc, script hide sh_jhc, script hide sh_nlc, script hide sh_nhc"
+					"text": "script show sh_follow, script show sh_eq, script show sh_fenv, script show sh_fstrip, script show sh_eqfol, script show sh_fea, script show sh_fed, script show sh_feh, script show sh_fer, script hide sh_line, script hide sh_tone, script hide sh_anchorbtn, script hide sh_harm, script hide Inharmonic, script hide sh_finh, script hide Noise, script hide sh_fnoise, script hide sh_mamt, script hide sh_rate, script hide sh_sync, script hide sh_drift, script hide sh_width, script hide sh_gain, script hide sh_amp, script hide sh_astrip, script hide sh_ha, script hide sh_hd, script hide sh_hs, script hide sh_hr, script hide sh_ja, script hide sh_jd, script hide sh_js, script hide sh_jr, script hide sh_na, script hide sh_nd, script hide sh_ns, script hide sh_nr, script hide sh_aa, script hide sh_ad, script hide sh_as, script hide sh_ar, script hide sh_hlc, script hide sh_hhc, script hide sh_jlc, script hide sh_jhc, script hide sh_nlc, script hide sh_nhc"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-277",
+					"id": "obj-291",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -9990,12 +10472,12 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_amp, script show sh_astrip, script show sh_ha, script show sh_hd, script show sh_hs, script show sh_hr, script show sh_ja, script show sh_jd, script show sh_js, script show sh_jr, script show sh_na, script show sh_nd, script show sh_ns, script show sh_nr, script show sh_aa, script show sh_ad, script show sh_as, script show sh_ar, script show sh_hlc, script show sh_hhc, script show sh_jlc, script show sh_jhc, script show sh_nlc, script show sh_nhc, script hide sh_line, script hide sh_tone, script hide sh_anchorbtn, script hide Inharmonic, script hide Noise, script hide Tilt, script hide sh_mamt, script hide sh_rate, script hide sh_sync, script hide sh_finh, script hide sh_fnoise, script hide sh_gain, script hide sh_follow, script hide sh_eq, script hide sh_fenv, script hide sh_fstrip, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fer"
+					"text": "script show sh_amp, script show sh_astrip, script show sh_ha, script show sh_hd, script show sh_hs, script show sh_hr, script show sh_ja, script show sh_jd, script show sh_js, script show sh_jr, script show sh_na, script show sh_nd, script show sh_ns, script show sh_nr, script show sh_aa, script show sh_ad, script show sh_as, script show sh_ar, script show sh_hlc, script show sh_hhc, script show sh_jlc, script show sh_jhc, script show sh_nlc, script show sh_nhc, script hide sh_line, script hide sh_tone, script hide sh_anchorbtn, script hide sh_harm, script hide Inharmonic, script hide sh_finh, script hide Noise, script hide sh_fnoise, script hide sh_mamt, script hide sh_rate, script hide sh_sync, script hide sh_drift, script hide sh_width, script hide sh_gain, script hide sh_follow, script hide sh_eq, script hide sh_fenv, script hide sh_fstrip, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fer"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-279",
+					"id": "obj-293",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 3,
@@ -10015,7 +10497,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-280",
+					"id": "obj-294",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -10028,12 +10510,12 @@
 					"outlettype": [
 						""
 					],
-					"text": "script hide sh_line, script hide sh_tone, script hide sh_anchorbtn, script hide Inharmonic, script hide Noise, script hide Tilt, script hide sh_mamt, script hide sh_rate, script hide sh_sync, script hide sh_finh, script hide sh_fnoise, script hide sh_gain, script hide sh_follow, script hide sh_eq, script hide sh_fenv, script hide sh_fstrip, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fer, script hide sh_amp, script hide sh_astrip, script hide sh_ha, script hide sh_hd, script hide sh_hs, script hide sh_hr, script hide sh_ja, script hide sh_jd, script hide sh_js, script hide sh_jr, script hide sh_na, script hide sh_nd, script hide sh_ns, script hide sh_nr, script hide sh_aa, script hide sh_ad, script hide sh_as, script hide sh_ar, script hide sh_hlc, script hide sh_hhc, script hide sh_jlc, script hide sh_jhc, script hide sh_nlc, script hide sh_nhc, script hide sh_hdr, script show sh_show"
+					"text": "script hide sh_line, script hide sh_tone, script hide sh_anchorbtn, script hide sh_harm, script hide Inharmonic, script hide sh_finh, script hide Noise, script hide sh_fnoise, script hide sh_mamt, script hide sh_rate, script hide sh_sync, script hide sh_drift, script hide sh_width, script hide sh_gain, script hide sh_follow, script hide sh_eq, script hide sh_fenv, script hide sh_fstrip, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fer, script hide sh_amp, script hide sh_astrip, script hide sh_ha, script hide sh_hd, script hide sh_hs, script hide sh_hr, script hide sh_ja, script hide sh_jd, script hide sh_js, script hide sh_jr, script hide sh_na, script hide sh_nd, script hide sh_ns, script hide sh_nr, script hide sh_aa, script hide sh_ad, script hide sh_as, script hide sh_ar, script hide sh_hlc, script hide sh_hhc, script hide sh_jlc, script hide sh_jhc, script hide sh_nlc, script hide sh_nhc, script hide sh_hdr, script show sh_show"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-281",
+					"id": "obj-295",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -10051,7 +10533,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-282",
+					"id": "obj-296",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -10070,7 +10552,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-278",
+					"id": "obj-292",
 					"maxclass": "sshaper.show",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -10093,7 +10575,7 @@
 					"varname": "sh_show",
 					"hidden": 1,
 					"ignoreclick": 1,
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND wheel (left): drag from the centre into + (add), the rings (blend into a newly rolled sound) or - (prune); along every arc, left to right, it aims low .. mids .. high, and the SPREAD knob sets how wide around the aim it works (tones fade in and out as you slide); the distance from the centre is the strength. Let go to keep it: a new point on the TIMBRE line. SWEEP (the switch) and the MOVEMENT wheel (right) sweep: press on an arc and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER; the bar under a line shifts it, its ends stretch it. The TONE column: the layers, MOVE, SPEED, SYNC, the layers' FOLLOW, GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the filter (drag up / down: resonance); the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Both wheels sweep: on SOUND (left) press on ADD, BLEND (into a newly rolled sound) or PRUNE, on MOVEMENT (right) on PITCH MOD, AMP or CALM, and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go to keep it (a new point on its line), let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. SEQUENCE: three lines (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER and a POS knob (where Drag plays, 0 .. 100 % of the line: automate it); the bar under a line shifts it, its ends stretch it. The TONE column: each layer's LEVEL and FOLLOW (the anchor note in FOLLOW's title), MOVEMENT's DEPTH, SPEED and SYNC (how much of every tone's PITCH MOD and AMP the note's tones share), VOICE's DRIFT (each note's tones a few random cents apart) and WIDTH (the higher tones spread left and right), GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass (off at the left end), each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper"
 				}
 			}
@@ -11534,7 +12016,7 @@
 						0
 					],
 					"destination": [
-						"obj-21",
+						"obj-20",
 						0
 					]
 				}
@@ -11570,7 +12052,7 @@
 						0
 					],
 					"destination": [
-						"obj-1",
+						"obj-19",
 						0
 					]
 				}
@@ -11582,7 +12064,7 @@
 						0
 					],
 					"destination": [
-						"obj-20",
+						"obj-29",
 						0
 					]
 				}
@@ -11618,7 +12100,7 @@
 						0
 					],
 					"destination": [
-						"obj-19",
+						"obj-1",
 						0
 					]
 				}
@@ -11630,7 +12112,7 @@
 						0
 					],
 					"destination": [
-						"obj-29",
+						"obj-21",
 						0
 					]
 				}
@@ -11734,6 +12216,30 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-88",
+						0
+					],
+					"destination": [
+						"obj-23",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-88",
+						0
+					],
+					"destination": [
+						"obj-29",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-67",
 						10
 					],
@@ -11774,31 +12280,7 @@
 						0
 					],
 					"destination": [
-						"obj-21",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-90",
-						0
-					],
-					"destination": [
 						"obj-23",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-90",
-						0
-					],
-					"destination": [
-						"obj-29",
 						0
 					]
 				}
@@ -12190,6 +12672,18 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-106",
+						0
+					],
+					"destination": [
+						"obj-19",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-67",
 						19
 					],
@@ -12290,19 +12784,7 @@
 						0
 					],
 					"destination": [
-						"obj-23",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-110",
-						0
-					],
-					"destination": [
-						"obj-19",
+						"obj-24",
 						0
 					]
 				}
@@ -12542,7 +13024,7 @@
 						0
 					],
 					"destination": [
-						"obj-24",
+						"obj-26",
 						0
 					]
 				}
@@ -12734,7 +13216,7 @@
 						0
 					],
 					"destination": [
-						"obj-26",
+						"obj-21",
 						0
 					]
 				}
@@ -12782,7 +13264,7 @@
 						0
 					],
 					"destination": [
-						"obj-21",
+						"obj-24",
 						0
 					]
 				}
@@ -13022,7 +13504,7 @@
 						0
 					],
 					"destination": [
-						"obj-24",
+						"obj-26",
 						0
 					]
 				}
@@ -13310,7 +13792,7 @@
 						0
 					],
 					"destination": [
-						"obj-26",
+						"obj-23",
 						0
 					]
 				}
@@ -13558,6 +14040,18 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-162",
+						0
+					],
+					"destination": [
+						"obj-22",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-67",
 						47
 					],
@@ -13618,6 +14112,18 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-164",
+						0
+					],
+					"destination": [
+						"obj-19",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-67",
 						48
 					],
@@ -13658,31 +14164,7 @@
 						0
 					],
 					"destination": [
-						"obj-23",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-166",
-						0
-					],
-					"destination": [
-						"obj-22",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-166",
-						0
-					],
-					"destination": [
-						"obj-19",
+						"obj-17",
 						0
 					]
 				}
@@ -13730,7 +14212,7 @@
 						0
 					],
 					"destination": [
-						"obj-17",
+						"obj-21",
 						0
 					]
 				}
@@ -13778,7 +14260,7 @@
 						0
 					],
 					"destination": [
-						"obj-21",
+						"obj-24",
 						0
 					]
 				}
@@ -13822,18 +14304,6 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-172",
-						0
-					],
-					"destination": [
-						"obj-24",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-67",
 						52
 					],
@@ -13863,6 +14333,18 @@
 					],
 					"destination": [
 						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-174",
+						0
+					],
+					"destination": [
+						"obj-21",
 						0
 					]
 				}
@@ -13906,18 +14388,6 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-176",
-						0
-					],
-					"destination": [
-						"obj-21",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-67",
 						54
 					],
@@ -13947,6 +14417,18 @@
 					],
 					"destination": [
 						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-178",
+						0
+					],
+					"destination": [
+						"obj-20",
 						0
 					]
 				}
@@ -14090,7 +14572,7 @@
 						0
 					],
 					"destination": [
-						"obj-20",
+						"obj-26",
 						0
 					]
 				}
@@ -15530,7 +16012,7 @@
 						0
 					],
 					"destination": [
-						"obj-26",
+						"obj-21",
 						0
 					]
 				}
@@ -15566,19 +16048,7 @@
 						0
 					],
 					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-246",
-						0
-					],
-					"destination": [
-						"obj-21",
+						"obj-17",
 						0
 					]
 				}
@@ -15614,7 +16084,19 @@
 						0
 					],
 					"destination": [
-						"obj-17",
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-248",
+						0
+					],
+					"destination": [
+						"obj-27",
 						0
 					]
 				}
@@ -16190,7 +16672,355 @@
 						0
 					],
 					"destination": [
-						"obj-27",
+						"obj-21",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-67",
+						102
+					],
+					"destination": [
+						"obj-273",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-273",
+						0
+					],
+					"destination": [
+						"obj-274",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-274",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-274",
+						0
+					],
+					"destination": [
+						"obj-21",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-67",
+						103
+					],
+					"destination": [
+						"obj-275",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-275",
+						0
+					],
+					"destination": [
+						"obj-276",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-276",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-276",
+						0
+					],
+					"destination": [
+						"obj-21",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-67",
+						104
+					],
+					"destination": [
+						"obj-277",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-277",
+						0
+					],
+					"destination": [
+						"obj-278",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-278",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-278",
+						0
+					],
+					"destination": [
+						"obj-23",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-67",
+						105
+					],
+					"destination": [
+						"obj-279",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-279",
+						0
+					],
+					"destination": [
+						"obj-280",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-280",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-280",
+						0
+					],
+					"destination": [
+						"obj-23",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-280",
+						0
+					],
+					"destination": [
+						"obj-22",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-67",
+						106
+					],
+					"destination": [
+						"obj-281",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-281",
+						0
+					],
+					"destination": [
+						"obj-282",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-282",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-282",
+						0
+					],
+					"destination": [
+						"obj-20",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-67",
+						107
+					],
+					"destination": [
+						"obj-283",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-283",
+						0
+					],
+					"destination": [
+						"obj-284",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-284",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-284",
+						0
+					],
+					"destination": [
+						"obj-20",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-67",
+						108
+					],
+					"destination": [
+						"obj-285",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-285",
+						0
+					],
+					"destination": [
+						"obj-286",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-286",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-286",
+						0
+					],
+					"destination": [
+						"obj-20",
 						0
 					]
 				}
@@ -17422,6 +18252,90 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-273",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-275",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-277",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-279",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-281",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-283",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-285",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-30",
 						0
 					],
@@ -17434,11 +18348,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-83",
+						"obj-81",
 						0
 					],
 					"destination": [
-						"obj-273",
+						"obj-287",
 						0
 					]
 				}
@@ -17446,11 +18360,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-273",
+						"obj-287",
 						0
 					],
 					"destination": [
-						"obj-275",
+						"obj-289",
 						0
 					]
 				}
@@ -17458,11 +18372,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-275",
+						"obj-289",
 						0
 					],
 					"destination": [
-						"obj-274",
+						"obj-288",
 						0
 					]
 				}
@@ -17470,11 +18384,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-273",
+						"obj-287",
 						1
 					],
 					"destination": [
-						"obj-276",
+						"obj-290",
 						0
 					]
 				}
@@ -17482,11 +18396,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-276",
+						"obj-290",
 						0
 					],
 					"destination": [
-						"obj-274",
+						"obj-288",
 						0
 					]
 				}
@@ -17494,11 +18408,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-273",
+						"obj-287",
 						2
 					],
 					"destination": [
-						"obj-277",
+						"obj-291",
 						0
 					]
 				}
@@ -17506,11 +18420,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-277",
+						"obj-291",
 						0
 					],
 					"destination": [
-						"obj-274",
+						"obj-288",
 						0
 					]
 				}
@@ -17522,7 +18436,7 @@
 						1
 					],
 					"destination": [
-						"obj-274",
+						"obj-288",
 						0
 					]
 				}
@@ -17534,7 +18448,7 @@
 						2
 					],
 					"destination": [
-						"obj-278",
+						"obj-292",
 						0
 					]
 				}
@@ -17546,7 +18460,7 @@
 						3
 					],
 					"destination": [
-						"obj-278",
+						"obj-292",
 						0
 					]
 				}
@@ -17558,7 +18472,7 @@
 						1
 					],
 					"destination": [
-						"obj-278",
+						"obj-292",
 						0
 					]
 				}
@@ -17570,7 +18484,7 @@
 						1
 					],
 					"destination": [
-						"obj-278",
+						"obj-292",
 						0
 					]
 				}
@@ -17578,11 +18492,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-278",
+						"obj-292",
 						0
 					],
 					"destination": [
-						"obj-279",
+						"obj-293",
 						0
 					]
 				}
@@ -17590,11 +18504,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-279",
+						"obj-293",
 						0
 					],
 					"destination": [
-						"obj-280",
+						"obj-294",
 						0
 					]
 				}
@@ -17602,11 +18516,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-280",
+						"obj-294",
 						0
 					],
 					"destination": [
-						"obj-274",
+						"obj-288",
 						0
 					]
 				}
@@ -17614,11 +18528,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-279",
+						"obj-293",
 						1
 					],
 					"destination": [
-						"obj-282",
+						"obj-296",
 						0
 					]
 				}
@@ -17626,11 +18540,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-282",
+						"obj-296",
 						1
 					],
 					"destination": [
-						"obj-281",
+						"obj-295",
 						0
 					]
 				}
@@ -17638,11 +18552,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-281",
+						"obj-295",
 						0
 					],
 					"destination": [
-						"obj-274",
+						"obj-288",
 						0
 					]
 				}
@@ -17650,11 +18564,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-282",
+						"obj-296",
 						0
 					],
 					"destination": [
-						"obj-83",
+						"obj-81",
 						0
 					]
 				}

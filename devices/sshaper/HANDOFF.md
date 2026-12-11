@@ -1,6 +1,6 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-10 (build 2026-12-10b)_
+_Last updated: 2026-12-11 (build 2026-12-11a)_
 
 ## Start here (a fresh chat)
 1. Read the repo's `RULEBOOK.md` first, then this file. The design's agreed decisions are in the project files
@@ -20,33 +20,11 @@ _Last updated: 2026-12-10 (build 2026-12-10b)_
    `node tools/ui/check_view.js Sshaper/sshaper.<view>.js` (header, tone, follow, adsr, anchor).
 
 ## Agreed and not yet built
-- **The TONE panel and lane knobs** (user 12-10 06:59 .. 07:34; mockup `/mnt/project-files/sshaper/tone_panel_proposal_v2.png`;
-  waiting for the user's go): one row per layer (INHARM., NOISE) with LEVEL and FOLLOW sliders, the anchor in FOLLOW's
-  title; MOVEMENT: DEPTH (was MOVE), SPEED, SYNC; GAIN stays beside the sliders; sliders ~15 px (were ~10), the
-  position as a fill and a bottom tick off the numbers, bipolar ones filled from their normal value with a faint line
-  there, units dimmed. TILT removed completely (code and Live parameter: "nothing is tilted"). SYNC global and live (one
-  value for PITCH MOD and AMP at every point, automatable; points no longer hold their own "together"). Each lane gets
-  a POSITION knob next to FADE: a Live parameter, 0-100 % of the lane, sets the Drag position, follows a drag on the
-  strip. The build fills the box (no empty band under SYNC): the rows share the height of the GAIN meter, the first
-  header's top and the last row's bottom on the meter's top and bottom (RULEBOOK, UI Process).
-- **A HARMONIC level slider** (user 12-11 09:37: "add a gain slider for harmonic layer gain"): a HARMONIC row on top of
-  INHARM. and NOISE in the new TONE panel, LEVEL only (the harmonics always follow the note, so no FOLLOW). Same range
-  as the other two (-24 .. +12 dB, default 0, a Live parameter); it moves the whole harmonic layer, the fundamental
-  included (user 12-11 09:38: "the fundamental too"), before the limiter. Engine: `harmDb` added like `inhDb` / `noiseDb` in synth.h's per-tone level.
-- **Per-note drift** (user 12-11 09:41: "per note drift, yes"): each new note gives every tone its own small random
-  detune, fixed for that note, so repeated notes are never identical. One DRIFT knob (cents, 0 .. ~10, default small;
-  range HAND-PICKED, to settle by ear), a Live parameter. Old sets load with it at 0.
-- **WIDTH** (user 12-11 09:41: "Width, yes"): one knob, 0 .. 100 %, a Live parameter. Each tone gets a fixed pan from
-  its seed (the same patch always sits the same way); the fundamental and the low harmonics stay centred, higher tones
-  and noise spread further. 0 % = mono as now (the engine and the device output go stereo). Old sets load at 0 %.
+- Everything agreed up to 12-11 09:46 is in 11a (user 12-11: "ok, good, build"): see Current state, 11a.
 - DRIVE: not now (user 12-11: only as a new lane, otherwise they add a drive after the device). Velocity today only
   scales each note's level (linear amplitude, VOICE_LEVEL * vel/127); nothing else reacts to it.
 - The ADD / BLEND layer mix (12-10 suggestion: each press rolls its own mix around 40 / 40 / 20) is parked (user
   12-11: "let's not touch this for now").
-- **SOUND wheel: SWEEP only** (user 12-10 08:05): the WHEEL | SWEEP switch and the old wheel mode come out of the UI;
-  their code is kept (an archive tag on the last commit that has them, and the engine's wheel path for the tests).
-- **A high-pass dot in the FILTER section** (user 12-10 08:05), its own 12 or 24 dB/oct choice; the low-pass F dot as
-  it is. (The layers' cuts on the AMP page stay.)
 - Everything agreed up to 12-09 11:00 is in 09a (user 12-09: "for now, no extra lines, just go build what we have
   settled"): see Current state, 09a.
 - Mockup v24's after-glow of the kept band and the breathing middle ring were not built (they need a repaint clock on
@@ -68,7 +46,8 @@ _Last updated: 2026-12-10 (build 2026-12-10b)_
 - AMP rhythms: smooth pulses (tremolo) or choppier (gate)? 09a keeps them smooth.
 - PITCH MOD's speed (WOBBLE until 10a) is in seconds (the engine's wobble turns every 0.05 .. 0.4 s, scaled by SPEED), not beats like AMP's:
   tempo-based wobble would be a change to the engine's wobble. Asked of the user with 09a.
-- MOVEMENT is sweep-only in 09a (the old movement wheel was "not handy"); SOUND keeps its WHEEL | SWEEP switch.
+- MOVEMENT is sweep-only in 09a (the old movement wheel was "not handy"); SOUND too from 11a (the WHEEL code is kept).
+- DRIFT's top (10 ct) and WIDTH's pitch curve (centred under 1 octave, full from 4) are hand-picked: to judge by ear.
 - The user's Live test of 09a (and what was left of 08d's).
 - Instant attack: built (09c, 09d). Was (user 12-09 22:04, for the next build: "not hit instantly, even though attack is 0"). Measured: with
   attack 0 a note takes ~10-15 ms to full level: each tone's level glides from 0 over SMOOTH_S (5 ms one-pole) at a
@@ -273,7 +252,33 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   the null test passes). SYNC on AMP (user 12-10 01:23: "yes, add"): the shared part of each drift
   keeps that drift's own rate, and all of a note's tones share one timing (`NotePhase`; was a fixed 1-bar swell), so
   at SYNC 70 % the tones pulse in step at the speed you swept. PITCH MOD's shared motion is unchanged (its turn 0.14 s
-  x SPEED, a 1-bar swell). Tests `testAmpScales` (MOVE, SPEED, SYNC). Not released: the user said not to build yet.
+  x SPEED, a 1-bar swell). Tests `testAmpScales` (MOVE, SPEED, SYNC). Not released on its own: released with 11a.
+
+- Build **2026-12-11a** (user 12-11 09:46: "ok, good, build"; mockup `/mnt/project-files/sshaper/tone_panel_proposal_v3.png`;
+  sshaper-sound-wheel-archive tags the last commit with SOUND's WHEEL in the UI):
+  - TONE panel (sshaper.tone.js rewritten): TONE rows HARM. / INHARM. / NOISE, each LEVEL (and FOLLOW, the anchor
+    note in FOLLOW's caption; HARM.'s reads "follows the note"); MOVEMENT DEPTH (the Move Amount parameter) / SPEED /
+    SYNC; VOICE SPREAD row with DRIFT and WIDTH; GAIN at the side, its track from the first row's top to the last row's
+    bottom. Fill + bottom tick; bipolar sliders fill from their normal value with a faint line there; units dimmed.
+    The sliders are 10.9 px tall (the plan said ~15: seven rows in the 142 px box leave 10.9; same as the v3 mockup).
+  - HARMONIC level (new parameter Harmonic, -24..+12 dB): the whole harmonic layer, the fundamental too. Note: the
+    dominance cap still holds (no sine over the fundamental), so with HARMONIC far down, loud inharmonic tones are
+    capped at the fundamental's level.
+  - TILT removed (engine, parameter, view). The other parameters keep their varnames.
+  - SYNC global and live: Engine::syncAmt is the glue at every point; pulls no longer change a point's "together"
+    (kept in the saved format, not heard); a CALM pull on an empty place no longer commits.
+  - DRIFT (0..10 ct): each sine of a note its own fixed random detune (hash of its key and the note); a new note, new.
+  - WIDTH (0..100 %): stereo. Each tone a fixed place from its key, scaled by its pitch (none up to 1 octave over the
+    note, all from 4 octaves); equal-power gains, 1 / 1 in the middle, so WIDTH 0 is exactly the mono sound (the mono
+    render path is unchanged: null test vs 10b passed). The limiter is linked over both sides (process2).
+  - High-pass: the HP dot in the EQ (off at the axis' left end, -2 oct; sideways only, no resonance; double-click: off),
+    parameters High-pass and High-pass Slope; the FILTER page's SLOPE has LP and HP rows. It follows the note like the
+    filter (EQ FOLLOW), not the filter envelope.
+  - POSITION knobs: Timbre / Pitch Mod / Amp Position (0..100 % of the lane, hidden parameters, automatable), drawn
+    in the lane in focus left of FADE ("POS"); 1 % a pixel. sshaper~ moves a knob when the cursor moves elsewhere
+    (strip drag, commit, Undo, saved set) and sets the cursor when the knob moves.
+  - SOUND is SWEEP only: CircleView::SOUND_WHEEL = false hides the switch and the WHEEL mode (with its SPREAD knob);
+    the code stays, display_test still tests it. The Sound Gesture and Spread parameters stay (old sets), unused.
 
 ## Structure
 - `source/engine/`: `model.h` (blocks, wobbles, rolls with tension), `plan.h` (the way between two timbres or two
@@ -310,7 +315,9 @@ Amp Order, and the layer envelopes Harm / Inh / Noise Initial, Attack, Peak, Dec
 Rel Bend (the master AMP's ranges; start 0 dB, 5 / 300 / 80 ms). From 08a Page reads Sequence / Filter / Amp; Amp
 Drift is unused. Then (08b) Move Speed (0.35x .. 2.8x, 1.00x; taper 1.914; replaces Speed, which stays unused) and
 Sound Gesture (Wheel / Sweep). Then (08c) per layer (Harm, Inh, Noise) Low Cut and High Cut (20..20000 Hz, off at the
-ends; taper exponent 3) and Low / High Cut Slope (12 dB / 24 dB), 102 in all. From 08b the layer envelopes start at -60 / 0 ms / 0 dB / 2000 ms / -60 and the FILTER
+ends; taper exponent 3) and Low / High Cut Slope (12 dB / 24 dB), 102 in all. 11a: Tilt removed; then Harmonic (-24..+12
+dB, 0), Drift (0..10 ct, 0), Width (0..100 %, 0), High-pass (-2..10 oct, -2 = off), High-pass Slope (12 dB / 24 dB),
+Timbre / Pitch Mod / Amp Position (0..100 %, 0), 109 in all. From 08b the layer envelopes start at -60 / 0 ms / 0 dB / 2000 ms / -60 and the FILTER
 envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 hidden stores State 0..7 (blobs).
 
 ## Decisions (and why)
@@ -352,4 +359,4 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   (mousemove / mouseleave on sshaper.circle); the Max wrappers were only syntax-checked here (CI builds them).
 
 ## Next step
-The user's Live test of 2026-12-10b (`INSTALL.md`'s lists for 10b, 10a, 09e, 09d, 09c and 09a; what was left of 08d's).
+The user's Live test of 2026-12-11a (`INSTALL.md`'s lists for 11a, 10b, 10a, 09e, 09d, 09c and 09a; what was left of 08d's).

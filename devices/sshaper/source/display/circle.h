@@ -31,6 +31,10 @@
 //   pixel), swing round to widen the band, let go to commit (let go in the middle: nothing), and the wheel is back.
 //   The candidates are dealt once at the press (brain.h sweep), so the band only picks among them. No SPREAD in SWEEP.
 //
+//   11a (user 12-10: "remove the old one for now, but keep the code somewhere. leave only the newest design in"): SOUND
+//   is SWEEP only. The WHEEL | SWEEP switch and WHEEL (with its SPREAD knob) are off: SOUND_WHEEL below; their code
+//   stays (and git tag sshaper-sound-wheel-archive holds the last build with them in the UI).
+//
 //   09a (agreed 12-08, mockups I, v24 a-c; user: "just go build what we have settled"): MOVEMENT is a sweep, like
 //   SOUND's SWEEP: press on WOBBLE or AMP and where along the arc you press is the speed (free; the arc's small ticks are
 //   guides only, named on the arc under the mouse); CALM has none. Both wheels' sweeps now happen in the wheel itself
@@ -100,7 +104,8 @@ public:
     const char* knobName() const { return kind ? "sync" : "spread"; }
     bool flash = false;           // the re-deal arrow just clicked (the wrapper's clock clears it after 150 ms)
     // 08b: SWEEP (sound only)
-    bool sweepMode = false;       // the switch (its Live parameter echoes back as setSweepMode)
+    static constexpr bool SOUND_WHEEL = false;   // (11a) SOUND's WHEEL mode and its switch; false: SWEEP only
+    bool sweepMode = !SOUND_WHEEL;  // the switch (its Live parameter echoes back as setSweepMode)
     bool sweeping = false;        // a SWEEP press is held
     double bandLo = 0, bandHi = 0;   // the band, 0 low .. 1 high (what was sent)
     static constexpr double SWX = 53, SWY = 11, SWW = 46, SWH = 10;      // the switch (mockup v22)
@@ -114,7 +119,7 @@ public:
     bool aiming() const { return sweeping && !out_ && aimed_; }
     static constexpr double LO_DEG = 135, HI_DEG = 405;                // low .. high round it (gesture D)
     static constexpr double BAND_MIN = 0.03;                           // HAND-PICKED: the band's least half-width
-    void setSweepMode(bool on) { if (on != sweepMode) { sweepMode = on; backVersion++; } }
+    void setSweepMode(bool on) { if (!SOUND_WHEEL) on = true; if (on != sweepMode) { sweepMode = on; backVersion++; } }
     // the SWEEP circle's centre (09a: the wheel's own)
     double scx() const { return CX; }
     double scy() const { return CY; }
@@ -155,7 +160,7 @@ public:
 
     // the mouse: true when the view must repaint
     bool mouseDown(double x, double y) {
-        if (kind == 0 && x >= SWX && x <= SWX + SWW && y >= SWY - 2 && y <= SWY + SWH + 2) {   // the switch
+        if (SOUND_WHEEL && kind == 0 && x >= SWX && x <= SWX + SWW && y >= SWY - 2 && y <= SWY + SWH + 2) {   // the switch
             const bool on = x >= SWX + SWW / 2;
             if (on != sweepMode && sink_) sink_->param("smode", on ? 1 : 0);   // (it echoes back)
             return false;
@@ -358,7 +363,7 @@ private:
         d_.box(0, 0, W, H, 0, C::bg);
         d_.box(PX, PY, PW, PH, 1, C::panel);
         d_.title(PX, PY, kind == 0 ? "SOUND" : "MOVEMENT");
-        if (kind == 0) {   // 08b: WHEEL | SWEEP (mockup v22)
+        if (SOUND_WHEEL && kind == 0) {   // 08b: WHEEL | SWEEP (mockup v22)
             d_.box(SWX + 0.5, SWY + 0.5, SWW - 1, SWH - 1, 1.5, C::well);
             d_.frame(SWX + 0.5, SWY + 0.5, SWW - 1, SWH - 1, 1.5, C::track, 1, 0.7);
             for (int k = 0; k < 2; k++) {
@@ -517,7 +522,7 @@ private:
         if (sweeping) {   // (09a: the header reads how far; the rest is in the show-case)
             const Gesture g = gesture();
             std::string h = out_ ? g.amount() : info;
-            if (kind == 0 && out_) h = h.substr(0, h.find(" %") + 2);   // (SOUND's switch leaves room for the number)
+            if (SOUND_WHEEL && kind == 0 && out_) h = h.substr(0, h.find(" %") + 2);   // (SOUND's switch leaves room for the number)
             sweepTop(); d_.text(h, PX + PW - 8, PY + 15, 7.5, out_ ? C::accent : C::text, MONOF, 2); return;
         }
         hoverTop();

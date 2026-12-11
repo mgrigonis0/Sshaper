@@ -1,10 +1,10 @@
 // sshaper.line: the three memory lines (08a) as a Max UI object (source/display/line.h draws them and reads the mouse; this is
 // only the Max side).
 //   in:  line <lane> <n> <cursor>, mode / mmode / amode <m> (timbre, movement, AMP lane), order / morder / aorder <o>,
-//        fade <0..100>, pulling <lane mask>, heads <t m a  t m a ...>, setroad <lane> <i t ... i>, setseq <lane> <a b t ...>
+//        fade <0..100>, tpos / mpos / apos <0..100> (11a), pulling <lane mask>, heads <t m a  t m a ...>, setroad <lane> <i t ... i>, setseq <lane> <a b t ...>
 //   out: cursor <lane> <p>, road <lane> <i t i t ... i>, seq <lane> <a b t ...>  (to sshaper~; b = -1 for a point),
 //        cleared <lane> (05a: a double-click is about to clear the lane; sshaper~ keeps it for Undo),
-//        p mode|mmode|amode <m>, p order|morder|aorder <o>, p fade <v> (to the hidden parameters), hdr tcount|mcount|acount <n>
+//        p mode|mmode|amode <m>, p order|morder|aorder <o>, p fade <v>, p tpos|mpos|apos <v> (11a) (to the hidden parameters), hdr tcount|mcount|acount <n>
 // The back (panel, wells, dots, markers, the lanes' controls) is a stored box layer, rebuilt only when it changes; each
 // paint draws the cursors and the notes' playheads live (they move at most 25 times a second, only while notes sound).
 #include "ext.h"
@@ -51,6 +51,10 @@ struct OutSink : shd::LineSink {
     }
     void cleared(int lane) override { t_atom a; atom_setlong(&a, lane); outlet_anything(out, gensym("cleared"), 1, &a); }
     void fade(double v) override { t_atom a[2]; atom_setsym(a, gensym("fade")); atom_setfloat(a + 1, v); outlet_anything(out, gensym("p"), 2, a); }
+    void pos(int lane, double v) override {   // 11a: a POSITION knob -> its hidden Live parameter
+        static const char* N[3] = {"tpos", "mpos", "apos"};
+        t_atom a[2]; atom_setsym(a, gensym(N[lane < 0 ? 0 : (lane > 2 ? 2 : lane)])); atom_setfloat(a + 1, v); outlet_anything(out, gensym("p"), 2, a);
+    }
     void count(int lane, int n) override {   // -> [route hdr] -> the header's status
         static const char* N[3] = {"tcount", "mcount", "acount"};
         t_atom a[2]; atom_setsym(a, gensym(N[lane < 0 || lane > 2 ? 0 : lane])); atom_setlong(a + 1, n);
@@ -101,6 +105,8 @@ static void shl_anything(t_shline* x, t_symbol* s, long argc, t_atom* argv) {
     else if (!std::strcmp(m, "aorder") && argc >= 1) x->view->setOrder(2, L(0));
     else if (!std::strcmp(m, "pulling") && argc >= 1) x->view->setPulling(L(0));
     else if (!std::strcmp(m, "fade") && argc >= 1) x->view->setFade(atom_getfloat(argv));
+    else if ((!std::strcmp(m, "tpos") || !std::strcmp(m, "mpos") || !std::strcmp(m, "apos")) && argc >= 1)   // (11a)
+        x->view->setPos(m[0] == 't' ? 0 : (m[0] == 'm' ? 1 : 2), atom_getfloat(argv));
     else if (!std::strcmp(m, "heads")) {
         std::vector<double> h;
         for (long i = 0; i < argc; i++) h.push_back(atom_getfloat(argv + i));
