@@ -1,6 +1,6 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-11 (build 2026-12-11a)_
+_Last updated: 2026-12-11 (build 2026-12-11b)_
 
 ## Start here (a fresh chat)
 1. Read the repo's `RULEBOOK.md` first, then this file. The design's agreed decisions are in the project files
@@ -17,10 +17,17 @@ _Last updated: 2026-12-11 (build 2026-12-11a)_
    `tools/tests/null_test.cpp` and compare after.
 5. Local checks (from `devices/sshaper`): `g++ -std=c++17 -O2 -Wall -Wextra -o et tools/tests/engine_test.cpp && ./et`
    (about 30 s), `g++ -std=c++17 -O2 -o dt tools/tests/display_test.cpp && ./dt /tmp`, `python3 tools/build_device.py`,
-   `node tools/ui/check_view.js Sshaper/sshaper.<view>.js` (header, tone, follow, adsr, anchor).
+   `node tools/ui/check_view.js Sshaper/sshaper.<view>.js` (header, tone, follow, adsr, anchor, lanes).
 
 ## Agreed and not yet built
-- Everything agreed up to 12-11 09:46 is in 11a (user 12-11: "ok, good, build"): see Current state, 11a.
+- Everything agreed up to 12-11 10:50 is in 11b (user 12-11: "ok, looks good, build"): see Current state, 11b.
+- CPU (user 12-11: "peaking sometimes at 70%"): measured here (4 notes, rich sound, 128-sample buffers) about 18 % of
+  the buffer on average and about 40 % in the buffers where a chord starts while the last one still rings out. Inside
+  the audio thread: each tone's targets and movement about 45 % (targets 18, wobble and drift lookups about 25), the
+  oscillators about 30 %, the limiter 3 %. 11b only stops still tones being looked up every block (no measurable gain
+  here). Not done, options for the user: work out targets every second block for every voice (as wobble-only voices do
+  since 08c; may shift the sound a hair), fewer tones per voice (MAX_SINES 256), an AVX build for Intel Macs (about 9 %
+  here; would crash on a pre-2011 Mac).
 - DRIVE: not now (user 12-11: only as a new lane, otherwise they add a drive after the device). Velocity today only
   scales each note's level (linear amplitude, VOICE_LEVEL * vel/127); nothing else reacts to it.
 - The ADD / BLEND layer mix (12-10 suggestion: each press rolls its own mix around 40 / 40 / 20) is parked (user
@@ -280,6 +287,28 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   - SOUND is SWEEP only: CircleView::SOUND_WHEEL = false hides the switch and the WHEEL mode (with its SPREAD knob);
     the code stays, display_test still tests it. The Sound Gesture and Spread parameters stay (old sets), unused.
 
+- Build **2026-12-11b** (user 12-11 10:50: "ok, looks good, build"; mockup `/mnt/project-files/sshaper/sequence_page_11b_v2.png`):
+  - Device 870 wide (+50): the middle section 560 (header, FILTER's EQ 355, AMP's envelopes, the show-case).
+  - The lanes' left column is its own jsui (`sshaper.lanes.js`, 62 x 142 at 155, 27) under real Live controls: each
+    lane's mode (live.tab, 3 rows) and ORDER (live.tab) for the lane in focus, a POS dial (live.dial) right of each
+    Drag lane's Drag button, invisible buttons over the strips. The jsui places and shows them through [thispatcher]
+    ("script sendbox ... presentation_rect", show / hide) on every focus, mode or page change; the show-case hides
+    them and the page message brings them back. sshaper.line shows its view from x 42 on (box 350 wide at 217; its
+    logic keeps 392 px; X0 in sshaper.line.cpp), sends "focus <lane>" when a strip is clicked there and takes "focus".
+    The drawn POS knob is gone (LineView::POS_KNOB = false). Mode / Order / positions are now visible Live controls.
+  - TONE (148 wide): two columns of one slider a row (name inside, value right), TONE / FOLLOW and MOVEMENT / VOICE,
+    GAIN a horizontal slider across the bottom (was vertical). The EQ's FOLLOW stays on the FILTER page (user 12-11:
+    "I dont want eq elements moved into the main page"; the v2 mockup had drawn it in TONE).
+  - Re-deal: the round arrow is gone (CircleView::REDEAL_ARROW = false); in a held sweep, coming back from out into
+    the middle (aim) ring deals that circle again (the middle flashes 150 ms) and the press goes on.
+  - BLEND: a sweep press on BLEND rolls its new sound with blendRolls(along) rolls, 12 at the arc's left end .. 320 at
+    its right (log); the circle sends its press's along with every sweep.
+  - Seq / Road legs: a row is LEG_ROW (13 px) from the line up (squeezed only when the rows don't fit); a leg takes
+    clicks only on its bar (4 px), tag and uprights, so the lane stays free to draw in.
+  - CPU: a still tone's missed movement lookup is remembered (WobCache idx -2, with the plan count).
+  - RULEBOOK: automated controls are real Live controls (moving ones placed by their jsui); sliders sharing a row
+    at least 9 px apart.
+
 ## Structure
 - `source/engine/`: `model.h` (blocks, wobbles, rolls with tension), `plan.h` (the way between two timbres or two
   movement states; `materialise` = a commit), `brain.h` (the two memory lines, cursors, deals, pull, release, undo),
@@ -317,7 +346,8 @@ Drift is unused. Then (08b) Move Speed (0.35x .. 2.8x, 1.00x; taper 1.914; repla
 Sound Gesture (Wheel / Sweep). Then (08c) per layer (Harm, Inh, Noise) Low Cut and High Cut (20..20000 Hz, off at the
 ends; taper exponent 3) and Low / High Cut Slope (12 dB / 24 dB), 102 in all. 11a: Tilt removed; then Harmonic (-24..+12
 dB, 0), Drift (0..10 ct, 0), Width (0..100 %, 0), High-pass (-2..10 oct, -2 = off), High-pass Slope (12 dB / 24 dB),
-Timbre / Pitch Mod / Amp Position (0..100 %, 0), 109 in all. From 08b the layer envelopes start at -60 / 0 ms / 0 dB / 2000 ms / -60 and the FILTER
+Timbre / Pitch Mod / Amp Position (0..100 %, 0), 109 in all (11b: Mode, Order, the three positions and the
+other lanes' modes and orders are visible Live controls in the lanes' column; Gain is horizontal). From 08b the layer envelopes start at -60 / 0 ms / 0 dB / 2000 ms / -60 and the FILTER
 envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 hidden stores State 0..7 (blobs).
 
 ## Decisions (and why)
@@ -359,4 +389,5 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   (mousemove / mouseleave on sshaper.circle); the Max wrappers were only syntax-checked here (CI builds them).
 
 ## Next step
-The user's Live test of 2026-12-11a (`INSTALL.md`'s lists for 11a, 10b, 10a, 09e, 09d, 09c and 09a; what was left of 08d's).
+The user's Live test of 2026-12-11b (`INSTALL.md`'s lists for 11b, 11a, 10b, 10a, 09e, 09d, 09c and 09a; what was left of
+08d's). Then the CPU options under Agreed and not yet built.

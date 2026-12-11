@@ -333,6 +333,13 @@ restored on reopen, per device, no crosstalk. For a generated device:
   circle's arc). Before pushing a new control, render the page as the user will see it, with every Live control drawn
   in its place, and look at the picture. This mistake has recurred: check it every time.
 - A parameter's own value never comes back into it (no view writes back what automation sent).
+- **A control the user will automate is a real Live control**, never one drawn inside a C++ view: a hidden parameter
+  has no right-click "Show Automation" and a click on the drawing does not show its curve (Sshaper 11b, the POS knobs).
+  Where it must sit inside a moving layout, take that strip out of the C++ view into a jsui with see-through Live
+  controls, and let the jsui place them: `[thispatcher]` "script sendbox <name> presentation_rect ..." and "script
+  show / hide <name>" when the layout changes; `tools/build_device.py` checks every layout it can make.
+- Keep Live sliders that share a row at least 9 px apart (Sshaper 11a: at 3 px, clicks on the second column moved the
+  first; the exact cause in Live is unverified, so one slider a row is safest).
 
 ### Look
 - Every device uses the shared "Carbon" theme (`mgrigonis0/Rshaper` `THEME.md`), one accent colour per device.

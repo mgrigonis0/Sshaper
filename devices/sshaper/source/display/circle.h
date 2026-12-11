@@ -8,6 +8,8 @@
 //   the distance from the centre's safe ring outward is the strength. Letting go commits; letting go inside the safe
 //   ring (agreed 12-03, mockup v05) commits nothing. The round arrow in the well's top-right corner deals this circle
 //   again (05a, mockup v10: it wraps about 330 degrees and flashes accent with a halo for 150 ms when clicked).
+//   11b (user 12-11): the arrow is gone (REDEAL_ARROW); while a sweep is held, coming back from out into the middle
+//   ring deals the circle again (the middle flashes for 150 ms) and the press goes on, on the new candidates.
 //   Header: the counts at rest ("23 blocks"), the pull while held ("+9 · 60 %"; the sound + arc, 05b: where its new
 //   tones lean, "+ low · 60 %", low / mids / high, 06a), "safe" inside the safe ring. The K
 //   shown is the brain's own (by audible change, 05a: its K map per arc, 1 % steps).
@@ -67,7 +69,7 @@ struct CircleSink {
     virtual void redeal() = 0;
     virtual void param(const char*, double) {}
     // 08b: a SWEEP pull: the band from .. to (0 low .. 1 high round the circle), the strength 0 .. 1
-    virtual void sweep(int, double, double, double) {}
+    virtual void sweep(int, double, double, double, double /*along: the press's place on its arc, 11b*/) {}
     // 09a: a MOVEMENT sweep (the speed the press set: WOBBLE turn s, AMP bars); the held gesture for the show-case
     virtual void msweep(int, double, double, double, double) {}
     virtual void gesture(const Gesture&) {}
@@ -83,6 +85,7 @@ public:
     static constexpr double HALF = 54;                                  // each arc spans 108 degrees, 12 apart
     static constexpr double SAFE = 0.15 * R;                            // agreed (12-03): the safe ring, 15 % of the radius
     static constexpr double RDX = WX + S - 10, RDY = WY + 10, RDR = 8;  // the re-deal button: centre, click radius
+    static constexpr bool REDEAL_ARROW = false;   // (11b, user 12-11) the arrow is gone: a held dot back in the middle ring deals again
 
     int kind = 0;                 // 0 sound, 1 movement
     int m[3] = {0, 0, 0};
@@ -102,7 +105,7 @@ public:
         return kind ? knobV / SY_HI : std::log(knobV / SP_LO) / std::log(SP_HI / SP_LO);
     }
     const char* knobName() const { return kind ? "sync" : "spread"; }
-    bool flash = false;           // the re-deal arrow just clicked (the wrapper's clock clears it after 150 ms)
+    bool flash = false;           // just dealt again (11b: the held dot back in the middle ring; the wrapper's clock clears it after 150 ms)
     // 08b: SWEEP (sound only)
     static constexpr bool SOUND_WHEEL = false;   // (11a) SOUND's WHEEL mode and its switch; false: SWEEP only
     bool sweepMode = !SOUND_WHEEL;  // the switch (its Live parameter echoes back as setSweepMode)
@@ -166,7 +169,7 @@ public:
             return false;
         }
         if (x < WX || x > WX + S || y < WY || y > WY + SH) return false;
-        if (std::hypot(x - RDX, y - RDY) <= RDR) { flash = true; if (sink_) sink_->redeal(); return true; }
+        if (REDEAL_ARROW && std::hypot(x - RDX, y - RDY) <= RDR) { flash = true; if (sink_) sink_->redeal(); return true; }
         if (kind == 0 && !sweepMode && knobV >= 0 && std::hypot(x - KX, y - KY) <= KR + 3) { knobGrab_ = 1; ky_ = y; k0_ = knobV; return true; }
         if (sweepsHere()) {   // SWEEP (09a: MOVEMENT too): the wheel turns into the slice's sweep view, the dot in its middle
             if (std::hypot(x - CX, y - CY) < SAFE) return false;
@@ -206,7 +209,7 @@ public:
         int a = -1; double al = 0;
         const double d = std::hypot(x - CX, y - CY);
         if (!held && sweepsHere() && x >= WX && x <= WX + S && y >= WY && y <= WY + SH && d >= SAFE && d <= R + 9 &&
-            std::hypot(x - RDX, y - RDY) > RDR) {
+            (!REDEAL_ARROW || std::hypot(x - RDX, y - RDY) > RDR)) {
             double ang = std::atan2(y - CY, x - CX) * 180 / kPi, bestD = 1e9;
             for (int k = 0; k < 3; k++) {
                 double dd = ang - midOf(k);
@@ -267,6 +270,10 @@ private:
         safe = d < SAFE_S;
         double sent = 0;
         if (d < AIM) {   // aiming: the start follows the mouse round (in the very middle it stays)
+            if (out_) {   // 11b (user 12-11): back in the middle ring while held: a new deal (it flashes; the arrow is gone)
+                flash = true;
+                if (sink_) sink_->redeal();   // (the hold is dropped; the send below starts it again on the new candidates)
+            }
             out_ = false; strength = 0;
             if (d >= SAFE_S) { aimed_ = true; a0_ = ringDeg(ang); }
             if (aimed_) {
@@ -292,7 +299,7 @@ private:
     }
     void send(double st) {
         if (!sink_) return;
-        if (kind == 1) sink_->msweep(arc, bandLo, bandHi, speed, st); else sink_->sweep(arc, bandLo, bandHi, st);
+        if (kind == 1) sink_->msweep(arc, bandLo, bandHi, speed, st); else sink_->sweep(arc, bandLo, bandHi, st, along);
         sink_->gesture(gesture());
     }
 
@@ -495,6 +502,7 @@ private:
             d_.line(ax, ay, bx, by, C::text, 1);
         }
         if (!out_) d_.disc(cx, cy, AIM, C::accent, aimed_ ? 0.08 : 0.16);   // the middle ring (lit until out)
+        if (flash) d_.disc(cx, cy, AIM, C::accent, 0.3);                     // (11b: just dealt again)
         d_.P->dash(2, 2); d_.ring(cx, cy, AIM, out_ ? C::dim : C::accent, aimed_ ? 0.7 : 1.4); d_.P->dash(0, 0);
         d_.text(word(kind, arc), cx, cy - 1, WORD_SIZE + 0.6, out_ ? C::dim : C::text, BOLDF, 1, 1, 0.64);
         if (kind == 1 && arc < 2) d_.text(speedWord(arc, speed), cx, cy + 6, END_SIZE, out_ ? C::dim : C::accent, SANS, 1);
@@ -518,7 +526,7 @@ private:
         }
     }
     void top() {
-        redealArrow();
+        if (REDEAL_ARROW) redealArrow();
         if (sweeping) {   // (09a: the header reads how far; the rest is in the show-case)
             const Gesture g = gesture();
             std::string h = out_ ? g.amount() : info;

@@ -1778,6 +1778,42 @@ static void testOnset() {
 }
 
 // 11a (user 12-10 / 12-11): DRIFT, WIDTH, the high-pass, the two-sided limiter
+// 11b (user 12-11): the re-deal arrow is gone; a held sweep that comes back into the middle ring re-deals (the circle
+// sends "redeal", then the sweep goes on): new candidates for the same hold, nothing committed, let go out commits them
+static void test11b() {
+    Brain b(23);
+    for (int k = 0; k < 3; k++) { b.pull(SOUND, ADD, 0.5, 1); b.release(); }
+    const int n0 = b.count();
+    b.sweep(ADD, 0.5, 0.5, 0);
+    std::vector<uint32_t> first; for (const Block& x : *b.sweepCandidates()) first.push_back(x.id);
+    b.sweep(ADD, 0.2, 0.6, 0.8);
+    b.redeal(SOUND);   // (back in the middle)
+    b.sweep(ADD, 0.2, 0.6, 0.35);
+    int same = 0; for (const Block& x : *b.sweepCandidates()) for (uint32_t id : first) if (x.id == id) same++;
+    CHECK(b.holding() && same == 0 && !b.sweepCandidates()->empty(), "11b: back in the middle: a new pool for the same hold (%d shared)", same);
+    std::vector<uint32_t> second; for (const Block& x : *b.sweepCandidates()) second.push_back(x.id);
+    b.sweep(ADD, 0.2, 0.6, 0.8);
+    bool fromNew = false; for (const Block& x : b.previewTarget().blocks) for (uint32_t id : second) if (x.id == id) fromNew = true;
+    CHECK(fromNew && b.count() == n0, "11b: out again: the new candidates come in, nothing committed yet");
+    CHECK(b.release() && b.count() == n0 + 1, "11b: let go out: one commit");
+    b.sweep(ADD, 0.5, 0.5, 0); b.sweep(ADD, 0.2, 0.6, 0.8); b.redeal(SOUND); b.sweep(ADD, 0.5, 0.5, 0);
+    CHECK(!b.release() && b.count() == n0 + 1, "11b: let go in the middle after a deal: nothing committed");
+    {   // BLEND: where the press sits along the arc says how complex its new sound is
+        int nLo = 0, nMid = 0, nHi = 0;
+        for (int seed = 1; seed <= 6; seed++) {
+            for (double al : {0.0, 0.5, 1.0}) {
+                Brain c(seed);
+                c.sweep(ARC2, 0.5, 0.5, 0, al);
+                const int n = (int)c.sweepCandidates()->size();
+                (al == 0 ? nLo : al == 0.5 ? nMid : nHi) += n;
+                c.release();
+            }
+        }
+        CHECK(nLo < nMid && nMid < nHi && nHi > 2 * nLo, "11b: BLEND's press place sets the complexity: left %d < middle %d < right %d tones (6 seeds)", nLo / 6, nMid / 6, nHi / 6);
+        CHECK(blendRolls(0) == (int)BLEND_C_LO && blendRolls(1) == (int)BLEND_C_HI, "11b: the arc's ends roll %d .. %d", blendRolls(0), blendRolls(1));
+    }
+}
+
 static void test11a() {
     {   // DRIFT: each tone its own few cents for a note, fixed while it sounds; a new note, new ones
         auto cents = [](double drift, int notes, std::vector<double>* atEnd) {
@@ -1888,6 +1924,7 @@ int main(int argc, char** argv) {
     testCuts();
     testHalveControl();
     test11a();
+    test11b();
     test08b();
     if (argc > 1) render(argv[1]);
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);

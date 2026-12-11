@@ -90,7 +90,7 @@ void ext_main(void*) {
     class_addmethod(c, (method)shs_anything, "anything", A_GIMME, 0);
     class_addmethod(c, (method)shs_list, "list", A_GIMME, 0);
     class_addmethod(c, (method)shs_assist, "assist", A_CANT, 0);
-    CLASS_ATTR_DEFAULT(c, "patching_rect", 0, "0. 0. 510. 161.");
+    CLASS_ATTR_DEFAULT(c, "patching_rect", 0, "0. 0. 560. 161.");
     class_register(CLASS_BOX, c);
     s_class = c;
     post("sshaper.show: %s ready", sh::VERSION);

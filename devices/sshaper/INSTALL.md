@@ -7,10 +7,30 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-11a`, `sshaper.circle: 2026-12-11a`, `sshaper.line: 2026-12-11a`,
-`sshaper.eq: 2026-12-11a`, `sshaper.show: 2026-12-11a` and `patch 2026-12-11a`.
+The Max window should print `sshaper~ 2026-12-11b`, `sshaper.circle: 2026-12-11b`, `sshaper.line: 2026-12-11b`,
+`sshaper.eq: 2026-12-11b`, `sshaper.show: 2026-12-11b` and `patch 2026-12-11b`.
 
-## This build (2026-12-11a): what to check
+## This build (2026-12-11b): what to check
+The device is 50 px wider (870). Use a fresh copy of `Sshaper.amxd`.
+1. TONE (mockup sequence_page_11b_v2): two columns, one slider a row with its name inside: TONE (HARMONIC, INHARM.,
+   NOISE), FOLLOW (INHARM., NOISE; the anchor note at the end of FOLLOW's line opens its menu), MOVEMENT (DEPTH, SPEED,
+   SYNC), VOICE (DRIFT, WIDTH), GAIN across the bottom. Click each slider, the right column first: the slider you
+   click moves, never its neighbour. The EQ's FOLLOW is still on the FILTER page.
+2. The lanes' left column: Drag / Road / Seq and ORDER work as before and are now Live controls (automatable). Each
+   lane in Drag has its POS dial right of its Drag button, the same place on every lane; Road / Seq lanes have none.
+   Right-click a POS dial: "Show Automation"; click it: its curve shows in the arrangement. Click a strip (its button
+   or its line): it comes into focus and the column follows.
+3. Switch pages and back, and hold a sweep (the show-case covers the middle): the column's controls hide and come
+   back with the SEQUENCE page.
+4. Seq / Road: a new road sits low, one row over the line; you can click and drag steps under and over it; only its
+   bar, tag and two ends take it out.
+5. The wheels have no round arrow. Press, drag out, then come back into the middle ring while still holding: the
+   middle flashes and new candidates are dealt; drag out again to hear them. Letting go in the middle keeps nothing.
+6. BLEND (sound wheel): press near the arc's left end: the new sound is simple (about 12 rolls); near its right end:
+   rich (about 320); the middle about 60.
+7. FILTER and AMP pages: the EQ and the four envelopes are wider; nothing overlaps or is cut off.
+
+## 2026-12-11a: what to check
 It also carries 10b (never released on its own): check 10b's list below too.
 1. The TONE panel (mockup v3): HARM., INHARM. and NOISE rows with LEVEL (and FOLLOW for the last two), the anchor note
    in FOLLOW's caption (click it: the menu opens under it); DEPTH, SPEED, SYNC; DRIFT and WIDTH; GAIN at the side.

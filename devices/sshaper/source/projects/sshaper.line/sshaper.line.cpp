@@ -55,6 +55,7 @@ struct OutSink : shd::LineSink {
         static const char* N[3] = {"tpos", "mpos", "apos"};
         t_atom a[2]; atom_setsym(a, gensym(N[lane < 0 ? 0 : (lane > 2 ? 2 : lane)])); atom_setfloat(a + 1, v); outlet_anything(out, gensym("p"), 2, a);
     }
+    void focused(int lane) override { t_atom a; atom_setlong(&a, lane); outlet_anything(out, gensym("focus"), 1, &a); }   // (11b)
     void count(int lane, int n) override {   // -> [route hdr] -> the header's status
         static const char* N[3] = {"tcount", "mcount", "acount"};
         t_atom a[2]; atom_setsym(a, gensym(N[lane < 0 || lane > 2 ? 0 : lane])); atom_setlong(a + 1, n);
@@ -70,27 +71,33 @@ struct t_shline {
     unsigned backBuilt;
 };
 
+// 11b (user 12-11): the lanes' left column (modes, ORDER, the POS dials) is its own jsui with real Live controls
+// (sshaper.lanes.js); this box shows the view from its x X0 on (its logic keeps its 392 px)
+static constexpr double X0 = 42;
+
 static t_class* s_class = nullptr;
 static t_symbol* s_back;
 
 static void shl_paint(t_shline* x, t_object* pv) {
     t_jgraphics* g = (t_jgraphics*)patcherview_get_jgraphics(pv);
     if (x->view->backVersion != x->backBuilt) { jbox_invalidate_layer((t_object*)x, nullptr, s_back); x->backBuilt = x->view->backVersion; }
-    if (t_jgraphics* lg = jbox_start_layer((t_object*)x, pv, s_back, shd::LineView::W, shd::LineView::H)) {
+    if (t_jgraphics* lg = jbox_start_layer((t_object*)x, pv, s_back, shd::LineView::W - X0, shd::LineView::H)) {
+        jgraphics_translate(lg, -X0, 0);
         MaxPainter p; p.g = lg; x->view->paintBack(p);
         jbox_end_layer((t_object*)x, pv, s_back);
     }
     jbox_paint_layer((t_object*)x, pv, s_back, 0, 0);
+    jgraphics_translate(g, -X0, 0);
     MaxPainter p; p.g = g; x->view->paintTop(p);
 }
 
 static void redraw(t_shline* x, bool yes) { if (yes) jbox_redraw(&x->box); }
-static void shl_mousedown(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDown(pt.x, pt.y)); }
-static void shl_mousedrag(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDrag(pt.x, pt.y)); }
+static void shl_mousedown(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDown(pt.x + X0, pt.y)); }
+static void shl_mousedrag(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDrag(pt.x + X0, pt.y)); }
 static void shl_mouseup(t_shline* x, t_object*, t_pt, long) { redraw(x, x->view->mouseUp()); }
-static void shl_mousedoubleclick(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->doubleClick(pt.x, pt.y)); }
+static void shl_mousedoubleclick(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->doubleClick(pt.x + X0, pt.y)); }
 // 08b: the leg under the mouse lights up, and the open list of times follows it (only the live layer is drawn again)
-static void shl_mousemove(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseMove(pt.x, pt.y)); }
+static void shl_mousemove(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseMove(pt.x + X0, pt.y)); }
 static void shl_mouseleave(t_shline* x, t_object*, t_pt, long) { redraw(x, x->view->mouseLeave()); }
 
 static void shl_anything(t_shline* x, t_symbol* s, long argc, t_atom* argv) {
@@ -104,6 +111,7 @@ static void shl_anything(t_shline* x, t_symbol* s, long argc, t_atom* argv) {
     else if (!std::strcmp(m, "morder") && argc >= 1) x->view->setOrder(1, L(0));
     else if (!std::strcmp(m, "aorder") && argc >= 1) x->view->setOrder(2, L(0));
     else if (!std::strcmp(m, "pulling") && argc >= 1) x->view->setPulling(L(0));
+    else if (!std::strcmp(m, "focus") && argc >= 1) x->view->setFocus(L(0));   // (11b: from the lanes' column)
     else if (!std::strcmp(m, "fade") && argc >= 1) x->view->setFade(atom_getfloat(argv));
     else if ((!std::strcmp(m, "tpos") || !std::strcmp(m, "mpos") || !std::strcmp(m, "apos")) && argc >= 1)   // (11a)
         x->view->setPos(m[0] == 't' ? 0 : (m[0] == 'm' ? 1 : 2), atom_getfloat(argv));
@@ -159,7 +167,7 @@ void ext_main(void*) {
     class_addmethod(c, (method)shl_mouseleave, "mouseleave", A_CANT, 0);
     class_addmethod(c, (method)shl_anything, "anything", A_GIMME, 0);
     class_addmethod(c, (method)shl_assist, "assist", A_CANT, 0);
-    CLASS_ATTR_DEFAULT(c, "patching_rect", 0, "0. 0. 392. 142.");
+    CLASS_ATTR_DEFAULT(c, "patching_rect", 0, "0. 0. 350. 142.");
     class_register(CLASS_BOX, c);
     s_class = c;
     s_back = gensym("sshaper_line_back");

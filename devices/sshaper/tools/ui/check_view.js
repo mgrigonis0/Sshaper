@@ -6,7 +6,7 @@ const fs = require("fs");
 const vm = require("vm");
 
 const src = fs.readFileSync(process.argv[2], "utf8");
-const kind = (process.argv[2].match(/sshaper\.(header|follow|tone|adsr|anchor)\.js$/) || [])[1];
+const kind = (process.argv[2].match(/sshaper\.(header|follow|tone|adsr|anchor|lanes)\.js$/) || [])[1];
 if (!kind) { console.log("which view? " + process.argv[2]); process.exit(1); }
 let failures = 0;
 function expect(ok, what) { console.log(`  [${ok ? " ok " : "FAIL"}] ${what}`); if (!ok) failures++; }
@@ -30,7 +30,8 @@ expect(found.length === 0, "ES5 only (no " + (found.join(", ") || "later syntax"
 expect(!/[^\x00-\x7f]/.test(src), "plain ASCII");
 const INS = {header: ["page", "canundo", "note", "eqfo", "eqfr", "fslope"],
     tone: ["harm", "inh", "noise", "mamt", "rate", "sync", "finh", "fnoise", "anchor", "gain", "drift", "width"], follow: ["eqfol", "fslope", "hps"],
-    anchor: ["anchor", "page"], adsr: ["fea", "fed", "feh", "fer", "aa", "ad", "as", "ar", "ha", "hd", "hs", "hr", "ja", "jd", "js", "jr", "na", "nd", "ns", "nr",
+    anchor: ["anchor", "page"], lanes: ["mode", "mmode", "amode", "order", "morder", "aorder", "tpos", "mpos", "apos", "page", "focus", "pick", "hidden"],
+    adsr: ["fea", "fed", "feh", "fer", "aa", "ad", "as", "ar", "ha", "hd", "hs", "hr", "ja", "jd", "js", "jr", "na", "nd", "ns", "nr",
         "hlc", "hhc", "hlcs", "hhcs", "jlc", "jhc", "jlcs", "jhcs", "nlc", "nhc", "nlcs", "nhcs"]}[kind];
 for (const name of INS) expect(!new RegExp("function\\s+" + name + "\\s*\\(").test(code), `no function named ${name} (Max would call it instead of anything)`);
 
@@ -66,41 +67,74 @@ function texts() {
 }
 const W = (t) => t[0].length * t[3] * 0.6;   // (the mock's measure)
 if (kind === "tone") {
-    // 11a (mockup tone_panel_proposal_v3): one row a layer (LEVEL, FOLLOW), MOVEMENT, VOICE; GAIN at the side
+    // 11b (mockup sequence_page_11b_v2): two columns of one slider a row, the name inside on the left, the value on the
+    // right; GAIN the last row under both
     const all = (v) => { send("harm", v); send("inh", v); send("noise", v); send("mamt", (v + 24) * 5); send("rate", 0.35 + (v + 24) / 15);
         send("sync", v + 24); send("finh", v + 30); send("fnoise", v + 30); send("anchor", v + 60); send("gain", v * 2); send("drift", (v + 24) / 3.6); send("width", (v + 24) * 2.7); };
     let painted = 0;
     for (const v of [-24, 0, 12]) { all(v); if (paints() > 30) painted++; }
     expect(painted === 3, `paints every state (${painted} of 3)`);
     expect(typeof ctx.onclick !== "function" && typeof ctx.ondrag !== "function", "no mouse here: the Live controls over it take every click");
-    // every slider: its number and unit centred inside it, at the longest values
+    // every slider: its name at the left and its number and unit at the right, inside it and apart, at the longest values
     send("harm", -23.5); send("inh", -24); send("noise", -23.5); send("mamt", 200); send("rate", 2.8); send("sync", 70); send("finh", 100); send("fnoise", 100);
-    send("drift", 10); send("width", 100);
+    send("drift", 10); send("width", 100); send("gain", -70);
     const t = texts();
     let inside = true, n = 0;
     for (let i = 0; i < ctx.SLN.length; i++) {
         const x = ctx.SLX[i], y = ctx.SLY[i], w = ctx.SLW[i];
-        const mine = t.filter(e => e[2] > y && e[2] < y + ctx.SH && e[1] >= x - 0.01 && e[1] < x + w && e[3] >= 4.5);   // (not HARM.'s "follows the note")
-        if (mine.length < 2) { inside = false; continue; }
+        const mine = t.filter(e => e[2] > y && e[2] < y + ctx.SH && e[1] >= x - 0.01 && e[1] < x + w).sort((a, b) => a[1] - b[1]);
+        if (mine.length < 3 || mine[0][0] !== ctx.SLT[i]) { inside = false; continue; }
         n++;
-        const a = Math.min(...mine.map(e => e[1])), b = Math.max(...mine.map(e => e[1] + W(e)));
-        if (a < x + 1 || b > x + w - 1) { inside = false; console.log("    " + mine.map(e => e[0]).join("") + " " + a.toFixed(1) + ".." + b.toFixed(1) + " in " + x + ".." + (x + w)); }
+        const a = mine[0][1], nameEnd = mine[0][1] + W(mine[0]), num = mine[1][1], b = Math.max(...mine.map(e => e[1] + W(e)));
+        if (a < x + 1 || b > x + w - 1 || nameEnd > num) { /* (the mock measures 0.6 em a character, wider than the fonts) */ inside = false; console.log("    " + mine.map(e => e[0]).join("|") + " " + a.toFixed(1) + ".." + b.toFixed(1) + " in " + x + ".." + (x + w)); }
     }
-    expect(inside && n === ctx.SLN.length, `every slider's value and unit inside it (${n} of ${ctx.SLN.length})`);
-    // the row words end before the sliders start
-    const words = t.filter(e => e[1] < ctx.SX - 1 && Math.abs(e[3] - 5.6) < 1e-9);
-    expect(words.length > 0 && words.every(e => e[1] + W(e) <= ctx.SX - 1), "the row words end before the sliders (" + words.map(e => e[0]).join("") + ")");
-    // the rows use the box (RULEBOOK): the first header at the top, the last row on GAIN's track's bottom
-    expect(Math.abs(ctx.HEAD_Y[0] - 4) < 1e-9 && Math.abs(ctx.ROW_Y[6] + ctx.SH - ctx.GY1) < 0.01 && Math.abs(ctx.ROW_Y[0] - ctx.GY0) < 1e-9,
-        "the rows fill the box: GAIN's track runs from the first row's top to the last row's bottom");
+    expect(inside && n === ctx.SLN.length, `every slider's name and value inside it, apart (${n} of ${ctx.SLN.length})`);
+    // the rows use the box (RULEBOOK): the first header at the top, the last row 5.6 over the panel's end; the columns'
+    // rows on the same lines; no two sliders in a row closer than 9 px
+    const bottom = Math.max(...ctx.SLY.map((y, i) => y + ctx.SH));
+    let apart = true;
+    for (let i = 0; i < ctx.SLN.length; i++) for (let j = i + 1; j < ctx.SLN.length; j++)
+        if (ctx.SLY[i] === ctx.SLY[j] && Math.abs(ctx.SLX[i] - ctx.SLX[j]) < Math.min(ctx.SLW[i], ctx.SLW[j]) + 9) apart = false;
+    expect(Math.abs(ctx.HEAD_Y[0] - 3) < 1e-9 && Math.abs(bottom - 132.4) < 0.01 && apart, "the rows fill the box, side by side at least 9 px apart");
     send("anchor", 45); send("gain", -70);
     let s = texts().map(x => x[0]);
     expect(s.indexOf("A2") >= 0 && s.indexOf("-inf") >= 0, "MIDI 45 reads A2; GAIN at -70 reads -inf");
     send("gain", 0); send("rate", 1);
     s = texts().map(x => x[0]);
     expect(s.indexOf("0.0") >= 0 && s.indexOf("1.00") >= 0 && s.indexOf("x") >= 0, "GAIN 0 dB reads 0.0; SPEED (08b: a rate) 1.00x");
-    expect(["HARM.", "INHARM.", "NOISE", "DEPTH", "SPEED", "SYNC", "SPREAD"].every(w => s.join("").indexOf(w) >= 0) && s.indexOf("TILT") < 0,
-        "the rows' words, and no TILT");
+    expect(["TONE", "FOLLOW", "MOVEMENT", "VOICE", "HARMONIC", "DEPTH", "GAIN"].every(w => s.join("").indexOf(w) >= 0) && s.indexOf("EQ") < 0,
+        "the groups and rows; no EQ (it stays on the FILTER page)");
+    // the anchor's button lies over its note, in FOLLOW's line
+    const an = texts().find(e => e[0] === "A2");
+    expect(an && an[1] >= ctx.ANCHOR_X && an[1] + W(an) <= ctx.ANCHOR_X + ctx.ANCHOR_W && an[2] >= ctx.ANCHOR_Y && an[2] <= ctx.ANCHOR_Y + ctx.ANCHOR_H,
+        "the anchor's note lies inside its button");
+    process.exit(failures ? 1 : 0);
+}
+if (kind === "lanes") {
+    // 11b: the lanes' column draws every focus and mode, and places its Live controls
+    let painted = 0;
+    for (let f = 0; f < 3; f++) for (let m = 0; m < 3; m++) { send("mode", m); send("mmode", (m + 1) % 3); send("amode", (m + 2) % 3); send("focus", f); if (paints() > 4) painted++; }
+    expect(painted === 9, `paints every focus and mode (${painted} of 9)`);
+    send("mode", 0); send("mmode", 0); send("amode", 2); send("focus", 0);
+    sent.length = 0; send("page", 0);
+    const shows = sent.filter(x => x.startsWith("script show")).map(x => x.split(" ")[2]).sort();
+    expect(shows.join(",") === ["Mode", "Order", "sh_tpos", "sh_mpos", "sh_lpick1", "sh_lpick2"].sort().join(","),
+        "page SEQUENCE, TIMBRE in focus, AMP in Seq: its mode and ORDER, the strips' buttons, POS on the Drag lanes only (" + shows.join(",") + ")");
+    sent.length = 0; ctx.messagename = "pick"; ctx.anything(1);
+    expect(sent.indexOf("focus 1") >= 0 && sent.some(x => x === "script show sh_mmode") && sent.some(x => x === "script hide Mode") && sent.some(x => x === "script show sh_lpick0"),
+        "a strip's button: the line view follows, PITCH MOD's controls come, TIMBRE's go (" + sent.join(" / ") + ")");
+    const mv = sent.find(x => x.startsWith("script sendbox sh_mpos presentation_rect"));
+    expect(mv && Math.abs(+mv.split(" ")[5] - (27 + 24)) < 1e-9, "its POS dial moves with its lane (" + mv + ")");
+    sent.length = 0; ctx.messagename = "focus"; ctx.anything(2);
+    expect(sent.indexOf("focus 2") < 0 && sent.some(x => x === "script show sh_amode"), "the line view's focus: followed, not sent back");
+    sent.length = 0; send("amode", 0);
+    expect(sent.some(x => x === "script show sh_apos"), "AMP back in Drag: its POS dial comes");
+    sent.length = 0; send("page", 1);
+    expect(sent.filter(x => x.startsWith("script show")).length === 0 && sent.some(x => x === "script hide sh_amode"), "another page: everything hides");
+    sent.length = 0; ctx.messagename = "hidden"; ctx.anything(); send("page", 0);
+    expect(sent.some(x => x === "script show sh_amode"), "after the show-case, the page brings them back");
+    send("tpos", 54);
+    expect(texts().some(e => e[0] === "54 %"), "a POS value is drawn under its dial");
     process.exit(failures ? 1 : 0);
 }
 if (kind === "follow") {
@@ -166,7 +200,7 @@ if (kind === "adsr") {
     const before = accentFrames(); send("nlc", 300);
     expect(accentFrames() === before + 1, "NOISE's LO at 300 Hz: its box framed in the accent");
     // the boxes sit inside the wells and on the grid
-    expect(ctx.btnX(0, 0, 1) + ctx.BTN_W <= ctx.boxX(5, 117, 0) + ctx.boxW(117) + 1e-9 && ctx.boxX(5, 117, 0) + ctx.CUT_BW < ctx.btnX(0, 0, 0),
+    expect(ctx.btnX(0, 0, 1) + ctx.BTN_W <= ctx.boxX(ctx.AMP_WX[0], ctx.AMP_WW, 0) + ctx.boxW(ctx.AMP_WW) + 1e-9 && ctx.boxX(ctx.AMP_WX[0], ctx.AMP_WW, 0) + ctx.CUT_BW < ctx.btnX(0, 0, 0),
         "a cut's box, then its two buttons, ending on the column's right edge");
     process.exit(failures ? 1 : 0);
 }
@@ -186,12 +220,12 @@ send("page", 0);
 sent.length = 0;
 ctx.onclick(77 + 22, 15);        // FILTER tab
 ctx.onclick(124 + 16, 15);       // AMP tab
-ctx.onclick(453 + 26, 14);       // Reset once: armed, nothing yet
+ctx.onclick(ctx.RESET_X + 26, 14);       // Reset once: armed, nothing yet
 const armed = texts().some(x => x[0] === "Again");
 for (const t of tasks) t.fire();  // the window ran out
-ctx.onclick(453 + 26, 14);       // once more: armed again, nothing
-ctx.onclick(453 + 26, 14);       // and a second click inside the window: reset
-ctx.onclick(398 + 26, 14);       // Undo
+ctx.onclick(ctx.RESET_X + 26, 14);       // once more: armed again, nothing
+ctx.onclick(ctx.RESET_X + 26, 14);       // and a second click inside the window: reset
+ctx.onclick(ctx.UNDO_X + 26, 14);       // Undo
 ctx.onclick(300, 5);             // nothing
 expect(armed, "a first click on Reset shows Again");
 expect(sent.join(", ") === "p page 1, p page 2, reset, undo", "clicks: FILTER, AMP, Reset (twice, inside the window), Undo, elsewhere nothing (" + sent.join(", ") + ")");

@@ -1,11 +1,11 @@
 // Sshaper display: the FILTER and AMP pages' bodies (build 08a, mockup v21; the SHAPE page until 07b). One class, three
 // kinds, each its own box (RULEBOOK: no Live control over a C++ display, so each envelope's A / D / S / R number boxes
 // sit under its box, in a jsui strip, sshaper.adsr.js):
-//   kind 0  the EQ well (FILTER page, 305 x 142 at the device's (222, 27)): the curve over frequency, the filter as one
+//   kind 0  the EQ well (FILTER page, 355 x 142 at the device's (222, 27)): the curve over frequency, the filter as one
 //           more handle. The cutoff is drawn as the real low-pass it is (Engine::filterDb: 12 or 24 dB per octave above
 //           it, a resonant bump at it; user 12-07), with a faint tint under the curve.
 //   kind 1  the FILTER envelope (FILTER page, 138 x 108 at (527, 27)), full height beside the EQ, its AMOUNT knob.
-//   kind 2  the AMP page (510 x 108 at (155, 27)): HARMONIC, INHARMONIC and NOISE (each layer's own level envelope;
+//   kind 2  the AMP page (560 x 108 at (155, 27)): HARMONIC, INHARMONIC and NOISE (each layer's own level envelope;
 //           08b: they start as an amp shape that changes nothing: 0 ms up, full, a 2 s release) and, set a little apart, the master AMP envelope (an accent tick, "master").
 //
 //   The EQ: measured from the played note (agreed 12-04; 05a: as far as EQ FOLLOW says). The picture is pinned to the
@@ -69,7 +69,7 @@ inline double filterCurve(double x, double res, double slope = 12) {
 class EqView {
 public:
     // the boxes (build_device.py checks): kind 0 the EQ, 1 the FILTER envelope, 2 the AMP page
-    static constexpr double EQ_W = 305, EQ_H = 142, FENV_W = 138, ENV_H = 108, AMP_W = 510;
+    static constexpr double EQ_W = 355, EQ_H = 142, FENV_W = 138, ENV_H = 108, AMP_W = 560;
     static constexpr double PANEL_H = 138;
     static constexpr double AMP_H = 96;                                 // (08c: the strip under it a row taller, the layers' cuts)
     static constexpr double GX = 4, GY = 0, GW = 296, GH = 134;         // the EQ well (kind 0; 08b: 5 px margins, mockup v22)
@@ -84,7 +84,7 @@ public:
     static constexpr double O_LO = -2, O_HI = 10;                       // the axis: octaves from the note (the handles' range)
     static constexpr double ENV_WH = 134;                               // an envelope's well, all the way down (its last
                                                                         // 26 px drawn by the A / D / S / R strip)
-    // the envelope wells: kind 1 one, kind 2 four (mockup v21: (510 - 16 - 3 * 6 - 14 + 6) / 4 wide, the master 14 apart)
+    // the envelope wells: kind 1 one, kind 2 four (mockup v21: (560 - 16 - 3 * 6 - 14 + 6) / 4 wide, the master 14 apart)
     static constexpr double FENV_X = 5, FENV_WW = 128;
     static constexpr double AMP_GW = (AMP_W - 10 - 18 - 14) / 4.0;   // (08b: 5 px from both walls, 6 apart, the master 14 more)
     static double ampX(int i) { return 5 + i * (AMP_GW + 6) + (i == 3 ? 14 : 0); }

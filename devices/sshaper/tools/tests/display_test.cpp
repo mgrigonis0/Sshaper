@@ -65,7 +65,8 @@ struct CS : CircleSink {
     std::string lastParam; double lastValue = 0;
     void param(const char* n, double v) override { lastParam = n; lastValue = v; }
     int sweeps = 0, sArc = -1; double f0 = -1, f1 = -1, sStr = -1;
-    void sweep(int a, double x0, double x1, double st) override { sweeps++; sArc = a; f0 = x0; f1 = x1; sStr = st; }
+    double sAlong = -1;
+    void sweep(int a, double x0, double x1, double st, double al) override { sweeps++; sArc = a; f0 = x0; f1 = x1; sStr = st; sAlong = al; }
 };
 struct LS : LineSink {
     double cur[3] = {-1, -1, -1}; std::vector<int> marks[3], legs[3]; std::vector<Step> steps[3];
@@ -118,9 +119,9 @@ int main(int argc, char** argv) {
     c.mouseUp();
     CHECK(cs.releases == 1 && !c.held, "release");
     CHECK(!c.mouseDown(2, 2), "outside the well: nothing");
-    c.mouseDown(CircleView::RDX, CircleView::RDY);
-    CHECK(cs.redeals == 1 && !c.held, "the round arrow deals again, no hold (%d)", cs.redeals);
-    CHECK(c.flash && c.flashOff() && !c.flash && !c.flashOff(), "05a: the arrow flashes until the clock clears it");
+    c.mouseDown(CircleView::RDX, CircleView::RDY); c.mouseUp();
+    CHECK(cs.redeals == 0 && !c.flash, "11b: the round arrow is gone: its corner deals nothing (%d)", cs.redeals);
+    CHECK(!CircleView::REDEAL_ARROW, "11b: the arrow is not drawn");
     {   // 05a: the header's K is the brain's (its K map), not a share of the count
         int k[101]; for (int i = 0; i <= 100; i++) k[i] = i < 50 ? 1 : 7;   // (06b: on the movement -; sound - says where)
         CS ms; CircleView c(&ms, 1);
@@ -186,6 +187,7 @@ int main(int argc, char** argv) {
         CHECK(!v.mouseDown(cx, cy) && ss.sweeps == 0, "SWEEP: a press in the middle is no slice");
         const double px = cx, py = cy - 0.55 * R;   // on ADD
         CHECK(v.mouseDown(px, py) && v.sweeping && ss.sweeps == 1 && ss.sArc == 0 && ss.sStr == 0, "a press on ADD opens its circle at once (the deal), nothing heard yet");
+        CHECK(std::fabs(ss.sAlong - v.along) < 1e-9 && ss.sAlong > 0.3 && ss.sAlong < 0.7, "11b: the press sends its place along the arc (%.2f)", ss.sAlong);
         v.mouseDrag(px - 2, py + 1);
         CHECK(ss.sStr == 0, "still in the middle: nothing");
         // 08c: the aim ring. Inside it the start follows the mouse (a quiet thin slice); crossing it locks the start
@@ -208,13 +210,21 @@ int main(int argc, char** argv) {
                 "SWEEP: no SPREAD; 09a: no tag on the wheel, the header reads how far (%s)", v.readout().c_str()); }
         v.mouseDrag(px + 15 * k, py + 15 * k);   // back inside: aim again (high now)
         CHECK(v.aiming() && ss.f0 > 0.85 && std::fabs(ss.sStr - CircleView::AIM_STR) < 1e-9, "back inside: re-aims (%.2f .. %.2f)", ss.f0, ss.f1);
+        CHECK(ss.redeals == 1 && v.flash && v.sweeping && v.held, "11b: back inside while held: dealt again once, it flashes, the press goes on (%d)", ss.redeals);
+        v.mouseDrag(px + 12 * k, py + 12 * k); v.mouseDrag(px + 5, py);
+        CHECK(ss.redeals == 1, "11b: moving about inside deals nothing more (%d)", ss.redeals);
+        CHECK(v.flashOff() && !v.flash, "11b: the clock clears the flash");
         { SvgPainter pp; v.paint(pp); save(dir + "/display_sweep_aim.svg", "<g>" + pp.o.str() + "</g>", CircleView::W, CircleView::H); }
         v.mouseDrag(px + 0.8 * rs, py + 0.8 * rs);
         CHECK(!v.aiming() && ss.f0 > 0.85 && ss.sStr > 0.4, "out again: locked high (%.2f .. %.2f, %.2f)", ss.f0, ss.f1, ss.sStr);
         v.mouseUp();
-        CHECK(ss.releases == 1 && !v.sweeping && !v.held, "let go: released, the wheel is back");
+        CHECK(ss.releases == 1 && !v.sweeping && !v.held && ss.redeals == 1, "let go: released, the wheel is back (no deal)");
         v.mouseDown(px, py); v.mouseDrag(px + 10, py); v.mouseUp();
-        CHECK(ss.sStr == 0 && ss.releases == 2, "let go inside the aim ring: strength 0 (nothing kept)");
+        CHECK(ss.sStr == 0 && ss.releases == 2 && ss.redeals == 1, "let go inside the aim ring: strength 0 (nothing kept, no deal: never out)");
+        v.mouseDown(px, py); v.mouseDrag(px + 0.8 * rs, py); v.mouseDrag(px + 5, py); v.mouseDrag(px + 0.8 * rs, py); v.mouseDrag(px, py + 3);
+        CHECK(ss.redeals == 3, "11b: out and back in twice: two deals (%d)", ss.redeals);
+        v.mouseUp();
+        CHECK(ss.sStr == 0 && ss.releases == 3, "11b: let go in the middle after a deal: nothing kept");
     }
     // ---- 09a: MOVEMENT's sweep: the press sets the speed, the wheel turns into the sweep view, the dot in the middle;
     // the band widens equally on both sides of the aim; the tones fade with their level; the header hints at rest
@@ -376,7 +386,11 @@ int main(int argc, char** argv) {
     l.mouseDown(l.xOf(1, 1), LY1); l.mouseUp();
     l.mouseDown(l.xOf(1, 2) + 6, LY1 + 12); l.mouseDrag(l.xOf(1, 4) - 6, LY1 - 20); l.mouseUp();
     CHECK(ls.steps[1].size() == 2 && ls.steps[1][1].a == 2 && ls.steps[1][1].b == 4 && ls.marks[0].size() == 5, "seq on the movement lane: a point and a short road; the road above stays");
-    l.mouseDown((l.xOf(1, 2) + l.xOf(1, 4)) / 2, LY1 - 12); l.mouseUp();
+    { double rt, rb; l.legRow(1, 1, rt, rb);
+      l.mouseDown((l.xOf(1, 2) + l.xOf(1, 4)) / 2, rb - 2); l.mouseUp();
+      CHECK(ls.steps[1].size() == 3, "11b: a click under a short road's bar is a new step, not the road (%d steps)", (int)ls.steps[1].size());
+      l.setSeq(1, {ls.steps[1][0], ls.steps[1][1]}); l.legRow(1, 1, rt, rb);
+      l.mouseDown(l.xOf(1, 4), rt + 6 + 2); l.mouseUp(); }
     CHECK(ls.steps[1].size() == 1, "a click on a short road's line takes it out (%d steps)", (int)ls.steps[1].size());
     l.mouseDown(l.xOf(1, 2), LY1); l.mouseDrag(l.xOf(1, 5), LY1); l.mouseUp();
     l.setLine(1, 4, 3);
@@ -425,34 +439,40 @@ int main(int argc, char** argv) {
         r.setSeq(0, {{0, 3, 3}, {2, 6, 4}, {10, 13, 5}});
         double t0, b0, t1, b1, t2, b2;
         r.legRow(0, 0, t0, b0); r.legRow(0, 1, t1, b1); r.legRow(0, 2, t2, b2);
-        const double full = LineView::LYF - 5 - LineView::BAND_TOP;
-        CHECK(std::fabs((b0 - t0) - full / 2) < 1e-9 && std::fabs((b1 - t1) - full / 2) < 1e-9 && std::fabs(t0 - b1) < 1e-9,
-              "two overlapping legs: two equal rows, one over the other (%.1f %.1f)", b0 - t0, b1 - t1);
-        CHECK(std::fabs((b2 - t2) - full) < 1e-9, "a lone leg: the full height (%.1f)", b2 - t2);
+        const double full = LineView::LEG_ROW, ly = r.LY(0) - 5;
+        CHECK(std::fabs((b0 - t0) - full) < 1e-9 && std::fabs((b1 - t1) - full) < 1e-9 && std::fabs(t0 - b1) < 1e-9 && std::fabs(b0 - ly) < 1e-9,
+              "11b: two overlapping legs: two rows of LEG_ROW from the line up (%.1f %.1f)", b0 - t0, b1 - t1);
+        CHECK(std::fabs((b2 - t2) - full) < 1e-9 && std::fabs(b2 - ly) < 1e-9, "11b: a lone leg sits low: one row from the line (%.1f)", b2 - t2);
+        { LS s8; LineView z(&s8); z.setLine(0, 16, 0); z.setMode(0, 2);
+          z.setSeq(0, {{0, 9, 3}, {1, 9, 3}, {2, 9, 3}, {3, 9, 3}, {4, 9, 3}});
+          double zt, zb; z.legRow(0, 4, zt, zb);
+          CHECK(zt >= LineView::BAND_TOP + z.fy() - 1e-9 && zb - zt < LineView::LEG_ROW, "11b: rows that don't fit squeeze into the height (%.1f)", zb - zt); }
         const double mx = (r.xOf(0, 2) + r.xOf(0, 3)) / 2;   // where both legs run
-        r.mouseMove(mx, (t1 + b1) / 2 + 3);
+        r.mouseMove(mx, t1 + 6 + 2);
         CHECK(r.hovered() == 1, "hover in the upper row: the upper leg lights up (%d)", r.hovered());
         { SvgPainter pp; r.paint(pp); save(dir + "/display_hover.svg", "<g>" + pp.o.str() + "</g>", LineView::W, LineView::H); }
-        r.mouseMove(mx, (t0 + b0) / 2);
+        r.mouseMove(mx, t0 + 6 + 2);
         CHECK(r.hovered() == 0, "in the lower row: the lower one (%d)", r.hovered());
-        r.mouseDown(mx, (t1 + b1) / 2 + 3); r.mouseUp();
+        r.mouseMove(mx, b1 - 1);
+        CHECK(r.hovered() < 0, "11b: in a row under its bar: no leg (%d)", r.hovered());
+        r.mouseDown(mx, t1 + 6 + 2); r.mouseUp();
         CHECK(s7.steps[0].size() == 2 && s7.steps[0][0].b == 3 && s7.steps[0][1].a == 10, "a click in the upper row takes out the upper leg only");
         r.legRow(0, 0, t0, b0);
-        CHECK(std::fabs((b0 - t0) - full) < 1e-9, "and the one left alone gets the full height");
+        CHECK(std::fabs((b0 - t0) - full) < 1e-9 && std::fabs(b0 - ly) < 1e-9, "and the one left alone sits low");
         r.mouseLeave();
         CHECK(r.hovered() < 0, "the mouse gone: nothing lit");
         // a Road leg goes with its end marker; the first one with its start marker
         LS s6; LineView q(&s6); q.setLine(0, 12, 0); q.setMode(0, 1); q.setRoad(0, {1, 4, 8, 10}, {4, 3, 5});
         double qt, qb; q.legRow(0, 1, qt, qb);
-        q.mouseDown((q.xOf(0, 4) + q.xOf(0, 8)) / 2 + 12, qb - 2); q.mouseUp();
+        q.mouseDown((q.xOf(0, 4) + q.xOf(0, 8)) / 2 + 12, qt + 6); q.mouseUp();
         CHECK(s6.marks[0] == std::vector<int>({1, 4, 10}) && s6.legs[0] == std::vector<int>({4, 5}), "a middle leg: its end marker goes");
         q.legRow(0, 0, qt, qb);
-        q.mouseDown((q.xOf(0, 1) + q.xOf(0, 4)) / 2 + 12, qb - 2); q.mouseUp();
+        q.mouseDown((q.xOf(0, 1) + q.xOf(0, 4)) / 2 + 18, qt + 6); q.mouseUp();
         CHECK(s6.marks[0] == std::vector<int>({4, 10}) && s6.legs[0] == std::vector<int>({5}), "the first leg: its start marker goes");
         // two quick clicks taking out legs are not a clear
         q.setRoad(0, {1, 4, 8}, {4, 3});
         q.legRow(0, 1, qt, qb); const double cx = (q.xOf(0, 4) + q.xOf(0, 8)) / 2 + 12;
-        q.mouseDown(cx, qb - 2); q.mouseUp(); q.mouseDown(cx, qb - 2); q.doubleClick(cx, qb - 2); q.mouseUp();
+        q.mouseDown(cx, qt + 6); q.mouseUp(); q.mouseDown(cx, qt + 6); q.doubleClick(cx, qt + 6); q.mouseUp();
         CHECK(!s6.marks[0].empty(), "a double-click on legs does not clear the road (%d markers)", (int)s6.marks[0].size());
     }
     // 08a: while a wheel is pulled, a dashed ghost point waits at the end of the lane it will commit to
@@ -466,18 +486,16 @@ int main(int argc, char** argv) {
         CHECK(g.ghostX(0) <= LineView::WX + LineView::WW - 8 && g.ghostX(0) > LineView::X1, "the ghost sits past the line, in the well");
     }
 
-    // ---- 11a: the lanes' POSITION knobs: on the lane in focus, a drag up sends its parameter (1 % a pixel)
+    // ---- 11b (user 12-11): the POSITION knobs are real Live dials beside the view; the view draws none and a press
+    // where the 11a knob was is the lane's own (no POS parameter sent)
     {
         LS ps; LineView v(&ps);
         v.setLine(0, 12, 0); v.setLine(1, 7, 0);
         const double kx = LineView::POS_X, ky = v.fy() + LineView::POS_Y;
-        CHECK(kx + LineView::POS_R < LineView::FADE_X - 4 && kx - LineView::POS_R > LineView::X1 + 4, "11a: the knob sits between the line's end and FADE");
         v.mouseDown(kx, ky); v.mouseDrag(kx, ky - 30); v.mouseUp();
-        CHECK(std::fabs(ps.posV[0] - 30) < 1e-9 && ps.cur[0] < 0, "11a: 30 px up = 30 %% on TIMBRE, and no cursor drag (%.1f)", ps.posV[0]);
-        v.focus = 1; v.mouseDown(kx, v.fy() + LineView::POS_Y); v.mouseDrag(kx, v.fy() + LineView::POS_Y - 200); v.mouseUp();
-        CHECK(ps.posV[1] == 100, "11a: PITCH MOD's own knob, up to 100 %%");
-        SvgPainter sp; v.setPos(1, 42); v.paint(sp);
-        CHECK(sp.o.str().find(">42<") != std::string::npos && sp.o.str().find(">POS<") != std::string::npos, "11a: the knob's word and value are drawn");
+        CHECK(!LineView::POS_KNOB && ps.posV[0] < 0, "11b: no drawn knob to drag (%.1f)", ps.posV[0]);
+        SvgPainter sp; v.setPos(1, 42); v.focus = 1; v.paint(sp);
+        CHECK(sp.o.str().find(">POS<") == std::string::npos, "11b: no POS drawn in the view");
     }
 
     // ---- the EQ page
@@ -569,7 +587,7 @@ int main(int argc, char** argv) {
             q.set("eqfol", 100); q.setNote(45); double a0, b0; q.handle(1, a0, b0); q.setNote(69); double a1, b1; q.handle(1, a1, b1);
             CHECK(a0 == a1, "EQ FOLLOW 100: the handles stay too (the picture follows the note)");
         }
-        CHECK(f.W() == 138 && f.H() == 108 && a.W() == 510 && a.H() == 96 && f.envs() == 1 && a.envs() == 4, "the boxes' sizes");
+        CHECK(f.W() == 138 && f.H() == 108 && a.W() == 560 && a.H() == 96 && f.envs() == 1 && a.envs() == 4, "the boxes' sizes");
         for (int i = 0; i < 4; i++) CHECK(a.env(i).x >= 4 && a.env(i).x + a.env(i).w <= a.W() - 1 && (i == 0 || a.env(i).x > a.env(i - 1).x + a.env(i - 1).w), "AMP well %d inside, apart", i);
         CHECK(a.env(3).master && !a.env(2).master && a.env(3).x - (a.env(2).x + a.env(2).w) > 15, "the master set apart");
         // the master's release dragged right gets longer; its sustain down; its initial up; its decay bend

@@ -518,7 +518,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     }
     if (is(n, "sweep")) {   // 08b: SOUND's SWEEP: arc, the band from .. to, strength
         const bool was = c.brain.holding();
-        c.sweep((int)f(1), f(2), f(3), f(4));
+        c.sweep((int)f(1), f(2), f(3), f(4), argc > 5 ? f(5) : -1);   // (11b: the press's place along the arc)
         if (!was) sendTones(x, 0);   // (09a: the press's tones, for the wheel and the show-case)
         if (x->pulling != 1) { x->pulling = 1; t_atom a; atom_setlong(&a, 1); outlet_anything(x->out[2], gensym("pulling"), 1, &a); }
         return;

@@ -63,6 +63,7 @@ struct LineSink {
     virtual void fade(double v) = 0;          // the fade dragged: the Live parameter (it echoes back)
     virtual void pos(int, double) {}          // 11a: a POSITION knob turned: its Live parameter, 0 .. 100 (it echoes back)
     virtual void count(int lane, int n) = 0;  // markers (Road) / steps (Seq) on a lane, for the header's status
+    virtual void focused(int) {}              // 11b: a strip clicked into focus (the lanes' column, sshaper.lanes.js, follows)
     // a lane's road or steps about to be cleared by a double-click (05a: the wrapper keeps them for Undo); what was
     // published just before is what was there
     virtual void cleared(int) {}
@@ -88,6 +89,7 @@ public:
     static constexpr double FADE_W = 11, FADE_X = WX + WW - FADE_W - 3, FADE_Y0 = 19, FADE_Y1 = 82;
     // 11a: the POSITION knob, left of FADE (its word and value above it, as FADE's), the same place on every lane
     static constexpr double POS_X = FADE_X - 19, POS_Y = 27, POS_R = 6.2;
+    static constexpr bool POS_KNOB = false;   // (11b, user 12-11: no right-click automation on a drawn knob) the knobs are real Live dials beside this view
     static constexpr int ROAD_DEFAULT = 4, SEQ_DEFAULT = 2;   // HAND-PICKED: a road leg starts at 1 bar, a short road at 1/4
     static constexpr int STRETCH_MIN = 2;                     // agreed (12-04): from 1/2x, in quarters (4 = 1x); the most:
                                                               // until the far end reaches the line's end (user, 04f)
@@ -104,6 +106,8 @@ public:
     };
     Lane lane[NL];
     int focus = 0;
+    // 11b: the lane in focus set from outside (the lanes' column's strip buttons); nothing is sent back
+    void setFocus(int l) { if (l < 0 || l >= NL || l == focus) return; focus = l; backVersion++; press_ = hover_ = act_ = hov_ = -1; }
     int pulling = 0;                    // the lanes a pull would commit to (bits), for the ghost point
     double fadeV = 40;
     double posV[NL] = {0, 0, 0};        // (11a) the POSITION knobs, 0 .. 100
@@ -212,7 +216,10 @@ public:
         return g;
     }
     // a leg's row: from rowTop to rowBot; its tag at ty
-    double rowH(const Leg& e) const { return (LYF - 5 - BAND_TOP) / e.rows; }
+    // 11b (user 12-11: "it starts as a high arc ... I have to squeeze my mouse in a little space above it"): a row is
+    // LEG_ROW tall from the line up (a group squeezes only when its rows don't fit), so a lone leg sits low
+    static constexpr double LEG_ROW = 13;
+    double rowH(const Leg& e) const { return std::min(LEG_ROW, (LYF - 5 - BAND_TOP) / e.rows); }
     double rowBot(const Leg& e) const { return LY(focus) - 5 - e.row * rowH(e); }
     double rowTop(const Leg& e) const { return rowBot(e) - rowH(e); }
     double tagY(const Leg& e) const { return rowTop(e) + 6; }
@@ -272,7 +279,7 @@ public:
         }
         for (int l = 0; l < NL; l++) {   // a strip: bring it into focus
             if (l == focus) continue;
-            if (y >= top(l) && y < top(l) + STRIP_H && x >= COL_X - 2 && x < WX + WW + 2) { focus = l; backVersion++; press_ = hover_ = act_ = hov_ = -1; return true; }
+            if (y >= top(l) && y < top(l) + STRIP_H && x >= COL_X - 2 && x < WX + WW + 2) { setFocus(l); if (sink_) sink_->focused(l); return true; }
         }
         const int l = focus;
         Lane& L = lane[l];
@@ -285,7 +292,7 @@ public:
         if (l == 0 && x >= FADE_X - 2 && x <= FADE_X + FADE_W + 2 && y >= y0 + FADE_Y0 - 4 && y <= y0 + FADE_Y1 + 4) {
             grab_ = FADE; fadeAt(y); return true;
         }
-        if (std::hypot(x - POS_X, y - (y0 + POS_Y)) <= POS_R + 3) {   // (11a) the POSITION knob
+        if (POS_KNOB && std::hypot(x - POS_X, y - (y0 + POS_Y)) <= POS_R + 3) {   // (11a) the POSITION knob
             grab_ = POS; grabX_ = y; grabV_ = posV[l]; grabLane_ = l; backVersion++; return true;
         }
         double xa, xb, by;
@@ -526,12 +533,19 @@ private:
         L.stretch = 4;
     }
 
-    // the leg whose bracket (its row, its span and 4 px either side) holds the point; the nearest middle if two
+    // the leg under the point: 11b (user 12-11) only on its shape (its bar at the tag's height, 4 px either side, or
+    // within LEG_HIT px of either end's upright), so the lane under and over it stays free to draw in; the nearest
+    // middle if two
+    static constexpr double LEG_HIT = 4;
     int legAt(const std::vector<Leg>& g, double x, double y) const {
         int best = -1; double bd = 1e9;
+        const double ly = LY(focus) - 5;
         for (int k = 0; k < (int)g.size(); k++) {
             const Leg& e = g[k];
-            if (x < std::min(e.a, e.b) - 4 || x > std::max(e.a, e.b) + 4 || y < rowTop(e) || y > rowBot(e)) continue;
+            const double lo = std::min(e.a, e.b), hi = std::max(e.a, e.b), ty = tagY(e);
+            const bool bar = x >= lo - LEG_HIT && x <= hi + LEG_HIT && std::fabs(y - ty) <= LEG_HIT;
+            const bool up = (std::fabs(x - e.a) <= LEG_HIT || std::fabs(x - e.b) <= LEG_HIT) && y >= ty - LEG_HIT && y <= ly + 2;
+            if (!bar && !up) continue;
             const double dd = std::fabs(x - (e.a + e.b) / 2);
             if (dd < bd) { bd = dd; best = k; }
         }
@@ -621,7 +635,7 @@ private:
                 orderControl(L.order);
                 d_.text(laneName(l), WX + 4, y0 + 9, 6.8, C::text, BOLDF, 0, 1, 0.25);
                 if (l == 0) fadeSlider();
-                posKnob(l);
+                if (POS_KNOB) posKnob(l);
                 focusBody(l);
             } else {
                 d_.frame(COL_X, y0, COL_W, h, 0, C::track, 1, 1);

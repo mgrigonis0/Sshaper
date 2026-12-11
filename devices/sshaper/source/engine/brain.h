@@ -85,6 +85,10 @@ constexpr int ADD_LO = 15, ADD_HI = 60;          // agreed (user 12-03, round 2)
                                                  // until 05a: the add deal now rolls until EAR_TOP, below)
 constexpr int BLEND_LO = 60, BLEND_HI = 160;     // HAND-PICKED (12-03, round 2: "10 % of the complexity I expect" at 6-40):
                                                  // ~55-125 blocks once the slots fill (measured: 110 rolls -> 95 blocks)
+// 11b (user 12-11: "where you press on the arc to start is the complexity of the tone that will be generated"): a SWEEP
+// press on BLEND rolls its new sound there, BLEND_C_LO rolls at the arc's left end .. BLEND_C_HI at its right (log)
+constexpr double BLEND_C_LO = 12, BLEND_C_HI = 320;   // HAND-PICKED: the middle (~62) as the old 60 .. 160's low end
+inline int blendRolls(double along) { along = std::max(0.0, std::min(1.0, along)); return (int)std::lround(BLEND_C_LO * std::pow(BLEND_C_HI / BLEND_C_LO, along)); }
 constexpr int START_LO = 0, START_HI = 0;        // user 12-09: the first timbre is a plain sine (the fundamental alone; was 3 .. 8 rolls)
 constexpr double COMMIT_MIN = 0.02;              // a release under 2 % strength changes nothing: no commit
 // build 05a (agreed 12-05: strength as audible change, ear.h)
@@ -426,15 +430,15 @@ public:
     }
     // a SWEEP pull (08b): arc ADD / ARC2 (blend) / PRUNE, the band f0 .. f1 (0 .. 1), the strength; true when the
     // preview's plan changed. The first one of a hold deals the candidates.
-    bool sweep(int arc, double f0, double f1, double strength) {
+    bool sweep(int arc, double f0, double f1, double strength, double along = -1) {
         strength = std::max(0.0, std::min(1.0, strength));
         if (!holding_) {
             if (dealtT_ != cursorT_ || dealtM_ != cursorM_ || dealtA_ != cursorA_) deal();
             else takeBases();
             holding_ = true;
             holdN_++;
-            dealSweep(arc);
-        } else if (arc != sweepArc_) dealSweep(arc);
+            dealSweep(arc, along);
+        } else if (arc != sweepArc_) dealSweep(arc, along);
         const double o0 = std::min(f0, f1) * SWEEP_TOP, o1 = std::max(f0, f1) * SWEEP_TOP;
         auto inBand = [&](const Block& b) { const double o = std::log2(std::max(1.0, (double)b.ratio)); return o >= o0 && o <= o1; };
         Timbre t = baseT_;
@@ -628,7 +632,7 @@ public:
 
     // SWEEP's candidates (08b), dealt once at the press: ADD a pool of new rolls over the whole spectrum; PRUNE the tones
     // there (not the fundamental) in a shuffled order; BLEND the deal's newly rolled sound (blend_)
-    void dealSweep(int arc) {
+    void dealSweep(int arc, double along = -1) {
         sweepArc_ = arc;
         sweepAdd_.clear(); sweepPrune_.clear();
         Rng rr(r_.next());
@@ -641,7 +645,7 @@ public:
         } else if (arc == PRUNE) {
             for (size_t i = 1; i < baseT_.blocks.size(); i++) sweepPrune_.push_back(baseT_.blocks[i].id);
             for (size_t i = sweepPrune_.size(); i > 1; i--) std::swap(sweepPrune_[i - 1], sweepPrune_[(size_t)rr.irange(0, (int)i - 1)]);
-        }
+        } else if (along >= 0) blend_ = rollTimbre(rr, ids_, blendRolls(along));   // (11b: the press's place, its complexity)
     }
     int sweepPoolSize() const { return sweepArc_ == ADD ? (int)sweepAdd_.size() : sweepArc_ == PRUNE ? (int)sweepPrune_.size() : (int)blend_.blocks.size() - 1; }
 

@@ -192,6 +192,8 @@ struct Lane {   // where a voice is on one line (copied at note-on: a later Play
 struct WobCache {
     const MovePlan* mp = nullptr;
     const MovePlan* over = nullptr;     // (10a) the timbre's row the lookup was made with
+    const MovePlan* base = nullptr;     // (11b) and the base row: a tone found in neither is remembered too (idx -2)
+    uint32_t id = 0; unsigned ver = 0;   // (11b) the tone, and the engine's plan count when it was missed
     int idx = -1;
     uint32_t seed = 0;
     float cosO = 1, sinO = 0;          // the swell's own phase offset (cos, sin)
@@ -724,13 +726,16 @@ private:
     }
 
     // a tone's entry (10a: in its timbre's row, else in the line's base; found again only when the plans change)
-    static const MEntry* findE(const MoveSrc& s, uint32_t id, WobCache& k) {
+    const MEntry* findE(const MoveSrc& s, uint32_t id, WobCache& k) const {
         if (k.over == s.over && k.mp && (k.mp == s.over || k.mp == s.base) && k.idx >= 0 && k.idx < (int)k.mp->e.size() &&
             k.mp->e[k.idx].id == id) return &k.mp->e[k.idx];
+        // CPU (11b): a still tone (in no row) was searched for again every block; now its miss is kept until a row or
+        // the tone changes, or any plan arrives (a freed plan's address can come back: the count tells them apart)
+        if (k.idx == -2 && k.over == s.over && k.base == s.base && k.id == id && k.ver == planVersion_) return nullptr;
         const MEntry* m = s.over && !s.over->e.empty() ? findMove(*s.over, id) : nullptr;
-        k.over = s.over; k.mp = s.over;
+        k.over = s.over; k.base = s.base; k.id = id; k.ver = planVersion_; k.mp = s.over;
         if (!m && s.base && !s.base->e.empty()) { m = findMove(*s.base, id); k.mp = s.base; }
-        k.idx = m ? (int)(m - k.mp->e.data()) : -1;
+        k.idx = m ? (int)(m - k.mp->e.data()) : -2;
         return m;
     }
     static bool movesE(const MEntry& m) { return m.cA > 0 || m.cB > 0 || m.dA > 0 || m.dB > 0; }

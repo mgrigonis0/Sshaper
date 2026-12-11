@@ -31,10 +31,11 @@ struct OutSink : shd::CircleSink {
         atom_setlong(a, kind); atom_setlong(a + 1, arc); atom_setfloat(a + 2, along); atom_setfloat(a + 3, strength);
         outlet_anything(out, gensym("pull"), 4, a);
     }
-    void sweep(int arc, double f0, double f1, double strength) override {   // 08b: a SWEEP pull
-        t_atom a[5];
+    void sweep(int arc, double f0, double f1, double strength, double along) override {   // 08b: a SWEEP pull (11b: + the press's along)
+        t_atom a[6];
         atom_setlong(a, kind); atom_setlong(a + 1, arc); atom_setfloat(a + 2, f0); atom_setfloat(a + 3, f1); atom_setfloat(a + 4, strength);
-        outlet_anything(out, gensym("sweep"), 5, a);
+        atom_setfloat(a + 5, along);
+        outlet_anything(out, gensym("sweep"), 6, a);
     }
     void msweep(int arc, double f0, double f1, double speed, double strength) override {   // 09a: MOVEMENT's sweep
         t_atom a[6];
@@ -89,7 +90,11 @@ static void shc_mousedown(t_shcircle* x, t_object*, t_pt pt, long) {
     if (x->view->flash) clock_delay(x->flashClock, 150);   // agreed (12-05): 150 ms
 }
 static void shc_flashoff(t_shcircle* x) { redraw(x, x->view->flashOff()); }
-static void shc_mousedrag(t_shcircle* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDrag(pt.x, pt.y)); }
+static void shc_mousedrag(t_shcircle* x, t_object*, t_pt pt, long) {
+    const bool was = x->view->flash;
+    redraw(x, x->view->mouseDrag(pt.x, pt.y));
+    if (x->view->flash && !was) clock_delay(x->flashClock, 150);   // (11b: a held dot back in the middle deals again)
+}
 static void shc_mouseup(t_shcircle* x, t_object*, t_pt, long) { redraw(x, x->view->mouseUp()); }
 static void shc_mousemove(t_shcircle* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseMove(pt.x, pt.y)); }   // (09a)
 static void shc_mouseleave(t_shcircle* x, t_object*, t_pt, long) { redraw(x, x->view->mouseLeave()); }

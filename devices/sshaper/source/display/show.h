@@ -1,5 +1,5 @@
 // Sshaper display (09a, user 12-08, mockup v24/c): the show-case. While a wheel's sweep is held it covers the whole
-// middle section (the header's panel and the page under it, 155 .. 665 x 4 .. 165) and shows what the pull does to
+// middle section (the header's panel and the page under it, 155 .. 715 x 4 .. 165) and shows what the pull does to
 // the sound: the spectrum (the note at the left, SWEEP_TOP octaves over it at the right), every tone as a bar (noise a
 // soft hill as wide as its band), the band shaded, the level each tone has while held (the old level dark behind
 // it, candidates dashed until they come in), and for MOVEMENT the motion the pull gives the tones it picks (WOBBLE a
@@ -20,7 +20,7 @@ namespace shd {
 
 class ShowView {
 public:
-    static constexpr double W = 510, H = 161;          // the middle section from the header's panel down (mockup v24/c)
+    static constexpr double W = 560, H = 161;          // the middle section from the header's panel down (mockup v24/c)
     static constexpr double M = 6;                     // HAND-PICKED (mockup v24/c): the well's margin
     static constexpr double FLOOR_DB = -48;            // HAND-PICKED (mockup v24/c): a bar's foot; 0 dB fills the height
     std::vector<ToneDot> tones;

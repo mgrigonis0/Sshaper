@@ -1,6 +1,6 @@
 // sshaper.header.js - the middle section's header (jsui in the background layer; Max 8 / ES5: no let, const, arrows,
 // classes or template strings; plain ASCII). Carbon v2, Sshaper's accent; drawn after mockup v21 (build 08a). The box is
-// 510 x 27 at the device's (155, 0); the section's panel starts at its y 4 and runs on under the pages:
+// 560 x 27 at the device's (155, 0); the section's panel starts at its y 4 and runs on under the pages:
 //   | [SEQUENCE][FILTER][AMP] |                                       | [<- Undo] [(o) Reset]
 //   | [SEQUENCE][FILTER][AMP] |           note A2 - F 8.6 kHz - res 30 % - 24 dB | [<- Undo] [(o) Reset]
 // The page tabs (08a: SEQUENCE / FILTER / AMP say what is under them; square corners, the open one filled) sit behind
@@ -27,11 +27,11 @@ var C = {
 };
 
 // layout (1x, this box's own coordinates). tools/build_device.py checks W and H.
-var W = 510, H = 27;
+var W = 560, H = 27;
 var TAB_X = [5, 68, 115], TAB_W = [60, 44, 32];   // SEQUENCE, FILTER, AMP (mockup v22: 5 px from the wall, as Drag / Road / Seq)
 var TAB_T = ["SEQUENCE", "FILTER", "AMP"];
 var BTN_Y = 9, BTN_H = 12;
-var UNDO_X = 398, RESET_X = 453, BTN_W = 52;      // two equal halves over the TONE column and GAIN (device 553 .. 660)
+var UNDO_X = 418, RESET_X = 488, BTN_W = 67;      // two equal halves over the TONE column (11b: device 573 .. 710)
 var RESET_MS = 400;                               // HAND-PICKED (user 12-05: "a short amount of time"): the double-click window
 
 var P = { page: 0, canundo: 0, note: 45, eqfo: 7.09, eqfr: 0, fslope: 0 };

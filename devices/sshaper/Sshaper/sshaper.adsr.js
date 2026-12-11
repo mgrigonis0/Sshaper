@@ -1,7 +1,7 @@
 // sshaper.adsr.js - the A / D / S / R strip under an envelope display (build 08a, mockup v21; jsui in the background
 // layer; Max 8 / ES5: no let, const, arrows, classes or template strings; plain ASCII). Two boxes use it:
 //   FILTER page  138 x 34 at the device's (527, 135), under the FILTER envelope (sshaper.eq kind 1): one envelope
-//   AMP page     510 x 46 at (155, 123), under the four envelopes (08c: a row more, the layers' cuts) (sshaper.eq kind 2): HARMONIC, INHARMONIC, NOISE, AMP
+//   AMP page     560 x 46 at (155, 123), under the four envelopes (08c: a row more, the layers' cuts) (sshaper.eq kind 2): HARMONIC, INHARMONIC, NOISE, AMP
 // Which one it is comes from its width (mgraphics.size). Each envelope's well runs on from the display above (its last
 // 26 px), with four boxes in two rows:   [A  5 ms ] [D 300 ms]
 //                                        [S  0 dB ] [R  80 ms]
@@ -27,9 +27,9 @@ var C = {
 // layout (1x, this box's own coordinates; tools/build_device.py checks these and places the Live number boxes from them)
 var H = 34, PANEL_H = 30, WELL_H = 26;               // FILTER: the middle section's panel ends at 30; the wells at 26 (eq.h ENV_WH)
 var AMP_H = 46, AMP_WELL_H = 38;                     // AMP (08c): a row more (the cuts); the display above 12 px shorter
-var FILTER_W = 138, AMP_W = 510;                     // the two boxes' widths
+var FILTER_W = 138, AMP_W = 560;                     // the two boxes' widths
 var FILTER_WX = [5], FILTER_WW = 128;                // the wells: eq.h FENV_X, FENV_WW
-var AMP_WX = [5, 128, 251, 388], AMP_WW = 117;       // eq.h ampX(i), AMP_GW
+var AMP_WX = [5, 140.5, 276, 425.5], AMP_WW = 129.5;       // eq.h ampX(i), AMP_GW
 var BOX_Y = [1, 13], BOX_H = 9.5, BOX_IN = 4, BOX_GAP = 3;   // the number boxes: rows, height, inset, gap
 var AMP_BOX_Y = [1, 13], MASTER_BOX_Y = [13, 25];    // (08c) the layers' rows; the master's, level with the layers' S / R and cuts
 var CUT_Y = 25, BTN_W = 8.4, BTN_GAP = 1;            // (08c, mockup v23) the cut row: a box, then the 12 and 24 buttons

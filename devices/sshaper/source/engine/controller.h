@@ -32,8 +32,8 @@ public:
         engine.previewT = (float)brain.strength();
     }
     // a SWEEP pull (08b): the sound circle, arc, the band f0 .. f1 (0 low .. 1 high), the strength
-    void sweep(int arc, double f0, double f1, double strength) {
-        if (brain.sweep(arc, f0, f1, strength)) soundPreview();
+    void sweep(int arc, double f0, double f1, double strength, double along = -1) {
+        if (brain.sweep(arc, f0, f1, strength, along)) soundPreview();
         engine.previewT = (float)brain.strength();
     }
     // a MOVEMENT sweep (09a): arc, the band f0 .. f1, the speed the press set (WOBBLE: turn s; AMP: bars), the strength
