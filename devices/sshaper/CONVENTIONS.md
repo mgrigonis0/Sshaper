@@ -4,8 +4,13 @@ This device's own working rules, on top of the repo's `RULEBOOK.md` (where they 
 pick one silently). `HANDOFF.md` holds the state; this file holds how to work.
 
 ## Working with the user
-- Push and release without asking once every local check passes (user 2026-12-12: "push without asking please"); watch
-  the CI run to the end, then say it is released and what to test (`INSTALL.md`'s list for the build).
+- **Build only on the user's literal "build"** (user 2026-12-12, later the same day: "why the hell did you build? I didnt
+  say go"; RULEBOOK "Working with the user"). After "build", push and release without asking once every local check
+  passes (user 2026-12-12: "push without asking please"); watch the CI run to the end, then say it is released and what
+  to test (`INSTALL.md`'s list for the build).
+- Every mockup passes RULEBOOK's "Alignment across panels" check before it is sent: the TONE column's first row at the
+  lanes' wells (y 27) and its last at their bottom (y 160), section titles on the wheels' title baseline (y 19, the
+  `draw.h title` style), sibling buttons one size, nothing squashed to make room.
 - A change to the look: a mockup first (rendered, the whole box used, edges lined up), then build on the user's "build".
   Show the page as Live will show it, with every control in its place.
 - When the user names two things that clash (a mockup vs an earlier rule of theirs), follow the explicit rule and say so.

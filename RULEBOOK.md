@@ -23,6 +23,10 @@ Max JS rules · Patching · gen~ rules
 - Short replies, short bullets. Answer the user's questions before doing anything else.
 - One decision at a time; settle each step fully before the next: don't rush ahead.
 - Discuss and propose first; build only after an explicit "go".
+- **Nothing is built, pushed or released until the user literally writes "build"** (user, 2026-12-12: "why the hell did
+  you build? I didnt say go"), in reply to a specific proposal or mockup. "Yeah, let's do that", "looks good" or a
+  coordinator's relay is not a build. Until then the work stays local: say so plainly ("nothing is pushed") with each
+  proposal. Docs-only changes the user asks for are the one exception.
 - **Approval per stage, not per step:** the user agrees a stage's plan and pass criteria once; Claude then runs the
   stage's steps without a "go" each, and stops only for listening checks, taste decisions, or a failed criterion that
   needs a design choice.
@@ -376,6 +380,17 @@ restored on reopen, per device, no crosstalk. For a generated device:
 - A mockup uses its whole box: no empty band left over (rows, gaps and controls grow to fill it), and every edge,
   row and baseline lines up with the neighbouring UI (measured, e.g. a group's top and bottom against the meter or the
   panel beside it), at the device's real size next to what surrounds it (user 12-10: "there's unused space here").
+- **Alignment across panels** (user, 2026-12-12, after repeated corrections: "look how unaligned you keep making the
+  changes"). Before any mockup is sent, check it against the neighbouring panels, measured in device pixels, not by eye:
+  - **Shared top edges:** the first row of controls in a panel starts on the same y as the neighbouring content's top
+    (e.g. Sshaper's TONE HARMONIC slider at the lanes' black wells, y 27); last rows end on the neighbours' bottom.
+  - **Shared title baselines:** section titles in adjacent panels sit on one baseline and use the same title style
+    (Sshaper: the wheels' `draw.h title`, a 2 x 10 accent bar, 7.5 bold, baseline y 19).
+  - **Sibling buttons are equal:** buttons in one row or group (page tabs, Undo / Reset) share width and height; pick
+    shorter words rather than widening one button.
+  - **No squashing:** a new or bigger element takes free space only; never shrink or shorten an existing element (the
+    lanes, a column) to fit it. Size it to the space that is really free, generously but no further.
+  - Render the whole page with guide lines at the shared edges and baselines and look at it before sending.
 - Every display and view is checked offline before a Live test: draw tests write their recorded ops and
   `tools/ui/render_view.py` renders them to a PNG for comparison with the mockup; `tools/ui/check_view.js` runs a
   jsui in a mock mgraphics (ES5 check, every state painted, clicks → messages).
