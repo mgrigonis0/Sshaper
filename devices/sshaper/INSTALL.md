@@ -7,10 +7,17 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-11c`, `sshaper.circle: 2026-12-11c`, `sshaper.line: 2026-12-11c`,
-`sshaper.eq: 2026-12-11c`, `sshaper.show: 2026-12-11c` and `patch 2026-12-11c`.
+The Max window should print `sshaper~ 2026-12-12a`, `sshaper.circle: 2026-12-12a`, `sshaper.line: 2026-12-12a`,
+`sshaper.eq: 2026-12-12a`, `sshaper.show: 2026-12-12a` and `patch 2026-12-12a`.
 
-## This build (2026-12-11c): what to check
+## This build (2026-12-12a): what to check
+CPU only; nothing looks different. Your Mac needs to be from 2011 or later (the Intel version now uses AVX).
+1. Play the heavy chords that peaked at 70 % in Live's CPU meter, with movement on: the peaks should be clearly lower
+   (here about a quarter less on average, and the worst buffers 48 % -> 30 % of their time).
+2. Listen to a moving sound on a TIMBRE road and a filter envelope sweep: it should sound the same as 11c.
+Then 11c's list (released, not yet checked).
+
+## 2026-12-11c: what to check
 1. DRIFT at 10 ct now detunes the whole note by one random amount (up to 10 cents up or down), new every note. Play
    the same note several times, or a chord against another track: the notes sit slightly apart in pitch. (11b gave
    each tone inside the note its own detune, which barely moved the note's pitch.)

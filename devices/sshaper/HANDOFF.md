@@ -1,12 +1,12 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-12 (build 2026-12-11c, released)_
+_Last updated: 2026-12-12 (build 2026-12-12a, released)_
 
 ## Start here (a fresh chat)
 1. Read the repo's `RULEBOOK.md` first, then `CONVENTIONS.md` (this device's own working rules), then this file. The design's agreed decisions are in the project files
    `shaper/timbre-test/RULES.md`; the latest mockups in `design/` (v23 is current).
 2. Code lives on `main`; `claude/amp-rhythms` is the working branch and is level with main after every release
-   (2026-12-12: both at 11c). Work on it, push it, then push the same commit to `main`. Earlier thread branches are
+   (2026-12-12: both at 12a). Work on it, push it, then push the same commit to `main`. Earlier thread branches are
    merged in; `claude/sound-wheel-archive` keeps the last commit with SOUND's WHEEL in the UI.
 3. Build and release: every push to `main` or `claude/project-thread-n4v31z` that touches `devices/sshaper/**` runs
    `.github/workflows/sshaper.yml`: the offline gate (engine_test, display_test, build_device.py, check_view.js on every
@@ -22,18 +22,13 @@ _Last updated: 2026-12-12 (build 2026-12-11c, released)_
    `node tools/ui/check_view.js Sshaper/sshaper.<view>.js` (header, tone, follow, adsr, anchor, lanes).
 
 ## Agreed and not yet built
-- Everything agreed up to 12-12 01:03 is built and released (11c). DRIFT is whole-note only (user 12-12: "for now just
-  whole tone"): no per-tone drift and no second knob; the range stays 0..10 ct.
-- Waiting on the user: (1) which CPU option to try (below); (2) RULEBOOK says "the jsui draws no knob under a dial"
-  and "Dial boxes 24 x 24", while Sshaper draws under see-through controls (since 08a) and its POS dials are 14 x 21:
-  the user has not said which side to change; (3) whether DRIFT's top should go past 10 ct.
-- CPU (user 12-11: "peaking sometimes at 70%"): measured here (4 notes, rich sound, 128-sample buffers) about 18 % of
-  the buffer on average and about 40 % in the buffers where a chord starts while the last one still rings out. Inside
-  the audio thread: each tone's targets and movement about 45 % (targets 18, wobble and drift lookups about 25), the
-  oscillators about 30 %, the limiter 3 %. 11b only stops still tones being looked up every block (no measurable gain
-  here). Not done, options for the user: work out targets every second block for every voice (as wobble-only voices do
-  since 08c; may shift the sound a hair), fewer tones per voice (MAX_SINES 256), an AVX build for Intel Macs (about 9 %
-  here; would crash on a pre-2011 Mac).
+- Everything agreed up to 12-12 02:41 is built and released (12a). DRIFT is whole-note only (user 12-12: "for now just
+  whole tone"), and its top stays 10 ct (user 12-12: "10 ct fine for now").
+- POS dials stay 14 x 21 (user agreed 12-12); RULEBOOK's dial rule now allows a view-drawn dial under a see-through
+  control at its layout's size (at least 14 px each way).
+- CPU, still open (user 12-12: only if the peaks stay high after 12a): the chord-change peak (a releasing note drops its
+  quietest tones once well under the new chord; a new note's setup spread over its first blocks). Fewer tones per voice
+  (MAX_SINES 256) was offered and not chosen.
 - DRIVE: not now (user 12-11: only as a new lane, otherwise they add a drive after the device). Velocity today only
   scales each note's level (linear amplitude, VOICE_LEVEL * vel/127); nothing else reacts to it.
 - The ADD / BLEND layer mix (12-10 suggestion: each press rolls its own mix around 40 / 40 / 20) is parked (user
@@ -321,6 +316,25 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   the same; 11a/11b gave each tone its own, which left the note's pitch nearly where it was. Measured (engine_test):
   10 ct averages 4.8 ct off, notes 5.4 ct apart from one to the next. DRIFT 0 is unchanged (null test).
 
+- Build **2026-12-12a** (user 12-12 02:41: "yeah, and can you build all this in one go?"; CPU, three steps; the user's
+  peaks of 70 %). New bench `tools/tests/cpu_bench.cpp`: the audio thread's time per 128-sample buffer on 4-note chords
+  of the heaviest moving sound (PITCH MOD + AMP drift, EQ, filter envelope), each chord starting while the last rings out
+  (1 s release); scene 2 the same on a TIMBRE road. Results at -O3 (the Mac build's), % of each buffer, mean / worst 1 %:
+  chords 32.9 / 47.8 (11c) -> 27.4 / 32.4 -> 25.2 / 29.8 with AVX; road 40.6 / 56.9 -> 26.5 / 40.1 -> 24.9 / 40.5.
+  Instructions in the audio thread (callgrind, steadier than the container's clock): 74.9 G (11c), 66.1 G (curves only),
+  50.8 G (both).
+  - Targets every other block for gliding voices too (`Engine::glideAll`): a road or POS moving t / mt / at, the filter
+    envelope moving fc; not after a jump (`CTL_JUMP_POS` 0.02 a block, `CTL_JUMP_OCT` 0.25, HAND-PICKED; `Voice::ctlJump`).
+    A tone born between two worked-out blocks starts one block (0.7 ms) late and its wobble moves one block's time, not
+    the accumulated (`dtw`). Measured (`testHalveControl`, now 4 scenes): still sounds and wobble-only as before (within
+    0.32 ct / 0.23 dB); a road without movement within 0.15 ct / 0.07 dB; a road with movement: wobbles within 3 blocks
+    (2 ms of a curve turning every 50 ms or slower) of the every-block run, the sound's level -0.045 dB.
+  - Cheaper curves: `findE` keeps its find (one check), the two TIMBRE points' entries compared once per pair (`sameE`)
+    and passed on (`driftE`), the swell's index and offset kept per tone, and curves that are not one of the four shared
+    swells (a sweep's AMP rates, the second drift) read cos from a table (`kCosT`, 4096 steps, within 3e-7).
+  - AVX for the Intel half of sshaper~ (`-Xarch_x86_64 -mavx`): every Intel Mac from 2011; an older one cannot load it.
+  Null test (exact mode) against 11c: unchanged (-330 dB).
+
 ## Structure
 - `source/engine/`: `model.h` (blocks, wobbles, rolls with tension), `plan.h` (the way between two timbres or two
   movement states; `materialise` = a commit), `brain.h` (the two memory lines, cursors, deals, pull, release, undo),
@@ -408,5 +422,5 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   (mousemove / mouseleave on sshaper.circle); the Max wrappers were only syntax-checked here (CI builds them).
 
 ## Next step
-The user's Live test of 2026-12-11c (`INSTALL.md`'s lists for 11c, 11b, 11a, 10b, 10a, 09e, 09d, 09c and 09a; what was left of
-08d's). Then the CPU options under Agreed and not yet built.
+The user's Live test of 2026-12-12a: the CPU meter on their heavy chords (was peaking at 70 %), then `INSTALL.md`'s
+lists for 11c, 11b, 11a, 10b, 10a, 09e, 09d, 09c and 09a. If peaks stay high: the chord-change work under Agreed.

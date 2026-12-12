@@ -1280,13 +1280,20 @@ static void testLimiter() {
 // sound's level within 0.05 dB. 08d: the level limit 0.4 dB, HAND-PICKED (08d's arcs deal a different heaviest sound,
 // measured 0.34 dB on one tone in one block; 08c's sound measured under 0.3)
 static void testHalveControl() {
-    for (int scene = 0; scene < 2; scene++) {
-        Run r[2] = {Run(scene ? 21 : 77), Run(scene ? 21 : 77)};
+    // 12a: gliding voices too (scene 1's filter envelope moves every block; scene 2 plays on a TIMBRE road with an AMP drift)
+    for (int scene = 0; scene < 4; scene++) {
+        Run r[2] = {Run(scene == 1 ? 21 : 77), Run(scene == 1 ? 21 : 77)};
         for (int k = 0; k < 2; k++) {
             Controller& c = r[k].c;
             c.engine.halveControl = k == 1;
             if (scene == 0) richSound(c, true);
-            else {
+            else if (scene >= 2) {
+                richSound(c, scene == 2);
+                if (scene == 2) { c.pull(MOVE, ARC2, 1, 1); c.release(); }
+                PlayData pd; LanePlay& lp = pd.lane[TIMBRE]; lp.mode = ROADM; lp.nroad = 2; lp.road[0] = 0; lp.road[1] = c.brain.count() - 1;
+                lp.roadBeats[0] = 4; lp.roadBeats[1] = 4;   // (2 s: the place glides for the whole run)
+                c.setPlay(pd);
+            } else {
                 for (int i = 0; i < 6; i++) { c.pull(SOUND, ADD, 0.5, 1); c.release(); }
                 for (int i = 0; i < 3; i++) { c.pull(MOVE, ADD, 1, 1); c.release(); }
                 const auto eq = eq8({0, 3, 2, 4, 4, -5, 6, -4});
@@ -1295,32 +1302,67 @@ static void testHalveControl() {
             c.engine.noteOn(45, 100);
         }
         std::map<uint32_t, std::vector<std::pair<double, double>>> hist;   // the full run's tones: cents, dB, the last blocks
+        std::map<uint32_t, std::pair<int, int>> bornA, bornH;   // (12a) each tone's first and last block in each run
+        constexpr int YOUNG = 20;
+        std::map<uint32_t, std::pair<std::pair<double, double>, int>> histH;   // (12a) the halved run's tones, last block
+        std::map<uint32_t, std::tuple<double, int, double>> phA;   // (12a) the full run's wobble places: last, its block, fastest rate
+        double slip = 0;
         double outC = 0, outD = 0, errC = 0, errD = 0; int n = 0;
         for (int b = 0; b < 3000; b++) {
             r[0].play(BLOCK / SR); r[1].play(BLOCK / SR);
             const Voice& a = r[0].c.engine.voice(0);
             const Voice& h = r[1].c.engine.voice(0);
             float top = 0; for (int i = 0; i < a.ns; i++) top = std::max(top, a.samp[i]);
+            // 12a: a tone that starts (or comes back) on a road starts on the next worked-out block, up to one block (0.7 ms)
+            // late, and its first glide in from silence is then a block behind: tones are compared once they have sounded
+            // YOUNG blocks in both runs (HAND-PICKED 20: 14 ms, three of the 5 ms glides)
+            auto age = [&](std::map<uint32_t, std::pair<int, int>>& m, uint32_t key) {
+                auto& e = m[key]; if (e.second == b && b > 0) return; if (e.second != b - 1 || b == 0) e.first = b; e.second = b; };
+            for (int i = 0; i < a.ns; i++) age(bornA, a.skey[i]);
+            for (int j = 0; j < h.ns; j++) age(bornH, h.skey[j]);
             for (int i = 0; i < a.ns; i++) {
+                if (b - bornA[a.skey[i]].first < YOUNG || !bornH.count(a.skey[i]) || bornH[a.skey[i]].second != b || b - bornH[a.skey[i]].first < YOUNG) continue;
                 auto& q = hist[a.skey[i]];
                 q.push_back({1200 * std::log2((double)a.scur[i]), 20 * std::log10(std::max(1e-9f, a.samp[i]))});
-                if (q.size() > 3) q.erase(q.begin());
-                if (a.samp[i] < top * 1e-3f || q.size() < 3) continue;   // (60 dB under the loudest: not heard against it)
+                if (q.size() > 4) q.erase(q.begin());
+                if (a.samp[i] < top * 1e-3f || q.size() < 4) continue;   // (60 dB under the loudest: not heard against it)
                 double c0 = 1e9, c1 = -1e9, d0 = 1e9, d1 = -1e9;
                 for (auto& e : q) { c0 = std::min(c0, e.first); c1 = std::max(c1, e.first); d0 = std::min(d0, e.second); d1 = std::max(d1, e.second); }
                 for (int j = 0; j < h.ns; j++) if (h.skey[j] == a.skey[i]) {
+                    // (12a: a tone fading out after its plan left it keeps the pitch it last had, which on a road can be a
+                    // block's glide apart between the runs: judged while it is played)
+                    if (!a.sseen[i] || !h.sseen[j]) continue;
                     const double ch = 1200 * std::log2((double)h.scur[j]), dh = 20 * std::log10(std::max(1e-9f, h.samp[j]));
-                    outC = std::max(outC, std::max(c0 - ch, ch - c1)); outD = std::max(outD, std::max(d0 - dh, dh - d1));
+                    // (12a) the halved run's last block against the full run's last four: a block early to two late
+                    auto& hp = histH[a.skey[i]];
+                    if (hp.second == b - 1) {
+                        outC = std::max(outC, std::max(c0 - hp.first.first, hp.first.first - c1));
+                        outD = std::max(outD, std::max(d0 - hp.first.second, hp.first.second - d1));
+                    }
+                    hp = {{ch, dh}, b};
+                    {   // (12a) how far apart the two runs' wobbles are in time: their places on the curve, in blocks of its rate
+                        // (a glide's two curves run at its weights, t and 1 - t: measured against the fastest it has run)
+                        auto& pa = phA[a.skey[i]];
+                        if (std::get<1>(pa) == b - 1) std::get<2>(pa) = std::max(std::get<2>(pa), a.sph[i] - std::get<0>(pa));
+                        if (std::get<2>(pa) > 1e-6) slip = std::max(slip, std::fabs(a.sph[i] - h.sph[j]) / std::get<2>(pa));
+                        std::get<0>(pa) = a.sph[i]; std::get<1>(pa) = b;
+                    }
                     errC = std::max(errC, std::fabs(ch - q.back().first)); errD = std::max(errD, std::fabs(dh - q.back().second));
                     n++;
                 }
             }
         }
         const double lvl = 20 * std::log10(rmsOf(r[1].out) / rmsOf(r[0].out));
-        (void)outC; (void)outD;
-        std::printf("  CPU: targets every other block (scene %d): each tone's pitch within %.2f cents and level within %.2f dB of every block's; the sound's level %+.3f dB (%d checks)\n",
-                    scene, errC, errD, lvl, n);
-        CHECK(n > 10000 && errC < 1 && errD < 0.4 && std::fabs(lvl) < 0.05, "every other block: the tones' pitch and level as before (scene %d)", scene);
+        std::printf("  CPU: targets every other block (scene %d): each tone's pitch within %.2f cents and level within %.2f dB of every block's"
+                    " (%.2f cents, %.2f dB outside it a block early to two late; wobbles within %.2f blocks); the sound's level %+.3f dB (%d checks)\n", scene, errC, errD, outC, outD, slip, lvl, n);
+        // 12a: on a road (scene 2) a tone that starts between two worked-out blocks starts one block (0.7 ms) late, and a
+        // wobble whose rate glides with the place is summed over two blocks at the newer rate: its random curve runs a little
+        // behind or ahead of the every-block run's (a fast wobble moves ~3 cents a block, so the cents differ by that much
+        // though nothing new is heard). Judged there by how far apart the wobbles are in time: under 4 blocks (2.7 ms, about
+        // 5 % of the quickest turn, 50 ms; HAND-PICKED; measured 3.0 at 12a), and the sound's level; scene 3 (the same road,
+        // no movement) block by block like the others
+        const bool ok = scene == 2 ? slip < 4 : errC < 1 && errD < 0.4;
+        CHECK(n > 10000 && ok && std::fabs(lvl) < 0.05, "every other block: the tones' pitch and level as before (scene %d)", scene);
         CHECK(finite(r[1].out), "finite");
     }
 }

@@ -46,6 +46,10 @@ constexpr int MAXN = MAX_BANDS;    // noise bands a voice plays at most
 constexpr int MAXE = 1024;         // HAND-PICKED: plan entries a voice remembers its oscillator for (a hint, not a cap)
 constexpr int BLOCK = 32;          // control block, samples
 constexpr double SMOOTH_S = 0.005;  // levels and cents glide over ~5 ms (RULEBOOK: fades >= 3 ms)
+// 12a: what counts as a jump between two worked-out blocks (0.7 ms apart), so the step is not carried on: HAND-PICKED.
+// A road's quickest leg (1/32 at 200 bpm, 75 ms) moves its place 0.009 a block; a POS dial dragged or automated moves it
+// far less. The filter envelope's quickest glide (3 ms over its 4 octaves) is about 1 octave a block; 0 ms jumps.
+constexpr double CTL_JUMP_POS = 0.02, CTL_JUMP_OCT = 0.25;
 constexpr double VOICE_LEVEL = 0.18;   // HAND-PICKED: the fundamental of one note at full velocity, -15 dBFS
 constexpr double LIMIT = 0.89, LIMIT_REL_S = 0.08;   // BUILD.md 1 (approved): -1 dBTP ceiling, 80 ms release; the attack is
                                                      // the look-ahead's S over ~2 ms (limiter.h, build 07b)
@@ -200,7 +204,29 @@ struct WobCache {
     int64_t k = INT64_MIN;              // the curves' unit the points below belong to
     float c0 = 0, c1 = 0, d0 = 0, d1 = 0;
     const void* turnM = nullptr; float turnT = -1, turn = 0;   // (CPU, 08c) the turn of entry turnM at the line's place turnT
+    // CPU (12a): the entry found (or none) for the rows over / base, the tone id and the engine's plan count; any new plan
+    // counts up, so a kept pointer is never one freed
+    const MEntry* hit = nullptr;
+    float siSw = -1; int si = -1;      // (12a) the swell si stands for (one of SWELLS, else -1)
+    double o01 = 0;                     // (12a) hash01(seed, 77): the swell's own offset, in turns
+    uint32_t seed2 = 0; float o2 = 0;   // (12a) the same for the AMP line's second drift
+    const MEntry* eqA = nullptr; const MEntry* eqB = nullptr; bool eq = false;   // (12a) were the two points' entries the same
 };
+
+// CPU (12a): cos of a share of a turn from a table (4096 steps, linear between: within 3e-7 of std::cos), for the curves
+// that are not one of the four shared swells (a sweep's own AMP rates, the second drift). Built once at load.
+struct CosTable {
+    static constexpr int N = 4096;
+    float v[N + 1];
+    CosTable() { for (int i = 0; i <= N; i++) v[i] = (float)std::cos(2 * kPi * i / N); }
+    float operator()(double u) const {
+        const double f = (u - std::floor(u)) * N;
+        const int i = std::min(N - 1, (int)f);
+        const float x = (float)(f - i);
+        return v[i] + (v[i + 1] - v[i]) * x;
+    }
+};
+inline const CosTable kCosT;
 
 // 10b (user 12-10: SYNC on AMP keeps each pull's speed and only lines up the timing): a note's one place on every AMP
 // drift's curve (a share of 0 .. 1 of a cycle, its cos and sin), the same for all its tones
@@ -264,6 +290,7 @@ struct Voice {
     unsigned lastTone = 0;         // the engine's tone settings' version they were made with
     bool wobbled = true;
     bool ctlOdd = false;           // (CPU, 08c) a wobbling voice's targets: every other block
+    bool ctlJump = true;           // (12a) the last worked-out block jumped (a new note, a step): the next is worked out too
     double dtAcc = 0;              // the time since they were last worked out
     int ctlN = 1;                  // and the blocks
     float fundRaw = 0;             // the fundamental's target before its ducking
@@ -309,6 +336,7 @@ public:
     std::atomic<float> voicePos[VOICES], voiceMPos[VOICES], voiceAPos[VOICES];
     std::atomic<int> voiceOn[VOICES];
     bool quietSkip = true;
+    bool glideAll = true;       // (12a: gliding voices every other block too; tests turn it off to measure what it changes)
     bool halveControl = true;   // (CPU, 08c: the engine test turns it off to measure what it changes)   // (the engine test turns it off to hear what the quiet tones' skipping changes)
 
     Engine() {
@@ -561,7 +589,7 @@ private:
         }
         v->amp.on(); v->filt.on();
         for (Env& e : v->lenv) e.on();
-        v->lastPlan = nullptr; v->wobbled = true; v->dtAcc = 0; v->ctlOdd = false; v->ctlN = 1;   // (work its targets out again)
+        v->lastPlan = nullptr; v->wobbled = true; v->dtAcc = 0; v->ctlOdd = false; v->ctlN = 1; v->ctlJump = true;   // (work its targets out again)
         v->held = true; v->sounding = true; v->note = note; v->vel = vel / 127.f; v->age = ++ages_; v->start = clock_;
         v->dseed = (uint32_t)(v->age * 2246822519u) ^ 0x5BD1E995u;   // (11a: a new note, a new DRIFT)
         const PlayData* pd = play_;
@@ -727,18 +755,28 @@ private:
 
     // a tone's entry (10a: in its timbre's row, else in the line's base; found again only when the plans change)
     const MEntry* findE(const MoveSrc& s, uint32_t id, WobCache& k) const {
-        if (k.over == s.over && k.mp && (k.mp == s.over || k.mp == s.base) && k.idx >= 0 && k.idx < (int)k.mp->e.size() &&
-            k.mp->e[k.idx].id == id) return &k.mp->e[k.idx];
         // CPU (11b): a still tone (in no row) was searched for again every block; now its miss is kept until a row or
-        // the tone changes, or any plan arrives (a freed plan's address can come back: the count tells them apart)
-        if (k.idx == -2 && k.over == s.over && k.base == s.base && k.id == id && k.ver == planVersion_) return nullptr;
+        // the tone changes, or any plan arrives (a freed plan's address can come back: the count tells them apart).
+        // 12a: a find is kept the same way (one check instead of five)
+        if (k.ver == planVersion_ && k.over == s.over && k.base == s.base && k.id == id && k.idx != -1) return k.hit;
         const MEntry* m = s.over && !s.over->e.empty() ? findMove(*s.over, id) : nullptr;
         k.over = s.over; k.base = s.base; k.id = id; k.ver = planVersion_; k.mp = s.over;
         if (!m && s.base && !s.base->e.empty()) { m = findMove(*s.base, id); k.mp = s.base; }
         k.idx = m ? (int)(m - k.mp->e.data()) : -2;
+        k.hit = m;
         return m;
     }
     static bool movesE(const MEntry& m) { return m.cA > 0 || m.cB > 0 || m.dA > 0 || m.dB > 0; }
+    // (12a) which of the four shared swells an entry's swell is (-1: its own), kept per swell value
+    static int swellIdx(float swell, WobCache& k) {
+        if (k.siSw != swell) { k.siSw = swell; k.si = -1; for (int i = 0; i < 4; i++) if (swell == (float)SWELLS[i]) k.si = i; }
+        return k.si;
+    }
+    // (12a) the two points' entries the same (compared once per pair of entries, not every block)
+    static bool sameE(const MEntry* a, const MEntry* b, WobCache& k) {
+        if (k.eqA != a || k.eqB != b) { k.eqA = a; k.eqB = b; k.eq = a && b && std::memcmp(a, b, sizeof(MEntry)) == 0; }
+        return k.eq;
+    }
     // 10a: one tone that sits on both TIMBRE points of the way, whose movement may differ between them (a stand-in on
     // one of them): the same on both, as before; one side still or both on one curve, one curve whose depth and turn
     // glide along the way; two different curves, both, each by its share (as a glide between two tones)
@@ -748,7 +786,7 @@ private:
         const MEntry* a = findE(mp.a, id, k[0]);
         const MEntry* b = findE(mp.b, id, k[1]);
         if (!a && !b) return false;
-        if (a && b && std::memcmp(a, b, sizeof(MEntry)) == 0) return wobble(mp.a, mt, id, ph, dt, 1, c, d, k[0], g, gC, gD);
+        if (sameE(a, b, k[1])) return wobbleE(a, mt, ph, dt, 1, c, d, k[0], g, gC, gD);   // (12a: a is mp.a's find)
         const bool ma = a && movesE(*a), mb = b && movesE(*b);
         if (ma && mb && (a->seed != b->seed || a->swell != b->swell)) {
             double ph2 = ph;
@@ -770,10 +808,10 @@ private:
         if (ap.a == ap.b || !ap.b.any()) return drift(ap.a, at, id, 1, d, k[0], g, np);
         const MEntry* a = findE(ap.a, id, k[0]);
         const MEntry* b = findE(ap.b, id, k[1]);
-        if (a && b && std::memcmp(a, b, sizeof(MEntry)) == 0) return drift(ap.a, at, id, 1, d, k[0], g, np);
+        if (sameE(a, b, k[1])) return driftE(a, at, 1, d, k[0], g, np);   // (12a: the finds passed on, not looked up again)
         bool r = false;
-        if (a) r |= drift(ap.a, at, id, 1 - t, d, k[0], g, np);
-        if (b) r |= drift(ap.b, at, id, t, d, k[1], g, np);
+        if (a) r |= driftE(a, at, 1 - t, d, k[0], g, np);
+        if (b) r |= driftE(b, at, t, d, k[1], g, np);
         return r;
     }
     // one tone's wobble (cents, dB) from the move plan, advancing its place on the curves; true when it moves.
@@ -797,14 +835,14 @@ private:
         ph += dt / std::max(0.01f, turn) * w * spd_;
         if (k.seed != m->seed) {
             k.seed = m->seed; k.k = INT64_MIN;
+            k.o01 = hash01(m->seed, 77);
             const double o = 2 * kPi * hash01(m->seed, 77);
             k.cosO = (float)std::cos(o); k.sinO = (float)std::sin(o);
         }
         float cs;
-        int si = -1;
-        for (int i = 0; i < 4; i++) if (m->swell == (float)SWELLS[i]) si = i;
+        const int si = swellIdx(m->swell, k);
         if (si >= 0) cs = swCos_[si] * k.cosO - swSin_[si] * k.sinO;   // cos(a + o)
-        else cs = (float)std::cos(2 * kPi * (beats_ / (4.0 * m->swell) + hash01(m->seed, 77)));
+        else cs = kCosT(beats_ / (4.0 * m->swell) + k.o01);
         const float sw = (float)SWELL_LO + (1 - (float)SWELL_LO) * (0.5f - 0.5f * cs);
         const double fl = std::floor(ph);
         const int64_t u = (int64_t)fl;
@@ -829,30 +867,33 @@ private:
     // beat clock, aBeats_). True when the tone drifts.
     bool drift(const MoveSrc& ap, float at, uint32_t id, float w, float& d, WobCache& k, float g, const NotePhase& np) const {
         if (!ap.any() || w <= 0) return false;
-        const MEntry* m = findE(ap, id, k);
-        if (!m) return false;
+        return driftE(findE(ap, id, k), at, w, d, k, g, np);
+    }
+    bool driftE(const MEntry* m, float at, float w, float& d, WobCache& k, float g, const NotePhase& np) const {
+        if (!m || w <= 0) return false;
         const float depth = m->dA + (m->dB - m->dA) * at, depth2 = m->d2A + (m->d2B - m->d2A) * at;
         if (depth <= 0 && depth2 <= 0) return false;
         if (depth2 > 0) {   // 09a: the second drift, at its own rate (free: its own cosine), glued like the first
             const double u2 = aBeats_ / (4.0 * std::max(0.01f, m->swell2));
-            const float c2 = (float)std::cos(2 * kPi * (u2 + hash01(m->seed2, 77)));
-            const float s2 = g > 0 ? (float)std::cos(2 * kPi * (u2 + np.o)) : 0.f;   // (the shared part: its rate, the note's timing)
+            if (k.seed2 != m->seed2) { k.seed2 = m->seed2; k.o2 = (float)hash01(m->seed2, 77); }
+            const float c2 = kCosT(u2 + (double)k.o2);   // (12a: the table; hash01 kept per seed)
+            const float s2 = g > 0 ? kCosT(u2 + np.o) : 0.f;   // (the shared part: its rate, the note's timing)
             d -= depth2 * (0.5f + 0.5f * ((1 - g) * c2 + g * s2)) * w * moveAmt_;
         }
         if (depth <= 0) return true;
         if (k.seed != m->seed) {
             k.seed = m->seed;
+            k.o01 = hash01(m->seed, 77);
             const double o = 2 * kPi * hash01(m->seed, 77);
             k.cosO = (float)std::cos(o); k.sinO = (float)std::sin(o);
         }
-        int si = -1;
-        for (int i = 0; i < 4; i++) if (m->swell == (float)SWELLS[i]) si = i;
+        const int si = swellIdx(m->swell, k);
         const float cs = si >= 0 ? aswCos_[si] * k.cosO - aswSin_[si] * k.sinO
-                                 : (float)std::cos(2 * kPi * (aBeats_ / (4.0 * std::max(0.01f, m->swell)) + hash01(m->seed, 77)));
+                                 : kCosT(aBeats_ / (4.0 * std::max(0.01f, m->swell)) + k.o01);
         // 10b: SYNC's shared part runs at the drift's own rate, all of the note's tones at one timing (was a 1-bar swell)
         float sh = 0;
         if (g > 0) sh = si >= 0 ? aswCos_[si] * np.c - aswSin_[si] * np.s
-                                : (float)std::cos(2 * kPi * (aBeats_ / (4.0 * std::max(0.01f, m->swell)) + np.o));
+                                : kCosT(aBeats_ / (4.0 * std::max(0.01f, m->swell)) + np.o);
         const float csm = (1 - g) * cs + g * sh;
         d -= depth * (0.5f + 0.5f * csm) * w * moveAmt_;
         return true;
@@ -880,12 +921,18 @@ private:
         const float fc = fOct + v.filt.val;
         // reuse (CPU, build 04f): nothing moved since last block (the same plans at the same places, the same settings,
         // the filter envelope settled, no tone wobbling): last block's targets stand
-        const bool same = v.lastPlan == &p && v.lastMPlan == mp.a.over && v.lastMPlanB == mp.b.over && v.lastMBase == mp.a.base &&
-                          v.lastT == t && v.lastMT == mt && v.lastAPlan == ap.a.over && v.lastAPlanB == ap.b.over && v.lastABase == ap.a.base && v.lastAT == at && v.lastTone == toneVersion_ && (!filterOn || v.lastFc == fc);
+        const bool shape = v.lastPlan == &p && v.lastMPlan == mp.a.over && v.lastMPlanB == mp.b.over && v.lastMBase == mp.a.base &&
+                           v.lastAPlan == ap.a.over && v.lastAPlanB == ap.b.over && v.lastABase == ap.a.base && v.lastTone == toneVersion_;
+        const bool same = shape && v.lastT == t && v.lastMT == mt && v.lastAT == at && (!filterOn || v.lastFc == fc);
         const bool still = !v.wobbled && same;
         // CPU (08c): a voice that only wobbles works its targets out every other block (a wobble's turn is 50 ms or more,
-        // a block 0.7 ms; its ratios and levels still glide every block); anything else changed: at once
-        const bool skip = !still && same && halveControl && (v.ctlOdd = !v.ctlOdd);
+        // a block 0.7 ms; its ratios and levels still glide every block). 12a (user 12-12, "go"): also a voice whose places
+        // glide (a road or a POS dial moving t, mt, at; the filter envelope moving fc), as long as the last worked-out
+        // step was a glide, not a jump (CTL_JUMP_*: a step carried on for one more block would overshoot a jump by its
+        // whole size). A new plan, a tone setting, a jump: at once.
+        const bool glide = std::fabs(t - v.lastT) < (float)CTL_JUMP_POS && std::fabs(mt - v.lastMT) < (float)CTL_JUMP_POS &&
+                           std::fabs(at - v.lastAT) < (float)CTL_JUMP_POS && (!filterOn || std::fabs(fc - v.lastFc) < (float)CTL_JUMP_OCT);
+        const bool skip = !still && shape && (same || (glideAll && glide && !v.ctlJump)) && halveControl && (v.ctlOdd = !v.ctlOdd);
         v.dtAcc += dt;
         if (still) { v.dtAcc = 0; v.ctlN = 1; }
         else if (skip) {   // the block between: each ratio and level carries on by its last step (where it was heading)
@@ -893,6 +940,7 @@ private:
             for (int i = 0; i < v.nn; i++) if (v.nseen[i]) { v.nratio[i] = v.nBR[i] + v.nSR[i]; v.nampT[i] = std::max(0.f, v.nBA[i] + v.nSA[i]); }
             v.ctlN++;
         } else {
+            v.ctlJump = !glide;   // (a jump: the next block is worked out too, so no step carries it on)
             targets(v, p, t, mp, mt, ap, at, v.dtAcc, noteHz, base, off, fc, filterOn, fRes, eqShift);
             const float k = 1.f / (float)v.ctlN;
             for (int i = 0; i < v.ns; i++) {
@@ -952,7 +1000,9 @@ private:
             if (h >= 0 && (isN ? h < v.nn && v.nkey[h] == en.key : h < v.ns && v.skey[h] == en.key)) s = h;
             else if (h == -2 && (isN ? v.nn >= MAXN : v.ns >= MAXS)) { starved = true; continue; }   // (none free yet)
             else s = isN ? findN(v, en.key) : findS(v, en.key);
+            double dtw = dt;   // (the time its wobble moves on: since the targets were last worked out)
             if (s < 0) {
+                dtw = BLOCK / sr_;   // (12a: a tone born now has sounded one block, not the blocks since the last working-out)
                 const double hz0 = base[en.layer] * std::exp2((double)lr + cents / 1200.0);
                 const bool audible0 = hz0 < 0.45 * sr_ && hz0 > 10;
                 if (!audible0 || gain < 1e-6f || (isN ? v.nn >= MAXN : v.ns >= MAXS)) {
@@ -973,19 +1023,19 @@ private:
             // (10a: each end's movement comes from its own TIMBRE point: A's from the way's start, B's from its end)
             if (en.idA && en.idB && en.idA != en.idB) {
                 double ph2 = ph;
-                wobbled |= wobble(mp.a, mt, en.idA, ph, dt, 1 - t, wc, wd, wk[0], glue, v.gC, v.gD);
-                wobbled |= wobble(mp.b, mt, en.idB, ph2, dt, t, wc, wd, wk[1], glue, v.gC, v.gD);
+                wobbled |= wobble(mp.a, mt, en.idA, ph, dtw, 1 - t, wc, wd, wk[0], glue, v.gC, v.gD);
+                wobbled |= wobble(mp.b, mt, en.idB, ph2, dtw, t, wc, wd, wk[1], glue, v.gC, v.gD);
                 wobbled |= drift(ap.a, at, en.idA, 1 - t, wd, dk[0], glue, v.np);
                 wobbled |= drift(ap.b, at, en.idB, t, wd, dk[1], glue, v.np);
                 if (t >= 0.5f) ph = ph2;
             } else if (en.idA && en.idB) {   // one tone at both points: its movement glides from the one point's to the other's
-                wobbled |= wobbleBoth(mp, mt, en.idA, ph, dt, t, wc, wd, wk, glue, v.gC, v.gD);
+                wobbled |= wobbleBoth(mp, mt, en.idA, ph, dtw, t, wc, wd, wk, glue, v.gC, v.gD);
                 wobbled |= driftBoth(ap, at, en.idA, t, wd, dk, glue, v.np);
             } else if (en.idA) {
-                wobbled |= wobble(mp.a, mt, en.idA, ph, dt, 1, wc, wd, wk[0], glue, v.gC, v.gD);
+                wobbled |= wobble(mp.a, mt, en.idA, ph, dtw, 1, wc, wd, wk[0], glue, v.gC, v.gD);
                 wobbled |= drift(ap.a, at, en.idA, 1, wd, dk[0], glue, v.np);
             } else {
-                wobbled |= wobble(mp.b, mt, en.idB, ph, dt, 1, wc, wd, wk[0], glue, v.gC, v.gD);
+                wobbled |= wobble(mp.b, mt, en.idB, ph, dtw, 1, wc, wd, wk[0], glue, v.gC, v.gD);
                 wobbled |= drift(ap.b, at, en.idB, 1, wd, dk[0], glue, v.np);
             }
             cents += wc; db += wd;

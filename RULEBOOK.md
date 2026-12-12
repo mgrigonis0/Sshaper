@@ -323,8 +323,11 @@ restored on reopen, per device, no crosstalk. For a generated device:
 - The jsui and the C++ box **never overlap**: each owns its own rectangle (e.g. panel 0..84, strip below), and
   `tools/build_device.py` checks it. The C++ object draws in the device's coordinates shifted by its box offset, so
   shared shapes (a rounded panel) continue exactly across the seam.
-- Live controls (`live.dial`, `live.text`, `live.menu`) sit in front of the jsui; the jsui draws no knob under a dial,
-  only labels, values and ticks around it. Dial boxes 24 x 24.
+- Live controls (`live.dial`, `live.text`, `live.menu`) sit in front of the jsui. Where Live draws the dial itself, the
+  jsui draws no knob under it, only labels, values and ticks around it, and the dial box is 24 x 24. Where the view draws
+  the control under a see-through Live control (Sshaper since 08a), the box follows the layout but stays at least
+  14 px each way so it is easy to click (user agreed 2026-12-12: Sshaper's POS dials stay 14 x 21 beside each lane's
+  Drag button rather than widening the device).
 - A `umenu` over a jsui never gets clicks: draw the menu inside the view.
 - **Never put a Live control (`live.dial`, `live.text`, `live.menu`) over a C++ (jbox) display.** In Live it ends up
   behind the display, hidden and unclickable (Sshaper 06a's SPREAD dial). Inside a C++ view, draw the control
