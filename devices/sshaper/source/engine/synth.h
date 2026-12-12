@@ -90,6 +90,16 @@ constexpr double DRIFT_MAX = 10;   // HAND-PICKED (the knob's top; to settle by 
 // 11a (user 12-11: "Width, yes"): WIDTH spreads a tone by its pitch: none up to PAN_LO octaves over the note (the
 // fundamental and the 2nd harmonic stay in the middle), its whole place from PAN_HI octaves (the 16th harmonic) up
 constexpr double PAN_LO = 1, PAN_HI = 4;   // HAND-PICKED
+// 12c (user 12-12: "yeah, lets do that"): SHIMMER, each sine wanders on its own slow random path (Wavetable's Shimmer
+// unison, made per tone), at most this many cents; new paths every note (the note's dseed). The fundamental and the low
+// harmonics wander less (SHIM_LOW of the depth at the note, the whole from SHIM_FULL octaves over it), so the note's
+// pitch stays clear. Noise bands do not wander (a band is already a spread).
+constexpr double SHIMMER_MAX = 25;                // HAND-PICKED (the knob's top; to settle by ear)
+constexpr double SHIM_LOW = 0.35, SHIM_FULL = 2;  // HAND-PICKED
+constexpr double SHIM_RATE_LO = 0.12, SHIM_RATE_HI = 0.5;   // HAND-PICKED: a path's main rate, Hz (a second one 1.4-1.9x)
+// CPU: a voice that only SHIMMER moves works its targets out every SHIM_EVERY blocks (5.3 ms; a path turns in 1 s or
+// more), its ratios carrying on by their last step between (as the every-other-block glide does)
+constexpr int SHIM_EVERY = 8;   // HAND-PICKED
 // harmonic stretch (agreed 12-04): one dial, +-2 semitones at the 8th harmonic: ratio n -> n^(1 + st / 36)
 
 // the layer cuts (08c, agreed 12-08): off at the ends of their range; each a Butterworth curve's level at a tone's pitch
@@ -282,6 +292,12 @@ struct Voice {
     // gains at the width they were made for (panW; a new tone: -1)
     float span[MAXS], sgl[MAXS], sgr[MAXS], npan[MAXN], ngl[MAXN], ngr[MAXN];
     float panW = -1;
+    // (12c) SHIMMER: each sine's path (its two rates and places, from its key and the note: shSeed, the dseed they were
+    // made for), and whether only SHIMMER moved the voice last time its targets were worked out
+    float shR1[MAXS], shR2[MAXS], shO1[MAXS], shO2[MAXS];
+    uint32_t shSeed[MAXS];
+    bool shimOnly = false;
+    int shimN = 0;
     uint32_t noise = 12345;
     // reuse (CPU, build 04f): what the targets were worked out from last block; still = nothing wobbled then
     const void* lastPlan = nullptr; const void* lastMPlan = nullptr; const void* lastAPlan = nullptr;
@@ -309,6 +325,8 @@ public:
     std::atomic<float> syncAmt{0};
     // 11a: DRIFT (cents, 0 .. DRIFT_MAX) and WIDTH (0 .. 1)
     std::atomic<float> driftCt{0}, width{0};
+    // 12c: SHIMMER, cents (0 .. SHIMMER_MAX)
+    std::atomic<float> shimmerCt{0};
     // 11a: the high-pass, octaves over the note (HP_OFF or less: off), 12 or 24 dB per octave
     std::atomic<float> hpOct{(float)HP_OFF}, hpSlope{12};
     // MOVE AMOUNT (user 12-04, build 04f; replaces the stretch dial): every tone's wobble depth scaled together, 0 .. 2
@@ -500,6 +518,22 @@ public:
         const float f = std::max(0.f, std::min(1.f, (lr - (float)PAN_LO) / (float)(PAN_HI - PAN_LO)));
         return (float)(hash01(key, 0x5A17u) * 2 - 1) * f * f * (3 - 2 * f);
     }
+    // 12c: SHIMMER, a sine's wander at note time ts (-1 .. 1, two slow cosines; its rates and places from its key and the
+    // note), times how far its pitch (lr octaves over the note) lets it go
+    static void shimmerPath(uint32_t key, uint32_t dseed, float& r1, float& r2, float& o1, float& o2) {
+        r1 = (float)(SHIM_RATE_LO + (SHIM_RATE_HI - SHIM_RATE_LO) * hash01(key, dseed ^ 0x51A3u));
+        r2 = r1 * (float)(1.4 + 0.5 * hash01(key, dseed ^ 0x9E37u));
+        o1 = (float)hash01(key, dseed ^ 0x2C1Bu); o2 = (float)hash01(key, dseed ^ 0x7F4Au);
+    }
+    static float shimmerAt(float r1, float r2, float o1, float o2, double ts, float lr) {
+        const float w = 0.65f * kCosT(r1 * ts + o1) + 0.35f * kCosT(r2 * ts + o2);
+        const float f = std::max(0.f, std::min(1.f, lr / (float)SHIM_FULL));
+        return w * ((float)SHIM_LOW + (1 - (float)SHIM_LOW) * f * f * (3 - 2 * f));
+    }
+    static float shimmerOf(uint32_t key, uint32_t dseed, double ts, float lr) {
+        float r1, r2, o1, o2; shimmerPath(key, dseed, r1, r2, o1, o2);
+        return shimmerAt(r1, r2, o1, o2, ts, lr);
+    }
     // its two gains at width w: equal power, 1 and 1 in the middle (so WIDTH 0 is the mono sound)
     static void panGains(float u, float w, float& l, float& r) {
         const float a = (1 + u * w) * 0.78539816f;
@@ -531,7 +565,7 @@ private:
     float moveAmt_ = 1;                                        // the global movement amount this block
     float widthS_ = 0;                                         // (11a) WIDTH this block (glided)
     float spd_ = 1;                                            // SPEED this block: the rate scale (GLUE_TURN / speedS)
-    static constexpr int TONE_NSIG = 28;
+    static constexpr int TONE_NSIG = 29;
     float toneSig_[TONE_NSIG] = {};                                 // the tone settings last block (a change: toneVersion_++)
     unsigned toneVersion_ = 1;
     unsigned eqVersion_ = 0, planVersion_ = 0, seenEq_ = 0, seenPlan_ = 0;                // counted up as a new EQ / line / preview arrives
@@ -688,7 +722,7 @@ private:
                                    anchorHz.load(), filterOct.load(), filterRes.load(), moveAmt_, eqFollow.load(), filterSlope.load(),
                                    cutLo[0].load(), cutLo[1].load(), cutLo[2].load(), cutHi[0].load(), cutHi[1].load(), cutHi[2].load(),
                                    cutLoS[0].load(), cutLoS[1].load(), cutLoS[2].load(), cutHiS[0].load(), cutHiS[1].load(), cutHiS[2].load(),
-                                   driftCt.load(), hpOct.load(), hpSlope.load(), syncAmt.load()};
+                                   driftCt.load(), hpOct.load(), hpSlope.load(), syncAmt.load(), shimmerCt.load()};
             // (SPEED needs no entry: a moving tone is worked out every block anyway)
             bool same = true;
             for (int i = 0; i < TONE_NSIG; i++) if (sig[i] != toneSig_[i]) { same = false; toneSig_[i] = sig[i]; }
@@ -951,7 +985,9 @@ private:
         // whole size). A new plan, a tone setting, a jump: at once.
         const bool glide = std::fabs(t - v.lastT) < (float)CTL_JUMP_POS && std::fabs(mt - v.lastMT) < (float)CTL_JUMP_POS &&
                            std::fabs(at - v.lastAT) < (float)CTL_JUMP_POS && (!filterOn || std::fabs(fc - v.lastFc) < (float)CTL_JUMP_OCT);
-        const bool skip = !still && shape && (same || (glideAll && glide && !v.ctlJump)) && halveControl && (v.ctlOdd = !v.ctlOdd);
+        const bool skip = !still && shape && halveControl &&
+                          ((v.shimOnly && same) ? (++v.shimN % SHIM_EVERY != 0)   // (12c: only SHIMMER moves it)
+                                                : ((same || (glideAll && glide && !v.ctlJump)) && (v.ctlOdd = !v.ctlOdd)));
         v.dtAcc += dt;
         if (still) { v.dtAcc = 0; v.ctlN = 1; }
         else if (skip) {   // the block between: each ratio and level carries on by its last step (where it was heading)
@@ -996,13 +1032,16 @@ private:
         // whole note by one random amount, -DRIFT .. +DRIFT, new each note (11a gave each tone its own, which mostly cancelled
         // out to the ear: the note's pitch hardly moved)
         const float noteDrift = std::max(0.f, std::min((float)DRIFT_MAX, driftCt.load())) * (float)(hash01(0xD41F7u, v.dseed) * 2 - 1);
+        // 12c: SHIMMER (each sine its own slow wander; the note's time since it began)
+        const float shim = std::max(0.f, std::min((float)SHIMMER_MAX, shimmerCt.load()));
+        const double noteS = (double)(clock_ - v.start) / sr_;
         const float hpO = hpOct.load();
         const bool hpOn = hpO > (float)HP_OFF + 1e-3f, hp2 = hpSlope.load() > 18;
         const float stretch = 1 + this->stretchSt.load() / 36.f;
         const EqTable* eq = eq_;
         float cLo[3], cLoS[3], cHi[3], cHiS[3];
         for (int l = 0; l < 3; l++) { cLo[l] = cutLo[l].load(); cLoS[l] = cutLoS[l].load(); cHi[l] = cutHi[l].load(); cHiS[l] = cutHiS[l].load(); }
-        bool wobbled = false, starved = false;
+        bool wobbled = false, starved = false, shimmered = false;
         const int ne = (int)p.e.size();
         for (int ei = 0; ei < ne; ei++) {
             const Entry& en = p.e[ei];
@@ -1061,6 +1100,11 @@ private:
                 wobbled |= drift(ap.b, at, en.idB, 1, wd, dk[0], glue, v.np);
             }
             cents += wc; db += wd;
+            if (shim > 0 && !isN) {   // (12c: it moves; its path made once a note)
+                if (v.shSeed[s] != v.dseed) { shimmerPath(en.key, v.dseed, v.shR1[s], v.shR2[s], v.shO1[s], v.shO2[s]); v.shSeed[s] = v.dseed; }
+                cents += shim * shimmerAt(v.shR1[s], v.shR2[s], v.shO1[s], v.shO2[s], noteS, lr);
+                shimmered = true;
+            }
             // the EQ curve and the filter, at the tone's pitch measured from the note
             const float o = off[en.layer] + lr + cents / 1200.f + eqShift;
             if (eq) {
@@ -1099,7 +1143,8 @@ private:
         v.h234 = (float)h234;
         // fix (05c): a tone that found no free oscillator must be tried again next block (a tone fading out frees one),
         // so the targets are not reused as "still" (until 05c it waited until something else moved: maybe never)
-        v.wobbled = wobbled || starved;
+        v.wobbled = wobbled || starved || shimmered;
+        v.shimOnly = shimmered && !wobbled && !starved;   // (12c)
     }
     // the fundamental's ducking and the oscillators' coefficients (every block: they glide)
     void finish(Voice& v, double noteHz) {
@@ -1155,6 +1200,7 @@ private:
     void initS(Voice& v, int s, uint32_t key, float, float lr) {
         v.skey[s] = key; v.sre[s] = 1; v.sim[s] = 0; v.samp[s] = 0; v.sampT[s] = 0; v.scents[s] = 0; v.scut[s] = 1; v.sBR[s] = -1; v.sSR[s] = v.sSA[s] = v.sBA[s] = 0; v.sw[s] = -1;
         v.sratio[s] = v.scur[s] = std::exp2(lr);
+        v.shSeed[s] = ~v.dseed;   // (12c: its SHIMMER path is made when first played)
         v.scurUsed[s] = -1; v.swc[s][0] = WobCache(); v.swc[s][1] = WobCache(); v.sdc[s][0] = WobCache(); v.sdc[s][1] = WobCache();
         v.slay[s] = HARM;
         v.span[s] = panOf(key, lr); v.sgl[s] = -1; v.sgr[s] = 1;   // (11a: its gains are made at the next render)
@@ -1184,6 +1230,7 @@ private:
                     v.sw[i] = v.sw[l]; v.swc_[i] = v.swc_[l]; v.sws_[i] = v.sws_[l];
                     v.sdc[i][0] = v.sdc[l][0]; v.sdc[i][1] = v.sdc[l][1]; v.slay[i] = v.slay[l];
                     v.span[i] = v.span[l]; v.sgl[i] = v.sgl[l]; v.sgr[i] = v.sgr[l];
+                    v.shR1[i] = v.shR1[l]; v.shR2[i] = v.shR2[l]; v.shO1[i] = v.shO1[l]; v.shO2[i] = v.shO2[l]; v.shSeed[i] = v.shSeed[l];
                 }
                 moved = true;
                 continue;

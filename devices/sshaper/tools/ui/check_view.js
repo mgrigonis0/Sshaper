@@ -29,7 +29,7 @@ const found = banned.filter(b => b[0].test(code)).map(b => b[1]);
 expect(found.length === 0, "ES5 only (no " + (found.join(", ") || "later syntax") + ")");
 expect(!/[^\x00-\x7f]/.test(src), "plain ASCII");
 const INS = {header: ["page", "canundo", "note", "eqfo", "eqfr", "fslope"],
-    tone: ["harm", "inh", "noise", "mamt", "rate", "sync", "finh", "fnoise", "anchor", "gain", "drift", "width"], follow: ["eqfol", "fslope", "hps"],
+    tone: ["harm", "inh", "noise", "mamt", "rate", "sync", "finh", "fnoise", "anchor", "gain", "drift", "width", "shim"], follow: ["eqfol", "fslope", "hps"],
     anchor: ["anchor", "page"], lanes: ["mode", "mmode", "amode", "order", "morder", "aorder", "page", "focus", "pick", "hidden"],
     rcol: ["mode", "mmode", "amode", "tpos", "mpos", "apos", "fade", "page", "focus", "hidden"],
     adsr: ["fea", "fed", "feh", "fer", "aa", "ad", "as", "ar", "ha", "hd", "hs", "hr", "ja", "jd", "js", "jr", "na", "nd", "ns", "nr",
@@ -71,14 +71,14 @@ if (kind === "tone") {
     // 11b (mockup sequence_page_11b_v2): two columns of one slider a row, the name inside on the left, the value on the
     // right; GAIN the last row under both
     const all = (v) => { send("harm", v); send("inh", v); send("noise", v); send("mamt", (v + 24) * 5); send("rate", 0.35 + (v + 24) / 15);
-        send("sync", v + 24); send("finh", v + 30); send("fnoise", v + 30); send("anchor", v + 60); send("gain", v * 2); send("drift", (v + 24) / 3.6); send("width", (v + 24) * 2.7); };
+        send("sync", v + 24); send("finh", v + 30); send("fnoise", v + 30); send("anchor", v + 60); send("gain", v * 2); send("drift", (v + 24) / 3.6); send("width", (v + 24) * 2.7); send("shim", (v + 24) / 1.44); };
     let painted = 0;
     for (const v of [-24, 0, 12]) { all(v); if (paints() > 30) painted++; }
     expect(painted === 3, `paints every state (${painted} of 3)`);
     expect(typeof ctx.onclick !== "function" && typeof ctx.ondrag !== "function", "no mouse here: the Live controls over it take every click");
     // every slider: its name at the left and its number and unit at the right, inside it and apart, at the longest values
     send("harm", -23.5); send("inh", -24); send("noise", -23.5); send("mamt", 200); send("rate", 2.8); send("sync", 70); send("finh", 100); send("fnoise", 100);
-    send("drift", 10); send("width", 100); send("gain", -70);
+    send("drift", 10); send("width", 100); send("gain", -70); send("shim", 25);
     const t = texts();
     let inside = true, n = 0;
     for (let i = 0; i < ctx.SLN.length; i++) {
@@ -96,16 +96,17 @@ if (kind === "tone") {
     let apart = true;
     for (let i = 0; i < ctx.SLN.length; i++) for (let j = i + 1; j < ctx.SLN.length; j++)
         if (ctx.SLY[i] === ctx.SLY[j] && Math.abs(ctx.SLX[i] - ctx.SLX[j]) < Math.min(ctx.SLW[i], ctx.SLW[j]) + 9) apart = false;
-    expect(Math.abs(ctx.HEAD_Y[0] - 3) < 1e-9 && Math.abs(bottom - 132.4) < 0.01 && apart, "the rows fill the box, side by side at least 9 px apart");
+    expect(Math.abs(ctx.ROW_Y[0]) < 1e-9 && Math.abs(bottom - 133) < 0.01 && apart,
+        "12d: the rows from the lanes' wells' top (0) to their bottom (133), side by side at least 9 px apart");
     send("anchor", 45); send("gain", -70);
     let s = texts().map(x => x[0]);
     expect(s.indexOf("A2") >= 0 && s.indexOf("-inf") >= 0, "MIDI 45 reads A2; GAIN at -70 reads -inf");
     send("gain", 0); send("rate", 1);
     s = texts().map(x => x[0]);
     expect(s.indexOf("0.0") >= 0 && s.indexOf("1.00") >= 0 && s.indexOf("x") >= 0, "GAIN 0 dB reads 0.0; SPEED (08b: a rate) 1.00x");
-    expect(["TONE", "FOLLOW", "MOVEMENT", "VOICE", "HARMONIC", "DEPTH", "GAIN"].every(w => s.join("").indexOf(w) >= 0) && s.indexOf("EQ") < 0,
-        "the groups and rows; no EQ (it stays on the FILTER page)");
-    // the anchor's button lies over its note, in FOLLOW's line
+    expect(["FOLLOW", "VOICE", "HARMONIC", "DEPTH", "NOTE", "SHIMMER", "GAIN"].every(w => s.join("").indexOf(w) >= 0) && s.indexOf("EQ") < 0,
+        "the groups and rows (12d: TONE and MOVEMENT in the header); no EQ (it stays on the FILTER page)");
+    // the anchor's button lies over its note (12d: FOLLOW's NOTE row)
     const an = texts().find(e => e[0] === "A2");
     expect(an && an[1] >= ctx.ANCHOR_X && an[1] + W(an) <= ctx.ANCHOR_X + ctx.ANCHOR_W && an[2] >= ctx.ANCHOR_Y && an[2] <= ctx.ANCHOR_Y + ctx.ANCHOR_H,
         "the anchor's note lies inside its button");
@@ -148,6 +149,9 @@ if (kind === "rcol") {
     const kx = ctx.BOX_X + ctx.POS_X, ky = ctx.BOX_Y + ctx.POS_Y;
     expect(Math.abs(pr[0] + pr[2] / 2 - kx) < 1e-9 && Math.abs(pr[1] + pr[3] / 2 - ky) < 1e-9 && pr[2] >= 2 * ctx.POS_R && pr[3] >= 2 * ctx.POS_R,
         "POS's Live slider is centred on its knob and covers it (" + pr.join(" ") + ")");
+    const fr = Array.prototype.slice.call(ctx.rectOf(ctx.fadeRect()));
+    expect(Math.abs(fr[0] - pr[0]) < 1e-9 && fr[2] === pr[2] && fr[3] === pr[3] && fr[1] >= pr[1] + pr[3] && fr[1] + fr[3] <= ctx.BOX_Y + ctx.FOCUS_H,
+        "12d: FADE a knob the size of POS, under it in one column, inside the open lane (" + fr.join(" ") + ")");
     sent.length = 0; send("focus", 1);
     shows = sent.filter(x => x.startsWith("script show")).map(x => x.split(" ")[2]);
     expect(sent.indexOf("focus 1") < 0 && shows.indexOf("sh_mpos") >= 0 && sent.some(x => x === "script hide sh_tpos") && sent.some(x => x === "script hide Inharm Fade"),
@@ -242,8 +246,8 @@ expect(/F 8\.7 kHz/.test(right) && /24 dB/.test(right) && !/GAIN/.test(right.rep
     "FILTER page: F 6.3 oct over A2 reads 8.7 kHz, 24 dB; no GAIN word in the header (08b: the TONE view draws it) (" + right + ")");
 send("page", 0);
 sent.length = 0;
-ctx.onclick(77 + 22, 15);        // FILTER tab
-ctx.onclick(124 + 16, 15);       // AMP tab
+ctx.onclick(ctx.TAB_X[1] + 22, 15);   // FILTER tab
+ctx.onclick(ctx.TAB_X[2] + 22, 15);   // AMP tab
 ctx.onclick(ctx.RESET_X + 26, 14);       // Reset once: armed, nothing yet
 const armed = texts().some(x => x[0] === "Again");
 for (const t of tasks) t.fire();  // the window ran out
@@ -251,6 +255,13 @@ ctx.onclick(ctx.RESET_X + 26, 14);       // once more: armed again, nothing
 ctx.onclick(ctx.RESET_X + 26, 14);       // and a second click inside the window: reset
 ctx.onclick(ctx.UNDO_X + 26, 14);       // Undo
 ctx.onclick(300, 5);             // nothing
+ctx.onclick(200, 15);            // (12d: between the tabs and Undo) nothing
 expect(armed, "a first click on Reset shows Again");
+send("page", 0);
+expect(texts().map(x => x[0]).join("").indexOf("TONE") >= 0 && texts().every(x => !/TONE|MOVEMENT/.test(x[0]) || Math.abs(x[2] - 19) < 1e-9),
+    "12d: LANES page: TONE and MOVEMENT on the wheels' title baseline, y 19");
+const tb = [ctx.TAB_W[0], ctx.TAB_W[1], ctx.TAB_W[2], ctx.BTN_W];
+expect(tb.every(w => w === tb[0]) && ctx.RESET_X + ctx.BTN_W === 408 && ctx.RESET_X - ctx.UNDO_X === ctx.TAB_X[1] - ctx.TAB_X[0],
+    "12d: tabs, Undo and Reset one size and spacing; Reset ends on the wells' right wall");
 expect(sent.join(", ") === "p page 1, p page 2, reset, undo", "clicks: FILTER, AMP, Reset (twice, inside the window), Undo, elsewhere nothing (" + sent.join(", ") + ")");
 process.exit(failures ? 1 : 0);

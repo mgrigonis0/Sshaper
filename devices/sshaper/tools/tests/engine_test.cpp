@@ -1920,6 +1920,61 @@ static void test11b() {
     }
 }
 
+// 12c (user 12-12: "yeah, lets do that"): SHIMMER, each sine its own slow wander (the note's tones apart from each other,
+// moving), the low tones less; new paths every note; 0 = as before
+static void test12c() {
+    // each tone's cents (from its ratio, against SHIMMER 0) every 50 ms over 3 s of one note, by key
+    auto paths = [](double shim, int notes) {
+        Run run(47); rich(run.c); run.c.setShimmer(shim);
+        std::vector<std::map<uint32_t, std::vector<double>>> got(notes);
+        std::map<uint32_t, double> lr;   // (octaves over the note)
+        for (int k = 0; k < notes; k++) {
+            run.c.engine.noteOn(45, 100); run.play(0.1);
+            int nv = 0; for (int i = 1; i < VOICES; i++) if (run.c.engine.voice(i).age > run.c.engine.voice(nv).age) nv = i;
+            for (int s = 0; s < 60; s++) {
+                run.play(0.05);
+                const Voice& v = run.c.engine.voice(nv);
+                for (int i = 0; i < v.ns; i++) { got[k][v.skey[i]].push_back(1200 * std::log2(v.scur[i])); lr[v.skey[i]] = std::log2(v.scur[i]); }
+            }
+            run.c.engine.noteOff(45); run.play(0.6);
+        }
+        return std::make_pair(got, lr);
+    };
+    const auto p0 = paths(0, 1), p1 = paths(SHIMMER_MAX, 2);
+    double most = 0, lowSwing = 0, highSwing = 0, apart = 0, newNote = 0; int nLow = 0, nHigh = 0, nApart = 0, nNew = 0;
+    for (const auto& [key, c0] : p0.first[0]) {
+        auto it = p1.first[0].find(key), it2 = p1.first[1].find(key);
+        if (it == p1.first[0].end() || it->second.size() != c0.size() || c0.size() < 60) continue;
+        double lo = 1e9, hi = -1e9;
+        for (size_t i = 0; i < c0.size(); i++) { const double d = it->second[i] - c0[i]; lo = std::min(lo, d); hi = std::max(hi, d); most = std::max(most, std::fabs(d)); }
+        const double o = p0.second.at(key);
+        if (o < 0.3) { lowSwing += hi - lo; nLow++; } else if (o > SHIM_FULL) { highSwing += hi - lo; nHigh++; }
+        if (it2 != p1.first[1].end() && it2->second.size() == c0.size()) {
+            double d = 0; for (size_t i = 0; i < c0.size(); i++) d = std::max(d, std::fabs(it2->second[i] - it->second[i])); newNote += d; nNew++;
+        }
+    }
+    // the tones apart from each other: the high tones' offsets at one moment spread out
+    for (size_t i = 0; i < 60; i += 10) {
+        double lo = 1e9, hi = -1e9;
+        for (const auto& [key, c0] : p0.first[0]) {
+            auto it = p1.first[0].find(key);
+            if (it == p1.first[0].end() || it->second.size() != c0.size() || c0.size() < 60 || p0.second.at(key) <= SHIM_FULL) continue;
+            const double d = it->second[i] - c0[i]; lo = std::min(lo, d); hi = std::max(hi, d);
+        }
+        if (hi > lo) { apart += hi - lo; nApart++; }
+    }
+    lowSwing /= std::max(1, nLow); highSwing /= std::max(1, nHigh); apart /= std::max(1, nApart); newNote /= std::max(1, nNew);
+    std::printf("  12c SHIMMER %.0f: over 3 s a low tone swings %.1f ct, a high one %.1f (%d tones); at one moment the high tones %.1f ct apart; "
+                "at most %.1f off; a new note's paths up to %.1f ct from the last's\n", SHIMMER_MAX, lowSwing, highSwing, nHigh, apart, most, newNote);
+    CHECK(nLow > 0 && nHigh > 4, "SHIMMER: low and high tones measured (%d, %d)", nLow, nHigh);
+    CHECK(highSwing > 0.5 * SHIMMER_MAX, "SHIMMER: the high tones wander (%.1f ct over 3 s)", highSwing);
+    CHECK(lowSwing < 0.6 * highSwing, "SHIMMER: the fundamental wanders less (%.1f vs %.1f ct)", lowSwing, highSwing);
+    CHECK(apart > 0.5 * SHIMMER_MAX, "SHIMMER: each tone its own path, not the whole note (%.1f ct apart)", apart);
+    CHECK(most <= SHIMMER_MAX + 0.01, "SHIMMER: at most the knob's (%.2f ct)", most);
+    CHECK(newNote > 0.2 * SHIMMER_MAX, "SHIMMER: a new note, new paths (%.1f ct)", newNote);
+    CHECK(std::fabs(Engine::shimmerOf(9, 3, 1.7, 5)) <= 1 && Engine::shimmerOf(9, 3, 1.7, 5) != Engine::shimmerOf(9, 4, 1.7, 5), "shimmerOf: -1 .. 1, the note's own");
+}
+
 static void test11a() {
     {   // DRIFT (11b): the whole note one random amount, -DRIFT .. +DRIFT, fixed while it sounds; a new note, a new one
         auto cents = [](double drift, int notes, std::vector<double>* atEnd) {
@@ -2035,6 +2090,7 @@ int main(int argc, char** argv) {
     testCutFollow();
     testHalveControl();
     test11a();
+    test12c();
     test11b();
     test08b();
     if (argc > 1) render(argv[1]);

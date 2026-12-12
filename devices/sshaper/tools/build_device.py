@@ -430,6 +430,9 @@ PARAMS += [
     ("mpos", "Pitch Mod Position", "PM Pos", 0, 0, 100, 0, 5, 1.0, None),
     ("apos", "Amp Position", "Amp Pos", 0, 0, 100, 0, 5, 1.0, None),
 ]
+# 12c (user 12-12: "yeah, lets do that"): SHIMMER, each sine's own slow wander, 0 .. 25 ct (HAND-PICKED top, synth.h
+# SHIMMER_MAX); 0 in old sets: an old set sounds as before
+PARAMS += [("shim", "Shimmer", "Shimmer", 0, 0, 25, 0, 1, 1.0, None)]
 NAMES = [p[0] for p in PARAMS]
 proute = obj("route " + " ".join(NAMES), (40, 760, 1400, 22), ins=2, outs=len(NAMES) + 1)
 for r in [lroute, hroute, froute, croute, mroute] + eroutes:
@@ -490,7 +493,7 @@ TAB = dict(bgcolor=CLEAR, bgoncolor=CLEAR, activebgcolor=CLEAR, activebgoncolor=
 DIAL = dict(showname=0, shownumber=0, dialcolor=CLEAR, activedialcolor=CLEAR, needlecolor=CLEAR, activeneedlecolor=CLEAR,
             panelcolor=CLEAR, textcolor=CLEAR, tricolor=CLEAR, tribordercolor=CLEAR, focusbordercolor=CLEAR)
 L_COLX, L_COLW, L_TABDY, L_TABH, L_ORDY, L_ORDH = (jsconst(LANES_JS, k) for k in ("COL_X", "COL_W", "TAB_DY", "TAB_H", "ORD_Y", "ORD_H"))
-R_POSX, R_POSY, R_HIT, R_FX, R_FW, R_FY0, R_FY1 = (jsconst(RCOL_JS, k) for k in ("POS_X", "POS_Y", "HIT", "FADE_X", "FADE_W", "FADE_Y0", "FADE_Y1"))
+R_POSX, R_POSY, R_FADEY, R_HIT = (jsconst(RCOL_JS, k) for k in ("POS_X", "POS_Y", "FADE_Y", "HIT"))
 L_FH, L_SH, L_GAP = (jsconst(LANES_JS, k) for k in ("FOCUS_H", "STRIP_H", "GAP"))
 def lane_tops(f):
     t, y = [], 0
@@ -507,7 +510,7 @@ def rcol_rects(f, l):   # 12b: where sshaper.rcol.js puts lane l's POS (and, for
     y0 = lane_tops(f)[l]
     r = {"pos": (R_POSX - R_HIT / 2, y0 + R_POSY - R_HIT / 2, R_HIT, R_HIT)}
     if l == 0:
-        r["fade"] = (R_FX, y0 + R_FY0, R_FW, R_FY1 - R_FY0)
+        r["fade"] = (R_POSX - R_HIT / 2, y0 + R_FADEY - R_HIT / 2, R_HIT, R_HIT)   # (12d: a knob under POS)
     return r
 def at_lanes(r): return (LANES_R[0] + r[0], LANES_R[1] + r[1], r[2], r[3])
 def at_rcol(r): return (RCOL_R[0] + r[0], RCOL_R[1] + r[1], r[2], r[3])
@@ -522,8 +525,8 @@ for l, (mn, on, pn) in enumerate((("mode", "order", "tpos"), ("mmode", "morder",
     # (name, range) is unchanged.
     CONTROLS[pn] = ("live.slider", at_rcol(rcol_rects(l, l)["pos"]), dict(SLIDER, relative=1), SEQ, RCOL_R)
     DYNAMIC |= {mn, on, pn}
-# 12b: FADE a see-through live.slider over the right end's FADE (a click sets it, as the line view's did); automatable now
-CONTROLS["fade"] = ("live.slider", at_rcol(rcol_rects(0, 0)["fade"]), dict(SLIDER), SEQ, RCOL_R)
+# 12b: FADE a see-through live.slider over the right end's FADE; 12d: a knob like POS (relative, dragged up / down)
+CONTROLS["fade"] = ("live.slider", at_rcol(rcol_rects(0, 0)["fade"]), dict(SLIDER, relative=1), SEQ, RCOL_R)
 DYNAMIC.add("fade")
 for n, c in CONTROLS.items():
     if n in DYNAMIC:
@@ -538,7 +541,8 @@ TARGETS = {"mode": [eng, lin, lanes, rcol], "mmode": [eng, lin, lanes, rcol], "a
            "eqfol": [eng, eqv, fol], "fslope": [eng, eqv, fol, hdr], "spread": [eng, snd], "adrift": [eng], "smode": [snd],
            # 11a
            "drift": [eng, tone], "width": [eng, tone], "hpo": [eng, eqv], "hps": [eng, eqv, fol],
-           "tpos": [eng, lin, rcol], "mpos": [eng, lin, rcol], "apos": [eng, lin, rcol]}
+           "tpos": [eng, lin, rcol], "mpos": [eng, lin, rcol], "apos": [eng, lin, rcol],
+           "shim": [eng, tone]}
 for n in EQ_NAMES:   # the EQ's, the FILTER envelope's and the master AMP envelope's
     TARGETS[n] = [eng, eqv if n.startswith("eq") else (fenv if n.startswith("fe") or n[0] == "f" else ampv)]
     if n in ("eqfo", "eqfr"):
@@ -554,7 +558,7 @@ for i, (name, longn, short, ptype, lo, hi, init, ustyle, expo, enum) in enumerat
     cls, extra, units = "live.dial", {}, None
     if name in CUT_NAMES and ustyle == 3:   # 08c: the cut boxes read plain whole Hz ("300", "20000": "20.0 kHz" does not fit)
         ustyle, units = 9, "%.0f"
-    if name == "drift":   # (11a) DRIFT reads cents ("3.0 ct")
+    if name in ("drift", "shim"):   # (11a) DRIFT and (12c) SHIMMER read cents ("3.0 ct")
         ustyle, units = 9, "%.1f ct"
     if name in ADSR_NAMES and ustyle == 2:   # 08c (user 12-08): the boxes read whole ms ("5 ms", "1500 ms"), Custom units
         ustyle, units = 9, "%.0f ms"   # (Live's unit styles: 0 Int, 1 Float, 2 Time, 3 Hertz, 4 dB, 5 %, 6 Pan, 7 Semitones, 8 MIDI, 9 Custom)
@@ -720,9 +724,13 @@ def check():
     assert RCOL_R[0] == LINE_R[0] + LINE_R[2] and RCOL_R[0] + RCOL_R[2] == TONE_R[0] and RCOL_R[1:] == (27, jsconst(RCOL_JS, "W"), 142)[0:1] + (jsconst(RCOL_JS, "W"), 142)
     assert (jsconst(RCOL_JS, "BOX_X"), jsconst(RCOL_JS, "BOX_Y"), jsconst(RCOL_JS, "W"), jsconst(RCOL_JS, "H")) == RCOL_R
     assert jsconst(RCOL_JS, "RX") == rx and jsconst(RCOL_JS, "WELL_R") == lx["WX"] + lx["WW"] - rx
-    assert jsconst(RCOL_JS, "FADE_X") == lx["WX"] + lx["WW"] - lx["FADE_W"] - 3 - rx and jsconst(RCOL_JS, "POS_X") == jsconst(RCOL_JS, "FADE_X") - 19
+    # 12d: the knobs' column centred under Reset (sshaper.header.js), inside the well, the knobs inside the open lane
+    hj = (OUT / "sshaper.header.js").read_text()
+    assert RCOL_R[0] + jsconst(RCOL_JS, "POS_X") == HEADER_R[0] + jsconst(hj, "RESET_X") + jsconst(hj, "BTN_W") / 2, "the knobs sit under Reset"
+    assert jsconst(RCOL_JS, "POS_X") + jsconst(RCOL_JS, "POS_R") + 2 <= jsconst(RCOL_JS, "WELL_R")
+    assert jsconst(RCOL_JS, "FADE_Y") + jsconst(RCOL_JS, "POS_R") + 2 <= lx["FOCUS_H"] and jsconst(RCOL_JS, "POS_Y") - 14 - 6 >= 0
     assert jsconst(RCOL_JS, "CHEV_X") == lx["WX"] + lx["WW"] - 12 - rx
-    for k in ("FADE_W", "FADE_Y0", "FADE_Y1", "POS_Y", "POS_R", "FOCUS_H", "STRIP_H", "GAP"):
+    for k in ("FOCUS_H", "STRIP_H", "GAP"):
         assert jsconst(RCOL_JS, k) == lx[k], f"rcol.js {k} differs from line.h"
     assert re.search(rf"X0 = {LINE_X0};", (ROOT / "source/projects/sshaper.line/sshaper.line.cpp").read_text())
     for f in range(3):
@@ -758,17 +766,17 @@ def check():
     assert (jsconst(ADSR_JS, "FILTER_W"), jsconst(ADSR_JS, "H")) == (FSTRIP_R[2], FSTRIP_R[3]), "sshaper.adsr.js's FILTER box differs"
     assert (jsconst(ADSR_JS, "AMP_W"), jsconst(ADSR_JS, "AMP_H")) == (ASTRIP_R[2], ASTRIP_R[3]), "sshaper.adsr.js's AMP box differs"
     assert re.findall(r'"(\w+)"', re.search(r"var CUTS = \[(.*?)\];", ADSR_JS).group(1)) == CUT_NAMES, "sshaper.adsr.js's CUTS differ"
-    assert TONE_SLIDERS == ["harm", "inh", "noise", "finh", "fnoise", "mamt", "rate", "sync", "drift", "width", "gain"], TONE_SLIDERS
+    assert TONE_SLIDERS == ["harm", "inh", "noise", "finh", "fnoise", "mamt", "rate", "sync", "drift", "width", "shim", "gain"], TONE_SLIDERS
     assert len(SLX) == len(SLY) == len(SLW) == len(TONE_SLIDERS)
     assert "tilt" not in NAMES and VARNAME["mmode"] == "sh_mmode", "11a: Tilt is out; the others keep their varnames"
     for n in TONE_SLIDERS:   # (the TONE view's ranges are the parameters')
         r = re.search(rf"\b{n}: \[(-?[\d.]+), (-?[\d.]+), ", TONE_JS)
         p = PARAMS[NAMES.index(n)]
         assert r and (float(r.group(1)), float(r.group(2))) == (p[4], p[5]), f"sshaper.tone.js's range for {n} differs"
-    # 11b (RULEBOOK, UI Process: the box is used, the edges line up): the two columns' rows on the same lines, GAIN under
-    # both, the last row's bottom 5.6 px over the panel's end, nothing side by side closer than 9 px
+    # 11b (RULEBOOK, UI Process: the box is used, the edges line up): the two columns' rows on the same lines (12c: GAIN and SHIMMER the last),
+    # the last row's bottom 5.6 px over the panel's end, nothing side by side closer than 9 px
     rows = sorted(set(SLY))
-    assert rows == jsconst(TONE_JS, "ROW_Y") and abs(max(SLY) + SH - 132.4) < 0.01, "TONE's rows differ"
+    assert rows == jsconst(TONE_JS, "ROW_Y") and min(SLY) == 0 and abs(max(SLY) + SH - 133) < 0.01, "TONE's rows differ (12d: from the wells' top to their bottom)"
     for i in range(len(TONE_SLIDERS)):
         for j in range(i + 1, len(TONE_SLIDERS)):
             if SLY[i] == SLY[j]:

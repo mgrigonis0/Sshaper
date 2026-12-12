@@ -1,11 +1,15 @@
 // sshaper.header.js - the middle section's header (jsui in the background layer; Max 8 / ES5: no let, const, arrows,
 // classes or template strings; plain ASCII). Carbon v2, Sshaper's accent; drawn after mockup v21 (build 08a). The box is
 // 560 x 27 at the device's (155, 0); the section's panel starts at its y 4 and runs on under the pages:
-//   | [SEQUENCE][FILTER][AMP] |                                       | [<- Undo] [(o) Reset]
-//   | [SEQUENCE][FILTER][AMP] |           note A2 - F 8.6 kHz - res 30 % - 24 dB | [<- Undo] [(o) Reset]
-// The page tabs (08a: SEQUENCE / FILTER / AMP say what is under them; square corners, the open one filled) sit behind
-// the hidden Page parameter (it echoes back); Undo and Reset (two equal halves over the TONE column and GAIN, user
-// 12-08, with icons: a clean hook arrow, a round arrow) go to sshaper~. Reset (05a) needs a double-click: a first click
+//   | [LANES][FILTER][AMP] |                         | [<- Undo][(o) Reset] | TONE ----   MOVEMENT --   (LANES page)
+//   | [LANES][FILTER][AMP] |                         | [<- Undo][(o) Reset] | note A2 - F 8.6 kHz - res 30 % - 24 dB
+// 12d (user 12-12, mockup lanes_page_v6): five equal buttons (LANES, a shorter word than SEQUENCE, user: "better word
+// for sequence, so It's shorter"); Undo and Reset right-aligned on the lanes' right edge (device x 563, the wells'
+// right wall), away from the tabs, so the TONE column below has the full height; on the LANES page this header draws
+// the TONE column's two titles (TONE, MOVEMENT) on the wheels' title baseline (y 19, draw.h title) with the column's
+// dividers, the TONE view's rows starting under them at the lanes' wells (y 27). The page tabs (08a: square corners,
+// the open one filled) sit behind the hidden Page parameter (it echoes back); Undo and Reset (icons: a clean hook
+// arrow, a round arrow, user 12-08) go to sshaper~. Reset (05a) needs a double-click: a first click
 // arms it ("Again") for RESET_MS; a second click inside that resets. Each line's ORDER is on the line (08a).
 // It repaints only when one of its values changes.
 //
@@ -28,10 +32,12 @@ var C = {
 
 // layout (1x, this box's own coordinates). tools/build_device.py checks W and H.
 var W = 560, H = 27;
-var TAB_X = [5, 68, 115], TAB_W = [60, 44, 32];   // SEQUENCE, FILTER, AMP (mockup v22: 5 px from the wall, as Drag / Road / Seq)
-var TAB_T = ["SEQUENCE", "FILTER", "AMP"];
+var TAB_X = [5, 53, 101], TAB_W = [44, 44, 44];   // LANES, FILTER, AMP (12d: equal, 4 px apart; 5 px from the wall, as Drag / Road / Seq)
+var TAB_T = ["LANES", "FILTER", "AMP"];
 var BTN_Y = 9, BTN_H = 12;
-var UNDO_X = 418, RESET_X = 488, BTN_W = 67;      // two equal halves over the TONE column (11b: device 573 .. 710)
+var UNDO_X = 316, RESET_X = 364, BTN_W = 44;      // 12d: the tabs' size, Reset ending on the wells' right wall (x 408 = device 563)
+// 12d: the TONE column's titles on the LANES page (sshaper.tone.js CX, CW: its box at this box's x TONE_X)
+var TONE_X = 412, TCX = [5, 78.5], TCW = 64.5, TITLE_Y = 19;
 var RESET_MS = 400;                               // HAND-PICKED (user 12-05: "a short amount of time"): the double-click window
 
 var P = { page: 0, canundo: 0, note: 45, eqfo: 7.09, eqfr: 0, fslope: 0 };
@@ -83,6 +89,23 @@ function iconBtn(x, s, icon, dim, on) {
     }
 }
 
+// 12d: the TONE column's two titles as the wheels' (draw.h title: a 2 x 10 bar, 7.5 bold, 1.2 spacing) and the column's
+// left edge and middle divider, which the TONE view carries on below y 27
+function toneTitles() {
+    var names = ["TONE", "MOVEMENT"];
+    col(C.divider); mgraphics.set_line_width(0.8);
+    line(TONE_X + 0.4, 7, TONE_X + 0.4, H); line(TONE_X + (TCX[0] + TCW + TCX[1]) / 2, 11, TONE_X + (TCX[0] + TCW + TCX[1]) / 2, H);
+    mgraphics.stroke();
+    for (var i = 0; i < 2; i++) {
+        var x = TONE_X + TCX[i];
+        rect(x, TITLE_Y - 8, 2, 10, C.accent);
+        text(names[i], x + 6, TITLE_Y, 7.5, C.text, 1, 0, 1.2);
+        font(7.5, 1);
+        var w = tw(names[i]) + 1.2 * (names[i].length - 1);
+        col(C.divider); mgraphics.set_line_width(0.8); line(x + 6 + w + 4, TITLE_Y - 3, x + TCW, TITLE_Y - 3); mgraphics.stroke();
+    }
+}
+
 function paint() {
     rect(0, 0, W, H, C.bg);
     rect(0, 4, W, H - 4, C.panel);
@@ -93,7 +116,8 @@ function paint() {
     }
     hdiv(TAB_X[2] + TAB_W[2] + 5);
     hdiv(UNDO_X - 6);
-    if (page === 1) text("note " + noteName(P.note) + DOT + filterText(), UNDO_X - 14, 19, 7, C.label, 0, 2);
+    if (page === 1) text("note " + noteName(P.note) + DOT + filterText(), W - 6, 19, 7, C.label, 0, 2);
+    if (page === 0) toneTitles();
     iconBtn(UNDO_X, "Undo", "undo", !(P.canundo > 0), false);
     iconBtn(RESET_X, armed ? "Again" : "Reset", "reset", false, armed);
 }

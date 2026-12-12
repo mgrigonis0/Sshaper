@@ -1,17 +1,17 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-12 (build 2026-12-12c, released)_
+_Last updated: 2026-12-12 (build 2026-12-12d, released)_
 
 ## Start here (a fresh chat)
 1. Read the repo's `RULEBOOK.md` first, then `CONVENTIONS.md` (this device's own working rules), then this file. The design's agreed decisions are in the project files
    `shaper/timbre-test/RULES.md`; the latest mockups in `design/` (v23 is current).
 2. Code lives on `main`; `claude/amp-rhythms` is the working branch and is level with main after every release
-   (2026-12-12: both at 12c). Work on it, push it, then push the same commit to `main`. Earlier thread branches are
+   (2026-12-12: both at 12d). Work on it, push it, then push the same commit to `main`. Earlier thread branches are
    merged in; `claude/sound-wheel-archive` keeps the last commit with SOUND's WHEEL in the UI.
 3. Build and release: every push to `main` or `claude/project-thread-n4v31z` that touches `devices/sshaper/**` runs
    `.github/workflows/sshaper.yml`: the offline gate (engine_test, display_test, build_device.py, check_view.js on every
-   view), then the macOS build, then it replaces the release `sshaper-latest` (`sshaper-mac.zip`). Push without asking
-   (user 12-12: "push without asking please") once every local check passes, then watch the run to the end and tell
+   view), then the macOS build, then it replaces the release `sshaper-latest` (`sshaper-mac.zip`). Build only on the
+   user's literal "build" (user 12-12; RULEBOOK), then push without asking (user 12-12: "push without asking please") once every local check passes, then watch the run to the end and tell
    the user it is released. Only from one branch at a time: a push from a branch without the newest build overwrites
    the release (12-08: 08b replaced 08c). Tag pushes and `gh api` ref writes are refused here (403).
 4. Every build: bump `source/engine/version.h` (`YYYY-MM-DD` + letter), update this file and `INSTALL.md`, commit
@@ -19,7 +19,7 @@ _Last updated: 2026-12-12 (build 2026-12-12c, released)_
    `tools/tests/null_test.cpp` and compare after.
 5. Local checks (from `devices/sshaper`): `g++ -std=c++17 -O2 -Wall -Wextra -o et tools/tests/engine_test.cpp && ./et`
    (about 30 s), `g++ -std=c++17 -O2 -o dt tools/tests/display_test.cpp && ./dt /tmp`, `python3 tools/build_device.py`,
-   `node tools/ui/check_view.js Sshaper/sshaper.<view>.js` (header, tone, follow, adsr, anchor, lanes).
+   `node tools/ui/check_view.js Sshaper/sshaper.<view>.js` (header, tone, follow, adsr, anchor, lanes, rcol).
 
 ## Agreed and not yet built
 - Everything agreed up to 12-12 02:41 is built and released (12a). DRIFT is whole-note only (user 12-12: "for now just
@@ -363,6 +363,29 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   70 %, 1.00 at 100 %; a 400 Hz low cut on A3's fundamental as on A2's with EQ FOLLOW 100 % (0.006 both), 0.091 with
   0 %. Null test (both switched off) against 11c: unchanged. CPU unchanged (bench: chords 20 % mean, 27 % worst 1 %).
 
+- Build **2026-12-12d** (user 12-12 14:11: "go for a build", on mockup `/mnt/project-files/sshaper/mockups/lanes_page_v6.png`
+  after v2 .. v5; SHIMMER agreed 13:26 "yeah, lets do that"):
+  - SHIMMER (new Live parameter Shimmer, 0 .. 25 ct, 0; `SHIMMER_MAX` HAND-PICKED): each sine wanders on its own slow
+    random path (two cosines, 0.12 .. 0.5 Hz and 1.4 .. 1.9x that, from its key and the note's dseed: new paths every
+    note), the fundamental and low harmonics SHIM_LOW 0.35 of the depth, the whole from SHIM_FULL 2 octaves up; noise
+    bands do not wander. Wavetable's Shimmer unison done per tone (the research, user 12-12: 10 ct DRIFT "too
+    conservative"; then DRIFT left as it is, Phase Sync and unison dropped). A voice that only SHIMMER moves works its
+    targets out every SHIM_EVERY 8 blocks (`Voice::shimOnly`), each sine's path made once a note (`shR1 .. shSeed`).
+    Measured (`test12c`): over 3 s a high tone swings 37 ct, a low one 12; the high tones 50 ct apart at one moment; at
+    most 25 ct; a new note's paths up to 32 ct from the last. CPU (bench, scene 2 new: a still sound): still chords 9 % ->
+    13.5 % mean at SHIMMER 25, the heavy moving chords 22 % -> 25 %; SHIMMER 0 bit-identical to 12c (null test).
+  - Layout (RULEBOOK "Alignment across panels", new): the header's tabs LANES / FILTER / AMP (SEQUENCE renamed) and
+    Undo / Reset five equal 44 x 12 buttons, Undo / Reset right-aligned on the wells' right wall (device x 563); on the
+    LANES page the header draws the TONE column's titles TONE and MOVEMENT on the wheels' title baseline (y 19, the
+    `draw.h title` style); the TONE view's rows from the wells' top (y 27): TONE 3 rows, FOLLOW (INHARM., NOISE, NOTE:
+    the anchor, a row now), MOVEMENT 3, VOICE (DRIFT, WIDTH, SHIMMER), then a divider and GAIN its own full-width row
+    ending on the AMP lane's bottom (y 160); rows 15 px (were 16.07). The FILTER page's readout moved to the header's
+    right end.
+  - POS and FADE (user 12-12: "make fade and pos both knobs lined up In a column"): two equal knobs (radius 11, was
+    6.2; user: "not so big, now you're squashing the lanes" for 17) in one column centred under Reset, each its word and
+    value on one line above; FADE a relative live.slider on its knob like POS (was a click-to-set vertical slider). The
+    lanes keep their length.
+
 ## Structure
 - `source/engine/`: `model.h` (blocks, wobbles, rolls with tension), `plan.h` (the way between two timbres or two
   movement states; `materialise` = a commit), `brain.h` (the two memory lines, cursors, deals, pull, release, undo),
@@ -401,11 +424,15 @@ Drift is unused. Then (08b) Move Speed (0.35x .. 2.8x, 1.00x; taper 1.914; repla
 Sound Gesture (Wheel / Sweep). Then (08c) per layer (Harm, Inh, Noise) Low Cut and High Cut (20..20000 Hz, off at the
 ends; taper exponent 3) and Low / High Cut Slope (12 dB / 24 dB), 102 in all. 11a: Tilt removed; then Harmonic (-24..+12
 dB, 0), Drift (0..10 ct, 0), Width (0..100 %, 0), High-pass (-2..10 oct, -2 = off), High-pass Slope (12 dB / 24 dB),
-Timbre / Pitch Mod / Amp Position (0..100 %, 0), 109 in all (11b: Mode, Order, the three positions and the
+Timbre / Pitch Mod / Amp Position (0..100 %, 0), 109 in all; 12d: Shimmer (0..25 ct, 0), 110 (11b: Mode, Order, the three positions and the
 other lanes' modes and orders are visible Live controls in the lanes' column; Gain is horizontal). From 08b the layer envelopes start at -60 / 0 ms / 0 dB / 2000 ms / -60 and the FILTER
 envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 hidden stores State 0..7 (blobs).
 
 ## Decisions (and why)
+- Nothing is built, pushed or released until the user literally writes "build" (12-12); mockups are checked against
+  the neighbouring panels' edges and baselines before they are sent (RULEBOOK "Alignment across panels").
+- SHIMMER, not a wider DRIFT or unison copies (12-12): a per-tone wander is the additive engine's own chorus; unison
+  copies would double the sine work.
 - DRIFT detunes the whole note by one random amount (11c; user 12-12 "for now just whole tone"): 11a's per-tone
   detunes cancelled out to the ear.
 - Automated controls are real Live controls (11b, the POS dials): a hidden parameter drawn in a C++ view has no
@@ -450,5 +477,5 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   (mousemove / mouseleave on sshaper.circle); the Max wrappers were only syntax-checked here (CI builds them).
 
 ## Next step
-The user's Live test of 2026-12-12c (per-note movement, SYNC to 100 %, layer cuts following the note) and 12b: POS by FADE (invisible slider, whole knob takes the drag, automatable), FADE automatable, the CPU meter on their heavy chords (was peaking at 70 %), then `INSTALL.md`'s
+The user's Live test of 2026-12-12d (SHIMMER; the new header and TONE layout; POS and FADE knobs) and of 2026-12-12c (per-note movement, SYNC to 100 %, layer cuts following the note) and 12b: POS by FADE (invisible slider, whole knob takes the drag, automatable), FADE automatable, the CPU meter on their heavy chords (was peaking at 70 %), then `INSTALL.md`'s
 lists for 11c, 11b, 11a, 10b, 10a, 09e, 09d, 09c and 09a. If peaks stay high: the chord-change work under Agreed.

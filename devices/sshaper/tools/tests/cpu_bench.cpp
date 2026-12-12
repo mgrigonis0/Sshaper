@@ -2,7 +2,8 @@
 // (12-11: "peaking sometimes at 70%"): chords of the heaviest moving sound (PITCH MOD and AMP drift, EQ, filter and its
 // envelope) where each chord starts while the last still rings out (1 s release). Reports the mean and the worst
 // buffers as % of the buffer's own time (128 / 48 kHz = 2.67 ms), the number Live's CPU meter shows.
-//   g++ -std=c++17 -O2 -o cpu_bench tools/tests/cpu_bench.cpp && ./cpu_bench
+//   g++ -std=c++17 -O2 -o cpu_bench tools/tests/cpu_bench.cpp && ./cpu_bench [reps] [scenes] [glide 0/1] [shimmer ct]
+// (12c: scene 2, the same chords of a still sound: what SHIMMER costs where nothing else moves)
 #define main engine_test_main
 #include "engine_test.cpp"
 #undef main
@@ -12,12 +13,14 @@ static constexpr int BUF = 128;   // (Live's usual buffer at 48 kHz)
 struct Stats { double mean = 0, p99 = 0, worst = 0; };
 
 static bool g_glide = true;
+static double g_shim = 0;   // (12c) SHIMMER, cents (argv 4)
 static Stats bench(int scene) {
     Run run(77);
     Controller& c = run.c;
     c.engine.glideAll = g_glide;
-    richSound(c, true);
-    c.pull(MOVE, ARC2, 1, 1); c.release();   // (an AMP drift on top of the PITCH MOD)
+    richSound(c, scene != 2);
+    if (scene != 2) { c.pull(MOVE, ARC2, 1, 1); c.release(); }   // (an AMP drift on top of the PITCH MOD; 12c scene 2: a still sound)
+    c.setShimmer(g_shim);
     const auto eq = eq8({0, 3, 2, 4, 4, -5, 6, -4});
     c.setEq(eq.data()); c.setFilter(5, 0.3); c.setFilterEnv(-2, 0.01, 0.3, -1, 0.2);
     c.engine.aR = 1.0f;   // (a 1 s release: the next chord starts while this one rings out)
@@ -55,7 +58,8 @@ static Stats bench(int scene) {
 int main(int argc, char** argv) {
     const int reps = argc > 1 ? std::atoi(argv[1]) : 5, scenes = argc > 2 ? std::atoi(argv[2]) : 2;   // (callgrind: 1 1)
     if (argc > 3) g_glide = std::atoi(argv[3]) != 0;   // (0: gliding voices every block, as before 12a)
-    const char* names[2] = {"chords, every tone moving", "the same on a TIMBRE road"};
+    if (argc > 4) g_shim = std::atof(argv[4]);         // (12c: SHIMMER, cents)
+    const char* names[3] = {"chords, every tone moving", "the same on a TIMBRE road", "chords, a still sound (12c)"};
     for (int scene = 0; scene < scenes; scene++) {
         Stats best; best.mean = best.p99 = best.worst = 1e9;
         for (int rep = 0; rep < reps; rep++) {   // (the least of five runs: the container's own noise only ever adds)

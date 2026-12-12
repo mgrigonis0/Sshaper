@@ -71,6 +71,8 @@ public:
     }
     // 11a (user 12-11): DRIFT, cents (0 .. DRIFT_MAX); WIDTH, 0 .. 1
     void setDrift(double ct) { engine.driftCt = (float)std::max(0.0, std::min(DRIFT_MAX, ct)); }
+    // 12c: SHIMMER, cents (0 .. SHIMMER_MAX)
+    void setShimmer(double ct) { engine.shimmerCt = (float)std::max(0.0, std::min(SHIMMER_MAX, ct)); }
     void setWidth(double w) { engine.width = (float)std::max(0.0, std::min(1.0, w)); }
     // 11a (user 12-10): the high-pass, octaves over the note (HP_OFF or less: off), 12 or 24 dB per octave
     void setHighpass(double oct, double slope) { engine.hpOct = (float)std::max(HP_OFF, oct); engine.hpSlope = (float)(slope > 18 ? 24 : 12); }

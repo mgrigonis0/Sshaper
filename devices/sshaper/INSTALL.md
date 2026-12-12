@@ -7,10 +7,25 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-12c`, `sshaper.circle: 2026-12-12c`, `sshaper.line: 2026-12-12c`,
-`sshaper.eq: 2026-12-12c`, `sshaper.show: 2026-12-12c` and `patch 2026-12-12c`.
+The Max window should print `sshaper~ 2026-12-12d`, `sshaper.circle: 2026-12-12d`, `sshaper.line: 2026-12-12d`,
+`sshaper.eq: 2026-12-12d`, `sshaper.show: 2026-12-12d` and `patch 2026-12-12d`.
 
-## This build (2026-12-12c): what to check
+## This build (2026-12-12d): what to check
+Use a fresh copy of `Sshaper.amxd`.
+1. The page looks like `lanes_page_v6`: tabs LANES / FILTER / AMP and Undo / Reset all one size, Undo / Reset at the
+   lanes' right edge; TONE and MOVEMENT on one line with the wheels' titles; HARMONIC's top level with the lanes' black
+   wells; GAIN its own row at the bottom, level with the AMP lane's bottom.
+2. SHIMMER (VOICE, under WIDTH): turn it to 10-25 ct and hold a rich note: the upper tones drift against each other
+   slowly (a chorus-like shimmer), the pitch stays clear; with WIDTH up it moves around the stereo field. Each new note
+   wanders differently. At 0 it sounds exactly as before.
+3. FOLLOW's NOTE row: click it, the anchor menu opens and picks as before.
+4. POS and FADE: two knobs in one column. Drag each up / down from anywhere on it (no jump on a click); right-click
+   either: "Show Automation". PITCH MOD / AMP lanes show only POS.
+5. Undo, Reset (double-click) and the page tabs work as before; the FILTER page's readout sits at the header's right.
+6. CPU: a still pad with SHIMMER up costs a bit more than without (here 9 % -> 13.5 % of each buffer).
+Then 12c's list.
+
+## 2026-12-12c: what to check
 1. With AMP or PITCH MOD movement on and SYNC at 0: play the same note twice, or a chord: each note now moves on its
    own (before, every note dipped and swelled together with the song's beat).
 2. SYNC now goes to 100 %. Up to 70 % it works as before inside each note; from 70 to 100 % the notes come together,

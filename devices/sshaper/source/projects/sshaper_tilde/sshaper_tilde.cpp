@@ -403,6 +403,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         return;
     }
     if (is(n, "drift")) { c.setDrift(f(0)); return; }          // (11a) DRIFT, cents
+    if (is(n, "shim")) { c.setShimmer(f(0)); return; }         // (12c) SHIMMER, cents
     if (is(n, "width")) { c.setWidth(f(0) / 100); return; }    // (11a) WIDTH 0 .. 100 %
     if (is(n, "hpo") || is(n, "hps")) {                         // (11a) the high-pass: octaves over the note, 12 / 24 dB
         x->hp[is(n, "hpo") ? 0 : 1] = f(0);
