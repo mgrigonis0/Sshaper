@@ -356,6 +356,13 @@ restored on reopen, per device, no crosstalk. For a generated device:
   Where it must sit inside a moving layout, take that strip out of the C++ view into a jsui with see-through Live
   controls, and let the jsui place them: `[thispatcher]` "script sendbox <name> presentation_rect ..." and "script
   show / hide <name>" when the layout changes; `tools/build_device.py` checks every layout it can make.
+- **Lines and thin bars are drawn in a view, never made from `panel` objects** (Wanderer 12-12a, measured from the
+  user's Live screenshot): Live draws a 1-2 px `panel` about 4 px thick, so separators, title accent bars and thin
+  strips came out heavy and uneven. The view draws them at the theme's sizes (separators 0.8 px `divider`, title bar
+  2 x 10). Likewise a jsui only a few px tall rendered far larger in Live (a 2.5 px bar showed as a black box over
+  the control below it): keep every jsui at least 8 px each way.
+- A `live.dial` in Vertical appearance draws a fixed ~24 x 24 ring at the top of its box whatever the box size, so it
+  cannot make big knobs: draw knobs of any other size in the view under a see-through `live.slider` (above).
 - Keep Live sliders that share a row at least 9 px apart (Sshaper 11a: at 3 px, clicks on the second column moved the
   first; the exact cause in Live is unverified, so one slider a row is safest).
 
