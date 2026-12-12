@@ -23,6 +23,12 @@ Max JS rules · Patching · gen~ rules
 - Short replies, short bullets. Answer the user's questions before doing anything else.
 - One decision at a time; settle each step fully before the next: don't rush ahead.
 - Discuss and propose first; build only after an explicit "go".
+- **No design call without the user's agreement** (user, 2026-12-12: "please stop making calls on your own without me
+  agreeing to your ideas"). Every choice that changes how something sounds or behaves (ranges, curves, rates, damping,
+  which parts a control reaches, defaults) is listed in the proposal as its own item with its number, and goes in only
+  once agreed. Nothing is slipped in as HAND-PICKED (Sshaper 12d: SHIMMER's quieter harmonics 1-4 and its rates went
+  in unagreed). Technical detail that does not change the sound or the behaviour (CPU shortcuts, code layout) needs no
+  agreement.
 - **Nothing is built, pushed or released until the user literally writes "build"** (user, 2026-12-12: "why the hell did
   you build? I didnt say go"), in reply to a specific proposal or mockup. "Yeah, let's do that", "looks good" or a
   coordinator's relay is not a build. Until then the work stays local: say so plainly ("nothing is pushed") with each
