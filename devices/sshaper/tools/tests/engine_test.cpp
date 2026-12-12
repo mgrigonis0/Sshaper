@@ -606,7 +606,9 @@ static void test05a() {
 
 // ------------------------------------------------------------------------------------------------ TONE, FOLLOW, stretch
 static void testTone() {
-    double fund[3] = {0, 0, 0};   // (11a: the fundamental's own target level, for HARMONIC)
+    // 12d (user 12-12): HARMONIC is an output level on harmonics 2 and up; the fundamental, the other layers and the inner
+    // workings (cap, keeper, missing fundamental) are untouched. Out[k]: as heard (target times cut): fundamental, harmonics, inharmonic
+    struct Out { double f, h, in, duck, h234; } out[3] = {};
     auto power = [&](double inh, double noise, double harm, int k = -1) {
         Run run(21);
         rich(run.c);
@@ -614,19 +616,31 @@ static void testTone() {
         run.c.engine.noteOn(33, 100);
         run.play(0.3);
         const Voice& v = run.c.engine.voice(0);
-        for (int i = 0; i < v.ns; i++) if (v.skey[i] == 1 && k >= 0) fund[k] = 20 * std::log10(v.sampT[i] / std::pow(10.0, v.duck / 20.0));
+        if (k >= 0) {
+            const Timbre t = run.c.brain.at(run.c.brain.cursor());
+            Out o{0, 0, 0, v.duck, v.h234};
+            for (int i = 0; i < v.ns; i++) {
+                const Block* b = t.find(v.skey[i]);
+                const double a = (double)v.sampT[i] * v.scut[i] * v.norm, p = a * a;
+                if (v.skey[i] == 1) o.f += p; else if (b && b->layer == HARM) o.h += p; else if (b && b->layer == INH) o.in += p;
+            }
+            out[k] = o;
+        }
         return layerPowers(run.c, v);
     };
-    const Pw p0 = power(0, 0, 0, 0), ph = power(-12, 0, 0), pn = power(0, -12, 0), hm = power(0, 0, -12, 1), hp = power(0, 0, 6, 2);
+    const Pw p0 = power(0, 0, 0, 0), ph = power(-12, 0, 0), pn = power(0, -12, 0);
+    power(0, 0, -12, 1); power(0, 0, 6, 2);
+    auto dB = [](double a, double b) { return 10 * std::log10(std::max(a, 1e-30) / std::max(b, 1e-30)); };
     std::printf("  tone: inharmonic %.1f -> %.1f at -12 dB; noise %.1f -> %.1f at -12 dB\n", p0.inh, ph.inh, p0.noise, pn.noise);
-    std::printf("  HARMONIC (11a): the fundamental %.1f -> %.1f (-12) / %.1f (+6) dB; inharmonic against it %.1f -> %.1f / %.1f\n",
-                fund[0], fund[1], fund[2], p0.inh, hm.inh, hp.inh);
+    std::printf("  HARMONIC (12d): harmonics 2+ %+.2f (-12) / %+.2f (+6) dB; the fundamental %+.3f / %+.3f dB; inharmonic %+.3f / %+.3f dB\n",
+                dB(out[1].h, out[0].h), dB(out[2].h, out[0].h), dB(out[1].f, out[0].f), dB(out[2].f, out[0].f), dB(out[1].in, out[0].in), dB(out[2].in, out[0].in));
     CHECK(std::fabs((p0.inh - ph.inh) - 12) < 0.5, "inharmonic -12 dB moves the inharmonic layer 12 dB");
     CHECK(std::fabs(p0.harm8 - ph.harm8) < 0.05, "and leaves the harmonics");
     CHECK(std::fabs((p0.noise - pn.noise) - 12) < 0.5, "noise -12 dB moves the noise layer 12 dB");
-    CHECK(std::fabs(fund[0] - fund[1] - 12) < 0.05 && std::fabs(fund[2] - fund[0] - 6) < 0.05, "HARMONIC moves the fundamental with it (-12, +6 dB)");
-    CHECK(std::fabs(p0.harmLo - hm.harmLo) < 0.05 && std::fabs(p0.harmHi - hp.harmHi) < 0.05, "and every harmonic by as much (against the fundamental: unchanged)");
-    CHECK(std::fabs((hp.inh - p0.inh) + 6) < 0.5, "HARMONIC +6: the inharmonic layer 6 dB under where it was against it");
+    CHECK(std::fabs(dB(out[1].h, out[0].h) + 12) < 0.05 && std::fabs(dB(out[2].h, out[0].h) - 6) < 0.05, "HARMONIC moves harmonics 2 and up by itself (-12, +6 dB)");
+    CHECK(std::fabs(dB(out[1].f, out[0].f)) < 0.01 && std::fabs(dB(out[2].f, out[0].f)) < 0.01, "and leaves the fundamental where it is");
+    CHECK(std::fabs(dB(out[1].in, out[0].in)) < 0.01 && std::fabs(dB(out[2].in, out[0].in)) < 0.01, "and the inharmonic layer");
+    CHECK(out[1].duck == out[0].duck && out[2].duck == out[0].duck && out[1].h234 == out[0].h234, "the inner workings do not see it (the missing fundamental, the keeper)");
 
     // follow: noise at 5 % on a note 2 octaves above the anchor stays near the anchor; harmonics follow fully
     Run run(31);

@@ -302,8 +302,8 @@ public:
     Ring<Cmd, 64> trash;
     std::atomic<float> cursor{0}, mcursor{0}, acursor{0}, previewT{0}, bpm{120};
     std::atomic<int> cursorJumps{0}, mcursorJumps{0}, acursorJumps{0};   // counted up when a cursor moves by a commit or an undo: no glide then
-    // TONE (agreed 12-03, mockup v05; 11a, user 12-11: the harmonic layer's level too, the fundamental with it; the tilt
-    // is gone): the three layers' levels, dB; the harmonic stretch (semitones at the 8th harmonic)
+    // TONE (agreed 12-03, mockup v05; 11a: the harmonic layer's level too; 12d, user 12-12: harmonics 2 and up only, an
+    // output level the inner workings do not see; the tilt is gone): the three layers' levels, dB; the harmonic stretch (semitones at the 8th harmonic)
     std::atomic<float> harmDb{0}, inhDb{0}, noiseDb{0}, stretchSt{0};
     // 11a: SYNC, one live value (0 .. TOGETHER_MAX) for every point of PITCH MOD and AMP (was each point's own)
     std::atomic<float> syncAmt{0};
@@ -991,7 +991,10 @@ private:
         // 12c (user 12-12: "layer cuts follow note too"): a cut set in Hz sits there for the anchor note and moves with the
         // note by EQ FOLLOW, as the filter and the high-pass do: a tone is measured against the cut at hz / cutF
         const double cutF = cutFollow ? std::pow(noteHz / std::max(8.f, anchorHz.load()), (double)std::max(0.f, std::min(1.f, eqFollow.load()))) : 1.0;
-        const float harmDb = this->harmDb.load(), inhDb = this->inhDb.load(), noiseDb = this->noiseDb.load();
+        const float inhDb = this->inhDb.load(), noiseDb = this->noiseDb.load();
+        // 12d: HARMONIC, a plain output level for harmonics 2 and up (the fundamental is never touched): applied with the
+        // layer envelope and the cuts, so the dominance cap, the level keeper and the missing fundamental do not see it
+        const float harmG = std::exp2(std::max(-60.f, std::min(24.f, this->harmDb.load())) * 0.16609640f);
         // 11b (user 12-11: "I expect a 10ct randomised to be heard pretty clearly when triggering a note"): DRIFT detunes the
         // whole note by one random amount, -DRIFT .. +DRIFT, new each note (11a gave each tone its own, which mostly cancelled
         // out to the ear: the note's pitch hardly moved)
@@ -1013,7 +1016,8 @@ private:
             const float lr = en.layer == INH ? en.lr : en.lr * stretch;   // the stretch: harmonics, and the noise follows
             if (en.layer == NOISE) db += noiseDb;
             else if (en.layer == INH) db += inhDb;
-            else db += harmDb;   // (11a: the whole harmonic layer, the fundamental too: user 12-11)
+            // (12d, user 12-12: "the harmonic layer level not to raise the fundamental ... its own separate level"):
+            // HARMONIC is no longer in the tone's level; it is an output level on harmonics 2 and up, below with the cuts
             const bool isN = en.layer == NOISE;
             cents += noteDrift;   // (the note's DRIFT: every tone the same, so the whole note moves)
             // its oscillator (the hint first: plans change rarely)
@@ -1075,7 +1079,8 @@ private:
             const bool audible = hz < 0.45 * sr_ && hz > 10;
             // the layer's cuts (08c): applied with the layer envelope, after the dominance cap and the level keeper, so a
             // cut fundamental does not pull the harmonics down with it and the keeper does not turn a cut back up
-            (isN ? v.ncut : v.scut)[s] = cutGain(hz / cutF, cLo[en.layer], cLoS[en.layer], cHi[en.layer], cHiS[en.layer]);
+            (isN ? v.ncut : v.scut)[s] = cutGain(hz / cutF, cLo[en.layer], cLoS[en.layer], cHi[en.layer], cHiS[en.layer]) *
+                                         (en.layer == HARM && en.key != 1 ? harmG : 1.f);   // (12d: HARMONIC)
             if (isN) {
                 v.nseen[s] = true; v.nratio[s] = (float)(hz / noteHz);
                 v.nampT[s] = audible ? amp : 0; v.nwidth[s] = en.wA + (en.wB - en.wA) * t;
