@@ -399,11 +399,18 @@ restored on reopen, per device, no crosstalk. For a generated device:
     (e.g. Sshaper's TONE HARMONIC slider at the lanes' black wells, y 27); last rows end on the neighbours' bottom.
   - **Shared title baselines:** section titles in adjacent panels sit on one baseline and use the same title style
     (Sshaper: the wheels' `draw.h title`, a 2 x 10 accent bar, 7.5 bold, baseline y 19).
+  - **Shared vertical edges** (user, 2026-12-12: "you dont practice vertical alignment", Wanderer: Random all's depth bar
+    did not end under the Allow buttons' right side). Inside a panel, boxes in different rows line up on the same x:
+    a button, bar or menu under a row of buttons starts and ends on that row's column edges (a wide one spans whole
+    columns: Wanderer's "Random all" = two Allow columns, its depth bar = the third); knobs stacked in rows share
+    centres (Pitch under Attack); the gap between neighbouring boxes is the same everywhere (Wanderer: 2 px). Check
+    with vertical guide lines at every column edge, as with the horizontal ones.
   - **Sibling buttons are equal:** buttons in one row or group (page tabs, Undo / Reset) share width and height; pick
     shorter words rather than widening one button.
   - **No squashing:** a new or bigger element takes free space only; never shrink or shorten an existing element (the
     lanes, a column) to fit it. Size it to the space that is really free, generously but no further.
-  - Render the whole page with guide lines at the shared edges and baselines and look at it before sending.
+  - Render the whole page with guide lines at the shared edges and baselines (horizontal and vertical) and look at it
+    before sending.
 - Every display and view is checked offline before a Live test: draw tests write their recorded ops and
   `tools/ui/render_view.py` renders them to a PNG for comparison with the mockup; `tools/ui/check_view.js` runs a
   jsui in a mock mgraphics (ES5 check, every state painted, clicks → messages).
