@@ -81,7 +81,7 @@ static t_symbol* s_back;
 static void shl_paint(t_shline* x, t_object* pv) {
     t_jgraphics* g = (t_jgraphics*)patcherview_get_jgraphics(pv);
     if (x->view->backVersion != x->backBuilt) { jbox_invalidate_layer((t_object*)x, nullptr, s_back); x->backBuilt = x->view->backVersion; }
-    if (t_jgraphics* lg = jbox_start_layer((t_object*)x, pv, s_back, shd::LineView::W - X0, shd::LineView::H)) {
+    if (t_jgraphics* lg = jbox_start_layer((t_object*)x, pv, s_back, shd::LineView::RX - X0, shd::LineView::H)) {
         jgraphics_translate(lg, -X0, 0);
         MaxPainter p; p.g = lg; x->view->paintBack(p);
         jbox_end_layer((t_object*)x, pv, s_back);

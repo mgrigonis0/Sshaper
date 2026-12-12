@@ -368,16 +368,13 @@ int main(int argc, char** argv) {
         l.mouseDown(l.xOf(0, 9), LY0); l.mouseUp();
         CHECK(l.lane[0].stretch == 4 && ls.marks[0] == std::vector<int>({1, 3, 5, 6, 9}), "an edit keeps the stretched marks and goes back to 1x");
     }
-    // the fade (08b): a vertical slider at the timbre well's right wall; it follows the mouse
+    // 12b (user 12-12): FADE, POS and the strips' chevrons are drawn right of RX by sshaper.rcol.js (under Live sliders);
+    // this view stops at RX: nothing it draws or takes reaches past it
     {
-        const double fx = LineView::FADE_X + LineView::FADE_W / 2;
-        l.setFade(40); l.mouseDown(fx, l.fadeYOf(50)); l.mouseUp();
-        CHECK(std::fabs(ls.fadeV - 50) < 1e-9, "the fade: a click at its middle, 50 %% (%.0f)", ls.fadeV);
-        l.setFade(50); l.mouseDown(fx, l.fadeYOf(50)); l.mouseDrag(fx, l.fadeYOf(50) - 200); l.mouseUp();
-        CHECK(std::fabs(ls.fadeV - 100) < 1e-9, "dragged up past its top: 100 %% (%.0f)", ls.fadeV);
-        l.setFade(100);
-        CHECK(l.ghostX(0) + 3.6 < LineView::FADE_X && LineView::FADE_X + LineView::FADE_W <= LineView::WX + LineView::WW - 2,
-              "the ghost point fits before FADE, FADE inside the well (%.1f, %.1f)", l.ghostX(0), LineView::FADE_X);
+        CHECK(!LineView::FADE_HERE && l.rightWall(0) == LineView::RX, "12b: no FADE in the view; its things stay left of RX");
+        CHECK(l.ghostX(0) + 3.6 < LineView::RX && LineView::SX1 + 8 + 3 < LineView::RX, "the ghost points fit before RX (%.1f)", l.ghostX(0));
+        SvgPainter sp; l.paint(sp);
+        CHECK(sp.o.str().find(">FADE<") == std::string::npos, "12b: no FADE drawn in the view");
     }
     // seq on the movement lane, with the timbre lane's road kept
     l.mouseDown(200, l.top(1) + 5); l.mouseUp();
@@ -483,7 +480,7 @@ int main(int argc, char** argv) {
         g.setPulling(1); const int one = dashes();
         g.setPulling(6); const int two = dashes();
         CHECK(one == none + 1 && two == none + 2, "a ghost per pulled lane (%d, %d, %d)", none, one, two);
-        CHECK(g.ghostX(0) <= LineView::WX + LineView::WW - 8 && g.ghostX(0) > LineView::X1, "the ghost sits past the line, in the well");
+        CHECK(g.ghostX(0) <= LineView::RX - 6 && g.ghostX(0) > LineView::X1, "the ghost sits past the line, before RX");
     }
 
     // ---- 11b (user 12-11): the POSITION knobs are real Live dials beside the view; the view draws none and a press

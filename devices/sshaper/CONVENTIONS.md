@@ -18,7 +18,7 @@ pick one silently). `HANDOFF.md` holds the state; this file holds how to work.
    - `g++ -std=c++17 -O2 -Wall -Wextra -o et tools/tests/engine_test.cpp && ./et`
    - `g++ -std=c++17 -O2 -o dt tools/tests/display_test.cpp && ./dt /tmp`
    - `python3 tools/build_device.py` (writes the `.amxd` / `.maxpat`; never hand-edit them; its asserts check layout)
-   - `node tools/ui/check_view.js Sshaper/sshaper.<v>.js` for header, tone, follow, adsr, anchor, lanes
+   - `node tools/ui/check_view.js Sshaper/sshaper.<v>.js` for header, tone, follow, adsr, anchor, lanes, rcol
    - the Max wrappers: a syntax check against the Max SDK headers (`-fsyntax-only -DMAC_VERSION -DC74_X64`); CI builds them
    - an engine change that should not change the sound: `tools/tests/null_test.cpp` `write` with the old engine,
      `compare` with the new one
@@ -38,6 +38,9 @@ pick one silently). `HANDOFF.md` holds the state; this file holds how to work.
 - Old code paths kept but switched off by a `constexpr bool` (SOUND_WHEEL, REDEAL_ARROW, POS_KNOB), still tested.
 
 ## Gotchas met here
+- A see-through `live.dial` still draws its knob in Live (12b): use a see-through `live.slider` (relative for a knob).
+- To look at the SEQUENCE page before a push: `tools/ui/render_view.js <view.js> out.svg "focus 0" ...` renders a jsui;
+  `display_test` writes the C++ views' SVGs (`display_line0.svg`); put them side by side at their device places.
 - `NSIG` is a macOS signal.h macro: never use it as a name.
 - Float results can differ by ~1e-8 between compilers: tests compare with a tolerance.
 - In mgraphics (and Cairo), `arc` joins the current point: start a new path first.

@@ -98,7 +98,8 @@ HEADER_R = (155, 0, 560, 27)        # the header jsui (the middle section's pane
 MOVE_R = (715, 0, 155, 169)         # sshaper.circle kind 1
 LANES_R = (155, 27, 62, 142)        # SEQUENCE page (11b): the lanes' left column (sshaper.lanes.js): Drag / Road / Seq, ORDER, POS
 LINE_X0 = 42                        # (11b) where the line view's own box starts in its 392 px of logic (its left column is LANES_R now)
-LINE_R = (217, 27, 350, 142)        # SEQUENCE page: sshaper.line (08a: three lines; 11b: from its x 42 on)
+LINE_R = (217, 27, 302, 142)        # SEQUENCE page: sshaper.line (08a: three lines; 11b: from its x 42 on; 12b: to its x RX)
+RCOL_R = (519, 27, 48, 142)         # SEQUENCE page (12b): the lanes' right end (sshaper.rcol.js): POS, FADE, the strips' chevrons
 TONE_R = (567, 27, 148, 142)        # SEQUENCE page: the TONE column jsui (08a: SPEED, SYNC and GAIN in it)
 FOLLOW_R = (155, 27, 67, 142)       # FILTER page: its narrow left column jsui (EQ FOLLOW, SLOPE; 08b: 5 px margins)
 EQ_R = (222, 27, 355, 142)          # FILTER page: sshaper.eq kind 0 (the EQ)
@@ -123,6 +124,7 @@ FOLLOW_JS = (OUT / "sshaper.follow.js").read_text()
 ADSR_JS = (OUT / "sshaper.adsr.js").read_text()
 ANCHOR_JS = (OUT / "sshaper.anchor.js").read_text()
 LANES_JS = (OUT / "sshaper.lanes.js").read_text()
+RCOL_JS = (OUT / "sshaper.rcol.js").read_text()
 
 # --------------------------------------------------------------------------------------------- core
 eng = obj("sshaper~ ---shp", (40, 400, 160, 22), ins=1, outs=9, outtypes=["signal", "signal"] + [""] * 7)
@@ -200,6 +202,11 @@ lin = view("sshaper.line", (500, 520, 350, 142), LINE_R, "sh_line", SEQ)
 PAGES[SEQ].append("sh_lanes")
 lanes = box("jsui", (380, 520, 62, 142), ins=1, outs=2, pres=LANES_R, varname="sh_lanes", filename="sshaper.lanes.js",
             parameter_enable=0, border=0, background=1, ignoreclick=1, annotation=INFO, annotation_name="Sshaper")
+# 12b (user 12-12: POS "where there's space", by FADE): the lanes' right end, a jsui under real Live controls that it
+# places (POS per lane, FADE); a click on a strip there opens it (outlet 1: focus <lane>)
+PAGES[SEQ].append("sh_rcol")
+rcol = box("jsui", (860, 520, 48, 142), ins=1, outs=2, pres=RCOL_R, varname="sh_rcol", filename="sshaper.rcol.js",
+           parameter_enable=0, border=0, background=1, annotation=INFO, annotation_name="Sshaper")
 tone = view("jsui", (960, 520, 148, 142), TONE_R, "sh_tone", SEQ, filename="sshaper.tone.js")
 fol = view("jsui", (500, 700, 67, 142), FOLLOW_R, "sh_follow", FILTER, filename="sshaper.follow.js")
 eqv = view("sshaper.eq", (600, 700, 355, 142), EQ_R, "sh_eq", FILTER, kind=0)
@@ -243,11 +250,12 @@ wire(mov, 0, mroute, 0); wire(mroute, 2, eng, 0)
 lroute = obj("route p hdr focus", (500, 680, 100, 22), ins=2, outs=4)
 wire(lin, 0, lroute, 0); wire(lroute, 3, eng, 0)
 lfoc = obj("prepend focus", (620, 680, 80, 22))   # (11b: a strip clicked in the line view: the lanes' column follows)
-wire(lroute, 2, lfoc, 0); wire(lfoc, 0, lanes, 0)
-wire(lanes, 1, lin, 0)   # (a strip's button in the column: the line view follows)
+wire(lroute, 2, lfoc, 0); wire(lfoc, 0, lanes, 0); wire(lfoc, 0, rcol, 0)
+wire(lanes, 1, lin, 0); wire(lanes, 1, rcol, 0)   # (a strip's button in the column: the line view and the right end follow)
+wire(rcol, 1, lin, 0); wire(rcol, 1, lanes, 0)    # (12b: a strip clicked at its right end: the line view and the column follow)
 # the strips' buttons: invisible Live buttons (no parameter) the column places over each strip's box
 for l in range(3):
-    pb = box("live.text", (380 + l * 50, 680, 40, 15), ins=1, outs=2, pres=(LANES_R[0] + 5, LANES_R[1], 34, 21), varname=f"sh_lpick{l}",
+    pb = box("live.text", (380 + l * 50, 680, 40, 15), ins=1, outs=2, pres=(LANES_R[0] + jsconst(LANES_JS, "COL_X"), LANES_R[1], jsconst(LANES_JS, "COL_W"), 21), varname=f"sh_lpick{l}",
              parameter_enable=0, hidden=1, mode=0, text="", texton="", bgcolor=CLEAR, bgoncolor=CLEAR, activebgcolor=CLEAR,
              activebgoncolor=CLEAR, bordercolor=CLEAR, focusbordercolor=CLEAR, textcolor=CLEAR, textoncolor=CLEAR,
              activetextcolor=CLEAR, activetextoncolor=CLEAR, annotation=INFO, annotation_name="Sshaper")
@@ -482,7 +490,7 @@ TAB = dict(bgcolor=CLEAR, bgoncolor=CLEAR, activebgcolor=CLEAR, activebgoncolor=
 DIAL = dict(showname=0, shownumber=0, dialcolor=CLEAR, activedialcolor=CLEAR, needlecolor=CLEAR, activeneedlecolor=CLEAR,
             panelcolor=CLEAR, textcolor=CLEAR, tricolor=CLEAR, tribordercolor=CLEAR, focusbordercolor=CLEAR)
 L_COLX, L_COLW, L_TABDY, L_TABH, L_ORDY, L_ORDH = (jsconst(LANES_JS, k) for k in ("COL_X", "COL_W", "TAB_DY", "TAB_H", "ORD_Y", "ORD_H"))
-L_DX, L_DW, L_DH = (jsconst(LANES_JS, k) for k in ("DIAL_X", "DIAL_W", "DIAL_H"))
+R_POSX, R_POSY, R_HIT, R_FX, R_FW, R_FY0, R_FY1 = (jsconst(RCOL_JS, k) for k in ("POS_X", "POS_Y", "HIT", "FADE_X", "FADE_W", "FADE_Y0", "FADE_Y1"))
 L_FH, L_SH, L_GAP = (jsconst(LANES_JS, k) for k in ("FOCUS_H", "STRIP_H", "GAP"))
 def lane_tops(f):
     t, y = [], 0
@@ -492,29 +500,45 @@ def lane_tops(f):
 def lane_rects(f, l):   # where sshaper.lanes.js puts lane l's controls when lane f is in focus (this box's coordinates)
     y0 = lane_tops(f)[l]
     return {"mode": (L_COLX, y0, L_COLW, 2 * L_TABDY + L_TABH), "order": (L_COLX, y0 + L_ORDY, L_COLW, L_ORDH),
-            "pos": (L_DX - L_DW / 2, y0, L_DW, L_DH), "pick": (L_COLX, y0, L_COLW, L_SH)}
+            "pick": (L_COLX, y0, L_COLW, L_SH)}
+def rcol_rects(f, l):   # 12b: where sshaper.rcol.js puts lane l's POS (and, for TIMBRE, FADE): only while it is open
+    if l != f:
+        return {}
+    y0 = lane_tops(f)[l]
+    r = {"pos": (R_POSX - R_HIT / 2, y0 + R_POSY - R_HIT / 2, R_HIT, R_HIT)}
+    if l == 0:
+        r["fade"] = (R_FX, y0 + R_FY0, R_FW, R_FY1 - R_FY0)
+    return r
 def at_lanes(r): return (LANES_R[0] + r[0], LANES_R[1] + r[1], r[2], r[3])
+def at_rcol(r): return (RCOL_R[0] + r[0], RCOL_R[1] + r[1], r[2], r[3])
 DYNAMIC = set()
 for l, (mn, on, pn) in enumerate((("mode", "order", "tpos"), ("mmode", "morder", "mpos"), ("amode", "aorder", "apos"))):
-    r, rf = lane_rects(0, l), lane_rects(l, l)   # (mode and ORDER: where they sit when their lane is in focus)
+    rf = lane_rects(l, l)   # (mode and ORDER: where they sit when their lane is in focus)
     CONTROLS[mn] = ("live.tab", at_lanes(rf["mode"]), dict(multiline=1, num_lines_patching=3, num_lines_presentation=3, **TAB), SEQ, LANES_R)
     CONTROLS[on] = ("live.tab", at_lanes(rf["order"]), dict(multiline=0, num_lines_patching=1, num_lines_presentation=1, **TAB), SEQ, LANES_R)
-    CONTROLS[pn] = ("live.dial", at_lanes(r["pos"]), dict(DIAL), SEQ, LANES_R)
+    # 12b (user 12-12, Live screenshot: "the invisible dials you put in are visible?"): a live.dial with every colour at
+    # alpha 0 still draws in Live, so the POS control is a see-through live.slider (proven since 08a on TONE), relative
+    # so a click does not jump: dragged up / down like a dial; on the right end's knob (sshaper.rcol.js). The parameter
+    # (name, range) is unchanged.
+    CONTROLS[pn] = ("live.slider", at_rcol(rcol_rects(l, l)["pos"]), dict(SLIDER, relative=1), SEQ, RCOL_R)
     DYNAMIC |= {mn, on, pn}
+# 12b: FADE a see-through live.slider over the right end's FADE (a click sets it, as the line view's did); automatable now
+CONTROLS["fade"] = ("live.slider", at_rcol(rcol_rects(0, 0)["fade"]), dict(SLIDER), SEQ, RCOL_R)
+DYNAMIC.add("fade")
 for n, c in CONTROLS.items():
     if n in DYNAMIC:
         continue
     PAGES[c[3]].append(VARNAME[n])
 EQ_NAMES = [n for n in NAMES[NAMES.index("eqlo"):NAMES.index("gain")]
             if n not in ("mamt", "eqfol", "fslope", "spread", "sync", "adrift", "speed")]
-TARGETS = {"mode": [eng, lin, lanes], "mmode": [eng, lin, lanes], "amode": [eng, lin, lanes], "order": [eng, lin, lanes],
-           "morder": [eng, lin, lanes], "aorder": [eng, lin, lanes], "fade": [eng, lin], "page": [hdr, amenu, lanes],
+TARGETS = {"mode": [eng, lin, lanes, rcol], "mmode": [eng, lin, lanes, rcol], "amode": [eng, lin, lanes, rcol], "order": [eng, lin, lanes],
+           "morder": [eng, lin, lanes], "aorder": [eng, lin, lanes], "fade": [eng, lin, rcol], "page": [hdr, amenu, lanes, rcol],
            "inh": [eng, tone], "noise": [eng, tone], "harm": [eng, tone], "mamt": [eng, tone], "speed": [eng], "rate": [eng, tone],
            "sync": [eng, tone], "gain": [eng, tone], "finh": [eng, tone], "fnoise": [eng, tone], "anchor": [eng, tone, eqv, amenu],
            "eqfol": [eng, eqv, fol], "fslope": [eng, eqv, fol, hdr], "spread": [eng, snd], "adrift": [eng], "smode": [snd],
            # 11a
            "drift": [eng, tone], "width": [eng, tone], "hpo": [eng, eqv], "hps": [eng, eqv, fol],
-           "tpos": [eng, lin, lanes], "mpos": [eng, lin, lanes], "apos": [eng, lin, lanes]}
+           "tpos": [eng, lin, rcol], "mpos": [eng, lin, rcol], "apos": [eng, lin, rcol]}
 for n in EQ_NAMES:   # the EQ's, the FILTER envelope's and the master AMP envelope's
     TARGETS[n] = [eng, eqv if n.startswith("eq") else (fenv if n.startswith("fe") or n[0] == "f" else ampv)]
     if n in ("eqfo", "eqfr"):
@@ -562,6 +586,7 @@ for k in range(3):
     wire(psel, k, m, 0); wire(m, 0, tpat, 0)
 wire(aroute, 1, tpat, 0)   # the menu's "script show / hide sh_amenu"
 wire(lanes, 0, tpat, 0)    # (11b) the lanes' column places and shows its controls
+wire(rcol, 0, tpat, 0)     # (12b) and the right end its own
 
 # 09a (user 12-08, mockup v24/c): the show-case, a C++ display over the whole middle section, hidden; a held sweep shows
 # it and its let-go hides it. It is on no page and takes no clicks, so the pages' layout checks leave it out.
@@ -598,7 +623,7 @@ patcher = {
         "digest": "", "tags": "", "style": "", "subpatcher_template": "",
         "boxes": boxes, "lines": lines,
         "dependency_cache": [{"name": f"sshaper.{j}.js", "bootpath": ".", "patcherrelativepath": ".", "type": "TEXT", "implicit": 1}
-                             for j in ("header", "tone", "follow", "adsr", "anchor", "lanes")] +
+                             for j in ("header", "tone", "follow", "adsr", "anchor", "lanes", "rcol")] +
                             [{"name": f"{x}.mxo", "type": "iLaX"} for x in ("sshaper~", "sshaper.circle", "sshaper.line", "sshaper.eq", "sshaper.show")],
         "latency": LATENCY, "is_mpe": 0, "minimum_live_version": "", "minimum_max_version": "",
         "platform_compatibility": 0,
@@ -683,19 +708,32 @@ def check():
     # 11b: the lanes' column's controls, in every layout its view makes (each focus, any modes): inside the column, over
     # no C++ display, apart from each other; its constants match line.h's
     lh = (ROOT / "source/display/line.h").read_text()
-    for k in ("COL_X", "COL_W", "FOCUS_H", "STRIP_H", "GAP", "TAB_DY", "TAB_H", "ORD_Y", "ORD_H"):
+    # (12b: the column's width is its own: line.h's column lies outside the line view's box since 11b)
+    for k in ("COL_X", "FOCUS_H", "STRIP_H", "GAP", "TAB_DY", "TAB_H", "ORD_Y", "ORD_H"):
         assert float(re.search(rf"\b{k} = ([\d.]+)", lh).group(1)) == jsconst(LANES_JS, k), f"lanes.js {k} differs from line.h"
     assert (jsconst(LANES_JS, "BOX_X"), jsconst(LANES_JS, "BOX_Y"), jsconst(LANES_JS, "W"), jsconst(LANES_JS, "H")) == LANES_R
-    assert LINE_R[0] == LANES_R[0] + LANES_R[2] and abs(float(re.search(r"W = ([\d.]+), H = 142", lh).group(1)) - LINE_X0 - LINE_R[2]) < 1e-9
+    assert LINE_R[0] == LANES_R[0] + LANES_R[2] and abs(float(re.search(r"\bRX = ([\d.]+);", lh).group(1)) - LINE_X0 - LINE_R[2]) < 1e-9
+    # 12b: the right end starts where the line view's box ends, and its constants are line.h's minus RX
+    lx = {k: float(re.search(rf"\b{k} = ([^,;]+)[,;]", lh).group(1)) if re.match(r"^[\d.]+$", re.search(rf"\b{k} = ([^,;]+)[,;]", lh).group(1)) else None
+          for k in ("RX", "WX", "WW", "FADE_W", "FADE_Y0", "FADE_Y1", "POS_Y", "POS_R", "FOCUS_H", "STRIP_H", "GAP")}
+    rx = lx["RX"]
+    assert RCOL_R[0] == LINE_R[0] + LINE_R[2] and RCOL_R[0] + RCOL_R[2] == TONE_R[0] and RCOL_R[1:] == (27, jsconst(RCOL_JS, "W"), 142)[0:1] + (jsconst(RCOL_JS, "W"), 142)
+    assert (jsconst(RCOL_JS, "BOX_X"), jsconst(RCOL_JS, "BOX_Y"), jsconst(RCOL_JS, "W"), jsconst(RCOL_JS, "H")) == RCOL_R
+    assert jsconst(RCOL_JS, "RX") == rx and jsconst(RCOL_JS, "WELL_R") == lx["WX"] + lx["WW"] - rx
+    assert jsconst(RCOL_JS, "FADE_X") == lx["WX"] + lx["WW"] - lx["FADE_W"] - 3 - rx and jsconst(RCOL_JS, "POS_X") == jsconst(RCOL_JS, "FADE_X") - 19
+    assert jsconst(RCOL_JS, "CHEV_X") == lx["WX"] + lx["WW"] - 12 - rx
+    for k in ("FADE_W", "FADE_Y0", "FADE_Y1", "POS_Y", "POS_R", "FOCUS_H", "STRIP_H", "GAP"):
+        assert jsconst(RCOL_JS, k) == lx[k], f"rcol.js {k} differs from line.h"
     assert re.search(rf"X0 = {LINE_X0};", (ROOT / "source/projects/sshaper.line/sshaper.line.cpp").read_text())
     for f in range(3):
         rs = []
         for l in range(3):
             r = lane_rects(f, l)
-            rs += [r["pos"]] + ([r["mode"], r["order"]] if l == f else [r["pick"]])
-        for r in rs:
-            a = at_lanes(r)
-            assert LANES_R[0] <= a[0] and a[0] + a[2] <= LANES_R[0] + LANES_R[2] and LANES_R[1] <= a[1] and a[1] + a[3] <= LANES_R[1] + LANES_R[3] + 1e-9, a
+            rs += [at_lanes(x) for x in ([r["mode"], r["order"]] if l == f else [r["pick"]])]
+            rs += [at_rcol(x) for x in rcol_rects(f, l).values()]   # (12b: POS and FADE at the right end)
+        for a in rs:
+            host = LANES_R if a[0] < RCOL_R[0] else RCOL_R
+            assert host[0] <= a[0] and a[0] + a[2] <= host[0] + host[2] and host[1] <= a[1] and a[1] + a[3] <= host[1] + host[3] + 1e-9, a
             for c in cpp_on[SEQ]:
                 assert not overlap(a, c), ("a lanes control over a C++ display", a)
         for i in range(len(rs)):
@@ -704,7 +742,7 @@ def check():
     LANE_CTRLS = {VARNAME[n] for n in DYNAMIC} | {f"sh_lpick{l}" for l in range(3)}
     for v in LANE_CTRLS:
         assert by_var[v].get("hidden") == 1, f"{v}: the lanes' column shows it"
-        assert v in LANES_JS, f"{v}: unknown to sshaper.lanes.js"
+        assert v in LANES_JS or v in RCOL_JS, f"{v}: unknown to sshaper.lanes.js / sshaper.rcol.js"
     sb = byid[show]   # 09a: the show-case starts hidden, takes no clicks, sits in front and covers the middle section
     assert sb.get("hidden") == 1 and sb.get("ignoreclick") == 1 and boxes[-1]["box"] is sb and sb["presentation_rect"] == [float(v) for v in SHOW_R]
     assert SHOW_R[0] == SOUND_R[2] and SHOW_R[0] + SHOW_R[2] == MOVE_R[0]

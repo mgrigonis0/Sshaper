@@ -77,8 +77,11 @@ public:
     static constexpr double COL_X = 5, COL_W = 34;                         // the lanes' left column (modes, ORDER)
     static constexpr double WX = 42, WW = 346;                             // the wells
     static constexpr double FOCUS_H = 85, STRIP_H = 21, GAP = 3;           // 85 + 3 + 21 + 3 + 21 = 133
-    static constexpr double X0 = 55, X1 = 336;                             // the focused line (room for the ghost, FADE)
-    static constexpr double SX0 = 105, SX1 = 364;                          // a strip's line
+    // 12b (user 12-12: POS "where there's space", by FADE): the wells' right end, from RX on (POS, FADE and the strips'
+    // chevrons), is drawn by sshaper.rcol.js under real Live controls, so this box ends at RX
+    static constexpr double RX = 344;
+    static constexpr double X0 = 55, X1 = 310;                             // the focused line (room for the ghost before RX)
+    static constexpr double SX0 = 105, SX1 = 324;                          // a strip's line
     // offsets in the focused lane, from its top
     static constexpr double LYF = 64, TOPF = 14;                           // the line's y, its grid's top
     static constexpr double BAND_TOP = 16;                                 // where the legs' rows end (mockup v22)
@@ -89,7 +92,8 @@ public:
     static constexpr double FADE_W = 11, FADE_X = WX + WW - FADE_W - 3, FADE_Y0 = 19, FADE_Y1 = 82;
     // 11a: the POSITION knob, left of FADE (its word and value above it, as FADE's), the same place on every lane
     static constexpr double POS_X = FADE_X - 19, POS_Y = 27, POS_R = 6.2;
-    static constexpr bool POS_KNOB = false;   // (11b, user 12-11: no right-click automation on a drawn knob) the knobs are real Live dials beside this view
+    static constexpr bool POS_KNOB = false;
+    static constexpr bool FADE_HERE = false;   // (12b) FADE is drawn by sshaper.rcol.js under a Live slider; kept, switched off   // (11b, user 12-11: no right-click automation on a drawn knob) the knobs are real Live dials beside this view
     static constexpr int ROAD_DEFAULT = 4, SEQ_DEFAULT = 2;   // HAND-PICKED: a road leg starts at 1 bar, a short road at 1/4
     static constexpr int STRETCH_MIN = 2;                     // agreed (12-04): from 1/2x, in quarters (4 = 1x); the most:
                                                               // until the far end reaches the line's end (user, 04f)
@@ -126,9 +130,9 @@ public:
     double xOf(int l, double p) const { const int n = lane[l].n; return n <= 1 ? (x0(l) + x1(l)) / 2 : x0(l) + (x1(l) - x0(l)) * p / (n - 1); }
     double pOf(int l, double x) const { const int n = lane[l].n; return n <= 1 ? 0 : std::max(0.0, std::min((double)n - 1, (x - x0(l)) / (x1(l) - x0(l)) * (n - 1))); }
     double step(int l) const { const int n = lane[l].n; return n <= 1 ? 30 : (x1(l) - x0(l)) / (n - 1); }
-    double rightWall(int l) const { return l == 0 ? FADE_X : WX + WW; }   // what the focused lane's things stay left of
+    double rightWall(int l) const { return FADE_HERE && l == 0 ? FADE_X : RX; }   // what the focused lane's things stay left of
     // the ghost point: one step past the line's last point (at most 30 px, before FADE / the well's wall)
-    double ghostX(int l) const { return l == focus ? std::min(X1 + std::min(30.0, step(l)), rightWall(l) - 6) : SX1 + 8; }
+    double ghostX(int l) const { return l == focus ? std::min(X1 + std::min(30.0, step(l)), rightWall(l) - 6) : SX1 + 8; }   // (strips: < RX)
 
     // ---- what is played: the placed marks after the stretch (around the leftmost, or the rightmost), snapped to commits
     double factor(int l) const { return lane[l].stretch / 4.0; }
@@ -289,7 +293,7 @@ public:
             if (in(x, y, COL_X, tabY(i), COL_W, TAB_H)) { if (sink_) sink_->mode(l, i); return false; }   // (echoes back)
         for (int k = 0; k < 3; k++)
             if (x >= ordX(k) && x < ordX(k) + COL_W / 3 && y >= ordY() - 2 && y < ordY() + ORD_H + 2) { if (sink_) sink_->order(l, k); return false; }
-        if (l == 0 && x >= FADE_X - 2 && x <= FADE_X + FADE_W + 2 && y >= y0 + FADE_Y0 - 4 && y <= y0 + FADE_Y1 + 4) {
+        if (FADE_HERE && l == 0 && x >= FADE_X - 2 && x <= FADE_X + FADE_W + 2 && y >= y0 + FADE_Y0 - 4 && y <= y0 + FADE_Y1 + 4) {
             grab_ = FADE; fadeAt(y); return true;
         }
         if (POS_KNOB && std::hypot(x - POS_X, y - (y0 + POS_Y)) <= POS_R + 3) {   // (11a) the POSITION knob
@@ -323,7 +327,7 @@ public:
             const Leg& e = g[tg];
             pop_ = e.i; popLane_ = l; popCur_ = e.t; popSel_ = -1; act_ = -1;
             const double ph = NT * POP_ROW + 4;
-            popX_ = std::max(WX + 2, std::min(WX + WW - 2 - POP_W, (e.a + e.b) / 2 - POP_W / 2));
+            popX_ = std::max(WX + 2, std::min(RX - 2 - POP_W, (e.a + e.b) / 2 - POP_W / 2));
             popY_ = std::max(2.0, std::min(H - 2 - ph, tagY(e) - 30));
             return true;
         }
@@ -634,7 +638,7 @@ private:
                 for (int i = 0; i < 3; i++) button(COL_X, tabY(i), COL_W, TAB_H, TABS[i], i == L.mode);
                 orderControl(L.order);
                 d_.text(laneName(l), WX + 4, y0 + 9, 6.8, C::text, BOLDF, 0, 1, 0.25);
-                if (l == 0) fadeSlider();
+                if (FADE_HERE && l == 0) fadeSlider();
                 if (POS_KNOB) posKnob(l);
                 focusBody(l);
             } else {
@@ -678,8 +682,9 @@ private:
         if (L.mode == 1) for (int m : marksOut(l)) marker(xOf(l, m), ly, 3.2, 1);
         if (L.mode == 2) for (const Step& s : stepsOut(l)) { marker(xOf(l, s.a), ly, 3.2, 1); if (s.b >= 0) { marker(xOf(l, s.b), ly, 3.2, 1); d_.line(xOf(l, s.a), ly - 5, xOf(l, s.b), ly - 5, C::accent, 1); } }
         ghost(l);
-        // the chevron: click to open
+        // the chevron: click to open (12b: drawn by sshaper.rcol.js, right of RX)
         const double cx = WX + WW - 12;
+        if (cx >= RX) return;
         d_.col(C::label); d_.P->lineWidth(0.9); d_.P->newPath(); d_.P->moveTo(cx, ly - 1.5); d_.P->lineTo(cx + 3, ly + 1.5); d_.P->lineTo(cx + 6, ly - 1.5); d_.P->stroke();
     }
     // a leg: up from the line at both ends, across at its tag's height (a short road: an arrow head at its end)

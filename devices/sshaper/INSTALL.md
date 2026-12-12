@@ -7,10 +7,20 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-12a`, `sshaper.circle: 2026-12-12a`, `sshaper.line: 2026-12-12a`,
-`sshaper.eq: 2026-12-12a`, `sshaper.show: 2026-12-12a` and `patch 2026-12-12a`.
+The Max window should print `sshaper~ 2026-12-12b`, `sshaper.circle: 2026-12-12b`, `sshaper.line: 2026-12-12b`,
+`sshaper.eq: 2026-12-12b`, `sshaper.show: 2026-12-12b` and `patch 2026-12-12b`.
 
-## This build (2026-12-12a): what to check
+## This build (2026-12-12b): what to check
+Use a fresh copy of `Sshaper.amxd`.
+1. The open lane (in Drag) has POS by FADE, its word and value above a knob, as in the picture. Folded lanes show none.
+   No grey Live knob shows anywhere.
+2. Drag the POS knob up and down, starting on any part of it (its edges too): it turns and the cursor moves; a single
+   click does not make it jump. Right-click it: "Show Automation". Open PITCH MOD or AMP: its own POS comes by FADE's place.
+3. FADE works as before (a click sets it) and now has "Show Automation" on right-click too.
+4. The left column's Drag / Road / Seq and ORDER are wider; the folded lanes' arrows (right end) open them.
+Then 12a's list.
+
+## 2026-12-12a: what to check
 CPU only; nothing looks different. Your Mac needs to be from 2011 or later (the Intel version now uses AVX).
 1. Play the heavy chords that peaked at 70 % in Live's CPU meter, with movement on: the peaks should be clearly lower
    (here about a quarter less on average, and the worst buffers 48 % -> 30 % of their time).

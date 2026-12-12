@@ -329,6 +329,9 @@ restored on reopen, per device, no crosstalk. For a generated device:
   14 px each way so it is easy to click (user agreed 2026-12-12: Sshaper's POS dials stay 14 x 21 beside each lane's
   Drag button rather than widening the device).
 - A `umenu` over a jsui never gets clicks: draw the menu inside the view.
+- A see-through `live.dial` is not see-through in Live: with every colour at alpha 0 it still drew its knob (Sshaper 11b
+  to 12a, the POS dials). Use a `live.slider` (`relative` 1 so a click does not jump) or `live.numbox` with alpha-0
+  colours, which do disappear (Sshaper since 08a).
 - **Never put a Live control (`live.dial`, `live.text`, `live.menu`) over a C++ (jbox) display.** In Live it ends up
   behind the display, hidden and unclickable (Sshaper 06a's SPREAD dial). Inside a C++ view, draw the control
   yourself and send its value to a hidden Live parameter ("p <name> <v>"). `tools/build_device.py` asserts that no

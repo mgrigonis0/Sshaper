@@ -1,12 +1,12 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-12 (build 2026-12-12a, released)_
+_Last updated: 2026-12-12 (build 2026-12-12b, released)_
 
 ## Start here (a fresh chat)
 1. Read the repo's `RULEBOOK.md` first, then `CONVENTIONS.md` (this device's own working rules), then this file. The design's agreed decisions are in the project files
    `shaper/timbre-test/RULES.md`; the latest mockups in `design/` (v23 is current).
 2. Code lives on `main`; `claude/amp-rhythms` is the working branch and is level with main after every release
-   (2026-12-12: both at 12a). Work on it, push it, then push the same commit to `main`. Earlier thread branches are
+   (2026-12-12: both at 12b). Work on it, push it, then push the same commit to `main`. Earlier thread branches are
    merged in; `claude/sound-wheel-archive` keeps the last commit with SOUND's WHEEL in the UI.
 3. Build and release: every push to `main` or `claude/project-thread-n4v31z` that touches `devices/sshaper/**` runs
    `.github/workflows/sshaper.yml`: the offline gate (engine_test, display_test, build_device.py, check_view.js on every
@@ -335,6 +335,17 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   - AVX for the Intel half of sshaper~ (`-Xarch_x86_64 -mavx`): every Intel Mac from 2011; an older one cannot load it.
   Null test (exact mode) against 11c: unchanged (-330 dB).
 
+- Build **2026-12-12b** (user 12-12 12:54-13:01, Live screenshots: "the invisible dials you put in are visible?", their
+  edge took no clicks, "why not just put it here (where there's space)", "folded, it doesnt need to be seen"): POS sits
+  by FADE on the open lane, as 11a drew it, now a real Live control. The line view's box ends at its x `RX` 344 (device
+  519); the lanes' right end is a jsui, `sshaper.rcol.js` (48 x 142 at 519, 27): the wells' right ends, the open lane's
+  POS (Drag only; word and value above a 6.2 px knob) and, on TIMBRE, FADE; the folded lanes' chevrons (a click there
+  opens the lane). Over them see-through `live.slider`s it places through [thispatcher]: POS (relative: dragged like a
+  knob, a 14 px square centred on it; a `live.dial` with alpha-0 colours still drew in Live) and FADE (Inharm Fade, now
+  automatable). Folded lanes show no POS. The left column (`sshaper.lanes.js`) lost its dials; its buttons are 52 wide.
+  The focused line ends at X1 310 (was 336), a strip's at 324 (was 364), so the ghost points stay left of RX.
+  `tools/ui/render_view.js` renders a jsui to SVG for page pictures.
+
 ## Structure
 - `source/engine/`: `model.h` (blocks, wobbles, rolls with tension), `plan.h` (the way between two timbres or two
   movement states; `materialise` = a commit), `brain.h` (the two memory lines, cursors, deals, pull, release, undo),
@@ -422,5 +433,5 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   (mousemove / mouseleave on sshaper.circle); the Max wrappers were only syntax-checked here (CI builds them).
 
 ## Next step
-The user's Live test of 2026-12-12a: the CPU meter on their heavy chords (was peaking at 70 %), then `INSTALL.md`'s
+The user's Live test of 2026-12-12b: POS by FADE (invisible slider, whole knob takes the drag, automatable), FADE automatable, the CPU meter on their heavy chords (was peaking at 70 %), then `INSTALL.md`'s
 lists for 11c, 11b, 11a, 10b, 10a, 09e, 09d, 09c and 09a. If peaks stay high: the chord-change work under Agreed.

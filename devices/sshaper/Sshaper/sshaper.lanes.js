@@ -2,15 +2,15 @@
 // background layer; Max 8 / ES5: no let, const, arrows, classes or template strings; plain ASCII). The box is 62 x 142
 // at the device's (155, 27), left of the line view (sshaper.line shows its lanes from x 217 on), on the SEQUENCE page.
 //   The lane in focus: Drag / Road / Seq stacked, under them ORDER (up, down, shuffle) and its word; a strip: one box with
-//   its mode. Right of each lane's Drag button, the same place on every lane, its POSITION dial and value: only while the
-//   lane is in Drag (user 12-11: "the position knobs are only meant for the drag sections").
+//   its mode. (12b: the POSITION knobs moved to the lanes' right end, sshaper.rcol.js, by FADE: user 12-12; the column's
+//   buttons now fill its width.)
 // Every part is a real Live control laid over this view, see-through, so it can be automated (user 12-11: right-click
 // "Show Automation", a click shows its curve): the focused lane's mode (a live.tab, 3 rows), its ORDER (a live.tab, 3
-// columns), the POS dials (live.dial) and the strips' buttons (an invisible live.text: a click brings that lane into
+// columns) and the strips' buttons (an invisible live.text: a click brings that lane into
 // focus). The lanes move with the focus, so this view places them: it sends [thispatcher] "script sendbox <name>
 // presentation_rect ..." and "script show / hide <name>" whenever the focus, a mode or the page changes.
 //
-// in:  mode, mmode, amode <0..2>, order, morder, aorder <0..2>, tpos, mpos, apos <0..100>, page <0..2>,
+// in:  mode, mmode, amode <0..2>, order, morder, aorder <0..2>, page <0..2>,
 //      focus <lane> (the line view: a strip clicked there), pick <lane> (a strip's button here), hidden (the show-case
 //      covers the middle: hide every control until the next page message)
 // out 0: script ... (to [thispatcher]); out 1: focus <lane> (to the line view)
@@ -32,18 +32,15 @@ var C = {
 // layout (1x, this box's own coordinates; the same lanes as source/display/line.h: tools/build_device.py checks them)
 var W = 62, H = 142, PANEL_H = 138;
 var BOX_X = 155, BOX_Y = 27;                       // this box in the device (the Live controls' places are the device's)
-var COL_X = 5, COL_W = 34;                         // line.h COL_X, COL_W
+var COL_X = 5, COL_W = 52;                         // line.h COL_X (12b: the width its own, the POS dials gone: 5 px each side)
 var FOCUS_H = 85, STRIP_H = 21, GAP = 3;           // line.h
 var TAB_DY = 14.3, TAB_H = 13, ORD_Y = 57, ORD_H = 13;
-var DIAL_X = 50.5, DIAL_DY = 7, DIAL_R = 5.6;      // a POS dial: its centre (x, and down from its lane's top), radius
-var DIAL_W = 14, DIAL_H = 21;                      // its Live dial (the dial and its value under it)
-var VAL_DY = 18;                                   // the value's baseline, down from the lane's top
 var TABS = ["Drag", "Road", "Seq"], OW = ["up", "down", "random"];
 var MODE_N = ["Mode", "sh_mmode", "sh_amode"], ORDER_N = ["Order", "sh_morder", "sh_aorder"];   // the Live controls' names
-var POS_N = ["sh_tpos", "sh_mpos", "sh_apos"], PICK_N = ["sh_lpick0", "sh_lpick1", "sh_lpick2"];
+var PICK_N = ["sh_lpick0", "sh_lpick1", "sh_lpick2"];
 
 var focus = 0, page = 0, hidden = 0;
-var mode = [0, 0, 0], order = [0, 0, 0], pos = [0, 0, 0];
+var mode = [0, 0, 0], order = [0, 0, 0];
 var shown = {}, placed = {};                       // what was last sent, so only changes go out
 
 function height(l) { return l === focus ? FOCUS_H : STRIP_H; }
@@ -88,16 +85,6 @@ function orderControl(y0, o) {
     }
     text(OW[o], ox + ow / 2, oy + oh + 8, 6, C.label, SANS, 1);
 }
-// a POS dial (Live's own dial is see-through over it): the track, the value's arc, the pointer, the value under it
-function dial(y0, v) {
-    var cx = DIAL_X, cy = y0 + DIAL_DY, r = DIAL_R, a0 = Math.PI * 0.75, a1 = Math.PI * 2.25, f = Math.max(0, Math.min(1, v / 100));
-    var a = a0 + (a1 - a0) * f;
-    col(C.arc); mgraphics.set_line_width(1.4); mgraphics.new_path(); mgraphics.arc(cx, cy, r, a0, a1); mgraphics.stroke();
-    if (f > 0.002) { col(C.accent); mgraphics.new_path(); mgraphics.arc(cx, cy, r, a0, a); mgraphics.stroke(); }
-    line(cx + Math.cos(a) * r * 0.2, cy + Math.sin(a) * r * 0.2, cx + Math.cos(a) * r, cy + Math.sin(a) * r, C.text, 1.1);
-    text(Math.round(v) + " %", cx, y0 + VAL_DY, 4.8, C.second, MONO, 1);
-}
-
 function paint() {
     rect(0, 0, W, H, C.bg);
     rect(0, 0, W, PANEL_H, C.panel);   // (the panel runs on into the line view)
@@ -110,7 +97,6 @@ function paint() {
             frame(COL_X, y0, COL_W, STRIP_H, C.track, 1);
             text(TABS[mode[l]], COL_X + COL_W / 2, y0 + STRIP_H / 2 + 2.6, 7.5, C.label, SANS, 1);
         }
-        if (mode[l] === 0) dial(y0, pos[l]);
     }
 }
 
@@ -122,7 +108,6 @@ function want() {
         var y0 = top(l), f = l === focus;
         w.push([MODE_N[l], on && f, [COL_X, y0, COL_W, 2 * TAB_DY + TAB_H]]);
         w.push([ORDER_N[l], on && f, [COL_X, y0 + ORD_Y, COL_W, ORD_H]]);
-        w.push([POS_N[l], on && mode[l] === 0, [DIAL_X - DIAL_W / 2, y0, DIAL_W, DIAL_H]]);
         w.push([PICK_N[l], on && !f, [COL_X, y0, COL_W, STRIP_H]]);
     }
     return w;
@@ -146,10 +131,9 @@ function setFocus(l, tell) {
 
 function anything() {
     var a = arrayfromargs(arguments), v = a.length ? a[0] : 0, m = messagename;
-    var LANE = { mode: 0, mmode: 1, amode: 2, order: 0, morder: 1, aorder: 2, tpos: 0, mpos: 1, apos: 2 };
+    var LANE = { mode: 0, mmode: 1, amode: 2, order: 0, morder: 1, aorder: 2 };
     if (m === "mode" || m === "mmode" || m === "amode") { mode[LANE[m]] = Math.max(0, Math.min(2, Math.round(v))); place(); }
     else if (m === "order" || m === "morder" || m === "aorder") order[LANE[m]] = Math.max(0, Math.min(2, Math.round(v)));
-    else if (m === "tpos" || m === "mpos" || m === "apos") pos[LANE[m]] = v;
     else if (m === "page") { page = Math.round(v); hidden = 0; shown = {}; place(); }
     else if (m === "hidden") { hidden = 1; place(); }
     else if (m === "focus") { setFocus(v, false); return; }

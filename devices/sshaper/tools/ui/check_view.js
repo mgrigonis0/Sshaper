@@ -6,7 +6,7 @@ const fs = require("fs");
 const vm = require("vm");
 
 const src = fs.readFileSync(process.argv[2], "utf8");
-const kind = (process.argv[2].match(/sshaper\.(header|follow|tone|adsr|anchor|lanes)\.js$/) || [])[1];
+const kind = (process.argv[2].match(/sshaper\.(header|follow|tone|adsr|anchor|lanes|rcol)\.js$/) || [])[1];
 if (!kind) { console.log("which view? " + process.argv[2]); process.exit(1); }
 let failures = 0;
 function expect(ok, what) { console.log(`  [${ok ? " ok " : "FAIL"}] ${what}`); if (!ok) failures++; }
@@ -30,7 +30,8 @@ expect(found.length === 0, "ES5 only (no " + (found.join(", ") || "later syntax"
 expect(!/[^\x00-\x7f]/.test(src), "plain ASCII");
 const INS = {header: ["page", "canundo", "note", "eqfo", "eqfr", "fslope"],
     tone: ["harm", "inh", "noise", "mamt", "rate", "sync", "finh", "fnoise", "anchor", "gain", "drift", "width"], follow: ["eqfol", "fslope", "hps"],
-    anchor: ["anchor", "page"], lanes: ["mode", "mmode", "amode", "order", "morder", "aorder", "tpos", "mpos", "apos", "page", "focus", "pick", "hidden"],
+    anchor: ["anchor", "page"], lanes: ["mode", "mmode", "amode", "order", "morder", "aorder", "page", "focus", "pick", "hidden"],
+    rcol: ["mode", "mmode", "amode", "tpos", "mpos", "apos", "fade", "page", "focus", "hidden"],
     adsr: ["fea", "fed", "feh", "fer", "aa", "ad", "as", "ar", "ha", "hd", "hs", "hr", "ja", "jd", "js", "jr", "na", "nd", "ns", "nr",
         "hlc", "hhc", "hlcs", "hhcs", "jlc", "jhc", "jlcs", "jhcs", "nlc", "nhc", "nlcs", "nhcs"]}[kind];
 for (const name of INS) expect(!new RegExp("function\\s+" + name + "\\s*\\(").test(code), `no function named ${name} (Max would call it instead of anything)`);
@@ -118,23 +119,46 @@ if (kind === "lanes") {
     send("mode", 0); send("mmode", 0); send("amode", 2); send("focus", 0);
     sent.length = 0; send("page", 0);
     const shows = sent.filter(x => x.startsWith("script show")).map(x => x.split(" ")[2]).sort();
-    expect(shows.join(",") === ["Mode", "Order", "sh_tpos", "sh_mpos", "sh_lpick1", "sh_lpick2"].sort().join(","),
-        "page SEQUENCE, TIMBRE in focus, AMP in Seq: its mode and ORDER, the strips' buttons, POS on the Drag lanes only (" + shows.join(",") + ")");
+    expect(shows.join(",") === ["Mode", "Order", "sh_lpick1", "sh_lpick2"].sort().join(","),
+        "page SEQUENCE, TIMBRE in focus, AMP in Seq: its mode and ORDER, the strips' buttons (" + shows.join(",") + ")");
     sent.length = 0; ctx.messagename = "pick"; ctx.anything(1);
     expect(sent.indexOf("focus 1") >= 0 && sent.some(x => x === "script show sh_mmode") && sent.some(x => x === "script hide Mode") && sent.some(x => x === "script show sh_lpick0"),
         "a strip's button: the line view follows, PITCH MOD's controls come, TIMBRE's go (" + sent.join(" / ") + ")");
-    const mv = sent.find(x => x.startsWith("script sendbox sh_mpos presentation_rect"));
-    expect(mv && Math.abs(+mv.split(" ")[5] - (27 + 24)) < 1e-9, "its POS dial moves with its lane (" + mv + ")");
     sent.length = 0; ctx.messagename = "focus"; ctx.anything(2);
     expect(sent.indexOf("focus 2") < 0 && sent.some(x => x === "script show sh_amode"), "the line view's focus: followed, not sent back");
-    sent.length = 0; send("amode", 0);
-    expect(sent.some(x => x === "script show sh_apos"), "AMP back in Drag: its POS dial comes");
     sent.length = 0; send("page", 1);
     expect(sent.filter(x => x.startsWith("script show")).length === 0 && sent.some(x => x === "script hide sh_amode"), "another page: everything hides");
     sent.length = 0; ctx.messagename = "hidden"; ctx.anything(); send("page", 0);
     expect(sent.some(x => x === "script show sh_amode"), "after the show-case, the page brings them back");
-    send("tpos", 54);
-    expect(texts().some(e => e[0] === "54 %"), "a POS value is drawn under its dial");
+    expect(!/sh_[tma]pos/.test(src), "12b: no POS here (it is at the lanes' right end)");
+    process.exit(failures ? 1 : 0);
+}
+if (kind === "rcol") {
+    // 12b (user 12-12): POS by FADE on the open lane only, FADE on TIMBRE; their Live sliders on what they cover
+    let painted = 0;
+    for (let f = 0; f < 3; f++) for (let m = 0; m < 3; m++) { send("mode", m); send("mmode", (m + 1) % 3); send("amode", (m + 2) % 3); send("focus", f); ops.length = 0; ctx.paint(); if (ops.length > 10) painted++; }
+    expect(painted === 9, `paints every focus and mode (${painted} of 9)`);
+    send("mode", 0); send("mmode", 0); send("amode", 0); send("focus", 0);
+    sent.length = 0; send("page", 0);
+    let shows = sent.filter(x => x.startsWith("script show")).map(x => x.split(" ").slice(2).join(" ")).sort();
+    expect(shows.join(",") === ["Inharm Fade", "sh_tpos"].sort().join(","), "TIMBRE open: its POS and FADE only, not the folded lanes' (" + shows.join(",") + ")");
+    const t = texts().map(e => e[0]);
+    expect(t.indexOf("POS") >= 0 && t.indexOf("FADE") >= 0 && t.filter(x => x === "POS").length === 1, "one POS (the open lane's), and FADE");
+    const pr = Array.prototype.slice.call(ctx.rectOf(ctx.posRect(0)));   // (where place() sends it)
+    const kx = ctx.BOX_X + ctx.POS_X, ky = ctx.BOX_Y + ctx.POS_Y;
+    expect(Math.abs(pr[0] + pr[2] / 2 - kx) < 1e-9 && Math.abs(pr[1] + pr[3] / 2 - ky) < 1e-9 && pr[2] >= 2 * ctx.POS_R && pr[3] >= 2 * ctx.POS_R,
+        "POS's Live slider is centred on its knob and covers it (" + pr.join(" ") + ")");
+    sent.length = 0; send("focus", 1);
+    shows = sent.filter(x => x.startsWith("script show")).map(x => x.split(" ")[2]);
+    expect(sent.indexOf("focus 1") < 0 && shows.indexOf("sh_mpos") >= 0 && sent.some(x => x === "script hide sh_tpos") && sent.some(x => x === "script hide Inharm Fade"),
+        "PITCH MOD opened elsewhere: its POS comes, TIMBRE's and FADE go, nothing sent back");
+    sent.length = 0; send("mmode", 1);
+    expect(sent.some(x => x === "script hide sh_mpos"), "in Road: no POS");
+    send("mmode", 0);
+    sent.length = 0; ctx.onclick(20, ctx.top(2) + 10);
+    expect(sent.indexOf("focus 2") >= 0, "a click on a folded lane opens it");
+    sent.length = 0; send("page", 1);
+    expect(sent.filter(x => x.startsWith("script show")).length === 0 && sent.some(x => x === "script hide sh_apos"), "another page: everything hides");
     process.exit(failures ? 1 : 0);
 }
 if (kind === "follow") {
