@@ -1,17 +1,19 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-11 (build 2026-12-11c)_
+_Last updated: 2026-12-12 (build 2026-12-11c, released)_
 
 ## Start here (a fresh chat)
-1. Read the repo's `RULEBOOK.md` first, then this file. The design's agreed decisions are in the project files
+1. Read the repo's `RULEBOOK.md` first, then `CONVENTIONS.md` (this device's own working rules), then this file. The design's agreed decisions are in the project files
    `shaper/timbre-test/RULES.md`; the latest mockups in `design/` (v23 is current).
-2. Code lives on `main` (09a was pushed there; the design work before it on `claude/amp-rhythms`). Earlier thread
-   branches (`claude/project-thread-n4v31z`, `claude/project-thread-4l1avz`) are all merged in.
+2. Code lives on `main`; `claude/amp-rhythms` is the working branch and is level with main after every release
+   (2026-12-12: both at 11c). Work on it, push it, then push the same commit to `main`. Earlier thread branches are
+   merged in; `claude/sound-wheel-archive` keeps the last commit with SOUND's WHEEL in the UI.
 3. Build and release: every push to `main` or `claude/project-thread-n4v31z` that touches `devices/sshaper/**` runs
    `.github/workflows/sshaper.yml`: the offline gate (engine_test, display_test, build_device.py, check_view.js on every
-   view), then the macOS build, then it replaces the release `sshaper-latest` (`sshaper-mac.zip`). So push only after
-   the user says go, and only from one branch at a time: a push from a branch without the newest build overwrites it
-   (that happened once, 12-08: 08b replaced 08c).
+   view), then the macOS build, then it replaces the release `sshaper-latest` (`sshaper-mac.zip`). Push without asking
+   (user 12-12: "push without asking please") once every local check passes, then watch the run to the end and tell
+   the user it is released. Only from one branch at a time: a push from a branch without the newest build overwrites
+   the release (12-08: 08b replaced 08c). Tag pushes and `gh api` ref writes are refused here (403).
 4. Every build: bump `source/engine/version.h` (`YYYY-MM-DD` + letter), update this file and `INSTALL.md`, commit
    subject `Sshaper <version>: ...`. Before an engine change that should not change the sound, render references with
    `tools/tests/null_test.cpp` and compare after.
@@ -20,7 +22,11 @@ _Last updated: 2026-12-11 (build 2026-12-11c)_
    `node tools/ui/check_view.js Sshaper/sshaper.<view>.js` (header, tone, follow, adsr, anchor, lanes).
 
 ## Agreed and not yet built
-- Everything agreed up to 12-11 10:50 is in 11b (user 12-11: "ok, looks good, build"): see Current state, 11b.
+- Everything agreed up to 12-12 01:03 is built and released (11c). DRIFT is whole-note only (user 12-12: "for now just
+  whole tone"): no per-tone drift and no second knob; the range stays 0..10 ct.
+- Waiting on the user: (1) which CPU option to try (below); (2) RULEBOOK says "the jsui draws no knob under a dial"
+  and "Dial boxes 24 x 24", while Sshaper draws under see-through controls (since 08a) and its POS dials are 14 x 21:
+  the user has not said which side to change; (3) whether DRIFT's top should go past 10 ct.
 - CPU (user 12-11: "peaking sometimes at 70%"): measured here (4 notes, rich sound, 128-sample buffers) about 18 % of
   the buffer on average and about 40 % in the buffers where a chord starts while the last one still rings out. Inside
   the audio thread: each tone's targets and movement about 45 % (targets 18, wobble and drift lookups about 25), the
@@ -54,7 +60,7 @@ _Last updated: 2026-12-11 (build 2026-12-11c)_
 - PITCH MOD's speed (WOBBLE until 10a) is in seconds (the engine's wobble turns every 0.05 .. 0.4 s, scaled by SPEED), not beats like AMP's:
   tempo-based wobble would be a change to the engine's wobble. Asked of the user with 09a.
 - MOVEMENT is sweep-only in 09a (the old movement wheel was "not handy"); SOUND too from 11a (the WHEEL code is kept).
-- DRIFT's top (10 ct) and WIDTH's pitch curve (centred under 1 octave, full from 4) are hand-picked: to judge by ear.
+- DRIFT's top (10 ct; whole-note since 11c) and WIDTH's pitch curve (centred under 1 octave, full from 4) are hand-picked: to judge by ear.
 - The user's Live test of 09a (and what was left of 08d's).
 - Instant attack: built (09c, 09d). Was (user 12-09 22:04, for the next build: "not hit instantly, even though attack is 0"). Measured: with
   attack 0 a note takes ~10-15 ms to full level: each tone's level glides from 0 over SMOOTH_S (5 ms one-pole) at a
@@ -329,7 +335,8 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
 - `source/projects/`: `sshaper_tilde` (engine wrapper, saving), `sshaper.circle`, `sshaper.line`, `sshaper.eq`,
   `sshaper.show` (09a) (jbox UI objects), `maxpainter.h`.
 - `Sshaper/sshaper.header.js` (tabs, Undo, Reset, the FILTER page's read-out), `sshaper.tone.js` (TONE column:
-  sliders, ANCHOR, GAIN), `sshaper.anchor.js` (08b: the ANCHOR menu), `sshaper.follow.js` (the FILTER page's left column: EQ FOLLOW, SLOPE), `sshaper.adsr.js`
+  sliders, ANCHOR, GAIN), `sshaper.lanes.js` (11b: the lanes' left column and the placing of its Live controls),
+  `sshaper.anchor.js` (08b: the ANCHOR menu), `sshaper.follow.js` (the FILTER page's left column: EQ FOLLOW, SLOPE), `sshaper.adsr.js`
   (the A / D / S / R strips under the FILTER envelope and the AMP page); `tools/build_device.py` (never hand-edit the `.amxd`; pages
   by [thispatcher] script show / hide), `tools/tests/engine_test.cpp`, `tools/tests/display_test.cpp`,
   `tools/ui/check_view.js`, CI `.github/workflows/sshaper.yml`, mockups in `design/` (v08 approved for 04d).
@@ -357,6 +364,12 @@ other lanes' modes and orders are visible Live controls in the lanes' column; Ga
 envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 hidden stores State 0..7 (blobs).
 
 ## Decisions (and why)
+- DRIFT detunes the whole note by one random amount (11c; user 12-12 "for now just whole tone"): 11a's per-tone
+  detunes cancelled out to the ear.
+- Automated controls are real Live controls (11b, the POS dials): a hidden parameter drawn in a C++ view has no
+  "Show Automation". The lanes' column is a jsui that places its Live controls by [thispatcher].
+- The EQ's FOLLOW stays on the FILTER page (user 12-11: "I dont want eq elements moved into the main page").
+- The wheels have no re-deal arrow (11b): a held sweep that comes back into the middle ring deals again.
 - Plans are compiled on the main thread and handed over by pointer; the audio thread only evaluates them (no
   allocation). Oscillators are keyed by block id so glides and commits keep phase.
 - While a circle is held every voice hears the preview (what is being shaped); the base is the sound at the cursor.

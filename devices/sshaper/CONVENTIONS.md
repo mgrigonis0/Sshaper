@@ -1,0 +1,44 @@
+# Sshaper — conventions
+
+This device's own working rules, on top of the repo's `RULEBOOK.md` (where they disagree, say so to the user; don't
+pick one silently). `HANDOFF.md` holds the state; this file holds how to work.
+
+## Working with the user
+- Push and release without asking once every local check passes (user 2026-12-12: "push without asking please"); watch
+  the CI run to the end, then say it is released and what to test (`INSTALL.md`'s list for the build).
+- A change to the look: a mockup first (rendered, the whole box used, edges lined up), then build on the user's "build".
+  Show the page as Live will show it, with every control in its place.
+- When the user names two things that clash (a mockup vs an earlier rule of theirs), follow the explicit rule and say so.
+- Builds are small and named `YYYY-MM-DD` + letter; never re-release a version number.
+
+## Every build
+1. Bump `source/engine/version.h`; add the build to `HANDOFF.md` (Current state, Agreed, Next step) and its check
+   list to the top of `INSTALL.md` (version lines too).
+2. Local checks, from `devices/sshaper`, all must pass:
+   - `g++ -std=c++17 -O2 -Wall -Wextra -o et tools/tests/engine_test.cpp && ./et`
+   - `g++ -std=c++17 -O2 -o dt tools/tests/display_test.cpp && ./dt /tmp`
+   - `python3 tools/build_device.py` (writes the `.amxd` / `.maxpat`; never hand-edit them; its asserts check layout)
+   - `node tools/ui/check_view.js Sshaper/sshaper.<v>.js` for header, tone, follow, adsr, anchor, lanes
+   - the Max wrappers: a syntax check against the Max SDK headers (`-fsyntax-only -DMAC_VERSION -DC74_X64`); CI builds them
+   - an engine change that should not change the sound: `tools/tests/null_test.cpp` `write` with the old engine,
+     `compare` with the new one
+3. Commit `Sshaper <version>: <what changed>` on `claude/amp-rhythms`, push it, push the same commit to `main`.
+
+## Code
+- Engine: header-only C++17 (`source/engine/`); the audio thread never allocates; plans are built on the main thread
+  and handed over by pointer. Hand-picked numbers are marked HAND-PICKED. New Live parameters only at the end of
+  `PARAMS` (old sets keep their meaning); a parameter's varname never changes.
+- Views: ES5 jsui (`Sshaper/*.js`, Max 8: no let / const / arrows / template strings; plain ASCII; no function named
+  like an incoming message). C++ jbox displays in `source/display/` (logic) with thin Max wrappers in
+  `source/projects/`.
+- Visible Live controls are see-through `live.*` objects over the jsui that draws them; never over a C++ display.
+  Anything the user will automate is a real Live control. Controls that move with a layout are placed by their jsui
+  through [thispatcher] ("script sendbox <name> presentation_rect", "script show / hide"), as `sshaper.lanes.js` does.
+- Sliders sharing a row at least 9 px apart (11a's 3 px gap let one column steal the other's clicks).
+- Old code paths kept but switched off by a `constexpr bool` (SOUND_WHEEL, REDEAL_ARROW, POS_KNOB), still tested.
+
+## Gotchas met here
+- `NSIG` is a macOS signal.h macro: never use it as a name.
+- Float results can differ by ~1e-8 between compilers: tests compare with a tolerance.
+- In mgraphics (and Cairo), `arc` joins the current point: start a new path first.
+- The release is replaced by any push to `main` that touches `devices/sshaper/**`.

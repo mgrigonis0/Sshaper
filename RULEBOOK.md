@@ -182,7 +182,9 @@ Max JS rules · Patching · gen~ rules
 
 ## Git
 
-- Commit every build. Push when the user agrees. A session needs write access to the repo to push.
+- Commit every build. Push (and so release, where CI releases) without asking first: the user's standing preference
+  from 2026-12-12 ("push without asking please"). Run every offline check before a push. A session needs write access
+  to the repo to push.
 - Commit the handoff with the code it describes, or right after.
 - Commit subjects: `<device> <YYYY-MM-DD><letter>: <what changed, in plain words>` for builds;
   `handoff(<device>): <current state in one line>`; `research(<device>): …`, `<device> mockup NN: …`,
