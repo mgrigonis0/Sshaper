@@ -7,10 +7,19 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-12b`, `sshaper.circle: 2026-12-12b`, `sshaper.line: 2026-12-12b`,
-`sshaper.eq: 2026-12-12b`, `sshaper.show: 2026-12-12b` and `patch 2026-12-12b`.
+The Max window should print `sshaper~ 2026-12-12c`, `sshaper.circle: 2026-12-12c`, `sshaper.line: 2026-12-12c`,
+`sshaper.eq: 2026-12-12c`, `sshaper.show: 2026-12-12c` and `patch 2026-12-12c`.
 
-## This build (2026-12-12b): what to check
+## This build (2026-12-12c): what to check
+1. With AMP or PITCH MOD movement on and SYNC at 0: play the same note twice, or a chord: each note now moves on its
+   own (before, every note dipped and swelled together with the song's beat).
+2. SYNC now goes to 100 %. Up to 70 % it works as before inside each note; from 70 to 100 % the notes come together,
+   and at 100 % they all move in step again.
+3. AMP page: set a layer's LO or HI cut, then play high and low notes: the cut moves with the note (fully at EQ FOLLOW
+   100 %, not at 0 %). The Hz you set is where it sits for the anchor note.
+Then 12b's list.
+
+## 2026-12-12b: what to check
 Use a fresh copy of `Sshaper.amxd`.
 1. The open lane (in Drag) has POS by FADE, its word and value above a knob, as in the picture. Folded lanes show none.
    No grey Live knob shows anywhere.

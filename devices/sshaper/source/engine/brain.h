@@ -96,6 +96,7 @@ constexpr double EAR_TOP = 1.7;                  // measured: the median audible
                                                  // 400 bases): the sound arcs' add and prune reach this much at the right end
 constexpr int ADD_ROLLS_MAX = 400;               // HAND-PICKED: an add deal stops rolling here even short of EAR_TOP
 constexpr double TOGETHER_MAX = 0.7;             // agreed (12-05, "about 70 %"): tones never move fully in lockstep
+constexpr double SYNC_MAX = 1.0;                 // 12c (user 12-12): SYNC to 100 %; past TOGETHER_MAX it locks the notes together
 constexpr int KMAP_N = 100;                      // HAND-PICKED: along is read in 1 % steps (the header shows the same K)
 constexpr double LEAN_LO = 0.5, LEAN_HI = 6.5;    // HAND-PICKED (agreed 12-06): the + arc aims from here (left) to here
                                                  // (right), octaves over the note; the middle 3.5 = harmonic ~11
@@ -150,7 +151,7 @@ public:
     }
     double spread() const { return spread_; }
     // SYNC (06b): the glue every movement pull moves toward, 0 .. TOGETHER_MAX
-    void setSync(double g) { sync_ = std::max(0.0, std::min(TOGETHER_MAX, g)); }
+    void setSync(double g) { sync_ = std::max(0.0, std::min(SYNC_MAX, g)); }
     double sync() const { return sync_; }
     void setFadeLen(double f) { fadeLen_ = std::max(0.0, std::min(1.0, f)); }
     double fadeLen() const { return fadeLen_; }
@@ -881,7 +882,7 @@ private:
     double addS_ = 0;
     double pAlong_ = -1;       // the sound pull's along the plan was made for (08b)
     uint32_t dealSeed_ = 1;    // each tone's fixed draw against its chance (08b, share())
-    double sync_ = 0;          // the SYNC dial (06b): glue, 0 .. TOGETHER_MAX
+    double sync_ = 0;          // the SYNC dial (06b): glue, 0 .. TOGETHER_MAX; 12c: up to SYNC_MAX (past it: the notes lock)
     double spread_ = SPREAD_DEF;   // the + arc's SPREAD dial, octaves
     Timbre blend_;
     std::vector<Wob> madd_;

@@ -14,7 +14,7 @@
 
 static constexpr double DIFF_MAX_DB = -60;   // HAND-PICKED: the difference at least 60 dB under the scene (rms)
 
-static void exact(Run& r) { r.c.engine.halveControl = false; }
+static void exact(Run& r) { r.c.engine.halveControl = false; r.c.engine.noteFree = false; r.c.engine.cutFollow = false; }   // (12c: the two sound changes off too)
 static std::vector<float> scene(int k) {
     switch (k) {
     case 0: {   // the heaviest sound, 8 notes, every tone wobbling

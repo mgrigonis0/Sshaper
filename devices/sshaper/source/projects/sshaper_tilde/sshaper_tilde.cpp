@@ -428,7 +428,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     if (is(n, "eqfo") || is(n, "eqfr")) { x->filt[n[3] == 'o' ? 0 : 1] = f(0); c.setFilter(x->filt[0], x->filt[1]); return; }
     if (is(n, "eqfol")) { c.setEqFollow(f(0) / 100); return; }   // EQ FOLLOW 0 .. 100 %
     if (is(n, "spread")) { c.setSpread(f(0)); return; }   // SPREAD 0.3 .. 4 octaves (06a)
-    if (is(n, "sync")) { c.setSync(f(0) / 100); return; }  // SYNC 0 .. 70 % (06b)
+    if (is(n, "sync")) { c.setSync(f(0) / 100); return; }  // SYNC 0 .. 100 % (06b; 12c: was 70)
     if (is(n, "adrift")) return;   // (07a's AMP DRIFT: kept for old sets, unused since 08a: the AMP line)
     if (is(n, "fslope")) { c.setSlope(f(0) >= 0.5 ? 24 : 12); return; }   // the Slope parameter: 0 = 12 dB, 1 = 24 dB
     if (is(n, "feamt")) x->feamt = f(0);

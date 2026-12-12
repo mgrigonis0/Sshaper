@@ -1,12 +1,12 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-12 (build 2026-12-12b, released)_
+_Last updated: 2026-12-12 (build 2026-12-12c, released)_
 
 ## Start here (a fresh chat)
 1. Read the repo's `RULEBOOK.md` first, then `CONVENTIONS.md` (this device's own working rules), then this file. The design's agreed decisions are in the project files
    `shaper/timbre-test/RULES.md`; the latest mockups in `design/` (v23 is current).
 2. Code lives on `main`; `claude/amp-rhythms` is the working branch and is level with main after every release
-   (2026-12-12: both at 12b). Work on it, push it, then push the same commit to `main`. Earlier thread branches are
+   (2026-12-12: both at 12c). Work on it, push it, then push the same commit to `main`. Earlier thread branches are
    merged in; `claude/sound-wheel-archive` keeps the last commit with SOUND's WHEEL in the UI.
 3. Build and release: every push to `main` or `claude/project-thread-n4v31z` that touches `devices/sshaper/**` runs
    `.github/workflows/sshaper.yml`: the offline gate (engine_test, display_test, build_device.py, check_view.js on every
@@ -26,6 +26,8 @@ _Last updated: 2026-12-12 (build 2026-12-12b, released)_
   whole tone"), and its top stays 10 ct (user 12-12: "10 ct fine for now").
 - POS dials stay 14 x 21 (user agreed 12-12); RULEBOOK's dial rule now allows a view-drawn dial under a see-through
   control at its layout's size (at least 14 px each way).
+- Proposed, not built (user 12-12 13:39): HARMONIC to leave the fundamental alone (harmonics 2 and up only). Asked
+  whether the dominance cap (no tone over the fundamental) should still stop overtones pushed up.
 - CPU, still open (user 12-12: only if the peaks stay high after 12a): the chord-change peak (a releasing note drops its
   quietest tones once well under the new chord; a new note's setup spread over its first blocks). Fewer tones per voice
   (MAX_SINES 256) was offered and not chosen.
@@ -346,6 +348,21 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   The focused line ends at X1 310 (was 336), a strip's at 324 (was 364), so the ghost points stay left of RX.
   `tools/ui/render_view.js` renders a jsui to SVG for page pictures.
 
+- Build **2026-12-12c** (user 12-12 13:11-13:33: "random place per note would be best ... sync at 100% would sync them up
+  as well"; "layer cuts follow note too"; both "yes"):
+  - Each note its own place on the swells: PITCH MOD's depth swell, AMP's drifts (both, and the second drift) and the
+    note's shared PITCH MOD swell are turned by the note's place (`NotePhase::o`, a hash of the note), so a tone moves
+    differently in every note (`Engine::noteFree`; per voice `vswC_ / vaswC_`, the shared swells turned once a block).
+    Before, a tone sat at the same point of its swell in every note (the song's beat clock).
+  - SYNC 0 .. 100 % (Live parameter range 0 .. 100, was 0 .. 70; `SYNC_MAX`): up to 70 % as before (a note's tones move
+    together); from 70 to 100 % the notes' places shrink to 0 and the shared PITCH MOD curve becomes one song curve
+    (`gphAll_`): at 100 % every note follows the song's one timing.
+  - The layer cuts follow the note by EQ FOLLOW (`Engine::cutFollow`): the Hz set is where the cut sits for the anchor
+    note; another note's cut sits at Hz x (note / anchor)^EQ FOLLOW, like the filter and the high-pass.
+  Measured (`testNoteFree`, `testCutFollow`): the same tones in two notes in step 1.00 before, 0.70 now at SYNC 0 and
+  70 %, 1.00 at 100 %; a 400 Hz low cut on A3's fundamental as on A2's with EQ FOLLOW 100 % (0.006 both), 0.091 with
+  0 %. Null test (both switched off) against 11c: unchanged. CPU unchanged (bench: chords 20 % mean, 27 % worst 1 %).
+
 ## Structure
 - `source/engine/`: `model.h` (blocks, wobbles, rolls with tension), `plan.h` (the way between two timbres or two
   movement states; `materialise` = a commit), `brain.h` (the two memory lines, cursors, deals, pull, release, undo),
@@ -433,5 +450,5 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   (mousemove / mouseleave on sshaper.circle); the Max wrappers were only syntax-checked here (CI builds them).
 
 ## Next step
-The user's Live test of 2026-12-12b: POS by FADE (invisible slider, whole knob takes the drag, automatable), FADE automatable, the CPU meter on their heavy chords (was peaking at 70 %), then `INSTALL.md`'s
+The user's Live test of 2026-12-12c (per-note movement, SYNC to 100 %, layer cuts following the note) and 12b: POS by FADE (invisible slider, whole knob takes the drag, automatable), FADE automatable, the CPU meter on their heavy chords (was peaking at 70 %), then `INSTALL.md`'s
 lists for 11c, 11b, 11a, 10b, 10a, 09e, 09d, 09c and 09a. If peaks stay high: the chord-change work under Agreed.

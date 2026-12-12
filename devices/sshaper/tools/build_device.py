@@ -368,7 +368,7 @@ PARAMS = [
     # ---- 06b (agreed 12-06, mockup v11): SYNC, the glue every movement pull moves toward (0 .. 70 % = TOGETHER_MAX,
     # agreed 12-05; starts at 0, as a new line did; 08a: a TONE column slider); the FILTER envelope's AMOUNT,
     # Operator-style (its levels are 0 .. 1 of it; -6 .. +6 octaves, starts at +3: HAND-PICKED)
-    ("sync", "Sync", "Sync", 0, 0, 70, 0, 5, 1.0, None),
+    ("sync", "Sync", "Sync", 0, 0, 100, 0, 5, 1.0, None),   # (12c: 0 .. 100 %; past 70 the notes lock together)
     ("feamt", "Fenv Amount", "FE Amount", 0, -6, 6, 0, 1, 1.0, None),
     # ---- 06c (user 12-07): AMP DRIFT. 08a: unused (the AMP line took its place), kept so old sets keep opening
     ("adrift", "Amp Drift", "Amp Drift", 0, 0, 24, 12, 4, 1.0, None),

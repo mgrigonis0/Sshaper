@@ -336,6 +336,8 @@ public:
     std::atomic<float> voicePos[VOICES], voiceMPos[VOICES], voiceAPos[VOICES];
     std::atomic<int> voiceOn[VOICES];
     bool quietSkip = true;
+    bool noteFree = true;       // (12c) each note its own place on the swells (tests turn it off for the null test)
+    bool cutFollow = true;      // (12c) the layer cuts follow the note by EQ FOLLOW (likewise)
     bool glideAll = true;       // (12a: gliding voices every other block too; tests turn it off to measure what it changes)
     bool halveControl = true;   // (CPU, 08c: the engine test turns it off to measure what it changes)   // (the engine test turns it off to hear what the quiet tones' skipping changes)
 
@@ -521,6 +523,11 @@ private:
     // and its four swells' phases (at SPEED 1x the same as the tempo's)
     double aBeats_ = 0;
     float aswCos_[4] = {1, 1, 1, 1}, aswSin_[4] = {0, 0, 0, 0};
+    // 12c (user 12-12: "random place per note"): the voice being worked out's own swells, the shared ones turned by the
+    // note's place (set per voice in control(); the same as the shared ones when notes are not free)
+    float vswC_[4] = {1, 1, 1, 1}, vswS_[4] = {0, 0, 0, 0}, vaswC_[4] = {1, 1, 1, 1}, vaswS_[4] = {0, 0, 0, 0};
+    double vOff_ = 0;                                          // that place, in turns (for the curves read from the table)
+    double gphAll_ = 0;                                        // (12c) the song's one shared motion, for SYNC past 70 %
     float moveAmt_ = 1;                                        // the global movement amount this block
     float widthS_ = 0;                                         // (11a) WIDTH this block (glided)
     float spd_ = 1;                                            // SPEED this block: the rate scale (GLUE_TURN / speedS)
@@ -705,6 +712,7 @@ private:
             if (lA[l].load() <= 0) lp[l].init = lp[l].peak;   // (08b) a 0 ms attack is a jump (the master's attack keeps it
                                                               // click-free), not ENV_MIN_S: the default leaves the sound as it was
         }
+        gphAll_ += dt / GLUE_TURN * spd_;   // (12c)
         for (int vi = 0; vi < VOICES; vi++) {
             Voice& v = voices_[vi];
             voiceOn[vi] = v.sounding ? 1 : 0;
@@ -712,11 +720,22 @@ private:
             v.filt.step((float)BLOCK, fp, kHoldB);   // the filter envelope: octaves from the cutoff
             for (int l = 0; l < 3; l++) v.lg[l] = v.lenv[l].step((float)BLOCK, lp[l], kHoldB);   // the layer envelopes
             {   // the note's shared motion (glue): one curve for pitch, one for level, its own place per note
+                // 12c (user 12-12): SYNC past TOGETHER_MAX pulls the notes onto one shared timing: lock 0 at 70 %, 1 at 100 %;
+                // the note's place on the swells shrinks to 0 and its shared curve becomes the song's
+                const float lock = std::max(0.f, std::min(1.f, (syncAmt.load() - (float)TOGETHER_MAX) / (float)(SYNC_MAX - TOGETHER_MAX)));
                 v.gph += dt / GLUE_TURN * spd_;
                 const uint32_t sd = (uint32_t)(v.age * 2654435761u) | 1u;
-                const float sw = (float)SWELL_LO + (1 - (float)SWELL_LO) * (0.5f - 0.5f * swCos_[GLUE_SWELL]);
-                v.gC = curveAt(sd, v.gph) * sw; v.gD = curveAt(sd * 2246822519u + 1, v.gph) * sw;
-                v.np.o = (float)hash01(sd, 91); v.np.c = (float)std::cos(2 * kPi * v.np.o); v.np.s = (float)std::sin(2 * kPi * v.np.o);
+                v.np.o = (float)((1 - lock) * hash01(sd, 91)); v.np.c = (float)std::cos(2 * kPi * v.np.o); v.np.s = (float)std::sin(2 * kPi * v.np.o);
+                const float nc = noteFree ? v.np.c : 1.f, ns = noteFree ? v.np.s : 0.f;
+                vOff_ = noteFree ? v.np.o : 0.0;
+                for (int i = 0; i < 4; i++) {
+                    vswC_[i] = swCos_[i] * nc - swSin_[i] * ns; vswS_[i] = swSin_[i] * nc + swCos_[i] * ns;
+                    vaswC_[i] = aswCos_[i] * nc - aswSin_[i] * ns; vaswS_[i] = aswSin_[i] * nc + aswCos_[i] * ns;
+                }
+                const float sw = (float)SWELL_LO + (1 - (float)SWELL_LO) * (0.5f - 0.5f * vswC_[GLUE_SWELL]);
+                float gc = curveAt(sd, v.gph), gd = curveAt(sd * 2246822519u + 1, v.gph);
+                if (lock > 0) { gc += (curveAt(0x5A5Cu, gphAll_) - gc) * lock; gd += (curveAt(0x5A5Du, gphAll_) - gd) * lock; }
+                v.gC = gc * sw; v.gD = gd * sw;
             }
             const bool shaping = pv || mv || av;
             for (int l = 0; l < 3; l++) v.pos[l] = shaping ? curS_[l] : positionOf(v, l);
@@ -841,8 +860,8 @@ private:
         }
         float cs;
         const int si = swellIdx(m->swell, k);
-        if (si >= 0) cs = swCos_[si] * k.cosO - swSin_[si] * k.sinO;   // cos(a + o)
-        else cs = kCosT(beats_ / (4.0 * m->swell) + k.o01);
+        if (si >= 0) cs = vswC_[si] * k.cosO - vswS_[si] * k.sinO;   // cos(a + note + o) (12c: the note's own place)
+        else cs = kCosT(beats_ / (4.0 * m->swell) + k.o01 + vOff_);
         const float sw = (float)SWELL_LO + (1 - (float)SWELL_LO) * (0.5f - 0.5f * cs);
         const double fl = std::floor(ph);
         const int64_t u = (int64_t)fl;
@@ -876,7 +895,7 @@ private:
         if (depth2 > 0) {   // 09a: the second drift, at its own rate (free: its own cosine), glued like the first
             const double u2 = aBeats_ / (4.0 * std::max(0.01f, m->swell2));
             if (k.seed2 != m->seed2) { k.seed2 = m->seed2; k.o2 = (float)hash01(m->seed2, 77); }
-            const float c2 = kCosT(u2 + (double)k.o2);   // (12a: the table; hash01 kept per seed)
+            const float c2 = kCosT(u2 + (double)k.o2 + vOff_);   // (12a: the table; hash01 kept per seed; 12c: the note's place)
             const float s2 = g > 0 ? kCosT(u2 + np.o) : 0.f;   // (the shared part: its rate, the note's timing)
             d -= depth2 * (0.5f + 0.5f * ((1 - g) * c2 + g * s2)) * w * moveAmt_;
         }
@@ -888,8 +907,8 @@ private:
             k.cosO = (float)std::cos(o); k.sinO = (float)std::sin(o);
         }
         const int si = swellIdx(m->swell, k);
-        const float cs = si >= 0 ? aswCos_[si] * k.cosO - aswSin_[si] * k.sinO
-                                 : kCosT(aBeats_ / (4.0 * std::max(0.01f, m->swell)) + k.o01);
+        const float cs = si >= 0 ? vaswC_[si] * k.cosO - vaswS_[si] * k.sinO
+                                 : kCosT(aBeats_ / (4.0 * std::max(0.01f, m->swell)) + k.o01 + vOff_);
         // 10b: SYNC's shared part runs at the drift's own rate, all of the note's tones at one timing (was a 1-bar swell)
         float sh = 0;
         if (g > 0) sh = si >= 0 ? aswCos_[si] * np.c - aswSin_[si] * np.s
@@ -968,7 +987,10 @@ private:
         const float fq = filterQ(fRes, slope), iq2 = 1 / (fq * fq);
         const bool two = slope > 18;
         // 11a (user 12-10: "yes, make sync global"): SYNC is one live value; a point's own "together" is no longer heard
-        const float glue = std::max(0.f, std::min((float)TOGETHER_MAX, syncAmt.load()));
+        const float glue = std::max(0.f, std::min((float)TOGETHER_MAX, syncAmt.load()));   // (12c: past it, SYNC locks the notes)
+        // 12c (user 12-12: "layer cuts follow note too"): a cut set in Hz sits there for the anchor note and moves with the
+        // note by EQ FOLLOW, as the filter and the high-pass do: a tone is measured against the cut at hz / cutF
+        const double cutF = cutFollow ? std::pow(noteHz / std::max(8.f, anchorHz.load()), (double)std::max(0.f, std::min(1.f, eqFollow.load()))) : 1.0;
         const float harmDb = this->harmDb.load(), inhDb = this->inhDb.load(), noiseDb = this->noiseDb.load();
         // 11b (user 12-11: "I expect a 10ct randomised to be heard pretty clearly when triggering a note"): DRIFT detunes the
         // whole note by one random amount, -DRIFT .. +DRIFT, new each note (11a gave each tone its own, which mostly cancelled
@@ -1053,7 +1075,7 @@ private:
             const bool audible = hz < 0.45 * sr_ && hz > 10;
             // the layer's cuts (08c): applied with the layer envelope, after the dominance cap and the level keeper, so a
             // cut fundamental does not pull the harmonics down with it and the keeper does not turn a cut back up
-            (isN ? v.ncut : v.scut)[s] = cutGain(hz, cLo[en.layer], cLoS[en.layer], cHi[en.layer], cHiS[en.layer]);
+            (isN ? v.ncut : v.scut)[s] = cutGain(hz / cutF, cLo[en.layer], cLoS[en.layer], cHi[en.layer], cHiS[en.layer]);
             if (isN) {
                 v.nseen[s] = true; v.nratio[s] = (float)(hz / noteHz);
                 v.nampT[s] = audible ? amp : 0; v.nwidth[s] = en.wA + (en.wB - en.wA) * t;

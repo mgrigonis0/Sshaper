@@ -426,7 +426,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "patch 2026-12-12b"
+					"text": "patch 2026-12-12c"
 				}
 			},
 			{
@@ -6050,7 +6050,7 @@
 							"parameter_shortname": "Sync",
 							"parameter_type": 0,
 							"parameter_mmin": 0,
-							"parameter_mmax": 70,
+							"parameter_mmax": 100,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 5,
 							"parameter_initial": [

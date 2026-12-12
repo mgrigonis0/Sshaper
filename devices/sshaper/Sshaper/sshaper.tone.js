@@ -51,7 +51,7 @@ var SLY = [14.5, 32.167, 49.833, 81, 98.667, 14.5, 32.167, 49.833, 81, 98.667, 1
 var SLW = [64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 138];
 // each one's range and its normal value (null: fills from the left)
 var RANGE = { harm: [-24, 12, 0], inh: [-24, 12, 0], noise: [-24, 12, 0], finh: [5, 100, null], fnoise: [5, 100, null],
-              mamt: [0, 200, 100], rate: [0.35, 2.8, 1], sync: [0, 70, null], drift: [0, 10, null], width: [0, 100, null],
+              mamt: [0, 200, 100], rate: [0.35, 2.8, 1], sync: [0, 100, null], drift: [0, 10, null], width: [0, 100, null],
               gain: [-70, 18, 0] };
 var ANCHOR_X = 51.5, ANCHOR_Y = 70.5, ANCHOR_W = 18, ANCHOR_H = 9;  // "A2 v" at the end of FOLLOW's line (the Live button over it)
 var GAIN_LO = -70, GAIN_HI = 18, GAIN_EXP = 0.5;                   // GAIN's Live parameter (-70 = off); the slider's taper

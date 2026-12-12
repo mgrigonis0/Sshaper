@@ -1286,6 +1286,8 @@ static void testHalveControl() {
         for (int k = 0; k < 2; k++) {
             Controller& c = r[k].c;
             c.engine.halveControl = k == 1;
+            c.engine.noteFree = false;   // (12c: a note's own place is a fixed phase, which halving does not touch: the
+                                         // scenes as measured at 12a; testNoteFree checks the places)
             if (scene == 0) richSound(c, true);
             else if (scene >= 2) {
                 richSound(c, scene == 2);
@@ -1789,6 +1791,68 @@ static void testAmpScales() {
     CHECK(synced > apart + 0.3 && cs == ca, "SYNC lines the AMP tones up and keeps their speed (%.2f -> %.2f, %d / %d cycles)", apart, synced, ca, cs);
 }
 
+// 12c (user 12-12: "random place per note"; SYNC at 100 % "would sync them up as well"): the same tone in two notes,
+// started 0.37 s apart, follows its AMP drift at its own place per note; SYNC 100 % puts the notes back on one timing
+static double noteCorr(bool free, double sync) {
+    Run r(52);
+    rich(r.c);
+    r.c.msweep(ARC2, 0, 1, 0.25, 1); r.c.release();
+    r.c.setSync(sync);
+    r.c.engine.noteFree = free;
+    r.c.engine.noteOn(45, 100); r.play(0.37); r.c.engine.noteOn(52, 100); r.play(0.2);
+    const Voice& a = r.c.engine.voice(0);
+    const Voice& b = r.c.engine.voice(1);
+    std::vector<uint32_t> keys;   // tones both notes play
+    for (int i = 0; i < a.ns && keys.size() < 12; i++) if (a.skey[i] != 1 && a.sampT[i] > 1e-3f)
+        for (int j = 0; j < b.ns; j++) if (b.skey[j] == a.skey[i] && b.sampT[j] > 1e-3f) { keys.push_back(a.skey[i]); break; }
+    std::vector<std::vector<double>> da(keys.size()), db(keys.size());
+    for (int t = 0; t < 400; t++) {
+        r.play(0.005);
+        for (size_t k = 0; k < keys.size(); k++) {
+            for (int i = 0; i < a.ns; i++) if (a.skey[i] == keys[k]) da[k].push_back(20 * std::log10(std::max(1e-9f, a.sampT[i])));
+            for (int j = 0; j < b.ns; j++) if (b.skey[j] == keys[k]) db[k].push_back(20 * std::log10(std::max(1e-9f, b.sampT[j])));
+        }
+    }
+    double corr = 0; int n = 0;
+    for (size_t k = 0; k < keys.size(); k++) {
+        if (da[k].size() != db[k].size() || da[k].size() < 100) continue;
+        auto& x = da[k]; auto& y = db[k];
+        const double mx = std::accumulate(x.begin(), x.end(), 0.0) / x.size(), my = std::accumulate(y.begin(), y.end(), 0.0) / y.size();
+        double xy = 0, xx = 0, yy = 0;
+        for (size_t i = 0; i < x.size(); i++) { xy += (x[i] - mx) * (y[i] - my); xx += (x[i] - mx) * (x[i] - mx); yy += (y[i] - my) * (y[i] - my); }
+        if (xx < 1e-6 || yy < 1e-6) continue;
+        corr += xy / std::sqrt(xx * yy); n++;
+    }
+    CHECK(n >= 3, "12c: tones both notes play (%d)", n);
+    return corr / std::max(1, n);
+}
+static void testNoteFree() {
+    const double before = noteCorr(false, 0), free0 = noteCorr(true, 0), free70 = noteCorr(true, TOGETHER_MAX), lock = noteCorr(true, SYNC_MAX);
+    std::printf("  12c: the same tones in two notes move in step %.2f (synced as before), %.2f free at SYNC 0, %.2f at 70 %%, %.2f at 100 %%\n",
+                before, free0, free70, lock);
+    CHECK(before > 0.95 && free0 < 0.9 && free70 < 0.9 && lock > 0.95,
+          "each note its own place on the AMP drift; SYNC 100 %% locks the notes again (%.2f / %.2f / %.2f / %.2f)", before, free0, free70, lock);
+}
+// 12c (user 12-12: "layer cuts follow note too"): a cut set in Hz holds for the anchor note and moves with the note by EQ
+// FOLLOW: A3's fundamental is cut as A2's (the anchor) with EQ FOLLOW 100 %, by its own Hz with 0 %
+static float cutOf2(bool follow, double eqFol, int note) {
+    Run r(52);
+    rich(r.c);
+    r.c.setCut(HARM, false, 400, 24);
+    r.c.setEqFollow(eqFol);
+    r.c.engine.cutFollow = follow;
+    r.c.engine.noteOn(note, 100); r.play(0.1);
+    const Voice& v = r.c.engine.voice(0);
+    for (int i = 0; i < v.ns; i++) if (v.sseen[i] && v.skey[i] == 1) return v.scut[i];
+    return -1;
+}
+static void testCutFollow() {
+    const float a2 = cutOf2(true, 1, 45), a3 = cutOf2(true, 1, 57), a3fixed = cutOf2(true, 0, 57), a3old = cutOf2(false, 1, 57);
+    std::printf("  12c: a 400 Hz low cut on the fundamental: A2 %.3f, A3 %.3f following, %.3f with EQ FOLLOW 0, %.3f as before\n", a2, a3, a3fixed, a3old);
+    CHECK(a2 > 0 && std::fabs(a3 - a2) < 1e-4 && a3fixed > 4 * a2 && std::fabs(a3old - a3fixed) < 1e-4,
+          "the layer cuts follow the note by EQ FOLLOW (%.3f / %.3f / %.3f / %.3f)", a2, a3, a3fixed, a3old);
+}
+
 // 09c (user 12-09: "not hit instantly, even though attack is 0"): a new note's tones start at their levels, the AMP
 // envelope's 3 ms is the onset
 static void testOnset() {
@@ -1967,6 +2031,8 @@ int main(int argc, char** argv) {
     testOnset();
     testRoadOrder();
     testCuts();
+    testNoteFree();
+    testCutFollow();
     testHalveControl();
     test11a();
     test11b();
