@@ -1,12 +1,12 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-12 (build 2026-12-12f, released)_
+_Last updated: 2026-12-12 (build 2026-12-12g, released)_
 
 ## Start here (a fresh chat)
 1. Read the repo's `RULEBOOK.md` first, then `CONVENTIONS.md` (this device's own working rules), then this file. The design's agreed decisions are in the project files
    `shaper/timbre-test/RULES.md`; the latest mockups in `design/` (v23 is current).
 2. Code lives on `main`; `claude/amp-rhythms` is the working branch and is level with main after every release
-   (2026-12-12: both at 12f). Work on it, push it, then push the same commit to `main`. Earlier thread branches are
+   (2026-12-12: both at 12g). Work on it, push it, then push the same commit to `main`. Earlier thread branches are
    merged in; `claude/sound-wheel-archive` keeps the last commit with SOUND's WHEEL in the UI.
 3. Build and release: every push to `main` or `claude/project-thread-n4v31z` that touches `devices/sshaper/**` runs
    `.github/workflows/sshaper.yml`: the offline gate (engine_test, display_test, build_device.py, check_view.js on every
@@ -401,6 +401,13 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   column; GAIN's taper 0.5 -> 0.5656 (Live parameter exponent too) so 0 dB sits at 2/3 of its slider, as the levels'
   0 dB. check_view: the number line, one decimal and the titles' spacing.
 
+- Build **2026-12-12g** (user 12-12 16:01: "yeah, that makes sense. go", on mockup
+  `/mnt/project-files/sshaper/mockups/blend_hover_v2.png`; 15:31: "I originally wanted it to have the same indicator that
+  amp and pitch mod have"): SOUND's BLEND arc gets MOVEMENT's hover guide (circle.h `guided`): five unnamed ticks along
+  it, the dashed ghost tick under the mouse, the header "-> blend simple / medium / rich" (thirds of the arc), the word
+  under BLEND in the sweep view. BLEND's end words read simple .. rich (were low .. high; user 15:57: placed as ADD's and
+  PRUNE's low / high). Display only: the complexity itself is 11b's (`blendRolls`, 12 .. 320 rolls).
+
 ## Structure
 - `source/engine/`: `model.h` (blocks, wobbles, rolls with tension), `plan.h` (the way between two timbres or two
   movement states; `materialise` = a commit), `brain.h` (the two memory lines, cursors, deals, pull, release, undo),
@@ -492,5 +499,5 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   (mousemove / mouseleave on sshaper.circle); the Max wrappers were only syntax-checked here (CI builds them).
 
 ## Next step
-The user's Live test of 2026-12-12f (the tidied TONE panel), 2026-12-12e (HARMONIC on overtones only), 2026-12-12d (SHIMMER; the new header and TONE layout; POS and FADE knobs) and of 2026-12-12c (per-note movement, SYNC to 100 %, layer cuts following the note) and 12b: POS by FADE (invisible slider, whole knob takes the drag, automatable), FADE automatable, the CPU meter on their heavy chords (was peaking at 70 %), then `INSTALL.md`'s
+The user's Live test of 2026-12-12g (BLEND's hover guide), 2026-12-12f (the tidied TONE panel), 2026-12-12e (HARMONIC on overtones only), 2026-12-12d (SHIMMER; the new header and TONE layout; POS and FADE knobs) and of 2026-12-12c (per-note movement, SYNC to 100 %, layer cuts following the note) and 12b: POS by FADE (invisible slider, whole knob takes the drag, automatable), FADE automatable, the CPU meter on their heavy chords (was peaking at 70 %), then `INSTALL.md`'s
 lists for 11c, 11b, 11a, 10b, 10a, 09e, 09d, 09c and 09a. If peaks stay high: the chord-change work under Agreed.

@@ -143,6 +143,7 @@ public:
         if (held || hovArc < 0 || !sweepsHere()) return "";
         std::string s = std::string("\xE2\x86\x92 ") + LW(kind, hovArc);
         if (kind == 1 && hovArc < 2) s += " " + speedWord(hovArc, speedAt(hovArc, hovAlong));
+        if (kind == 0 && hovArc == 1) s += " " + blendWord(hovAlong);
         return s;
     }
 
@@ -390,14 +391,17 @@ private:
             double x0, y0, x1, y1; pt(R * 0.16, mid - 60, x0, y0); pt(R + 7, mid - 60, x1, y1);
             d_.line(x0, y0, x1, y1, C::divider, 0.8);
             band(mid - HALF, mid + HALF, 1, C::track);
-            if (kind == 1 && a < 2) speedMarks(a, false);
+            if (guided(a)) speedMarks(a, false);
         }
     }
     // 09a (mockup v24/b): the speed guides along WOBBLE and AMP: one small tick a mark (inside the arc), named only on
     // the arc under the mouse
-    double markDeg(int a, double v) const { return midOf(a) - HALF + 2 * HALF * speedU(a, v); }
+    bool guided(int a) const { return (kind == 1 && a < 2) || (kind == 0 && a == 1); }   // (12g, mockup blend_hover_v2: BLEND too, its complexity)
+    static const std::vector<Mark>& blendMarks() { static const std::vector<Mark> B = {{0, "simple", false}, {0.25, "", false}, {0.5, "medium", false}, {0.75, "", false}, {1, "rich", false}}; return B; }
+    static std::string blendWord(double u) { return u < 1.0 / 3 ? "simple" : u < 2.0 / 3 ? "medium" : "rich"; }
+    double markDeg(int a, double v) const { return midOf(a) - HALF + 2 * HALF * (kind == 0 ? v : speedU(a, v)); }
     void speedMarks(int a, bool lit) {
-        for (const Mark& m : marks(a)) {
+        for (const Mark& m : (kind == 0 ? blendMarks() : marks(a))) {
             const double g = markDeg(a, m.v);
             double ax, ay, bx, by; pt(R - 3.4, g, ax, ay); pt(R - 6.4, g, bx, by);
             d_.line(ax, ay, bx, by, lit ? C::text : C::dim, 0.8);
@@ -433,7 +437,7 @@ public:
     double sliceAlpha() const { return held && !safe ? SLICE_LO + (SLICE_HI - SLICE_LO) * strength : 0; }
     // the arcs' end words (06b): along's meaning at each end
     const char* endWord(int a, int end) const {
-        static const char* W[2][3][2] = {{{"low", "high"}, {"low", "high"}, {"low", "high"}},   // (08b: blend aims too)
+        static const char* W[2][3][2] = {{{"low", "high"}, {"simple", "rich"}, {"low", "high"}},   // (12g: BLEND's along is its complexity)
                                          {{"slow", "fast"}, {"slow", "fast"}, {"less", "still"}}};   // (09a)
         return W[kind][a][end];
     }
@@ -505,6 +509,7 @@ private:
         if (flash) d_.disc(cx, cy, AIM, C::accent, 0.3);                     // (11b: just dealt again)
         d_.P->dash(2, 2); d_.ring(cx, cy, AIM, out_ ? C::dim : C::accent, aimed_ ? 0.7 : 1.4); d_.P->dash(0, 0);
         d_.text(word(kind, arc), cx, cy - 1, WORD_SIZE + 0.6, out_ ? C::dim : C::text, BOLDF, 1, 1, 0.64);
+        if (kind == 0 && arc == 1) d_.text(blendWord(along), cx, cy + 6, END_SIZE, out_ ? C::dim : C::accent, SANS, 1);
         if (kind == 1 && arc < 2) d_.text(speedWord(arc, speed), cx, cy + 6, END_SIZE, out_ ? C::dim : C::accent, SANS, 1);
         const double mx = std::max(WX + 4, std::min(WX + S - 4, cx + (mx_ - px_))), my = std::max(WY + 4, std::min(WY + SH - 4, cy + (my_ - py_)));
         d_.disc(mx, my, 4, C::well); d_.ring(mx, my, 4, C::text, 1.3); d_.disc(mx, my, 1.8, C::accent);
@@ -518,7 +523,7 @@ private:
         for (int i = 0; i <= 30; i++) { double x, y; pt(R, m - 60 + 120.0 * i / 30, x, y); d_.P->lineTo(x, y); }
         d_.P->closePath(); d_.P->fill();
         band(m - HALF, m + HALF, 1, C::accent);
-        if (kind == 1 && hovArc < 2) {
+        if (guided(hovArc)) {
             speedMarks(hovArc, true);
             const double g = m - HALF + 2 * HALF * hovAlong;
             double ax, ay, bx, by; pt(R + 4, g, ax, ay); pt(R * 0.42, g, bx, by);

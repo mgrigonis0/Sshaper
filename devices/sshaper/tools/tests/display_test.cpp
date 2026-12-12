@@ -243,6 +243,20 @@ int main(int argc, char** argv) {
         { SvgPainter pp; w.paint(pp); save(dir + "/display_move_hover.svg", "<g>" + pp.o.str() + "</g>", CircleView::W, CircleView::H);
           CHECK(pp.o.str().find("1/16") != std::string::npos && pp.o.str().find(w.hint()) != std::string::npos, "hover: AMP's marks are named, the hint in the header"); }
         CHECK(w.mouseLeave() && w.hint().empty(), "the mouse gone: no hint");
+        // 12g (mockup blend_hover_v2): SOUND's BLEND gets the same guide: unnamed ticks, the ghost tick, simple .. rich at
+        // its ends (where ADD and PRUNE say low .. high), the header names the complexity a press there would roll
+        {
+            CS bs; CircleView sv(&bs, 0);
+            const char* want[3] = {"simple", "medium", "rich"};
+            for (int k = 0; k < 3; k++) {
+                double bx, by; at(CircleView::midOf(1) - 54 + 108 * (0.15 + 0.35 * k), 0.8 * R, bx, by);
+                CHECK(sv.mouseMove(bx, by) && sv.hovArc == 1 && sv.hint() == std::string("\xE2\x86\x92 blend ") + want[k], "hover over BLEND: the header reads its complexity (%s)", sv.hint().c_str());
+            }
+            SvgPainter pp; sv.paint(pp); save(dir + "/display_blend_hover.svg", "<g>" + pp.o.str() + "</g>", CircleView::W, CircleView::H);
+            const std::string o = pp.o.str();
+            CHECK(o.find(">simple<") != std::string::npos && o.find(">rich<") != std::string::npos && o.find(">medium<") == std::string::npos,
+                  "BLEND's ends read simple .. rich, the ticks unnamed");
+        }
         double px, py; at(CircleView::midOf(1) - 54, 0.7 * R, px, py);   // AMP's start: slow
         CHECK(w.mouseDown(px, py) && w.sweeping && gs.ms == 1 && gs.arc == 1 && gs.st == 0 && std::fabs(gs.sp - AMP_SLOW) < 1e-6,
               "a press at AMP's start: the sweep opens at the slowest rate (%.3f bars)", gs.sp);

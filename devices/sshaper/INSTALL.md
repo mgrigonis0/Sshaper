@@ -7,10 +7,17 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-12f`, `sshaper.circle: 2026-12-12f`, `sshaper.line: 2026-12-12f`,
-`sshaper.eq: 2026-12-12f`, `sshaper.show: 2026-12-12f` and `patch 2026-12-12f`.
+The Max window should print `sshaper~ 2026-12-12g`, `sshaper.circle: 2026-12-12g`, `sshaper.line: 2026-12-12g`,
+`sshaper.eq: 2026-12-12g`, `sshaper.show: 2026-12-12g` and `patch 2026-12-12g`.
 
-## This build (2026-12-12f): what to check
+## This build (2026-12-12g): what to check
+1. Hover over SOUND's BLEND arc: small ticks along it, a dashed tick under the mouse, and the header reads
+   "→ blend simple", "medium" or "rich" as you move along it. Its ends read simple .. rich, placed like ADD's low .. high.
+2. Press on BLEND: the sweep view shows the word under BLEND; a press near "rich" makes a busier new sound than one near
+   "simple".
+Then 12f's list.
+
+## 2026-12-12f: what to check
 Use a fresh copy of `Sshaper.amxd`. The TONE panel should look like `tone_tidy_v7` (right side):
 1. FOLLOW and VOICE have the same space above and below them as TONE and MOVEMENT.
 2. In each column the numbers end on one line, every one with one decimal (100.0 %, 1.0x), the units after it.
