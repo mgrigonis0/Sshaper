@@ -1,4 +1,6 @@
-// sshaper.tone.js - the TONE column (build 11b, mockup sequence_page_11b_v2, agreed 12-11; 12d: mockup lanes_page_v6; jsui in the background
+// sshaper.tone.js - the TONE column (build 11b, mockup sequence_page_11b_v2, agreed 12-11; 12d: mockup lanes_page_v6;
+// 12f: tone_tidy_v7, user 12-12: the second titles spaced as the first, every number one decimal and ending on one
+// line with the units in their own column, NOTE's note as a number, GAIN's 0 dB at the levels' two-thirds; jsui in the background
 // layer; Max 8 / ES5: no let, const, arrows, classes or template strings; plain ASCII). The box is 148 x 142 at the
 // device's (567, 27), right of the lines, on the SEQUENCE page. Two columns, one slider a row, the name inside on the
 // left and the value on the right (user 12-11: "everything is a little too small"; no two sliders side by side in a
@@ -40,25 +42,26 @@ var C = {
 
 // layout (1x, this box's own coordinates; tools/build_device.py checks W, H and places the Live controls from these).
 // 12d (RULEBOOK "Alignment across panels"): the first row at 0 (the lanes' wells' top, device y 27), three rows, the
-// second titles (their baseline 8 over the next rows, as the header's titles over the first), three rows, a divider,
-// GAIN ending at 133 (the AMP lane's bottom, device y 160); the panel ends at 138.
+// second titles, three rows, a divider, GAIN ending at 133 (the AMP lane's bottom, device y 160); the panel ends at 138.
+// 12f: the second titles' bars 7 under the rows above and 6 over the rows below, as the header's titles (7 under the
+// panel's top, 6 over the first rows); rows 14 (were 15).
 var W = 148, H = 142;
 var CX = [5, 78.5], CW = 64.5, FULL_W = 138;                       // the columns' x, their width, GAIN's width
-var SH = 15, GAP = 1.5;
-var HEAD_Y = [-8, 57];                                             // the titles' baselines (the first: sshaper.header.js, device y 19)
-var ROW_Y = [0, 16.5, 33, 65, 81.5, 98, 118];                     // the rows (tops); GAIN's the last
+var SH = 14, GAP = 1.5;
+var HEAD_Y = [-8, 60];                                             // the titles' baselines (the first: sshaper.header.js, device y 19)
+var ROW_Y = [0, 15.5, 31, 68, 83.5, 99, 119];                     // the rows (tops); GAIN's the last
 // the sliders: their parameter, x, y, width (build_device.py reads SLN, SLX, SLY, SLW)
 var SLN = ["harm", "inh", "noise", "finh", "fnoise", "mamt", "rate", "sync", "drift", "width", "shim", "gain"];
 var SLT = ["HARMONIC", "INHARM.", "NOISE", "INHARM.", "NOISE", "DEPTH", "SPEED", "SYNC", "DRIFT", "WIDTH", "SHIMMER", "GAIN"];
 var SLX = [5, 5, 5, 5, 5, 78.5, 78.5, 78.5, 78.5, 78.5, 78.5, 5];
-var SLY = [0, 16.5, 33, 65, 81.5, 0, 16.5, 33, 65, 81.5, 98, 118];
+var SLY = [0, 15.5, 31, 68, 83.5, 0, 15.5, 31, 68, 83.5, 99, 119];
 var SLW = [64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 138];
 // each one's range and its normal value (null: fills from the left)
 var RANGE = { harm: [-24, 12, 0], inh: [-24, 12, 0], noise: [-24, 12, 0], finh: [5, 100, null], fnoise: [5, 100, null],
               mamt: [0, 200, 100], rate: [0.35, 2.8, 1], sync: [0, 100, null], drift: [0, 10, null], width: [0, 100, null],
               gain: [-70, 18, 0], shim: [0, 25, null] };
-var ANCHOR_X = 5, ANCHOR_Y = 98, ANCHOR_W = 64.5, ANCHOR_H = 15;   // 12d: FOLLOW's NOTE row (the Live button over it)
-var GAIN_LO = -70, GAIN_HI = 18, GAIN_EXP = 0.5;                   // GAIN's Live parameter (-70 = off); the slider's taper
+var ANCHOR_X = 5, ANCHOR_Y = 99, ANCHOR_W = 64.5, ANCHOR_H = 14;   // 12d: FOLLOW's NOTE row (the Live button over it)
+var GAIN_LO = -70, GAIN_HI = 18, GAIN_EXP = 0.5656;  // (12f: 0 dB at 2/3, as HARMONIC's)                   // GAIN's Live parameter (-70 = off); the slider's taper
 var RATE_EXP = 1.914;                                              // SPEED's taper (08b; tools/build_device.py RATE_EXP)
 
 var P = { harm: 0, inh: 0, noise: 0, finh: 100, fnoise: 100, anchor: 45, mamt: 100, rate: 1, sync: 0, drift: 0, width: 0, gain: 0, shim: 0 };
@@ -81,11 +84,12 @@ function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function noteName(n) { n = Math.round(n); return NOTE_N[((n % 12) + 12) % 12] + (Math.floor(n / 12) - 1); }
 // a value's number and its unit (drawn dimmer)
 function fmt(k, v) {
-    if (k === "harm" || k === "inh" || k === "noise") return [(Math.round(v * 10) / 10).toFixed(1), " dB"];
-    if (k === "gain") return v <= GAIN_LO ? ["-inf", " dB"] : [(Math.round(v * 10) / 10).toFixed(1), " dB"];
-    if (k === "rate") return [(Math.round(v * 100) / 100).toFixed(2), "x"];   // (08b: a rate, right = faster)
-    if (k === "drift" || k === "shim") return [(Math.round(v * 10) / 10).toFixed(1), " ct"];
-    return ["" + Math.round(v), " %"];
+    var one = (Math.round(v * 10) / 10).toFixed(1);   // (every number one decimal)
+    if (k === "harm" || k === "inh" || k === "noise") return [one, "dB"];
+    if (k === "gain") return v <= GAIN_LO ? ["-inf", "dB"] : [one, "dB"];
+    if (k === "rate") return [one, "x"];   // (08b: a rate, right = faster)
+    if (k === "drift" || k === "shim") return [one, "ct"];
+    return [one, "%"];
 }
 // a section's title, as the wheels' (draw.h title: a 2 x 10 bar, 7.5 bold, 1.2 spacing; y its baseline)
 function head(name, x, y) {
@@ -99,6 +103,9 @@ function place(k, v) {
     var r = RANGE[k], f = (clamp(v, r[0], r[1]) - r[0]) / (r[1] - r[0]);
     return k === "rate" ? Math.pow(f, 1 / RATE_EXP) : (k === "gain" ? Math.pow(f, 1 / GAIN_EXP) : f);
 }
+// where a row's number ends: the units' own column at the right (as wide as the widest unit, "dB")
+var UNIT_GAP = 1.2;
+function numEnd(x, w) { return x + w - 2.6 - measure("dB", 4.8, MONO) - UNIT_GAP; }
 function slider(i) {
     var k = SLN[i], x = SLX[i], y = SLY[i], w = SLW[i], r = RANGE[k], v = clamp(P[k], r[0], r[1]);
     var e = x + w * place(k, v), m = r[2] === null ? x : x + w * place(k, r[2]);
@@ -108,9 +115,9 @@ function slider(i) {
     if (r[2] !== null) { line(m, y + 0.6, m, y + 3, C.track, 0.8); line(m, y + SH - 3, m, y + SH - 0.6, C.track, 0.8); }   // the normal value: two small ticks, off the text
     rect(clamp(e - 0.7, x, x + w - 1.4), y + SH - 2.6, 1.4, 2.6, C.text);        // the place: a tick at the bottom edge
     text(SLT[i], x + 2.6, y + SH / 2 + 2.3, 6.4, C.label, LIGHT, 0);
-    var t = fmt(k, v), wn = measure(t[0], 6.4, MONO), wu = measure(t[1], 4.8, MONO), x0 = x + w - 2.6 - wn - wu;
-    text(t[0], x0, y + SH / 2 + 2.3, 6.4, C.text, MONO, 0);
-    text(t[1], x0 + wn, y + SH / 2 + 2.3, 4.8, C.unit, MONO, 0);
+    var t = fmt(k, v), nx = numEnd(x, w);
+    text(t[0], nx, y + SH / 2 + 2.3, 6.4, C.text, MONO, 2);   // (the numbers end on one line, the units after it)
+    text(t[1], nx + UNIT_GAP, y + SH / 2 + 2.3, 4.8, C.unit, MONO, 0);
 }
 
 function paint() {
@@ -126,10 +133,11 @@ function paint() {
     var ay = ANCHOR_Y + SH / 2 + 2.3, an = noteName(P.anchor), ax = ANCHOR_X + ANCHOR_W - 2.6;
     rect(ANCHOR_X, ANCHOR_Y, ANCHOR_W, SH, C.well); frame(ANCHOR_X, ANCHOR_Y, ANCHOR_W, SH, C.track, 0.6);
     text("NOTE", ANCHOR_X + 2.6, ay, 6.4, C.label, LIGHT, 0);
-    text(an, ax - 6.5, ay, 6.4, C.accent, MONO, 2);
-    col(C.accent);
-    mgraphics.move_to(ax - 4.4, ay - 4.2); mgraphics.line_to(ax, ay - 4.2);
-    mgraphics.line_to(ax - 2.2, ay - 1.4); mgraphics.close_path(); mgraphics.fill();
+    var nx = numEnd(ANCHOR_X, ANCHOR_W), ux = nx + UNIT_GAP;
+    text(an, nx, ay, 6.4, C.text, MONO, 2);   // (as the other rows' numbers; the menu's arrow in the units' column)
+    col(C.unit);
+    mgraphics.move_to(ux, ay - 3.6); mgraphics.line_to(ux + 4, ay - 3.6);
+    mgraphics.line_to(ux + 2, ay - 1); mgraphics.close_path(); mgraphics.fill();
     for (var i = 0; i < SLN.length; i++) slider(i);
 }
 

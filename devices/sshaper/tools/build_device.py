@@ -299,7 +299,7 @@ for k in range(STORES):
 # unit styles: 0 int, 1 float, 2 ms, 4 dB, 5 %, 8 MIDI note
 MS = 3.5   # exponent of the ms parameters (finer at the short end), HAND-PICKED; 08b (user 12-08: "finer toward small
            # numbers, faster toward long"): 3 -> 5; 08c (user 12-08: "too conservative"): 3.5, 100 ms at 27 % of the travel
-GAIN_EXP = 0.5   # GAIN's slider taper (finer near 0 dB), HAND-PICKED (sshaper.tone.js GAIN_EXP draws the same)
+GAIN_EXP = 0.5656   # GAIN's slider taper (finer near 0 dB; 12f: 0 dB at 2/3 of it, as the levels' 0 dB), sshaper.tone.js GAIN_EXP draws the same
 PARAMS = [
     ("mode", "Mode", "Mode", 2, 0, 2, 0, 0, 1.0, ["Drag", "Road", "Seq"]),
     ("order", "Order", "Order", 2, 0, 2, 0, 0, 1.0, ["Up", "Down", "Random"]),

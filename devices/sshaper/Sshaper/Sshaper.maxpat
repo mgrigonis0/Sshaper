@@ -426,7 +426,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "patch 2026-12-12e"
+					"text": "patch 2026-12-12f"
 				}
 			},
 			{
@@ -761,9 +761,9 @@
 					"presentation": 1,
 					"presentation_rect": [
 						572.0,
-						125.0,
+						126.0,
 						64.5,
-						15.0
+						14.0
 					],
 					"varname": "sh_anchorbtn",
 					"parameter_enable": 0,
@@ -2588,9 +2588,9 @@
 					"presentation": 1,
 					"presentation_rect": [
 						572.0,
-						43.5,
+						42.5,
 						64.5,
-						15.0
+						14.0
 					],
 					"orientation": 1,
 					"showname": 0,
@@ -2693,9 +2693,9 @@
 					"presentation": 1,
 					"presentation_rect": [
 						572.0,
-						60.0,
+						58.0,
 						64.5,
-						15.0
+						14.0
 					],
 					"orientation": 1,
 					"showname": 0,
@@ -2985,9 +2985,9 @@
 					"presentation": 1,
 					"presentation_rect": [
 						572.0,
-						92.0,
+						95.0,
 						64.5,
-						15.0
+						14.0
 					],
 					"orientation": 1,
 					"showname": 0,
@@ -3090,9 +3090,9 @@
 					"presentation": 1,
 					"presentation_rect": [
 						572.0,
-						108.5,
+						110.5,
 						64.5,
-						15.0
+						14.0
 					],
 					"orientation": 1,
 					"showname": 0,
@@ -4913,7 +4913,7 @@
 						645.5,
 						27.0,
 						64.5,
-						15.0
+						14.0
 					],
 					"orientation": 1,
 					"showname": 0,
@@ -6062,9 +6062,9 @@
 					"presentation": 1,
 					"presentation_rect": [
 						645.5,
-						60.0,
+						58.0,
 						64.5,
-						15.0
+						14.0
 					],
 					"orientation": 1,
 					"showname": 0,
@@ -6266,15 +6266,15 @@
 							"parameter_initial": [
 								0
 							],
-							"parameter_exponent": 0.5
+							"parameter_exponent": 0.5656
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
 						572.0,
-						145.0,
+						146.0,
 						138.0,
-						15.0
+						14.0
 					],
 					"orientation": 1,
 					"showname": 0,
@@ -9394,9 +9394,9 @@
 					"presentation": 1,
 					"presentation_rect": [
 						645.5,
-						43.5,
+						42.5,
 						64.5,
-						15.0
+						14.0
 					],
 					"orientation": 1,
 					"showname": 0,
@@ -10715,7 +10715,7 @@
 						572.0,
 						27.0,
 						64.5,
-						15.0
+						14.0
 					],
 					"orientation": 1,
 					"showname": 0,
@@ -10819,9 +10819,9 @@
 					"presentation": 1,
 					"presentation_rect": [
 						645.5,
-						92.0,
+						95.0,
 						64.5,
-						15.0
+						14.0
 					],
 					"orientation": 1,
 					"showname": 0,
@@ -10924,9 +10924,9 @@
 					"presentation": 1,
 					"presentation_rect": [
 						645.5,
-						108.5,
+						110.5,
 						64.5,
-						15.0
+						14.0
 					],
 					"orientation": 1,
 					"showname": 0,
@@ -11453,9 +11453,9 @@
 					"presentation": 1,
 					"presentation_rect": [
 						645.5,
-						125.0,
+						126.0,
 						64.5,
-						15.0
+						14.0
 					],
 					"orientation": 1,
 					"showname": 0,
@@ -11541,7 +11541,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						567.0,
-						68.0,
+						69.0,
 						94.0,
 						55.0
 					],

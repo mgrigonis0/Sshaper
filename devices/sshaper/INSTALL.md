@@ -7,10 +7,18 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-12e`, `sshaper.circle: 2026-12-12e`, `sshaper.line: 2026-12-12e`,
-`sshaper.eq: 2026-12-12e`, `sshaper.show: 2026-12-12e` and `patch 2026-12-12e`.
+The Max window should print `sshaper~ 2026-12-12f`, `sshaper.circle: 2026-12-12f`, `sshaper.line: 2026-12-12f`,
+`sshaper.eq: 2026-12-12f`, `sshaper.show: 2026-12-12f` and `patch 2026-12-12f`.
 
-## This build (2026-12-12e): what to check
+## This build (2026-12-12f): what to check
+Use a fresh copy of `Sshaper.amxd`. The TONE panel should look like `tone_tidy_v7` (right side):
+1. FOLLOW and VOICE have the same space above and below them as TONE and MOVEMENT.
+2. In each column the numbers end on one line, every one with one decimal (100.0 %, 1.0x), the units after it.
+3. NOTE shows A2 like a number, its small arrow where the units are; a click still opens the menu.
+4. GAIN at 0 dB sits at two thirds of its slider, like HARMONIC at 0 dB; dragging it still works.
+Then 12e's list.
+
+## 2026-12-12e: what to check
 1. TONE's HARMONIC: hold a rich note and turn HARMONIC down to -24 dB: the overtones fade and the fundamental (the low
    pure tone) stays exactly as loud. Turn it up to +12: the overtones get louder, the fundamental does not move, and
    INHARM. and NOISE stay where they were.

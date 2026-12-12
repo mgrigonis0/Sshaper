@@ -103,7 +103,15 @@ if (kind === "tone") {
     expect(s.indexOf("A2") >= 0 && s.indexOf("-inf") >= 0, "MIDI 45 reads A2; GAIN at -70 reads -inf");
     send("gain", 0); send("rate", 1);
     s = texts().map(x => x[0]);
-    expect(s.indexOf("0.0") >= 0 && s.indexOf("1.00") >= 0 && s.indexOf("x") >= 0, "GAIN 0 dB reads 0.0; SPEED (08b: a rate) 1.00x");
+    expect(s.indexOf("0.0") >= 0 && s.indexOf("1.0") >= 0 && s.indexOf("x") >= 0, "GAIN 0 dB reads 0.0; SPEED (08b: a rate) 1.0x (12f: one decimal)");
+    // 12f: every row's number ends on one line (its units after it), one decimal; the titles spaced alike
+    const nums = texts().filter(e => /^-?[\d.]+$|^-inf$|^[A-G]#?-?\d$/.test(e[0]) && e[3] === 6.4);
+    const ends = {};
+    for (const e of nums) { const k = e[1] < 70 ? "L" : "R"; (ends[k] = ends[k] || []).push(e[1] + W(e)); }
+    expect(Object.values(ends).every(a => a.length >= 3 && a.every(x => Math.abs(x - a[0]) < 1e-6)) && nums.every(e => !/^\d+$/.test(e[0])),
+        "12f: each column's numbers end on one line, with one decimal (" + Object.keys(ends).map(k => k + " " + ends[k].length).join(", ") + ")");
+    const gap2 = ctx.ROW_Y[3] - (ctx.HEAD_Y[1] + 2), gap1 = ctx.ROW_Y[0] - (ctx.HEAD_Y[0] + 2), above2 = ctx.HEAD_Y[1] - 8 - (ctx.ROW_Y[2] + ctx.SH);
+    expect(Math.abs(gap2 - gap1) < 1e-9 && Math.abs(above2 - 7) < 1e-9, "12f: FOLLOW and VOICE spaced as TONE and MOVEMENT (7 over, 6 under)");
     expect(["FOLLOW", "VOICE", "HARMONIC", "DEPTH", "NOTE", "SHIMMER", "GAIN"].every(w => s.join("").indexOf(w) >= 0) && s.indexOf("EQ") < 0,
         "the groups and rows (12d: TONE and MOVEMENT in the header); no EQ (it stays on the FILTER page)");
     // the anchor's button lies over its note (12d: FOLLOW's NOTE row)
