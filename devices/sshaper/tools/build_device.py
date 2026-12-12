@@ -415,7 +415,7 @@ for pre, longp, shortp in (("h", "Harm", "H"), ("j", "Inh", "I"), ("n", "Noise",
         (pre + "hcs", f"{longp} High Cut Slope", f"{shortp} Hi Slope", 2, 0, 1, 0, 0, 1.0, ["12 dB", "24 dB"]),
     ]
 CUT_NAMES = [p[0] for p in PARAMS[-12:]]
-# 11a (agreed 12-10 .. 12-11, mockup tone_panel_proposal_v3): the harmonic layer's level (the fundamental with it; as the
+# 11a (agreed 12-10 .. 12-11, mockup tone_panel_proposal_v3): the harmonic layer's level (12d: harmonics 2 and up only, the fundamental untouched; as the
 # other two); DRIFT, each note's tones a few random cents apart (0 .. 10 ct, HAND-PICKED top); WIDTH; the high-pass
 # (octaves over the note, -2 = off at the EQ's left end; its own 12 / 24 dB, hidden: the FILTER page's buttons); each
 # lane's POSITION (0 .. 100 % of the lane: its Drag cursor, automatable; hidden, the line display's knobs). New sets and

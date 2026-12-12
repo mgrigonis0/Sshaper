@@ -7,10 +7,17 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-12d`, `sshaper.circle: 2026-12-12d`, `sshaper.line: 2026-12-12d`,
-`sshaper.eq: 2026-12-12d`, `sshaper.show: 2026-12-12d` and `patch 2026-12-12d`.
+The Max window should print `sshaper~ 2026-12-12e`, `sshaper.circle: 2026-12-12e`, `sshaper.line: 2026-12-12e`,
+`sshaper.eq: 2026-12-12e`, `sshaper.show: 2026-12-12e` and `patch 2026-12-12e`.
 
-## This build (2026-12-12d): what to check
+## This build (2026-12-12e): what to check
+1. TONE's HARMONIC: hold a rich note and turn HARMONIC down to -24 dB: the overtones fade and the fundamental (the low
+   pure tone) stays exactly as loud. Turn it up to +12: the overtones get louder, the fundamental does not move, and
+   INHARM. and NOISE stay where they were.
+2. At 0 dB it sounds exactly as 12d.
+Then 12d's list.
+
+## 2026-12-12d: what to check
 Use a fresh copy of `Sshaper.amxd`.
 1. The page looks like `lanes_page_v6`: tabs LANES / FILTER / AMP and Undo / Reset all one size, Undo / Reset at the
    lanes' right edge; TONE and MOVEMENT on one line with the wheels' titles; HARMONIC's top level with the lanes' black
