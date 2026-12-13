@@ -78,7 +78,7 @@ if (kind === "tone") {
     expect(typeof ctx.onclick !== "function" && typeof ctx.ondrag !== "function", "no mouse here: the Live controls over it take every click");
     // every slider: its name at the left and its number and unit at the right, inside it and apart, at the longest values
     send("harm", -23.5); send("inh", -24); send("noise", -23.5); send("mamt", 200); send("rate", 2.8); send("sync", 70); send("finh", 100); send("fnoise", 100);
-    send("drift", 10); send("width", 100); send("gain", -70); send("shim", 25);
+    send("drift", 50); send("width", 100); send("gain", -70); send("shim", 50);
     const t = texts();
     let inside = true, n = 0;
     for (let i = 0; i < ctx.SLN.length; i++) {
