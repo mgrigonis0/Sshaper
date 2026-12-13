@@ -7,10 +7,15 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-13b`, `sshaper.circle: 2026-12-13b`, `sshaper.line: 2026-12-13b`,
-`sshaper.eq: 2026-12-13b`, `sshaper.show: 2026-12-13b` and `patch 2026-12-13b`.
+The Max window should print `sshaper~ 2026-12-13c`, `sshaper.circle: 2026-12-13c`, `sshaper.line: 2026-12-13c`,
+`sshaper.eq: 2026-12-13c`, `sshaper.show: 2026-12-13c` and `patch 2026-12-13c`.
 
-## This build (2026-12-13b): what to check
+## This build (2026-12-13c): what to check
+1. SHAPE, REVOICE open: the KEY and SCALE boxes show under POS (POS only on a Drag lane) and open on a click.
+2. POS / FADE still drag like knobs and double-click resets.
+Then 13b's list.
+
+## 2026-12-13b: what to check
 1. RANDOM ACTION's Roll with lanes in Drag: each lit lane gets a road and a Seq step; switch a lane to Road or Seq to
    hear them.
 2. RANDOM: Road / Seq under ACTION's Roll switch all six lanes to Road / Seq in one click.

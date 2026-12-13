@@ -111,6 +111,38 @@
 			},
 			{
 				"box": {
+					"id": "obj-22",
+					"maxclass": "jsui",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						860.0,
+						520.0,
+						41.0,
+						142.0
+					],
+					"outlettype": [
+						"",
+						""
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						526.0,
+						27.0,
+						41.0,
+						142.0
+					],
+					"varname": "sh_rcol",
+					"filename": "sshaper.rcol.js",
+					"parameter_enable": 0,
+					"border": 0,
+					"background": 1,
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Both wheels sweep: on SOUND (left) press on ADD, BLEND (into a newly rolled sound) or PRUNE, on MOVEMENT (right) on PITCH MOD, AMP or CALM, and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go to keep it (a new point on its line), let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. BODY: three lanes (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER and a POS knob (where Drag plays, 0 .. 100 % of the line: automate it); the bar under a line shifts it, its ends stretch it. The TONE column: each layer's LEVEL and FOLLOW (the anchor note in FOLLOW's title), MOVEMENT's DEPTH, SPEED and SYNC (how much of every tone's PITCH MOD and AMP the note's tones share), VOICE's DRIFT (each note's tones a few random cents apart) and WIDTH (the higher tones spread left and right), GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass (off at the left end), each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. SHAPE: the wheels turn into SHAPE (REVOICE, VOWEL, SIEVE: add) and TAKE AWAY (RETURN, FLATTEN, FILL), and the lanes into REVOICE, VOWEL and SIEVE; REVOICE's KEY and SCALE boxes snap its moves (SCALE off: no snapping). PITCH (by GAIN): -48 .. +48 semitones. RANDOM: Roll gives each lane that is on a random wheel commit (COMMIT) or a random road and Seq step (ACTION, in any mode); Road / Seq switch all six lanes. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation_name": "Sshaper"
+				}
+			},
+			{
+				"box": {
 					"id": "obj-23",
 					"maxclass": "jsui",
 					"numinlets": 1,
@@ -426,7 +458,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "patch 2026-12-13b"
+					"text": "patch 2026-12-13c"
 				}
 			},
 			{
@@ -650,38 +682,6 @@
 						142.0
 					],
 					"varname": "sh_line",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Both wheels sweep: on SOUND (left) press on ADD, BLEND (into a newly rolled sound) or PRUNE, on MOVEMENT (right) on PITCH MOD, AMP or CALM, and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go to keep it (a new point on its line), let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. BODY: three lanes (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER and a POS knob (where Drag plays, 0 .. 100 % of the line: automate it); the bar under a line shifts it, its ends stretch it. The TONE column: each layer's LEVEL and FOLLOW (the anchor note in FOLLOW's title), MOVEMENT's DEPTH, SPEED and SYNC (how much of every tone's PITCH MOD and AMP the note's tones share), VOICE's DRIFT (each note's tones a few random cents apart) and WIDTH (the higher tones spread left and right), GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass (off at the left end), each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. SHAPE: the wheels turn into SHAPE (REVOICE, VOWEL, SIEVE: add) and TAKE AWAY (RETURN, FLATTEN, FILL), and the lanes into REVOICE, VOWEL and SIEVE; REVOICE's KEY and SCALE boxes snap its moves (SCALE off: no snapping). PITCH (by GAIN): -48 .. +48 semitones. RANDOM: Roll gives each lane that is on a random wheel commit (COMMIT) or a random road and Seq step (ACTION, in any mode); Road / Seq switch all six lanes. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
-					"annotation_name": "Sshaper"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-22",
-					"maxclass": "jsui",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						860.0,
-						520.0,
-						41.0,
-						142.0
-					],
-					"outlettype": [
-						"",
-						""
-					],
-					"presentation": 1,
-					"presentation_rect": [
-						526.0,
-						27.0,
-						41.0,
-						142.0
-					],
-					"varname": "sh_rcol",
-					"filename": "sshaper.rcol.js",
-					"parameter_enable": 0,
-					"border": 0,
-					"background": 0,
 					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Both wheels sweep: on SOUND (left) press on ADD, BLEND (into a newly rolled sound) or PRUNE, on MOVEMENT (right) on PITCH MOD, AMP or CALM, and the wheel turns into its sweep view, the dot in its middle; move round the middle ring to aim (low at the lower left, high at the lower right), move out for how much, swing round either way to widen the band on both sides; let go to keep it (a new point on its line), let go in the middle to keep nothing. On PITCH MOD and AMP where you press along the arc is the speed (the ticks are guides). PITCH MOD (tones' pitch and level wander, or deeper: a point on the PITCH MOD line), AMP (tones' loudness rises and falls at that rate; another rate stacks: a point on the AMP line), CALM (tones steady, on both lines). A pull keeps its place and its count of tones: on a TIMBRE point where its tones are not there, the nearest tones of its place take its movement. While you hold, the middle shows what the pull does. BODY: three lanes (TIMBRE, PITCH MOD, AMP); click a strip to work on it; each has Drag, Road and Seq and its own ORDER and a POS knob (where Drag plays, 0 .. 100 % of the line: automate it); the bar under a line shifts it, its ends stretch it. The TONE column: each layer's LEVEL and FOLLOW (the anchor note in FOLLOW's title), MOVEMENT's DEPTH, SPEED and SYNC (how much of every tone's PITCH MOD and AMP the note's tones share), VOICE's DRIFT (each note's tones a few random cents apart) and WIDTH (the higher tones spread left and right), GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass (off at the left end), each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. SHAPE: the wheels turn into SHAPE (REVOICE, VOWEL, SIEVE: add) and TAKE AWAY (RETURN, FLATTEN, FILL), and the lanes into REVOICE, VOWEL and SIEVE; REVOICE's KEY and SCALE boxes snap its moves (SCALE off: no snapping). PITCH (by GAIN): -48 .. +48 semitones. RANDOM: Roll gives each lane that is on a random wheel commit (COMMIT) or a random road and Seq step (ACTION, in any mode); Road / Seq switch all six lanes. AMP: each layer's level envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper"
 				}

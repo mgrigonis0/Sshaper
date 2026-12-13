@@ -225,10 +225,11 @@ lanes = box("jsui", (380, 520, 62, 142), ins=1, outs=2, pres=LANES_R, varname="s
 # 12b (user 12-12: POS "where there's space", by FADE): the lanes' right end, a jsui under real Live controls that it
 # places (POS per lane, FADE); a click on a strip there opens it (outlet 1: focus <lane>)
 add_page("sh_rcol", SEQ)
-# 13b (RULEBOOK knob standard): in the front layer, before the dials in the patch, so Live draws the see-through
-# dials above it and they take the knobs' clicks; the strips' chevrons stay this view's own clicks
+# 13b put it in the front layer (RULEBOOK knob standard), and in Live it covered the KEY / SCALE live.menus (user
+# 12-13 16:59, screenshot: REVOICE without them; as Wanderer 11-16a). 13c: back in the background layer, as every other
+# Sshaper view; the see-through dials and the menus are Live controls in the front layer, above it
 rcol = box("jsui", (860, 520, 41, 142), ins=1, outs=2, pres=RCOL_R, varname="sh_rcol", filename="sshaper.rcol.js",
-           parameter_enable=0, border=0, background=0, annotation=INFO, annotation_name="Sshaper")
+           parameter_enable=0, border=0, background=1, annotation=INFO, annotation_name="Sshaper")
 tone = view("jsui", (960, 520, 148, 142), TONE_R, "sh_tone", TONE_PAGES, filename="sshaper.tone.js")
 # 12h (user 12-13 14:12): the RANDOM page, a jsui taking its own clicks (no Live controls: the toggles are not saved, the
 # Rolls not automated); "rcommit <bits>" and "raction <bits>" straight to sshaper~

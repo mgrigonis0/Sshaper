@@ -472,7 +472,9 @@ restored on reopen, per device, no crosstalk. For a generated device:
 - Live controls are drawn **above** a front-layer jsui (Wanderer knob probe, 2026-12-13: a jsui did not cover a
   `live.dial`; an older note said the opposite after a jsui covered a `live.menu` in Wanderer 11-16a, cause not
   re-measured). Where controls sit over a jsui, the jsui sets `ignoreclick` there and every clickable part gets its own
-  Live control.
+  Live control. **But a front-layer jsui does cover a `live.menu`** (seen twice: Wanderer 11-16a, Sshaper 13b, where
+  the KEY / SCALE menus vanished under the right-end jsui while its see-through dials still worked): put a jsui that
+  has `live.menu`s over it in the background layer.
 - live.text in Button mode sends a bang, not 1 (a `[sel 1]` after it drops the click).
 - A Live number box the user types into must draw its own value (a real text colour): Live's typing shows only in the
   box, and a value drawn by the jsui under it stays and mixes with what is typed (Sshaper 08a, user 12-08). Live draws
