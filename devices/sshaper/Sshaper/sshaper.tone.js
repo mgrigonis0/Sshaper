@@ -58,10 +58,11 @@ var SLY = [0, 15.5, 31, 68, 83.5, 0, 15.5, 31, 68, 83.5, 99, 119];
 var SLW = [64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 138];
 // each one's range and its normal value (null: fills from the left)
 var RANGE = { harm: [-24, 12, 0], inh: [-24, 12, 0], noise: [-24, 12, 0], finh: [5, 100, null], fnoise: [5, 100, null],
-              mamt: [0, 200, 100], rate: [0.35, 2.8, 1], sync: [0, 100, null], drift: [0, 10, null], width: [0, 100, null],
-              gain: [-70, 18, 0], shim: [0, 25, null] };
+              mamt: [0, 200, 100], rate: [0.35, 2.8, 1], sync: [0, 100, null], drift: [0, 50, null], width: [0, 100, null],
+              gain: [-70, 18, 0], shim: [0, 50, null] };
 var ANCHOR_X = 5, ANCHOR_Y = 99, ANCHOR_W = 64.5, ANCHOR_H = 14;   // 12d: FOLLOW's NOTE row (the Live button over it)
 var GAIN_LO = -70, GAIN_HI = 18, GAIN_EXP = 0.5656;  // (12f: 0 dB at 2/3, as HARMONIC's)                   // GAIN's Live parameter (-70 = off); the slider's taper
+var DRIFT_EXP = 1.7565, SHIM_EXP = 2.3219;                         // (12h) DRIFT's and SHIMMER's tapers (tools/build_device.py)
 var RATE_EXP = 1.914;                                              // SPEED's taper (08b; tools/build_device.py RATE_EXP)
 
 var P = { harm: 0, inh: 0, noise: 0, finh: 100, fnoise: 100, anchor: 45, mamt: 100, rate: 1, sync: 0, drift: 0, width: 0, gain: 0, shim: 0 };
@@ -98,10 +99,11 @@ function head(name, x, y) {
     var w = measure(name, 7.5, BOLD) + 1.2 * (name.length - 1);
     line(x + 6 + w + 4, y - 3, x + CW, y - 3, C.divider, 0.8);
 }
-// a slider's place 0 .. 1 for a value (SPEED and GAIN: Live's taper, value = lo + (hi - lo) * place ^ EXP)
+// a slider's place 0 .. 1 for a value (SPEED, GAIN, 12h DRIFT and SHIMMER: Live's taper, value = lo + (hi - lo) * place ^ EXP)
+var TAPER = { rate: RATE_EXP, gain: GAIN_EXP, drift: DRIFT_EXP, shim: SHIM_EXP };
 function place(k, v) {
     var r = RANGE[k], f = (clamp(v, r[0], r[1]) - r[0]) / (r[1] - r[0]);
-    return k === "rate" ? Math.pow(f, 1 / RATE_EXP) : (k === "gain" ? Math.pow(f, 1 / GAIN_EXP) : f);
+    return TAPER.hasOwnProperty(k) ? Math.pow(f, 1 / TAPER[k]) : f;
 }
 // where a row's number ends: the units' own column at the right (as wide as the widest unit, "dB")
 var UNIT_GAP = 1.2;

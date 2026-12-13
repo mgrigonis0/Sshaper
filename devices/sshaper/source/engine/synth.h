@@ -86,20 +86,20 @@ constexpr int GLUE_SWELL = 1;             // HAND-PICKED: the shared motion swel
 // 11a (user 12-11): the high-pass, at HP_OFF octaves under the note or lower it is off (the EQ's left edge); no resonance
 constexpr double HP_OFF = -2;
 // 11a (user 12-11: "per note drift, yes"): DRIFT, each tone's own random detune for a note, at most this many cents
-constexpr double DRIFT_MAX = 10;   // HAND-PICKED (the knob's top; to settle by ear)
+constexpr double DRIFT_MAX = 50;   // agreed (user 12-13 10:10: "drift up to 50ct"; was 10)
 // 11a (user 12-11: "Width, yes"): WIDTH spreads a tone by its pitch: none up to PAN_LO octaves over the note (the
 // fundamental and the 2nd harmonic stay in the middle), its whole place from PAN_HI octaves (the 16th harmonic) up
 constexpr double PAN_LO = 1, PAN_HI = 4;   // HAND-PICKED
-// 12c (user 12-12: "yeah, lets do that"): SHIMMER, each sine wanders on its own slow random path (Wavetable's Shimmer
-// unison, made per tone), at most this many cents; new paths every note (the note's dseed). The fundamental and the low
-// harmonics wander less (SHIM_LOW of the depth at the note, the whole from SHIM_FULL octaves over it), so the note's
-// pitch stays clear. Noise bands do not wander (a band is already a spread).
-constexpr double SHIMMER_MAX = 25;                // HAND-PICKED (the knob's top; to settle by ear)
-constexpr double SHIM_LOW = 0.35, SHIM_FULL = 2;  // HAND-PICKED
-constexpr double SHIM_RATE_LO = 0.12, SHIM_RATE_HI = 0.5;   // HAND-PICKED: a path's main rate, Hz (a second one 1.4-1.9x)
-// CPU: a voice that only SHIMMER moves works its targets out every SHIM_EVERY blocks (5.3 ms; a path turns in 1 s or
-// more), its ratios carrying on by their last step between (as the every-other-block glide does)
-constexpr int SHIM_EVERY = 8;   // HAND-PICKED
+// 12h (user 12-12 15:23 "add shimmer with 2 voices"; 12-13 10:10 "both shimmer and drift up to 50ct", 10:11 "noise
+// too"; the plan's items agreed): SHIMMER, Wavetable's way: the note played as 2 whole copies that replace it, one panned
+// SHIM_PAN left, one right; each copy's pitch (every tone of it alike) wanders on its own smooth random path up to the
+// knob's cents, at SHIM_RATE_LO .. SHIM_RATE_HI (each copy its own, new each note); the noise bands are copied too (each
+// copy its own noise, the same bands). At 0: no copies, the sound as before. The two copies' level: coherent (no detune)
+// they sum to the sound as before; as the knob opens they rise to equal power (up to SHIM_EQ_CT).
+constexpr double SHIMMER_MAX = 50;                          // agreed (user 12-13 10:10)
+constexpr double SHIM_PAN = 0.6;                            // agreed (the plan, item 5: 60 % left and right)
+constexpr double SHIM_RATE_LO = 0.5, SHIM_RATE_HI = 1.5;    // agreed (item 4), Hz; a second cosine 1.4-1.9x for the randomness
+constexpr double SHIM_EQ_CT = 10;                           // the level's rise (item 6) is complete from this depth on
 // harmonic stretch (agreed 12-04): one dial, +-2 semitones at the 8th harmonic: ratio n -> n^(1 + st / 36)
 
 // the layer cuts (08c, agreed 12-08): off at the ends of their range; each a Butterworth curve's level at a tone's pitch
@@ -292,12 +292,16 @@ struct Voice {
     // gains at the width they were made for (panW; a new tone: -1)
     float span[MAXS], sgl[MAXS], sgr[MAXS], npan[MAXN], ngl[MAXN], ngr[MAXN];
     float panW = -1;
-    // (12c) SHIMMER: each sine's path (its two rates and places, from its key and the note: shSeed, the dseed they were
-    // made for), and whether only SHIMMER moved the voice last time its targets were worked out
-    float shR1[MAXS], shR2[MAXS], shO1[MAXS], shO2[MAXS];
-    uint32_t shSeed[MAXS];
-    bool shimOnly = false;
-    int shimN = 0;
+    // (12h) SHIMMER's second copy: each sine's own rotation (sre2, sim2) and coefficients (sc2, ss2; sw2 .. the angle they
+    // were made for, in double), each band's own filter states (nic2) and noise; both copies' gains (the first copy
+    // uses sgl / sgr, ngl / ngr); shOn: the copies were on last block (panC: when the gains were made)
+    float sre2[MAXS], sim2[MAXS], sc2[MAXS], ss2[MAXS], sgl2[MAXS], sgr2[MAXS];
+    double sw2[MAXS], swc2_[MAXS], sws2_[MAXS];
+    float nic2[MAXN][4], ngl2[MAXN], ngr2[MAXN];
+    uint32_t noise2 = 98765;
+    bool shOn = false;
+    int panC = -1;
+    float shA = 0, shB = 0;        // the two copies' cents this block
     uint32_t noise = 12345;
     // reuse (CPU, build 04f): what the targets were worked out from last block; still = nothing wobbled then
     const void* lastPlan = nullptr; const void* lastMPlan = nullptr; const void* lastAPlan = nullptr;
@@ -428,8 +432,16 @@ public:
         while (done < n) {
             if (phase_ == 0) control();
             const int m = std::min(n - done, BLOCK - phase_);
-            for (Voice& v : voices_) if (v.sounding) render(v, outL + done, outR + done, m);
-            if (widthS_ <= 0) std::memcpy(outR + done, outL + done, sizeof(float) * (size_t)m);   // (WIDTH 0: both sides the same)
+            bool anyCp = false;   // (12h: SHIMMER's copies sound on both sides, whatever WIDTH says)
+            for (Voice& v : voices_) anyCp |= v.sounding && v.shOn;
+            if (widthS_ > 0 || !anyCp) {
+                for (Voice& v : voices_) if (v.sounding) render(v, outL + done, outR + done, m);
+                if (widthS_ <= 0) std::memcpy(outR + done, outL + done, sizeof(float) * (size_t)m);   // (WIDTH 0: both sides the same)
+            } else {   // (WIDTH 0 with copies: a voice without them (it just switched) goes to both sides)
+                float mono[BLOCK] = {};
+                for (Voice& v : voices_) if (v.sounding) { if (v.shOn) render(v, outL + done, outR + done, m); else render(v, mono, mono, m); }
+                for (int j = 0; j < m; j++) { outL[done + j] += mono[j]; outR[done + j] += mono[j]; }
+            }
             phase_ = (phase_ + m) % BLOCK;
             done += m;
             clock_ += m;
@@ -518,21 +530,22 @@ public:
         const float f = std::max(0.f, std::min(1.f, (lr - (float)PAN_LO) / (float)(PAN_HI - PAN_LO)));
         return (float)(hash01(key, 0x5A17u) * 2 - 1) * f * f * (3 - 2 * f);
     }
-    // 12c: SHIMMER, a sine's wander at note time ts (-1 .. 1, two slow cosines; its rates and places from its key and the
-    // note), times how far its pitch (lr octaves over the note) lets it go
-    static void shimmerPath(uint32_t key, uint32_t dseed, float& r1, float& r2, float& o1, float& o2) {
-        r1 = (float)(SHIM_RATE_LO + (SHIM_RATE_HI - SHIM_RATE_LO) * hash01(key, dseed ^ 0x51A3u));
-        r2 = r1 * (float)(1.4 + 0.5 * hash01(key, dseed ^ 0x9E37u));
-        o1 = (float)hash01(key, dseed ^ 0x2C1Bu); o2 = (float)hash01(key, dseed ^ 0x7F4Au);
+    // 12h: SHIMMER, a copy's wander at note time ts (-1 .. 1: two slow cosines, its rate and places from the note's seed
+    // and the copy)
+    static float shimmerPath(uint32_t dseed, int copy, double ts) {
+        const uint32_t k = 0x5A11u + 977u * (uint32_t)copy;
+        const double r1 = SHIM_RATE_LO + (SHIM_RATE_HI - SHIM_RATE_LO) * hash01(k, dseed ^ 0x51A3u);
+        const double r2 = r1 * (1.4 + 0.5 * hash01(k, dseed ^ 0x9E37u));
+        return 0.65f * kCosT(r1 * ts + hash01(k, dseed ^ 0x2C1Bu)) + 0.35f * kCosT(r2 * ts + hash01(k, dseed ^ 0x7F4Au));
     }
-    static float shimmerAt(float r1, float r2, float o1, float o2, double ts, float lr) {
-        const float w = 0.65f * kCosT(r1 * ts + o1) + 0.35f * kCosT(r2 * ts + o2);
-        const float f = std::max(0.f, std::min(1.f, lr / (float)SHIM_FULL));
-        return w * ((float)SHIM_LOW + (1 - (float)SHIM_LOW) * f * f * (3 - 2 * f));
-    }
-    static float shimmerOf(uint32_t key, uint32_t dseed, double ts, float lr) {
-        float r1, r2, o1, o2; shimmerPath(key, dseed, r1, r2, o1, o2);
-        return shimmerAt(r1, r2, o1, o2, ts, lr);
+    // the two copies' amplitude at depth ct: coherent (no detune) they sum to the centre's level, at SHIM_PAN each way;
+    // from SHIM_EQ_CT on, equal power
+    static float shimLevel(float ct) {
+        float l1, r1, l2, r2;
+        panGains((float)-SHIM_PAN, 1, l1, r1); panGains((float)SHIM_PAN, 1, l2, r2);
+        const float coh = 1 / (l1 + l2), pow_ = 1 / std::sqrt(l1 * l1 + l2 * l2);
+        const float f = std::max(0.f, std::min(1.f, ct / (float)SHIM_EQ_CT));
+        return coh + (pow_ - coh) * f * f * (3 - 2 * f);
     }
     // its two gains at width w: equal power, 1 and 1 in the middle (so WIDTH 0 is the mono sound)
     static void panGains(float u, float w, float& l, float& r) {
@@ -985,9 +998,7 @@ private:
         // whole size). A new plan, a tone setting, a jump: at once.
         const bool glide = std::fabs(t - v.lastT) < (float)CTL_JUMP_POS && std::fabs(mt - v.lastMT) < (float)CTL_JUMP_POS &&
                            std::fabs(at - v.lastAT) < (float)CTL_JUMP_POS && (!filterOn || std::fabs(fc - v.lastFc) < (float)CTL_JUMP_OCT);
-        const bool skip = !still && shape && halveControl &&
-                          ((v.shimOnly && same) ? (++v.shimN % SHIM_EVERY != 0)   // (12c: only SHIMMER moves it)
-                                                : ((same || (glideAll && glide && !v.ctlJump)) && (v.ctlOdd = !v.ctlOdd)));
+        const bool skip = !still && shape && (same || (glideAll && glide && !v.ctlJump)) && halveControl && (v.ctlOdd = !v.ctlOdd);
         v.dtAcc += dt;
         if (still) { v.dtAcc = 0; v.ctlN = 1; }
         else if (skip) {   // the block between: each ratio and level carries on by its last step (where it was heading)
@@ -1035,16 +1046,13 @@ private:
         // whole note by one random amount, -DRIFT .. +DRIFT, new each note (11a gave each tone its own, which mostly cancelled
         // out to the ear: the note's pitch hardly moved)
         const float noteDrift = std::max(0.f, std::min((float)DRIFT_MAX, driftCt.load())) * (float)(hash01(0xD41F7u, v.dseed) * 2 - 1);
-        // 12c: SHIMMER (each sine its own slow wander; the note's time since it began)
-        const float shim = std::max(0.f, std::min((float)SHIMMER_MAX, shimmerCt.load()));
-        const double noteS = (double)(clock_ - v.start) / sr_;
         const float hpO = hpOct.load();
         const bool hpOn = hpO > (float)HP_OFF + 1e-3f, hp2 = hpSlope.load() > 18;
         const float stretch = 1 + this->stretchSt.load() / 36.f;
         const EqTable* eq = eq_;
         float cLo[3], cLoS[3], cHi[3], cHiS[3];
         for (int l = 0; l < 3; l++) { cLo[l] = cutLo[l].load(); cLoS[l] = cutLoS[l].load(); cHi[l] = cutHi[l].load(); cHiS[l] = cutHiS[l].load(); }
-        bool wobbled = false, starved = false, shimmered = false;
+        bool wobbled = false, starved = false;
         const int ne = (int)p.e.size();
         for (int ei = 0; ei < ne; ei++) {
             const Entry& en = p.e[ei];
@@ -1104,11 +1112,6 @@ private:
                 wobbled |= drift(ap.b, at, en.idB, 1, wd, dk[0], glue, v.np);
             }
             cents += wc; db += wd;
-            if (shim > 0 && !isN) {   // (12c: it moves; its path made once a note)
-                if (v.shSeed[s] != v.dseed) { shimmerPath(en.key, v.dseed, v.shR1[s], v.shR2[s], v.shO1[s], v.shO2[s]); v.shSeed[s] = v.dseed; }
-                cents += shim * shimmerAt(v.shR1[s], v.shR2[s], v.shO1[s], v.shO2[s], noteS, lr);
-                shimmered = true;
-            }
             // the EQ curve and the filter, at the tone's pitch measured from the note
             const float o = off[en.layer] + lr + cents / 1200.f + eqShift;
             if (eq) {
@@ -1148,8 +1151,7 @@ private:
         v.h234 = (float)h234;
         // fix (05c): a tone that found no free oscillator must be tried again next block (a tone fading out frees one),
         // so the targets are not reused as "still" (until 05c it waited until something else moved: maybe never)
-        v.wobbled = wobbled || starved || shimmered;
-        v.shimOnly = shimmered && !wobbled && !starved;   // (12c)
+        v.wobbled = wobbled || starved;
     }
     // the fundamental's ducking and the oscillators' coefficients (every block: they glide)
     void finish(Voice& v, double noteHz) {
@@ -1167,23 +1169,42 @@ private:
         }
         if (v.duckFresh) { v.duck = duckT; v.duckFresh = false; } else v.duck += (duckT - v.duck) * kDuck_;
         if (fi >= 0 && v.sseen[fi]) v.sampT[fi] = fundAmp * std::pow(10.f, v.duck / 20.f);
+        // 12h: SHIMMER's two copies: each its cents this block (every tone of it alike); switched on, the second copy
+        // starts in step with the first (so a knob just off 0 sounds as before); switched off, the first copy's
+        // coefficients go back to the note's own pitch
+        const float shim = std::max(0.f, std::min((float)SHIMMER_MAX, shimmerCt.load()));
+        const bool cp = shim > 0;
+        if (cp) {
+            const double ts = (double)(clock_ - v.start) / sr_;
+            v.shA = shim * shimmerPath(v.dseed, 0, ts); v.shB = shim * shimmerPath(v.dseed, 1, ts);
+            if (!v.shOn) {
+                for (int i = 0; i < v.ns; i++) { v.sre2[i] = v.sre[i]; v.sim2[i] = v.sim[i]; v.sc2[i] = v.sc[i]; v.ss2[i] = v.ss[i]; v.sw2[i] = -1; }
+                for (int i = 0; i < v.nn; i++) for (int j = 0; j < 4; j++) v.nic2[i][j] = v.nic[i][j];
+            }
+        } else if (v.shOn) for (int i = 0; i < v.ns; i++) v.scurUsed[i] = -1;
+        v.shOn = cp;
+        const double rA = cp ? std::exp2(v.shA / 1200.0) : 1, rB = cp ? std::exp2(v.shB / 1200.0) : 1;
+        // CPU (08c): a small change turns last block's (cos, sin) by the difference (its series, exact in double far past
+        // float); a big one (a new tone, a jump) works them out afresh
+        auto turn = [](double w, double& sw, double& c_, double& s_) {
+            const double dw = w - sw;
+            if (std::fabs(dw) < 1e-3) {
+                const double d2 = dw * dw, cd = 1 - d2 * (0.5 - d2 * (1.0 / 24)), sd = dw * (1 - d2 * (1.0 / 6 - d2 * (1.0 / 120)));
+                const double c = c_ * cd - s_ * sd, s = s_ * cd + c_ * sd;
+                c_ = c; s_ = s;
+            } else { c_ = std::cos(w); s_ = std::sin(w); }
+            sw = w;
+        };
         // coefficients: the ratio glides (its own 5 ms), so a jump of the plan or the wobble is no click
         for (int i = 0; i < v.ns; i++) {
             if (!v.sseen[i]) continue;
             v.scur[i] += (v.sratio[i] - v.scur[i]) * kSmooth_;
-            if (v.scur[i] == v.scurUsed[i]) continue;   // (settled: the same coefficients)
+            if (!cp && v.scur[i] == v.scurUsed[i]) continue;   // (settled: the same coefficients; SHIMMER's copies move)
             v.scurUsed[i] = v.scur[i];
             const double w = 2 * kPi * noteHz * v.scur[i] / sr_;   // (double: a float pitch drifts the phase)
-            // CPU (08c): a small change turns last block's (cos, sin) by the difference (its series, exact in double far
-            // past float); a big one (a new tone, a jump) works them out afresh
-            const double dw = w - v.sw[i];
-            if (std::fabs(dw) < 1e-3) {
-                const double d2 = dw * dw, cd = 1 - d2 * (0.5 - d2 * (1.0 / 24)), sd = dw * (1 - d2 * (1.0 / 6 - d2 * (1.0 / 120)));
-                const double c = v.swc_[i] * cd - v.sws_[i] * sd, s = v.sws_[i] * cd + v.swc_[i] * sd;
-                v.swc_[i] = c; v.sws_[i] = s;
-            } else { v.swc_[i] = std::cos(w); v.sws_[i] = std::sin(w); }
-            v.sw[i] = w;
+            turn(w * rA, v.sw[i], v.swc_[i], v.sws_[i]);
             v.sc[i] = (float)v.swc_[i]; v.ss[i] = (float)v.sws_[i];
+            if (cp) { turn(w * rB, v.sw2[i], v.swc2_[i], v.sws2_[i]); v.sc2[i] = (float)v.swc2_[i]; v.ss2[i] = (float)v.sws2_[i]; }
         }
         for (int i = 0; i < v.nn; i++) {
             if (!v.nseen[i]) continue;
@@ -1205,7 +1226,7 @@ private:
     void initS(Voice& v, int s, uint32_t key, float, float lr) {
         v.skey[s] = key; v.sre[s] = 1; v.sim[s] = 0; v.samp[s] = 0; v.sampT[s] = 0; v.scents[s] = 0; v.scut[s] = 1; v.sBR[s] = -1; v.sSR[s] = v.sSA[s] = v.sBA[s] = 0; v.sw[s] = -1;
         v.sratio[s] = v.scur[s] = std::exp2(lr);
-        v.shSeed[s] = ~v.dseed;   // (12c: its SHIMMER path is made when first played)
+        v.sre2[s] = 1; v.sim2[s] = 0; v.sc2[s] = 1; v.ss2[s] = 0; v.sw2[s] = -1; v.sgl2[s] = -1;   // (12h: the second copy starts in step with the first)
         v.scurUsed[s] = -1; v.swc[s][0] = WobCache(); v.swc[s][1] = WobCache(); v.sdc[s][0] = WobCache(); v.sdc[s][1] = WobCache();
         v.slay[s] = HARM;
         v.span[s] = panOf(key, lr); v.sgl[s] = -1; v.sgr[s] = 1;   // (11a: its gains are made at the next render)
@@ -1213,7 +1234,8 @@ private:
     }
     void initN(Voice& v, int s, uint32_t key, float, float lr) {
         v.nkey[s] = key; v.namp[s] = 0; v.nampT[s] = 0; v.ncut[s] = 1; v.nBR[s] = -1; v.nSR[s] = v.nSA[s] = v.nBA[s] = 0; v.ncents[s] = 0; v.nratio[s] = v.ncur[s] = std::exp2(lr); v.nwidth[s] = 0.5f;
-        for (int j = 0; j < 4; j++) v.nic[s][j] = 0;
+        for (int j = 0; j < 4; j++) v.nic[s][j] = v.nic2[s][j] = 0;
+        v.ngl2[s] = -1;
         v.ncurUsed[s] = -1; v.nwPrev[s] = -1; v.nwc[s][0] = WobCache(); v.nwc[s][1] = WobCache(); v.ndc[s][0] = WobCache(); v.ndc[s][1] = WobCache();
         v.npan[s] = panOf(key, lr); v.ngl[s] = -1; v.ngr[s] = 1;
         v.lastPlan = nullptr;
@@ -1235,7 +1257,8 @@ private:
                     v.sw[i] = v.sw[l]; v.swc_[i] = v.swc_[l]; v.sws_[i] = v.sws_[l];
                     v.sdc[i][0] = v.sdc[l][0]; v.sdc[i][1] = v.sdc[l][1]; v.slay[i] = v.slay[l];
                     v.span[i] = v.span[l]; v.sgl[i] = v.sgl[l]; v.sgr[i] = v.sgr[l];
-                    v.shR1[i] = v.shR1[l]; v.shR2[i] = v.shR2[l]; v.shO1[i] = v.shO1[l]; v.shO2[i] = v.shO2[l]; v.shSeed[i] = v.shSeed[l];
+                    v.sre2[i] = v.sre2[l]; v.sim2[i] = v.sim2[l]; v.sc2[i] = v.sc2[l]; v.ss2[i] = v.ss2[l]; v.sgl2[i] = v.sgl2[l]; v.sgr2[i] = v.sgr2[l];
+                    v.sw2[i] = v.sw2[l]; v.swc2_[i] = v.swc2_[l]; v.sws2_[i] = v.sws2_[l];
                 }
                 moved = true;
                 continue;
@@ -1255,6 +1278,8 @@ private:
                     v.nBR[i] = v.nBR[l]; v.nSR[i] = v.nSR[l]; v.nBA[i] = v.nBA[l]; v.nSA[i] = v.nSA[l];
                     v.ndc[i][0] = v.ndc[l][0]; v.ndc[i][1] = v.ndc[l][1];
                     v.npan[i] = v.npan[l]; v.ngl[i] = v.ngl[l]; v.ngr[i] = v.ngr[l];
+                    for (int j = 0; j < 4; j++) v.nic2[i][j] = v.nic2[l][j];
+                    v.ngl2[i] = v.ngl2[l]; v.ngr2[i] = v.ngr2[l];
                 }
                 moved = true;
                 continue;
@@ -1270,10 +1295,14 @@ private:
     }
 
     // 11a: the per-sample loop of render, both sides: the same sines and bands, each summed into left and right by its gains
-    void renderStereo(Voice& v, float* out, float* outR, int m, int ps8, int pn8, float* re, float* im, const float* cc, const float* sn,
-                      float* am, const float* da, const float* gl, const float* gr, float* b1, float* b2, float* b3, float* b4,
-                      const float* a1, const float* a2, const float* a3, const float* kk, const float* ga, float* na, const float* dn,
-                      const float* ngl, const float* ngr, const EnvP& ap, float level, float dl) {
+    // (12h, CPU: __restrict, the arrays never overlap, so the compiler works them LANES at a time as in the mono loop; without
+    // it this loop ran 2-4x the mono one's time)
+    void renderStereo(Voice& v, float* __restrict out, float* __restrict outR, int m, int ps8, int pn8, float* __restrict re,
+                      float* __restrict im, const float* __restrict cc, const float* __restrict sn, float* __restrict am,
+                      const float* __restrict da, const float* __restrict gl, const float* __restrict gr, float* __restrict b1,
+                      float* __restrict b2, float* __restrict b3, float* __restrict b4, const float* __restrict a1,
+                      const float* __restrict a2, const float* __restrict a3, const float* __restrict kk, const float* __restrict ga,
+                      float* __restrict na, const float* __restrict dn, const float* __restrict ngl, const float* __restrict ngr, const EnvP& ap, float level, float dl, int pnA8 = -1, float nc = 1, float ns = 0) {
         constexpr int LANES = 8;
         for (int j = 0; j < m; j++) {
             float accL[LANES] = {0, 0, 0, 0, 0, 0, 0, 0}, accR[LANES] = {0, 0, 0, 0, 0, 0, 0, 0};
@@ -1289,8 +1318,15 @@ private:
                 }
             if (v.nn) {
                 v.noise ^= v.noise << 13; v.noise ^= v.noise >> 17; v.noise ^= v.noise << 5;
-                const float w = (float)((int32_t)v.noise) * (1.0f / 2147483648.0f);
-                for (int i = 0; i < pn8; i += LANES)
+                const float w1 = (float)((int32_t)v.noise) * (1.0f / 2147483648.0f);
+                float w2 = 0;
+                if (pnA8 >= 0) {   // (12h: SHIMMER's second copy of the bands, from pnA8 on: its own noise, turned in from the
+                                   // first's as the knob opens: nc, ns a quarter turn's cos, sin; equal power all the way)
+                    v.noise2 ^= v.noise2 << 13; v.noise2 ^= v.noise2 >> 17; v.noise2 ^= v.noise2 << 5;
+                    w2 = w1 * nc + (float)((int32_t)v.noise2) * (1.0f / 2147483648.0f) * ns;
+                }
+                for (int i = 0; i < pn8; i += LANES) {
+                    const float w = pnA8 >= 0 && i >= pnA8 ? w2 : w1;
                     for (int q = 0; q < LANES; q++) {
                         const int x = i + q;
                         float v3 = w - b2[x];
@@ -1306,6 +1342,7 @@ private:
                         accL[q] += o * ngl[x]; accR[q] += o * ngr[x];
                         na[x] += dn[x];
                     }
+                }
             }
             float sl = 0, sr = 0;
             for (int q = 0; q < LANES; q++) { sl += accL[q]; sr += accR[q]; }
@@ -1321,17 +1358,39 @@ private:
     // 11a: WIDTH above 0 renders both sides (each tone by its own two gains); at 0 the one mono sum, as before
     void render(Voice& v, float* out, float* outR, int m) {
         constexpr int LANES = 8;
-        alignas(32) float re[MAXS], im[MAXS], cc[MAXS], sn[MAXS], am[MAXS], da[MAXS];
-        alignas(32) float b1[MAXN], b2[MAXN], b3[MAXN], b4[MAXN], a1[MAXN], a2[MAXN], a3[MAXN], kk[MAXN], ga[MAXN], na[MAXN], dn[MAXN];
-        alignas(32) float sgl[MAXS], sgr[MAXS], ngl[MAXN], ngr[MAXN];
+        // (12h: room for SHIMMER's second copy after the first: sines from ps8 on, bands from pn8 on)
+        alignas(32) float re[2 * MAXS], im[2 * MAXS], cc[2 * MAXS], sn[2 * MAXS], am[2 * MAXS], da[2 * MAXS];
+        alignas(32) float b1[2 * MAXN], b2[2 * MAXN], b3[2 * MAXN], b4[2 * MAXN], a1[2 * MAXN], a2[2 * MAXN], a3[2 * MAXN], kk[2 * MAXN],
+                          ga[2 * MAXN], na[2 * MAXN], dn[2 * MAXN];
+        alignas(32) float sgl[2 * MAXS], sgr[2 * MAXS], ngl[2 * MAXN], ngr[2 * MAXN];
         int idxS[MAXS], idxN[MAXN];
-        const bool st = widthS_ > 0;
-        if (st) {   // the tones' gains: all again when WIDTH moved, else only the new tones'
-            const bool all = v.panW != widthS_;
-            v.panW = widthS_;
-            for (int i = 0; i < v.ns; i++) if (all || v.sgl[i] < 0) panGains(v.span[i], widthS_, v.sgl[i], v.sgr[i]);
-            for (int i = 0; i < v.nn; i++) if (all || v.ngl[i] < 0) panGains(v.npan[i], widthS_, v.ngl[i], v.ngr[i]);
+        const bool cp = v.shOn;   // (12h: SHIMMER's two copies, always both sides)
+        const bool st = widthS_ > 0 || cp;
+        if (st) {   // the tones' gains: all again when WIDTH moved or the copies came or went, else only the new tones'
+            const int pc = cp ? 1 : 0;
+            const bool all = v.panW != widthS_ || v.panC != pc;
+            v.panW = widthS_; v.panC = pc;
+            auto cl = [](float u) { return std::max(-1.f, std::min(1.f, u)); };
+            for (int i = 0; i < v.ns; i++) if (all || v.sgl[i] < 0 || (cp && v.sgl2[i] < 0)) {
+                if (!cp) panGains(v.span[i], widthS_, v.sgl[i], v.sgr[i]);
+                else {   // (12h: each copy SHIM_PAN to its side of the tone's own place)
+                    const float u = v.span[i] * widthS_;
+                    panGains(cl(u - (float)SHIM_PAN), 1, v.sgl[i], v.sgr[i]); panGains(cl(u + (float)SHIM_PAN), 1, v.sgl2[i], v.sgr2[i]);
+                }
+            }
+            for (int i = 0; i < v.nn; i++) if (all || v.ngl[i] < 0 || (cp && v.ngl2[i] < 0)) {
+                if (!cp) panGains(v.npan[i], widthS_, v.ngl[i], v.ngr[i]);
+                else {
+                    const float u = v.npan[i] * widthS_;
+                    panGains(cl(u - (float)SHIM_PAN), 1, v.ngl[i], v.ngr[i]); panGains(cl(u + (float)SHIM_PAN), 1, v.ngl2[i], v.ngr2[i]);
+                }
+            }
         }
+        const float shimC = std::max(0.f, std::min((float)SHIMMER_MAX, shimmerCt.load()));
+        const float sg = cp ? shimLevel(shimC) : 1.f;   // (12h: the copies' level)
+        // (12h: the second copy's noise: the first's at 0, its own from SHIM_EQ_CT on, as the copies' level rises)
+        const float nf = std::max(0.f, std::min(1.f, shimC / (float)SHIM_EQ_CT)), nth = 1.5707963f * nf * nf * (3 - 2 * nf);
+        const float ncs = std::cos(nth), nsn = std::sin(nth);
         // 09c (user 12-09: "not hit instantly, even though attack is 0"; measured ~10-15 ms to full level): a new note's
         // tones start at their levels instead of gliding up from 0 over SMOOTH_S; the AMP envelope (at least ENV_MIN_S,
         // RULEBOOK: every fade S-shaped, at least 3 ms) is the onset. Changes while a note sounds still glide.
@@ -1355,15 +1414,34 @@ private:
                 }
                 const float r2 = v.sre[i] * rr - v.sim[i] * ri, i2 = v.sre[i] * ri + v.sim[i] * rr;
                 v.sre[i] = r2; v.sim[i] = i2; v.samp[i] = to;
+                if (cp) {   // (12h: the second copy's phase too)
+                    float cr2 = v.sc2[i], ci2 = v.ss2[i], rr2 = 1, ri2 = 0;
+                    for (int e = m; e > 0; e >>= 1) {
+                        if (e & 1) { const float t = rr2 * cr2 - ri2 * ci2; ri2 = rr2 * ci2 + ri2 * cr2; rr2 = t; }
+                        const float t = cr2 * cr2 - ci2 * ci2; ci2 = 2 * cr2 * ci2; cr2 = t;
+                    }
+                    const float r3 = v.sre2[i] * rr2 - v.sim2[i] * ri2, i3 = v.sre2[i] * ri2 + v.sim2[i] * rr2;
+                    v.sre2[i] = r3; v.sim2[i] = i3;
+                }
                 continue;
             }
             idxS[ps] = i; re[ps] = v.sre[i]; im[ps] = v.sim[i]; cc[ps] = v.sc[i]; sn[ps] = v.ss[i]; am[ps] = v.samp[i];
             da[ps] = (to - v.samp[i]) / m;
-            if (st) { sgl[ps] = v.sgl[i]; sgr[ps] = v.sgr[i]; }
+            if (st) { sgl[ps] = v.sgl[i] * sg; sgr[ps] = v.sgr[i] * sg; }
             ps++;
         }
         const int ps8 = (ps + LANES - 1) / LANES * LANES;
         for (int i = ps; i < ps8; i++) { re[i] = im[i] = am[i] = da[i] = 0; cc[i] = 1; sn[i] = 0; sgl[i] = sgr[i] = 0; }
+        int psT = ps8;
+        if (cp) {   // (12h) the second copy: its own rotation, coefficients and gains; the same levels
+            for (int p = 0; p < ps8; p++) {
+                const int x = ps8 + p;
+                if (p < ps) { const int i = idxS[p]; re[x] = v.sre2[i]; im[x] = v.sim2[i]; cc[x] = v.sc2[i]; sn[x] = v.ss2[i]; sgl[x] = v.sgl2[i] * sg; sgr[x] = v.sgr2[i] * sg; }
+                else { re[x] = im[x] = 0; cc[x] = 1; sn[x] = 0; sgl[x] = sgr[x] = 0; }
+                am[x] = am[p]; da[x] = da[p];
+            }
+            psT = 2 * ps8;
+        }
         for (int i = 0; i < v.nn; i++) {
             const float to = v.namp[i] + (v.nampT[i] * lg[NOISE] * v.ncut[i] - v.namp[i]) * k;
             if (v.namp[i] <= quiet && to <= quiet) {   // a band this quiet rests (its filters start again from silence)
@@ -1374,11 +1452,21 @@ private:
             idxN[pn] = i; b1[pn] = v.nic[i][0]; b2[pn] = v.nic[i][1]; b3[pn] = v.nic[i][2]; b4[pn] = v.nic[i][3];
             a1[pn] = v.na1[i]; a2[pn] = v.na2[i]; a3[pn] = v.na3[i]; kk[pn] = v.nk[i]; ga[pn] = v.ngain[i];
             na[pn] = v.namp[i]; dn[pn] = (to - v.namp[i]) / m;
-            if (st) { ngl[pn] = v.ngl[i]; ngr[pn] = v.ngr[i]; }
+            if (st) { ngl[pn] = v.ngl[i] * sg; ngr[pn] = v.ngr[i] * sg; }
             pn++;
         }
         const int pn8 = (pn + LANES - 1) / LANES * LANES;
         for (int i = pn; i < pn8; i++) { b1[i] = b2[i] = b3[i] = b4[i] = a1[i] = a2[i] = a3[i] = kk[i] = ga[i] = na[i] = dn[i] = 0; ngl[i] = ngr[i] = 0; }
+        int pnT = pn8;
+        if (cp) {   // (12h) the second copy of the bands: the same filters, their own states (and noise, in renderStereo)
+            for (int p = 0; p < pn8; p++) {
+                const int x = pn8 + p;
+                a1[x] = a1[p]; a2[x] = a2[p]; a3[x] = a3[p]; kk[x] = kk[p]; ga[x] = ga[p]; na[x] = na[p]; dn[x] = dn[p];
+                if (p < pn) { const int i = idxN[p]; b1[x] = v.nic2[i][0]; b2[x] = v.nic2[i][1]; b3[x] = v.nic2[i][2]; b4[x] = v.nic2[i][3]; ngl[x] = v.ngl2[i] * sg; ngr[x] = v.ngr2[i] * sg; }
+                else { b1[x] = b2[x] = b3[x] = b4[x] = 0; ngl[x] = ngr[x] = 0; }
+            }
+            pnT = 2 * pn8;
+        }
         EnvP ap;
         ap.a = secsA(aA.load()); ap.d = secs(aD.load()); ap.r = secs(aR.load());
         auto g01 = [](float x) { return std::max(0.f, std::min(1.f, x)); };
@@ -1390,7 +1478,54 @@ private:
         const float level0 = (float)VOICE_LEVEL * v.vel * v.normPrev, level1 = (float)VOICE_LEVEL * v.vel * v.norm;
         const float dl = (level1 - level0) / m;
         float level = level0;
-        if (st) { renderStereo(v, out, outR, m, ps8, pn8, re, im, cc, sn, am, da, sgl, sgr, b1, b2, b3, b4, a1, a2, a3, kk, ga, na, dn, ngl, ngr, ap, level, dl); }
+        if (cp && widthS_ <= 0) {   // (12h, CPU) WIDTH 0: every tone of a copy sits at the copy's one place, so each copy is
+                                    // one mono sum, placed once a sample (the per-tone gains cost twice the time)
+            float gAl, gAr, gBl, gBr;
+            panGains((float)-SHIM_PAN, 1, gAl, gAr); panGains((float)SHIM_PAN, 1, gBl, gBr);
+            gAl *= sg; gAr *= sg; gBl *= sg; gBr *= sg;
+            for (int j = 0; j < m; j++) {
+                float acA[LANES] = {0, 0, 0, 0, 0, 0, 0, 0}, acB[LANES] = {0, 0, 0, 0, 0, 0, 0, 0};
+                for (int i = 0; i < ps8; i += LANES)
+                    for (int q = 0; q < LANES; q++) {
+                        const int x = i + q, x2 = ps8 + i + q;
+                        const float r = re[x] * cc[x] - im[x] * sn[x], y = re[x] * sn[x] + im[x] * cc[x];
+                        const float r2 = re[x2] * cc[x2] - im[x2] * sn[x2], y2 = re[x2] * sn[x2] + im[x2] * cc[x2];
+                        re[x] = r; im[x] = y; re[x2] = r2; im[x2] = y2;
+                        acA[q] += y * am[x]; acB[q] += y2 * am[x];
+                        am[x] += da[x];
+                    }
+                if (v.nn) {
+                    v.noise ^= v.noise << 13; v.noise ^= v.noise >> 17; v.noise ^= v.noise << 5;
+                    const float w1 = (float)((int32_t)v.noise) * (1.0f / 2147483648.0f);
+                    v.noise2 ^= v.noise2 << 13; v.noise2 ^= v.noise2 >> 17; v.noise2 ^= v.noise2 << 5;
+                    const float w2 = w1 * ncs + (float)((int32_t)v.noise2) * (1.0f / 2147483648.0f) * nsn;
+                    for (int i = 0; i < pnT; i += LANES) {
+                        const float w = i >= pn8 ? w2 : w1;
+                        float* acc = i >= pn8 ? acB : acA;
+                        for (int q = 0; q < LANES; q++) {
+                            const int x = i + q;
+                            float v3 = w - b2[x];
+                            float v1 = a1[x] * b1[x] + a2[x] * v3;
+                            float v2 = b2[x] + a2[x] * b1[x] + a3[x] * v3;
+                            b1[x] = 2 * v1 - b1[x]; b2[x] = 2 * v2 - b2[x];
+                            const float x1 = kk[x] * v1;
+                            v3 = x1 - b4[x];
+                            v1 = a1[x] * b3[x] + a2[x] * v3;
+                            v2 = b4[x] + a2[x] * b3[x] + a3[x] * v3;
+                            b3[x] = 2 * v1 - b3[x]; b4[x] = 2 * v2 - b4[x];
+                            acc[q] += kk[x] * v1 * ga[x] * na[x];
+                            na[x] += dn[x];
+                        }
+                    }
+                }
+                float sA = 0, sB = 0;
+                for (int q = 0; q < LANES; q++) { sA += acA[q]; sB += acB[q]; }
+                const float e = v.amp.step(1, ap, kHold1_) * level;
+                out[j] += (sA * gAl + sB * gBl) * e; outR[j] += (sA * gAr + sB * gBr) * e;
+                level += dl;
+            }
+        }
+        else if (st) { renderStereo(v, out, outR, m, psT, pnT, re, im, cc, sn, am, da, sgl, sgr, b1, b2, b3, b4, a1, a2, a3, kk, ga, na, dn, ngl, ngr, ap, level, dl, cp ? pn8 : -1, ncs, nsn); }
         else for (int j = 0; j < m; j++) {
             float acc[LANES] = {0, 0, 0, 0, 0, 0, 0, 0};
             for (int i = 0; i < ps8; i += LANES)
@@ -1433,10 +1568,18 @@ private:
             const int i = idxN[p];
             v.nic[i][0] = b1[p]; v.nic[i][1] = b2[p]; v.nic[i][2] = b3[p]; v.nic[i][3] = b4[p]; v.namp[i] = na[p];
         }
+        if (cp) {   // (12h) the second copy's states
+            for (int p = 0; p < ps; p++) { const int i = idxS[p]; v.sre2[i] = re[ps8 + p]; v.sim2[i] = im[ps8 + p]; }
+            for (int p = 0; p < pn; p++) { const int i = idxN[p]; for (int j = 0; j < 4; j++) v.nic2[i][j] = (j == 0 ? b1 : j == 1 ? b2 : j == 2 ? b3 : b4)[pn8 + p]; }
+        }
         v.normPrev = v.norm;
         for (int i = 0; i < v.ns; i++) {   // keep each rotation on the unit circle
             const float g = 1.5f - 0.5f * (v.sre[i] * v.sre[i] + v.sim[i] * v.sim[i]);
             v.sre[i] *= g; v.sim[i] *= g;
+        }
+        if (cp) for (int i = 0; i < v.ns; i++) {
+            const float g = 1.5f - 0.5f * (v.sre2[i] * v.sre2[i] + v.sim2[i] * v.sim2[i]);
+            v.sre2[i] *= g; v.sim2[i] *= g;
         }
         if (!v.held && v.amp.stage == 4) { v.sounding = false; v.ns = 0; v.nn = 0; }
     }

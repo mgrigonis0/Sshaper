@@ -400,6 +400,10 @@ for pre, longp, shortp in (("h", "Harm", "H"), ("j", "Inh", "I"), ("n", "Noise",
 # ---- 08b (user 12-08, mockup v22: "I expect higher to be fast"): SPEED as a rate, 0.35x .. 2.8x of the committed wobble
 # (the same span as 0.4 .. 0.05 s), 1.00x in the middle of the slider (RATE_EXP); replaces Speed (s), which stays unused
 # so old sets keep opening (their SPEED starts at 1.00x)
+# 12h (agreed 12-13): DRIFT 0 .. 50 ct with 10 ct at 40 % of the knob (10 / 50 = 0.4 ^ DRIFT_EXP); SHIMMER 0 .. 50 ct
+# with 10 ct at its middle (10 / 50 = 0.5 ^ SHIM_EXP); sshaper.tone.js draws the same
+DRIFT_EXP = 1.7565
+SHIM_EXP = 2.3219
 RATE_EXP = 1.914   # (1 - 0.35) / (2.8 - 0.35) = 0.5 ^ RATE_EXP: 1.00x at the slider's middle; sshaper.tone.js draws the same
 PARAMS += [("rate", "Move Speed", "Rate", 0, 0.35, 2.8, 1.0, 1, RATE_EXP, None)]
 # 08b (user 12-08): SOUND's gesture mode, WHEEL | SWEEP (the circle draws the switch and sends "p smode"); hidden
@@ -422,7 +426,7 @@ CUT_NAMES = [p[0] for p in PARAMS[-12:]]
 # old ones start them at 0 / off: an old set sounds as before.
 PARAMS += [
     ("harm", "Harmonic", "Harmonic", 0, -24, 12, 0, 4, 1.0, None),
-    ("drift", "Drift", "Drift", 0, 0, 10, 0, 1, 1.0, None),
+    ("drift", "Drift", "Drift", 0, 0, 50, 0, 1, DRIFT_EXP, None),   # (12h: 0 .. 50 ct, curved, user 12-13)
     ("width", "Width", "Width", 0, 0, 100, 0, 5, 1.0, None),
     ("hpo", "High-pass", "High-pass", 0, -2, 10, -2, 1, 1.0, None),
     ("hps", "High-pass Slope", "HP Slope", 2, 0, 1, 0, 0, 1.0, ["12 dB", "24 dB"]),
@@ -432,7 +436,8 @@ PARAMS += [
 ]
 # 12c (user 12-12: "yeah, lets do that"): SHIMMER, each sine's own slow wander, 0 .. 25 ct (HAND-PICKED top, synth.h
 # SHIMMER_MAX); 0 in old sets: an old set sounds as before
-PARAMS += [("shim", "Shimmer", "Shimmer", 0, 0, 25, 0, 1, 1.0, None)]
+# 12h (user 12-13 10:10, the 2-copy plan agreed): SHIMMER 0 .. 50 ct (synth.h SHIMMER_MAX), 10 ct at mid-travel
+PARAMS += [("shim", "Shimmer", "Shimmer", 0, 0, 50, 0, 1, SHIM_EXP, None)]
 NAMES = [p[0] for p in PARAMS]
 proute = obj("route " + " ".join(NAMES), (40, 760, 1400, 22), ins=2, outs=len(NAMES) + 1)
 for r in [lroute, hroute, froute, croute, mroute] + eroutes:
@@ -785,6 +790,8 @@ def check():
     g = PARAMS[NAMES.index("gain")]
     assert (jsconst(TONE_JS, "GAIN_LO"), jsconst(TONE_JS, "GAIN_HI"), jsconst(TONE_JS, "GAIN_EXP")) == (g[4], g[5], g[8]), "GAIN's range differs"
     assert jsconst(TONE_JS, "RATE_EXP") == PARAMS[NAMES.index("rate")][8] == RATE_EXP, "SPEED's taper differs"
+    assert jsconst(TONE_JS, "DRIFT_EXP") == PARAMS[NAMES.index("drift")][8] and jsconst(TONE_JS, "SHIM_EXP") == PARAMS[NAMES.index("shim")][8], "DRIFT's / SHIMMER's taper differs"
+    assert abs(50 * 0.4 ** DRIFT_EXP - 10) < 0.01 and abs(50 * 0.5 ** SHIM_EXP - 10) < 0.01, "12h: 10 ct at 40 % (DRIFT) and at the middle (SHIMMER)"
     for envs, var in ((FILTER_ADSR, "FILTER_ENV"), (AMP_ADSR, "AMP_ENV")):
         js = re.search(rf"var {var} = \[(.*?)\];", ADSR_JS).group(1)
         assert re.findall(r'"(\w+)"', js) == sum(envs, []), f"sshaper.adsr.js's {var} differs"
