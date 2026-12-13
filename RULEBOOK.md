@@ -489,6 +489,10 @@ restored on reopen, per device, no crosstalk. For a generated device:
   `live.thisdevice`), so the engine gets them without help, and a bang into a Toggle `live.text` flips it (Wanderer
   12-12c). Because Live sends those values, a control must set state from a value, never flip on any message
   (Wanderer 13c). (13f's note that the bang also took the knobs' keyboard was wrong: removing it did not help.)
+- **Never send a message back into a `live.drop` from its own output** (e.g. "clear" after each drop to hide the
+  file name). In Live that loop took the keyboard from every knob in the device: arrow keys, Delete and typed numbers
+  did nothing (Wanderer, found by cutting the device down; 13g removed it and the keys came back). To hide the file
+  name, make the live.drop see-through (every colour alpha 0) and draw the strip in a view under it.
 - A `live.text` that is not a Live parameter, in Toggle mode, never shows or keeps its on state in Live: use Button
   mode (stateless presses) and let the engine flip (Wanderer 13e / 13f).
 
