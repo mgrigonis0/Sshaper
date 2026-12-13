@@ -485,6 +485,13 @@ restored on reopen, per device, no crosstalk. For a generated device:
 - A comma in a message box splits the message.
 - `[t a a]` can send the symbol "a"; fan out with plain patch cords instead.
 - Live ignores `devicewidth` for collapsing; don't rename boxes to script them (risks parameter names).
+- **Never bang Live controls at load.** Live already sends every parameter's value as the device opens (before
+  `live.thisdevice`), so the engine gets them without help. A load bang into a `live.menu` / `live.tab` /
+  `live.numbox` took the keyboard from every knob in the device (Wanderer 13f: arrow keys, Delete and typed numbers did
+  nothing; found by cutting the device down), and into a Toggle `live.text` it flips it (Wanderer 12-12c). Because
+  Live sends those values, a control must set state from a value, never flip on any message (Wanderer 13c).
+- A `live.text` that is not a Live parameter, in Toggle mode, never shows or keeps its on state in Live: use Button
+  mode (stateless presses) and let the engine flip (Wanderer 13e / 13f).
 
 ## gen~ rules (if gen~ is ever used)
 
