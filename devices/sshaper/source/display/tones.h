@@ -77,11 +77,12 @@ struct Gesture {
     bool picks(const ToneDot& t) const {
         if (!out || !inBand(t)) return false;
         if (kind == 0) return arc == 0 ? t.cand() : arc == 2 ? !t.cand() && !t.fund() : !t.fund();
+        if (kind >= 2) return !t.cand() && !t.fund();   // (12h: the SHAPE wheels: the band's tones)
         return !t.cand() && (arc != 2 || t.wob() || t.drift());
     }
     // a tone's level share while held (1: as it is; a candidate: how far it has come in)
     double share(const ToneDot& t) const {
-        if (kind == 1) return t.cand() ? 0 : 1;
+        if (kind == 1 || kind >= 2) return t.cand() ? 0 : 1;
         const bool in = out && inBand(t) && !t.fund();
         if (t.cand()) return in && arc != 2 ? str * str : 0;
         if (!in) return 1;
@@ -94,6 +95,7 @@ struct Gesture {
         char b[24];
         if (kind == 1 && arc == 1) { std::snprintf(b, sizeof b, "%d dB", (int)std::lround(str * 24)); return b; }   // (brain.h DRIFT_TOP)
         std::snprintf(b, sizeof b, "%d %%", (int)std::lround(str * 100));
+        if (kind >= 2) return std::string(b) + (kind == 2 ? (arc == 1 ? " vowel" : arc == 2 ? " deep" : "") : " away");   // (12h)
         return std::string(b) + (kind == 0 ? (arc == 0 ? " in" : arc == 1 ? " blend" : " out") : (arc == 0 ? " depth" : " calm"));
     }
     // the next step, in words (the show-case's right-hand line; user 12-08: off the wheel)
@@ -105,8 +107,9 @@ struct Gesture {
 };
 
 inline const char* gestureWord(int kind, int arc) {
-    static const char* W[2][3] = {{"ADD", "BLEND", "PRUNE"}, {"PITCH MOD", "AMP", "CALM"}};   // (10a, user 12-09: WOBBLE is PITCH MOD)
-    return W[kind & 1][arc < 0 ? 0 : arc > 2 ? 2 : arc];
+    static const char* W[4][3] = {{"ADD", "BLEND", "PRUNE"}, {"PITCH MOD", "AMP", "CALM"},   // (10a, user 12-09: WOBBLE is PITCH MOD)
+                                  {"REVOICE", "VOWEL", "SIEVE"}, {"RETURN", "FLATTEN", "FILL"}};   // (12h: the SHAPE page)
+    return W[kind & 3][arc < 0 ? 0 : arc > 2 ? 2 : arc];
 }
 
 }  // namespace shd

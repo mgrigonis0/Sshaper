@@ -33,6 +33,7 @@ jobs:
           node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.anchor.js
           node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.lanes.js
           node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.rcol.js
+          node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.random.js
 
   mac:
     runs-on: macos-15

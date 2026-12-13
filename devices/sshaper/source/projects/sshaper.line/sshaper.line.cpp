@@ -40,25 +40,25 @@ struct OutSink : shd::LineSink {
         outlet_anything(out, gensym("seq"), n, a.data());
     }
     void mode(int lane, int m) override {   // -> [route p] -> the hidden Mode / Move Mode parameter
-        static const char* N[3] = {"mode", "mmode", "amode"};
-        t_atom a[2]; atom_setsym(a, gensym(N[lane < 0 || lane > 2 ? 0 : lane])); atom_setlong(a + 1, m);
+        static const char* N[6] = {"mode", "mmode", "amode", "rvmode", "vwmode", "svmode"};   // (12h: the SHAPE lanes 3 .. 5)
+        t_atom a[2]; atom_setsym(a, gensym(N[lane < 0 || lane > 5 ? 0 : lane])); atom_setlong(a + 1, m);
         outlet_anything(out, gensym("p"), 2, a);
     }
     void order(int lane, int o) override {   // 08a: each lane its own order
-        static const char* N[3] = {"order", "morder", "aorder"};
-        t_atom a[2]; atom_setsym(a, gensym(N[lane < 0 || lane > 2 ? 0 : lane])); atom_setlong(a + 1, o);
+        static const char* N[6] = {"order", "morder", "aorder", "rvorder", "vworder", "svorder"};
+        t_atom a[2]; atom_setsym(a, gensym(N[lane < 0 || lane > 5 ? 0 : lane])); atom_setlong(a + 1, o);
         outlet_anything(out, gensym("p"), 2, a);
     }
     void cleared(int lane) override { t_atom a; atom_setlong(&a, lane); outlet_anything(out, gensym("cleared"), 1, &a); }
     void fade(double v) override { t_atom a[2]; atom_setsym(a, gensym("fade")); atom_setfloat(a + 1, v); outlet_anything(out, gensym("p"), 2, a); }
     void pos(int lane, double v) override {   // 11a: a POSITION knob -> its hidden Live parameter
-        static const char* N[3] = {"tpos", "mpos", "apos"};
-        t_atom a[2]; atom_setsym(a, gensym(N[lane < 0 ? 0 : (lane > 2 ? 2 : lane)])); atom_setfloat(a + 1, v); outlet_anything(out, gensym("p"), 2, a);
+        static const char* N[6] = {"tpos", "mpos", "apos", "rvpos", "vwpos", "svpos"};
+        t_atom a[2]; atom_setsym(a, gensym(N[lane < 0 ? 0 : (lane > 5 ? 5 : lane)])); atom_setfloat(a + 1, v); outlet_anything(out, gensym("p"), 2, a);
     }
     void focused(int lane) override { t_atom a; atom_setlong(&a, lane); outlet_anything(out, gensym("focus"), 1, &a); }   // (11b)
     void count(int lane, int n) override {   // -> [route hdr] -> the header's status
-        static const char* N[3] = {"tcount", "mcount", "acount"};
-        t_atom a[2]; atom_setsym(a, gensym(N[lane < 0 || lane > 2 ? 0 : lane])); atom_setlong(a + 1, n);
+        static const char* N[6] = {"tcount", "mcount", "acount", "rvcount", "vwcount", "svcount"};
+        t_atom a[2]; atom_setsym(a, gensym(N[lane < 0 || lane > 5 ? 0 : lane])); atom_setlong(a + 1, n);
         outlet_anything(out, gensym("hdr"), 2, a);
     }
 };
@@ -100,21 +100,24 @@ static void shl_mousedoubleclick(t_shline* x, t_object*, t_pt pt, long) { redraw
 static void shl_mousemove(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseMove(pt.x + X0, pt.y)); }
 static void shl_mouseleave(t_shline* x, t_object*, t_pt, long) { redraw(x, x->view->mouseLeave()); }
 
+// 12h: the six lanes' parameters by name
+static const char* MODES[6] = {"mode", "mmode", "amode", "rvmode", "vwmode", "svmode"};
+static const char* ORDERS[6] = {"order", "morder", "aorder", "rvorder", "vworder", "svorder"};
+static const char* POSS[6] = {"tpos", "mpos", "apos", "rvpos", "vwpos", "svpos"};
+static int laneParam(const char* m, const char* const* names) { for (int i = 0; i < 6; i++) if (!std::strcmp(m, names[i])) return i; return -1; }
+
 static void shl_anything(t_shline* x, t_symbol* s, long argc, t_atom* argv) {
     const char* m = s->s_name;
     auto L = [&](long i) { return i < argc ? (int)atom_getlong(argv + i) : 0; };
     if (!std::strcmp(m, "line") && argc >= 3) x->view->setLine(L(0), L(1), atom_getfloat(argv + 2));
-    else if (!std::strcmp(m, "mode") && argc >= 1) x->view->setMode(0, L(0));
-    else if (!std::strcmp(m, "mmode") && argc >= 1) x->view->setMode(1, L(0));
-    else if (!std::strcmp(m, "amode") && argc >= 1) x->view->setMode(2, L(0));
-    else if (!std::strcmp(m, "order") && argc >= 1) x->view->setOrder(0, L(0));
-    else if (!std::strcmp(m, "morder") && argc >= 1) x->view->setOrder(1, L(0));
-    else if (!std::strcmp(m, "aorder") && argc >= 1) x->view->setOrder(2, L(0));
+    else if (laneParam(m, MODES) >= 0 && argc >= 1) x->view->setMode(laneParam(m, MODES), L(0));
+    else if (laneParam(m, ORDERS) >= 0 && argc >= 1) x->view->setOrder(laneParam(m, ORDERS), L(0));
     else if (!std::strcmp(m, "pulling") && argc >= 1) x->view->setPulling(L(0));
-    else if (!std::strcmp(m, "focus") && argc >= 1) x->view->setFocus(L(0));   // (11b: from the lanes' column)
+    else if (!std::strcmp(m, "focus") && argc >= 1) x->view->setFocusG(L(0));   // (11b: from the lanes' column; 12h: 0 .. 5)
+    else if (!std::strcmp(m, "page") && argc >= 1) x->view->setSet(L(0) == 1 ? 1 : 0);   // (12h: SHAPE shows lanes 3 .. 5)
+    else if (!std::strcmp(m, "raction") && argc >= 1) x->view->randomAction(L(0));      // (12h: RANDOM ACTION)
     else if (!std::strcmp(m, "fade") && argc >= 1) x->view->setFade(atom_getfloat(argv));
-    else if ((!std::strcmp(m, "tpos") || !std::strcmp(m, "mpos") || !std::strcmp(m, "apos")) && argc >= 1)   // (11a)
-        x->view->setPos(m[0] == 't' ? 0 : (m[0] == 'm' ? 1 : 2), atom_getfloat(argv));
+    else if (laneParam(m, POSS) >= 0 && argc >= 1) x->view->setPos(laneParam(m, POSS), atom_getfloat(argv));   // (11a)
     else if (!std::strcmp(m, "heads")) {
         std::vector<double> h;
         for (long i = 0; i < argc; i++) h.push_back(atom_getfloat(argv + i));

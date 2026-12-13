@@ -6,7 +6,7 @@ const fs = require("fs");
 const vm = require("vm");
 
 const src = fs.readFileSync(process.argv[2], "utf8");
-const kind = (process.argv[2].match(/sshaper\.(header|follow|tone|adsr|anchor|lanes|rcol)\.js$/) || [])[1];
+const kind = (process.argv[2].match(/sshaper\.(header|follow|tone|adsr|anchor|lanes|rcol|random)\.js$/) || [])[1];
 if (!kind) { console.log("which view? " + process.argv[2]); process.exit(1); }
 let failures = 0;
 function expect(ok, what) { console.log(`  [${ok ? " ok " : "FAIL"}] ${what}`); if (!ok) failures++; }
@@ -29,9 +29,10 @@ const found = banned.filter(b => b[0].test(code)).map(b => b[1]);
 expect(found.length === 0, "ES5 only (no " + (found.join(", ") || "later syntax") + ")");
 expect(!/[^\x00-\x7f]/.test(src), "plain ASCII");
 const INS = {header: ["page", "canundo", "note", "eqfo", "eqfr", "fslope"],
-    tone: ["harm", "inh", "noise", "mamt", "rate", "sync", "finh", "fnoise", "anchor", "gain", "drift", "width", "shim"], follow: ["eqfol", "fslope", "hps"],
+    tone: ["harm", "inh", "noise", "mamt", "rate", "sync", "finh", "fnoise", "anchor", "gain", "drift", "width", "shim", "pitch"], follow: ["eqfol", "fslope", "hps"],
     anchor: ["anchor", "page"], lanes: ["mode", "mmode", "amode", "order", "morder", "aorder", "page", "focus", "pick", "hidden"],
-    rcol: ["mode", "mmode", "amode", "tpos", "mpos", "apos", "fade", "page", "focus", "hidden"],
+    random: ["rcommit", "raction", "page"],
+    rcol: ["mode", "mmode", "amode", "rvmode", "vwmode", "svmode", "tpos", "mpos", "apos", "rvpos", "vwpos", "svpos", "fade", "page", "focus", "hidden"],
     adsr: ["fea", "fed", "feh", "fer", "aa", "ad", "as", "ar", "ha", "hd", "hs", "hr", "ja", "jd", "js", "jr", "na", "nd", "ns", "nr",
         "hlc", "hhc", "hlcs", "hhcs", "jlc", "jhc", "jlcs", "jhcs", "nlc", "nhc", "nlcs", "nhcs"]}[kind];
 for (const name of INS) expect(!new RegExp("function\\s+" + name + "\\s*\\(").test(code), `no function named ${name} (Max would call it instead of anything)`);
@@ -71,14 +72,14 @@ if (kind === "tone") {
     // 11b (mockup sequence_page_11b_v2): two columns of one slider a row, the name inside on the left, the value on the
     // right; GAIN the last row under both
     const all = (v) => { send("harm", v); send("inh", v); send("noise", v); send("mamt", (v + 24) * 5); send("rate", 0.35 + (v + 24) / 15);
-        send("sync", v + 24); send("finh", v + 30); send("fnoise", v + 30); send("anchor", v + 60); send("gain", v * 2); send("drift", (v + 24) / 3.6); send("width", (v + 24) * 2.7); send("shim", (v + 24) / 1.44); };
+        send("sync", v + 24); send("finh", v + 30); send("fnoise", v + 30); send("anchor", v + 60); send("gain", v * 2); send("drift", (v + 24) / 3.6); send("width", (v + 24) * 2.7); send("shim", (v + 24) / 1.44); send("pitch", v * 2); };
     let painted = 0;
     for (const v of [-24, 0, 12]) { all(v); if (paints() > 30) painted++; }
     expect(painted === 3, `paints every state (${painted} of 3)`);
     expect(typeof ctx.onclick !== "function" && typeof ctx.ondrag !== "function", "no mouse here: the Live controls over it take every click");
     // every slider: its name at the left and its number and unit at the right, inside it and apart, at the longest values
     send("harm", -23.5); send("inh", -24); send("noise", -23.5); send("mamt", 200); send("rate", 2.8); send("sync", 70); send("finh", 100); send("fnoise", 100);
-    send("drift", 50); send("width", 100); send("gain", -70); send("shim", 50);
+    send("drift", 50); send("width", 100); send("gain", -70); send("shim", 50); send("pitch", -48);
     const t = texts();
     let inside = true, n = 0;
     for (let i = 0; i < ctx.SLN.length; i++) {
@@ -118,6 +119,13 @@ if (kind === "tone") {
     const an = texts().find(e => e[0] === "A2");
     expect(an && an[1] >= ctx.ANCHOR_X && an[1] + W(an) <= ctx.ANCHOR_X + ctx.ANCHOR_W && an[2] >= ctx.ANCHOR_Y && an[2] <= ctx.ANCHOR_Y + ctx.ANCHOR_H,
         "the anchor's note lies inside its button");
+    // 12h (user 12-13 14:01, new_layout_v3): PITCH left of GAIN in the last row, -48 .. +48 st, 0 in the middle
+    const ip = ctx.SLN.indexOf("pitch"), ig = ctx.SLN.indexOf("gain");
+    expect(ip >= 0 && ctx.SLY[ip] === ctx.SLY[ig] && ctx.SLX[ip] < ctx.SLX[ig] && ctx.SLX[ig] === ctx.CX[1] && ctx.SLX[ip] === ctx.CX[0],
+        "12h: PITCH on the left, GAIN on the right, in one row");
+    send("pitch", 12);
+    s = texts().map(x => x[0]);
+    expect(s.indexOf("12.0") >= 0 && s.indexOf("st") >= 0 && s.indexOf("PITCH") >= 0 && Math.abs(ctx.place("pitch", 0) - 0.5) < 1e-9, "12h: PITCH reads 12.0 st, 0 at the middle");
     process.exit(failures ? 1 : 0);
 }
 if (kind === "lanes") {
@@ -136,7 +144,14 @@ if (kind === "lanes") {
     sent.length = 0; ctx.messagename = "focus"; ctx.anything(2);
     expect(sent.indexOf("focus 2") < 0 && sent.some(x => x === "script show sh_amode"), "the line view's focus: followed, not sent back");
     sent.length = 0; send("page", 1);
-    expect(sent.filter(x => x.startsWith("script show")).length === 0 && sent.some(x => x === "script hide sh_amode"), "another page: everything hides");
+    expect(sent.some(x => x === "script show sh_rvmode") && sent.some(x => x === "script hide sh_amode") && sent.some(x => x === "script show sh_lpick4"),
+        "12h: the SHAPE page: REVOICE's controls (its own focus), BODY's go");
+    sent.length = 0; ctx.messagename = "pick"; ctx.anything(5);
+    expect(sent.indexOf("focus 5") >= 0 && sent.some(x => x === "script show sh_svmode"), "12h: a SHAPE strip's button: lane 5 in focus, sent on as 5");
+    sent.length = 0; send("page", 2);
+    expect(sent.filter(x => x.startsWith("script show")).length === 0 && sent.some(x => x === "script hide sh_svmode"), "another page: everything hides");
+    send("page", 0);
+    expect(ctx.focus === 2, "12h: back on BODY its own lane in focus again");
     sent.length = 0; ctx.messagename = "hidden"; ctx.anything(); send("page", 0);
     expect(sent.some(x => x === "script show sh_amode"), "after the show-case, the page brings them back");
     expect(!/sh_[tma]pos/.test(src), "12b: no POS here (it is at the lanes' right end)");
@@ -169,8 +184,53 @@ if (kind === "rcol") {
     send("mmode", 0);
     sent.length = 0; ctx.onclick(20, ctx.top(2) + 10);
     expect(sent.indexOf("focus 2") >= 0, "a click on a folded lane opens it");
-    sent.length = 0; send("page", 1);
+    sent.length = 0; send("page", 2);
     expect(sent.filter(x => x.startsWith("script show")).length === 0 && sent.some(x => x === "script hide sh_apos"), "another page: everything hides");
+    // 12h (user 12-13, new_layout_v3): the SHAPE page, its own lanes and focus; KEY / SCALE on REVOICE under POS
+    sent.length = 0; send("page", 1);
+    shows = sent.filter(x => x.startsWith("script show")).map(x => x.split(" ")[2]).sort();
+    expect(shows.join(",") === ["sh_rvpos", "sh_skey", "sh_sscale"].sort().join(","), "12h: SHAPE: REVOICE's POS, KEY and SCALE, no FADE (" + shows.join(",") + ")");
+    const kr = Array.prototype.slice.call(ctx.rectOf(ctx.menuRect(ctx.KEY_Y))), sr = Array.prototype.slice.call(ctx.rectOf(ctx.menuRect(ctx.SCALE_Y)));
+    const pr0 = Array.prototype.slice.call(ctx.rectOf(ctx.posRect(0)));
+    expect(kr[1] >= pr0[1] + pr0[3] - 1e-9 && sr[1] >= kr[1] + kr[3] && sr[1] + sr[3] <= ctx.BOX_Y + ctx.FOCUS_H && kr[0] >= ctx.BOX_X && kr[0] + kr[2] <= ctx.BOX_X + ctx.WELL_R,
+        "12h: KEY then SCALE under POS, inside the open lane's end (" + kr.join(" ") + " / " + sr.join(" ") + ")");
+    sent.length = 0; ctx.onclick(20, ctx.top(1) + 10);
+    expect(sent.indexOf("focus 4") >= 0 && sent.some(x => x === "script hide sh_skey") && sent.some(x => x === "script show sh_vwpos"), "12h: VOWEL opened: focus 4, KEY / SCALE go, its POS comes");
+    sent.length = 0; send("page", 0);
+    expect(sent.some(x => x === "script show sh_apos") && sent.some(x => x === "script hide sh_vwpos"), "12h: back on BODY: AMP still in focus there");
+    sent.length = 0; send("focus", 3);
+    expect(sent.length === 0, "12h: a SHAPE lane's focus on the BODY page changes nothing shown");
+    sent.length = 0; send("page", 1);
+    expect(sent.some(x => x === "script show sh_rvpos"), "12h: ... and shows when SHAPE does");
+    let tt = texts().map(e => e[0]);
+    expect(tt.indexOf("FADE") < 0 && tt.indexOf("POS") >= 0, "12h: no FADE on SHAPE");
+    process.exit(failures ? 1 : 0);
+}
+if (kind === "random") {
+    // 12h (user 12-13, new_layout_v3): two rows, Roll and six lane toggles each; all on at first, not saved
+    expect(paints() > 20, "paints");
+    const t = texts().map(e => e[0]);
+    expect(["RANDOM COMMIT", "RANDOM ACTION", "BODY", "SHAPE", "TIMBRE", "PITCH MOD", "AMP", "REVOICE", "VOWEL", "SIEVE"].every(w => t.join("").indexOf(w) >= 0)
+        && t.filter(w => w === "Roll").length === 2, "the titles, two Rolls, the groups and the six lanes");
+    const roll = r => ctx.onclick(ctx.ROLL_X + 5, ctx.ROW_Y[r] + ctx.ROLL_Y + 5);
+    const tog = (r, l) => ctx.onclick(ctx.togX(l) + 5, ctx.ROW_Y[r] + ctx.TOG_Y + 5);
+    sent.length = 0; roll(0); roll(1);
+    expect(sent.join(", ") === "rcommit 63, raction 63", "all on at first: Roll sends every lane (" + sent.join(", ") + ")");
+    tog(0, 1); tog(0, 4); tog(1, 0);
+    sent.length = 0; roll(0); roll(1);
+    expect(sent.join(", ") === "rcommit 45, raction 62", "a toggle takes its lane out of its own row only (" + sent.join(", ") + ")");
+    for (let l = 0; l < 6; l++) if (l !== 0) tog(1, l);
+    sent.length = 0; roll(1);
+    expect(sent.length === 0, "every lane off: Roll sends nothing");
+    sent.length = 0; ctx.onclick(ctx.SPLIT_X, ctx.ROW_Y[0] + ctx.TOG_Y + 5); ctx.onclick(200, 62);
+    expect(sent.length === 0, "between the buttons: nothing");
+    let inside = true;
+    for (let r = 0; r < 2; r++) for (let l = 0; l < 6; l++) {
+        const x = ctx.togX(l);
+        if (x < ctx.WELL_X || x + ctx.TOG_W > ctx.WELL_X + ctx.WELL_W || (l === 2 && x + ctx.TOG_W >= ctx.SPLIT_X) || (l === 3 && x <= ctx.SPLIT_X)) inside = false;
+    }
+    expect(inside && ctx.ROW_Y[1] + ctx.WELL_H === 133, "the toggles inside the wells, the groups either side of the split; the wells end where the lanes do (133)");
+    expect(!/Task\.prototype|function\s+(rcommit|raction)\b/.test(code), "no stray handlers");
     process.exit(failures ? 1 : 0);
 }
 if (kind === "follow") {
@@ -241,21 +301,23 @@ if (kind === "adsr") {
     process.exit(failures ? 1 : 0);
 }
 let painted = 0, total = 0;
-for (const page of [0, 1, 2]) for (const can of [0, 1]) for (const fo of [0, 4, 10]) {
+for (const page of [0, 1, 2, 3, 4]) for (const can of [0, 1]) for (const fo of [0, 4, 10]) {
     send("page", page); send("canundo", can); send("eqfo", fo); send("eqfr", 0.3);
     total++; if (paints() >= 5) painted++;
 }
 expect(painted === total, `paints every state (${painted} of ${total})`);
 send("page", 0);
 let s0 = texts().map(x => x[0]).join("");
-send("page", 1); send("note", 45); send("eqfo", 6.3); send("fslope", 1);
+send("page", 2); send("note", 45); send("eqfo", 6.3); send("fslope", 1);
 const right = texts().map(x => x[0]).join("|");
 expect(/F 8\.7 kHz/.test(right) && /24 dB/.test(right) && !/GAIN/.test(right.replace(/\|/g, "")) && !/GAIN/.test(s0),
     "FILTER page: F 6.3 oct over A2 reads 8.7 kHz, 24 dB; no GAIN word in the header (08b: the TONE view draws it) (" + right + ")");
 send("page", 0);
 sent.length = 0;
-ctx.onclick(ctx.TAB_X[1] + 22, 15);   // FILTER tab
-ctx.onclick(ctx.TAB_X[2] + 22, 15);   // AMP tab
+ctx.onclick(ctx.TAB_X[1] + 22, 15);   // SHAPE tab (12h)
+ctx.onclick(ctx.TAB_X[2] + 22, 15);   // FILTER tab
+ctx.onclick(ctx.TAB_X[3] + 22, 15);   // AMP tab
+ctx.onclick(ctx.TAB_X[4] + 22, 15);   // RANDOM tab
 ctx.onclick(ctx.RESET_X + 26, 14);       // Reset once: armed, nothing yet
 const armed = texts().some(x => x[0] === "Again");
 for (const t of tasks) t.fire();  // the window ran out
@@ -263,13 +325,21 @@ ctx.onclick(ctx.RESET_X + 26, 14);       // once more: armed again, nothing
 ctx.onclick(ctx.RESET_X + 26, 14);       // and a second click inside the window: reset
 ctx.onclick(ctx.UNDO_X + 26, 14);       // Undo
 ctx.onclick(300, 5);             // nothing
-ctx.onclick(200, 15);            // (12d: between the tabs and Undo) nothing
+ctx.onclick(232, 15);            // (12h: in the gap before RANDOM) nothing
+ctx.onclick(296, 15);            // (12d: between the tabs and Undo) nothing
 expect(armed, "a first click on Reset shows Again");
 send("page", 0);
 expect(texts().map(x => x[0]).join("").indexOf("TONE") >= 0 && texts().every(x => !/TONE|MOVEMENT/.test(x[0]) || Math.abs(x[2] - 19) < 1e-9),
-    "12d: LANES page: TONE and MOVEMENT on the wheels' title baseline, y 19");
-const tb = [ctx.TAB_W[0], ctx.TAB_W[1], ctx.TAB_W[2], ctx.BTN_W];
+    "12d: BODY page: TONE and MOVEMENT on the wheels' title baseline, y 19");
+send("page", 1);
+expect(texts().map(x => x[0]).join("").indexOf("TONE") >= 0, "12h: the SHAPE page keeps the TONE column's titles");
+send("page", 4);
+expect(texts().map(x => x[0]).join("").indexOf("TONE") >= 0, "12h: and the RANDOM page");
+send("page", 0);
+const tb = [ctx.TAB_W[0], ctx.TAB_W[1], ctx.TAB_W[2], ctx.TAB_W[3], ctx.TAB_W[4], ctx.BTN_W];
 expect(tb.every(w => w === tb[0]) && ctx.RESET_X + ctx.BTN_W === 408 && ctx.RESET_X - ctx.UNDO_X === ctx.TAB_X[1] - ctx.TAB_X[0],
-    "12d: tabs, Undo and Reset one size and spacing; Reset ends on the wells' right wall");
-expect(sent.join(", ") === "p page 1, p page 2, reset, undo", "clicks: FILTER, AMP, Reset (twice, inside the window), Undo, elsewhere nothing (" + sent.join(", ") + ")");
+    "12d / 12h (option B): five tabs, Undo and Reset one size (52) and spacing; Reset ends on the wells' right wall");
+expect(ctx.TAB_X[4] - (ctx.TAB_X[3] + ctx.TAB_W[3]) > ctx.TAB_X[1] - (ctx.TAB_X[0] + ctx.TAB_W[0]) && ctx.TAB_X[4] + ctx.TAB_W[4] < ctx.UNDO_X,
+    "12h: a gap before RANDOM; RANDOM ends before Undo");
+expect(sent.join(", ") === "p page 1, p page 2, p page 3, p page 4, reset, undo", "clicks: SHAPE, FILTER, AMP, RANDOM, Reset (twice, inside the window), Undo, elsewhere nothing (" + sent.join(", ") + ")");
 process.exit(failures ? 1 : 0);

@@ -14,8 +14,8 @@
 //   [NOISE         60 %]         [WIDTH       50 %]
 //   [NOTE          A2 v]         [SHIMMER  8.0 ct]       (12d: the anchor a row of FOLLOW, a click opens the menu)
 //   ---------------------------------------------
-//   [GAIN                                  0.0 dB]       (12d: its own row, ending on the lanes' bottom, y 160; new
-//                                                         controls go in the columns above, so GAIN stays put)
+//   [PITCH        0.0 st]        [GAIN      0.0 dB]       (12d: the last row, ending on the lanes' bottom, y 160; 12h,
+//                                                         user 12-13 14:01: PITCH -48 .. +48 st on the left, GAIN right)
 // The EQ's FOLLOW stays on the FILTER page (user 12-11: "I dont want eq elements moved into the main page").
 // A slider shows its place as a fill and a tick at its bottom edge; a slider with a normal value (the levels at 0 dB,
 // DEPTH at 100 %, SPEED at 1.00x, GAIN at 0 dB) fills from there and draws a faint line there; the units are dimmed.
@@ -23,7 +23,8 @@
 // SLY, SLW and SH), so a click selects it for clip and arrangement automation (user 12-07); this view only draws them,
 // from the values Live echoes.
 //
-// in:  harm, inh, noise <dB>, finh, fnoise <%>, anchor <midi>, mamt <%>, rate <x>, sync <%>, drift <ct>, width <%>, gain <dB>, shim <ct>
+// in:  harm, inh, noise <dB>, finh, fnoise <%>, anchor <midi>, mamt <%>, rate <x>, sync <%>, drift <ct>, width <%>, gain <dB>, shim <ct>,
+//      pitch <st>
 // out: none (the Live controls send their own values)
 // Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
@@ -51,21 +52,21 @@ var SH = 14, GAP = 1.5;
 var HEAD_Y = [-8, 60];                                             // the titles' baselines (the first: sshaper.header.js, device y 19)
 var ROW_Y = [0, 15.5, 31, 68, 83.5, 99, 119];                     // the rows (tops); GAIN's the last
 // the sliders: their parameter, x, y, width (build_device.py reads SLN, SLX, SLY, SLW)
-var SLN = ["harm", "inh", "noise", "finh", "fnoise", "mamt", "rate", "sync", "drift", "width", "shim", "gain"];
-var SLT = ["HARMONIC", "INHARM.", "NOISE", "INHARM.", "NOISE", "DEPTH", "SPEED", "SYNC", "DRIFT", "WIDTH", "SHIMMER", "GAIN"];
-var SLX = [5, 5, 5, 5, 5, 78.5, 78.5, 78.5, 78.5, 78.5, 78.5, 5];
-var SLY = [0, 15.5, 31, 68, 83.5, 0, 15.5, 31, 68, 83.5, 99, 119];
-var SLW = [64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 138];
+var SLN = ["harm", "inh", "noise", "finh", "fnoise", "mamt", "rate", "sync", "drift", "width", "shim", "gain", "pitch"];
+var SLT = ["HARMONIC", "INHARM.", "NOISE", "INHARM.", "NOISE", "DEPTH", "SPEED", "SYNC", "DRIFT", "WIDTH", "SHIMMER", "GAIN", "PITCH"];
+var SLX = [5, 5, 5, 5, 5, 78.5, 78.5, 78.5, 78.5, 78.5, 78.5, 78.5, 5];   // (12h: GAIN right, PITCH left)
+var SLY = [0, 15.5, 31, 68, 83.5, 0, 15.5, 31, 68, 83.5, 99, 119, 119];
+var SLW = [64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5, 64.5];
 // each one's range and its normal value (null: fills from the left)
 var RANGE = { harm: [-24, 12, 0], inh: [-24, 12, 0], noise: [-24, 12, 0], finh: [5, 100, null], fnoise: [5, 100, null],
               mamt: [0, 200, 100], rate: [0.35, 2.8, 1], sync: [0, 100, null], drift: [0, 50, null], width: [0, 100, null],
-              gain: [-70, 18, 0], shim: [0, 50, null] };
+              gain: [-70, 18, 0], shim: [0, 50, null], pitch: [-48, 48, 0] };
 var ANCHOR_X = 5, ANCHOR_Y = 99, ANCHOR_W = 64.5, ANCHOR_H = 14;   // 12d: FOLLOW's NOTE row (the Live button over it)
 var GAIN_LO = -70, GAIN_HI = 18, GAIN_EXP = 0.5656;  // (12f: 0 dB at 2/3, as HARMONIC's)                   // GAIN's Live parameter (-70 = off); the slider's taper
 var DRIFT_EXP = 1.7565, SHIM_EXP = 2.3219;                         // (12h) DRIFT's and SHIMMER's tapers (tools/build_device.py)
 var RATE_EXP = 1.914;                                              // SPEED's taper (08b; tools/build_device.py RATE_EXP)
 
-var P = { harm: 0, inh: 0, noise: 0, finh: 100, fnoise: 100, anchor: 45, mamt: 100, rate: 1, sync: 0, drift: 0, width: 0, gain: 0, shim: 0 };
+var P = { harm: 0, inh: 0, noise: 0, finh: 100, fnoise: 100, anchor: 45, mamt: 100, rate: 1, sync: 0, drift: 0, width: 0, gain: 0, shim: 0, pitch: 0 };
 var NOTE_N = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
 function col(c, a) { mgraphics.set_source_rgba(c[0], c[1], c[2], a === undefined ? 1 : a); }
@@ -90,6 +91,7 @@ function fmt(k, v) {
     if (k === "gain") return v <= GAIN_LO ? ["-inf", "dB"] : [one, "dB"];
     if (k === "rate") return [one, "x"];   // (08b: a rate, right = faster)
     if (k === "drift" || k === "shim") return [one, "ct"];
+    if (k === "pitch") return [one, "st"];
     return [one, "%"];
 }
 // a section's title, as the wheels' (draw.h title: a 2 x 10 bar, 7.5 bold, 1.2 spacing; y its baseline)
@@ -128,7 +130,7 @@ function paint() {
                                      // from the header's, whose TONE / MOVEMENT titles and dividers carry on here)
     line(0.4, 0, 0.4, ROW_Y[6] + SH, C.divider, 0.8);
     line((CX[0] + CW + CX[1]) / 2, 0, (CX[0] + CW + CX[1]) / 2, ROW_Y[5] + SH, C.divider, 0.8);
-    line(CX[0], ROW_Y[6] - 2.5, CX[0] + FULL_W, ROW_Y[6] - 2.5, C.divider, 0.8);   // (GAIN's own row under it)
+    line(CX[0], ROW_Y[6] - 2.5, CX[0] + FULL_W, ROW_Y[6] - 2.5, C.divider, 0.8);   // (PITCH's and GAIN's row under it)
     head("FOLLOW", CX[0], HEAD_Y[1]); head("VOICE", CX[1], HEAD_Y[1]);
     // the anchor (12d): FOLLOW's NOTE row, its note and arrow in the accent at the right; a click opens the menu (the Live
     // button over it)

@@ -6,6 +6,8 @@
 //        redeal <circle>  (to sshaper~), p <name> <v> (the knob, the switch); (09a) msweep <circle> <arc> <from> <to>
 //        <speed> <strength> (to sshaper~), gesture <kind arc on aimed out lo hi strength speed> (to the show-case)
 // 09a: the mouse over the wheel (not pressed) lights the arc under it and hints in the header (mousemove / mouseleave).
+// 12h: in: page <k> (on the SHAPE page, 1, the wheel swaps out: SHAPE on the left, TAKE AWAY on the right); out: ssweep
+//      <wheel> <arc> <from> <to> <strength> <along> (to sshaper~; its release is the same release <circle>)
 // The back (panel, well, ring) is a stored box layer, rebuilt only when it changes; each paint draws the top (the lit
 // arc, the puck, the header) live. A circle repaints only while it is dragged or when its counts change.
 #include "ext.h"
@@ -42,6 +44,12 @@ struct OutSink : shd::CircleSink {
         atom_setlong(a, kind); atom_setlong(a + 1, arc); atom_setfloat(a + 2, f0); atom_setfloat(a + 3, f1);
         atom_setfloat(a + 4, speed); atom_setfloat(a + 5, strength);
         outlet_anything(out, gensym("msweep"), 6, a);
+    }
+    void ssweep(int wheel, int arc, double f0, double f1, double strength, double along) override {   // 12h: a SHAPE wheel's sweep
+        t_atom a[6];
+        atom_setlong(a, wheel); atom_setlong(a + 1, arc); atom_setfloat(a + 2, f0); atom_setfloat(a + 3, f1);
+        atom_setfloat(a + 4, strength); atom_setfloat(a + 5, along);
+        outlet_anything(out, gensym("ssweep"), 6, a);
     }
     void gesture(const shd::Gesture& g) override {   // 09a: the held sweep, for the show-case
         t_atom a[9];
@@ -113,6 +121,9 @@ static void shc_anything(t_shcircle* x, t_symbol* s, long argc, t_atom* argv) {
         if (x->view->kind == 0 && m[1] == 'p') { x->view->knobV = atom_getfloat(argv); jbox_redraw(&x->box); }
     } else if (!std::strcmp(m, "smode") && argc >= 1) {   // 08b: WHEEL | SWEEP (its Live parameter)
         if (x->view->kind == 0) { x->view->setSweepMode(atom_getlong(argv) != 0); jbox_redraw(&x->box); }
+    } else if (!std::strcmp(m, "page") && argc >= 1) {   // 12h: the SHAPE page swaps the wheel out
+        x->view->setSet(atom_getlong(argv) == 1 ? 1 : 0);
+        jbox_redraw(&x->box);
     } else if (!std::strcmp(m, "tones")) {   // 09a: the press's tones (the sweep view's dots)
         std::vector<double> v((size_t)argc);
         for (long i = 0; i < argc; i++) v[(size_t)i] = atom_getfloat(argv + i);

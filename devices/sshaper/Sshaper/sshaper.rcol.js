@@ -1,6 +1,6 @@
 // sshaper.rcol.js - the lanes' right end (build 12b, user 12-12: POS "where there's space", by FADE; mockup
 // pos_by_fade_12c; jsui in the background layer; Max 8 / ES5: no let, const, arrows, classes or template strings; plain
-// ASCII). The box is 48 x 142 at the device's (519, 27), right of the line view (sshaper.line ends at its x RX = 344,
+// ASCII). The box was 48 x 142 at the device's (519, 27) (12h: see below), right of the line view (sshaper.line ends at its x RX,
 // this box's x 0), on the SEQUENCE page. It draws the wells' right ends and:
 //   the lane in focus: POS (Drag lanes only) and, on TIMBRE, FADE under it: 12d (user 12-12: "make fade and pos both
 //   knobs lined up In a column"; mockup lanes_page_v6) two equal knobs in one column under Reset, each its word and
@@ -14,6 +14,12 @@
 // in:  mode, mmode, amode <0..2>, tpos, mpos, apos <0..100>, fade <0..100>, page <0..2>, focus <lane>, hidden (the
 //      show-case covers the middle: hide every control until the next page message)
 // out 0: script ... (to [thispatcher]); out 1: focus <lane> (a strip clicked here: the line view and the lanes' column)
+// 12h (user 12-13, mockup new_layout_v3): the box is 41 wide at the device's (526, 27) (the lanes run on to x 351). On the
+// BODY page (0) the lanes TIMBRE, PITCH MOD, AMP (0 .. 2), on the SHAPE page (1) REVOICE, VOWEL, SIEVE (3 .. 5); each set
+// its own lane in focus (focus <0..5>, as sshaper.lanes.js). FADE on TIMBRE only. On REVOICE, under POS, two menu boxes
+// without labels (user 12-13 14:03: "just boxes containing menus for keys and scales"): KEY (C .. B) and SCALE (off ..
+// chromatic), live.menus that draw themselves; this view places and shows them with the lane.
+//   12h in: rvmode, vwmode, svmode <0..2>, rvpos, vwpos, svpos <0..100>, page <0..4>
 // Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
 inlets = 1;
@@ -30,20 +36,26 @@ var C = {
 };
 
 // layout (1x, this box's own coordinates = line.h's minus RX; tools/build_device.py checks them against line.h)
-var W = 48, H = 142, PANEL_H = 138;
-var BOX_X = 519, BOX_Y = 27;                       // this box in the device (the Live controls' places are the device's)
-var RX = 344;                                      // line.h RX: where this box starts in the line view's logic
-var WELL_R = 44;                                   // the wells' right wall (line.h WX + WW - RX)
+var W = 41, H = 142, PANEL_H = 138;
+var BOX_X = 526, BOX_Y = 27;                       // this box in the device (the Live controls' places are the device's)
+var RX = 351;                                      // line.h RX: where this box starts in the line view's logic
+var WELL_R = 37;                                   // the wells' right wall (line.h WX + WW - RX)
 var FOCUS_H = 85, STRIP_H = 21, GAP = 3;           // line.h
-// 12d: the knobs' column (its centre under Reset's, device x 541), POS's and FADE's centres from the lane's top, the
-// radius (user 12-12: about 11 px, "not so big", only the free space by the lanes' ends)
-var POS_X = 22, POS_Y = 24, FADE_Y = 65, POS_R = 11;
-var CHEV_X = 32;                                   // a strip's chevron (line.h WX + WW - 12 - RX)
+// 12d: the knobs' column, POS's and FADE's centres from the lane's top, the radius (user 12-12: about 11 px, "not so
+// big", only the free space by the lanes' ends); 12h: the column centred in the wells' end (new_layout_v3)
+var POS_X = 18.5, POS_Y = 24, FADE_Y = 65, POS_R = 11;
+// 12h: KEY and SCALE, two menu boxes under REVOICE's POS (new_layout_v3)
+var MENU_W = 31, MENU_H = 12, KEY_Y = 44, SCALE_Y = 61;
+var CHEV_X = 25;                                   // a strip's chevron (line.h WX + WW - 12 - RX)
 var HIT = 26;                                      // a knob's Live slider: a square this wide on the knob
-var POS_N = ["sh_tpos", "sh_mpos", "sh_apos"], FADE_N = "Inharm Fade";   // the Live controls' names
+var POS_N = ["sh_tpos", "sh_mpos", "sh_apos", "sh_rvpos", "sh_vwpos", "sh_svpos"], FADE_N = "Inharm Fade";   // the Live controls' names
+var KEY_N = "sh_skey", SCALE_N = "sh_sscale";
+var MODE_M = ["mode", "mmode", "amode", "rvmode", "vwmode", "svmode"], POS_M = ["tpos", "mpos", "apos", "rvpos", "vwpos", "svpos"];
 
 var focus = 0, page = 0, hidden = 0;
-var mode = [0, 0, 0], pos = [0, 0, 0], fadeV = 40;
+var focusOf = [0, 0];                              // (12h) each set's lane in focus (0 .. 2)
+var mode = [0, 0, 0, 0, 0, 0], pos = [0, 0, 0, 0, 0, 0], fadeV = 40;
+function curSet() { return page === 1 ? 1 : 0; }   // (12h) the lanes shown: BODY (0) or SHAPE (1)
 var shown = {}, placed = {};                       // what was last sent, so only changes go out
 
 function height(l) { return l === focus ? FOCUS_H : STRIP_H; }
@@ -87,9 +99,10 @@ function paint() {
     for (var l = 0; l < 3; l++) {
         var y0 = top(l), h = height(l);
         rrect(-4, y0, WELL_R + 4, h, 1, C.well);   // (the well's right end; its left edge sits under the line view)
+        var g = curSet() * 3 + l;
         if (l === focus) {
-            if (mode[l] === 0) knobUnit("POS", pos[l], y0 + POS_Y);
-            if (l === 0) knobUnit("FADE", fadeV, y0 + FADE_Y);
+            if (mode[g] === 0) knobUnit("POS", pos[g], y0 + POS_Y);
+            if (g === 0) knobUnit("FADE", fadeV, y0 + FADE_Y);
         } else {
             chevron(y0 + STRIP_H / 2);
         }
@@ -100,7 +113,7 @@ function paint() {
 function onclick(x, y) {
     for (var l = 0; l < 3; l++) {
         var y0 = top(l);
-        if (l !== focus && y >= y0 && y < y0 + STRIP_H) { setFocus(l, true); return; }
+        if (l !== focus && y >= y0 && y < y0 + STRIP_H) { setFocus(curSet() * 3 + l, true); return; }
     }
 }
 onclick.local = 1;
@@ -109,10 +122,16 @@ onclick.local = 1;
 function rectOf(n) { return [BOX_X + n[0], BOX_Y + n[1], n[2], n[3]]; }
 function posRect(l) { return [POS_X - HIT / 2, top(l) + POS_Y - HIT / 2, HIT, HIT]; }
 function fadeRect() { return [POS_X - HIT / 2, top(0) + FADE_Y - HIT / 2, HIT, HIT]; }
+function menuRect(y) { return [POS_X - MENU_W / 2, top(0) + y, MENU_W, MENU_H]; }
 function want() {
-    var w = [], on = page === 0 && !hidden;
-    for (var l = 0; l < 3; l++) w.push([POS_N[l], on && l === focus && mode[l] === 0, posRect(l)]);
-    w.push([FADE_N, on && focus === 0, fadeRect()]);
+    var w = [], on = (page === 0 || page === 1) && !hidden, s = curSet();
+    for (var g = 0; g < 6; g++) {
+        var l = g % 3;
+        w.push([POS_N[g], on && Math.floor(g / 3) === s && l === focus && mode[g] === 0, posRect(l)]);
+    }
+    w.push([FADE_N, on && s === 0 && focus === 0, fadeRect()]);
+    w.push([KEY_N, on && s === 1 && focus === 0, menuRect(KEY_Y)]);
+    w.push([SCALE_N, on && s === 1 && focus === 0, menuRect(SCALE_Y)]);
     return w;
 }
 function place() {
@@ -123,22 +142,24 @@ function place() {
         if (shown[n] !== w[i][1]) { outlet(0, "script", w[i][1] ? "show" : "hide", n); shown[n] = w[i][1]; }
     }
 }
-function setFocus(l, tell) {
-    l = Math.max(0, Math.min(2, Math.round(l)));
-    if (l === focus) return;
+function setFocus(g, tell) {   // (12h: g 0 .. 5; a lane of the set not shown is its set's focus for when it shows)
+    g = Math.max(0, Math.min(5, Math.round(g)));
+    var s = Math.floor(g / 3), l = g % 3;
+    focusOf[s] = l;
+    if (s !== curSet() || l === focus) return;
     focus = l;
-    if (tell) outlet(1, "focus", l);
+    if (tell) outlet(1, "focus", g);
     place();
     mgraphics.redraw();
 }
 
 function anything() {
     var a = arrayfromargs(arguments), v = a.length ? a[0] : 0, m = messagename;
-    var LANE = { mode: 0, mmode: 1, amode: 2, tpos: 0, mpos: 1, apos: 2 };
-    if (m === "mode" || m === "mmode" || m === "amode") { mode[LANE[m]] = Math.max(0, Math.min(2, Math.round(v))); place(); }
-    else if (m === "tpos" || m === "mpos" || m === "apos") pos[LANE[m]] = v;
+    var mi = MODE_M.indexOf(m), pi = POS_M.indexOf(m);
+    if (mi >= 0) { mode[mi] = Math.max(0, Math.min(2, Math.round(v))); place(); }
+    else if (pi >= 0) pos[pi] = v;
     else if (m === "fade") fadeV = v;
-    else if (m === "page") { page = Math.round(v); hidden = 0; shown = {}; place(); }
+    else if (m === "page") { page = Math.round(v); focus = focusOf[curSet()]; hidden = 0; shown = {}; place(); }
     else if (m === "hidden") { hidden = 1; place(); }
     else if (m === "focus") { setFocus(v, false); return; }
     else return;

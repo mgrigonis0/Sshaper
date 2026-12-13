@@ -46,6 +46,7 @@
 #include "model.h"
 #include "plan.h"
 #include "pulls.h"
+#include "shape.h"
 
 #include <map>
 #include <memory>
@@ -78,6 +79,8 @@ constexpr int NLINES = 3;       // the memory lines (08a: timbre, movement, AMP)
 constexpr int HIST_CLEAR = 3;   // in the undo order: a lane's road or steps cleared by a double-click (the wrapper keeps them)
 constexpr int HIST_CALM = 4;    // in the undo order (08a): a CALM, one point on the movement and one on the AMP line
 constexpr int UNDO_RESET = 5;   // undoWhat(): an Undo would bring back the lines a Reset replaced
+constexpr int HIST_SHAPE = 10;  // 12h: in the undo order and lastLine(): a commit on SHAPE line l is HIST_SHAPE + l
+constexpr int NLANES = 6;       // 12h: the lanes (TIMBRE, PITCH MOD, AMP on BODY; REVOICE, VOWEL, SIEVE on SHAPE)
 
 // HAND-PICKED deal sizes (RULES.md only says "a random number of elements"): enough room to go from a touch to a
 // big change in one pull, without one add drowning the sound
@@ -122,11 +125,11 @@ public:
     int count() const { return (int)commits_.size(); }
     int mcount() const { return (int)moves_.size(); }
     int acount() const { return (int)amps_.size(); }
-    int countOf(int line) const { return line == TIMBRE ? count() : line == MOTION ? mcount() : acount(); }
+    int countOf(int line) const { return line >= 3 ? scount(std::min(line, NLANES - 1) - 3) : line == TIMBRE ? count() : line == MOTION ? mcount() : acount(); }   // (12h: lanes 3 .. 5 the SHAPE lines)
     double cursor() const { return cursorT_; }
     double mcursor() const { return cursorM_; }
     double acursor() const { return cursorA_; }
-    double cursorOf(int line) const { return line == TIMBRE ? cursorT_ : line == MOTION ? cursorM_ : cursorA_; }
+    double cursorOf(int line) const { return line >= 3 ? scursor(std::min(line, NLANES - 1) - 3) : line == TIMBRE ? cursorT_ : line == MOTION ? cursorM_ : cursorA_; }
     // a movement / AMP point's movement, played on the timbre at the TIMBRE cursor (10a: points hold pulls)
     MoveState amp(int i) const { return res(amps_[i], at(cursorT_), true); }
     const Timbre& commit(int i) const { return commits_[i]; }
@@ -155,6 +158,56 @@ public:
     double sync() const { return sync_; }
     void setFadeLen(double f) { fadeLen_ = std::max(0.0, std::min(1.0, f)); }
     double fadeLen() const { return fadeLen_; }
+
+    // ---- 12h: the SHAPE lines (shape.h): REVOICE, VOWEL, SIEVE
+    int scount(int l) const { return (int)shapes_[l].size(); }
+    double scursor(int l) const { return cursorS_[l]; }
+    void setSCursor(int l, double p) { cursorS_[l] = std::max(0.0, std::min(p, (double)scount(l) - 1)); }
+    const std::vector<ShapeTable>& shapes(int l) const { return shapes_[l]; }
+    ShapeTable shapeHere(int l) const { ShapeTable t; shapeAt(shapes_[l], (float)cursorS_[l], t); return t; }
+    // a SHAPE wheel held: wheel 0 add, 1 take away; arc = the line; along where the press was (dealt then); f0 .. f1
+    // where the puck aims; s its strength. True when what is heard changed (the preview: shapeHeld())
+    bool shapePull(int wheel, int arc, double along, double f0, double f1, double s) {
+        if (arc < 0 || arc >= NSHAPE) return false;
+        if (!sHold_ || wheel != sWheel_ || arc != sArc_) { sdeal_.deal(r_); sHold_ = true; sWheel_ = wheel; sArc_ = arc; sBase_ = shapeHere(arc); }
+        bool present[SH_N] = {};
+        for (const Block& x : at(cursorT_).blocks) if (x.layer == HARM && x.slot >= 1 && x.slot <= SH_N) present[x.slot - 1] = true;
+        sK_ = shapeTarget(wheel, arc, along, f0, f1, s, sdeal_, sBase_, sTarget_, present);
+        sS_ = s;
+        return true;
+    }
+    bool shapeHolding() const { return sHold_; }
+    int shapeArc() const { return sArc_; }
+    int shapeWheel() const { return sWheel_; }
+    int shapeK() const { return sHold_ ? sK_ : 0; }
+    const ShapeTable& shapeHeld() const { return sTarget_; }
+    // let go: the target goes at the end of its line (unless it changed nothing)
+    bool shapeRelease() {
+        if (!sHold_) return false;
+        sHold_ = false;
+        if (sK_ <= 0 || sS_ < COMMIT_MIN) return false;
+        shapes_[sArc_].push_back(sTarget_);
+        cursorS_[sArc_] = scount(sArc_) - 1;
+        lastLine_ = HIST_SHAPE + sArc_;
+        hist_.push_back(lastLine_);
+        before_.reset();
+        return true;
+    }
+    void shapeCancel() { sHold_ = false; }
+    // RANDOM COMMIT (user 13:45): one fully random gesture committed on SHAPE line l
+    bool randomShape(int l) {
+        const RandomGesture g = sh::randomShape(r_, l);
+        shapePull(g.wheel, g.arc, g.along, g.f0, g.f1, g.s);
+        const bool made = shapeRelease();
+        sHold_ = false;
+        return made;
+    }
+    void restoreShapes(const std::vector<ShapeTable>* L, const double* c) {
+        for (int l = 0; l < NSHAPE; l++) {
+            shapes_[l] = L[l].empty() ? std::vector<ShapeTable>(1) : L[l];
+            cursorS_[l] = std::max(0.0, std::min(c[l], (double)scount(l) - 1));
+        }
+    }
 
     std::unique_ptr<LineData> makeLine() const {
         auto L = std::make_unique<LineData>();
@@ -580,6 +633,7 @@ public:
         }
         if (before_) {
             commits_.swap(before_->commits); moves_.swap(before_->moves); amps_.swap(before_->amps); hist_.swap(before_->hist);
+            for (int l = 0; l < NSHAPE; l++) { shapes_[l].swap(before_->shapes[l]); cursorS_[l] = std::min(before_->cS[l], (double)scount(l) - 1); }
             cursorT_ = std::min(before_->cT, (double)count() - 1); cursorM_ = std::min(before_->cM, (double)mcount() - 1);
             cursorA_ = std::min(before_->cA, (double)acount() - 1);
             before_.reset();
@@ -593,6 +647,10 @@ public:
         if (line == TIMBRE && count() > 1) { commits_.pop_back(); cursorT_ = std::min(cursorT_, (double)count() - 1); }
         if ((line == MOTION || line == HIST_CALM) && mcount() > 1) { moves_.pop_back(); cursorM_ = std::min(cursorM_, (double)mcount() - 1); }
         if ((line == AMPL || line == HIST_CALM) && acount() > 1) { amps_.pop_back(); cursorA_ = std::min(cursorA_, (double)acount() - 1); }
+        if (line >= HIST_SHAPE && line < HIST_SHAPE + NSHAPE) {
+            const int l = line - HIST_SHAPE;
+            if (scount(l) > 1) { shapes_[l].pop_back(); cursorS_[l] = std::min(cursorS_[l], (double)scount(l) - 1); }
+        }
         lastLine_ = line;
         deal();
         return true;
@@ -608,7 +666,9 @@ public:
     // an Undo straight after brings the lines from before back (the wrapper also puts the parameters back)
     void reroll() {
         cancel();
-        before_.reset(new Before{commits_, moves_, amps_, hist_, cursorT_, cursorM_, cursorA_});
+        before_.reset(new Before{commits_, moves_, amps_, hist_, cursorT_, cursorM_, cursorA_, {}, {0, 0, 0}});
+        for (int l = 0; l < NSHAPE; l++) { before_->shapes[l] = shapes_[l]; before_->cS[l] = cursorS_[l]; shapes_[l].assign(1, ShapeTable()); cursorS_[l] = 0; }
+        sHold_ = false;
         commits_.assign(1, rollTimbre(r_, ids_, r_.irange(START_LO, START_HI)));
         moves_.assign(1, MovePoint());
         amps_.assign(1, MovePoint());
@@ -844,7 +904,16 @@ public:
     }
 
 private:
-    struct Before { std::vector<Timbre> commits; std::vector<MovePoint> moves, amps; std::vector<int> hist; double cT, cM, cA; };
+    struct Before { std::vector<Timbre> commits; std::vector<MovePoint> moves, amps; std::vector<int> hist; double cT, cM, cA;
+                    std::vector<ShapeTable> shapes[NSHAPE]; double cS[NSHAPE] = {0, 0, 0}; };
+    // 12h: the SHAPE lines, their cursors, and a held SHAPE pull
+    std::vector<ShapeTable> shapes_[NSHAPE] = {std::vector<ShapeTable>(1), std::vector<ShapeTable>(1), std::vector<ShapeTable>(1)};
+    double cursorS_[NSHAPE] = {0, 0, 0};
+    ShapeDeal sdeal_;
+    ShapeTable sBase_, sTarget_;
+    bool sHold_ = false;
+    int sWheel_ = -1, sArc_ = -1, sK_ = 0;
+    double sS_ = 0;
     Rng r_;
     Ids ids_;
     std::vector<Timbre> commits_;

@@ -15,6 +15,9 @@
 //   (format 5, 10a: movement as pulls, pulls.h) the movement and AMP points above are written with no wobbles (a build
 //   before 10a opens the set still), then: pulls: n, per pull: kind, from, to (octaves), s, tones, per tone: id (hi, lo),
 //   octave, dB, noise, a, b, turn, swell, seed (hi, lo); per movement point, then per AMP point: refs, (pull, share)...
+//   (format 6, 12h: the SHAPE lines, shape.h) per line (REVOICE, VOWEL, SIEVE): n, per point: k, (index, value) x k (its
+//   non-zero numbers); the three SHAPE cursors; the three SHAPE lanes' markers, legs and steps. The undo order may then
+//   hold HIST_SHAPE + line too.
 // The undo order keeps no lane clears (what they cleared is not saved): an undo after a reload skips them.
 // Each store holds: CHUNK_MAGIC, save id, its index, how many stores this save uses, then its part of the list.
 // Numbers may come back as 32-bit floats: whole numbers above 2^24 are split in two (hi * 4096 + lo).
@@ -28,7 +31,7 @@
 namespace sh {
 
 constexpr double STATE_MAGIC = 5150, CHUNK_MAGIC = 5151;
-constexpr int STATE_FORMAT = 5;
+constexpr int STATE_FORMAT = 6;
 constexpr int STORES = 8;          // pattrs in the device
 constexpr int STORE_MAX = 29000;   // numbers each (RULEBOOK: under 30000)
 
@@ -45,7 +48,7 @@ inline std::vector<double> encodeState(const Brain& b, const LaneMarks* lanes, s
     putId(v, b.idsNext());
     v.push_back(f32(b.cursor())); v.push_back(f32(b.mcursor()));
     std::vector<int> hist;
-    for (int h : b.history()) if (h == TIMBRE || h == MOTION || h == AMPL || h == HIST_CALM) hist.push_back(h);
+    for (int h : b.history()) if (h == TIMBRE || h == MOTION || h == AMPL || h == HIST_CALM || (h >= HIST_SHAPE && h < HIST_SHAPE + NSHAPE)) hist.push_back(h);
     v.push_back((double)hist.size());
     for (int h : hist) v.push_back(h);
     v.push_back((double)b.timbres().size());
@@ -95,6 +98,18 @@ inline std::vector<double> encodeState(const Brain& b, const LaneMarks* lanes, s
             v.push_back(n);
             for (const auto& r : P.refs) if (r.first < map.size()) { v.push_back(map[r.first]); v.push_back(f32(r.second)); }
         }
+    // format 6 (12h): the SHAPE lines, their cursors and lanes
+    for (int l = 0; l < NSHAPE; l++) {
+        v.push_back((double)b.shapes(l).size());
+        for (const ShapeTable& t : b.shapes(l)) {
+            int k = 0;
+            for (float x : t.v) if (x != 0) k++;
+            v.push_back(k);
+            for (int i = 0; i < SH_N; i++) if (t.v[i] != 0) { v.push_back(i); v.push_back(f32(t.v[i])); }
+        }
+    }
+    for (int l = 0; l < NSHAPE; l++) v.push_back(f32(b.scursor(l)));
+    for (int l = 3; l < NLANES; l++) lane(lanes[l]);
     return v;
 }
 
@@ -114,7 +129,7 @@ inline bool decodeState(const std::vector<double>& v, Brain& b, LaneMarks* lanes
     std::vector<int> hist(cnt(1e6));
     for (int& h : hist) {
         const int x = (int)std::lround(num());
-        h = x == MOTION ? MOTION : (fmt >= 3 && (x == AMPL || x == HIST_CALM)) ? x : TIMBRE;
+        h = x == MOTION ? MOTION : (fmt >= 3 && (x == AMPL || x == HIST_CALM)) ? x : (fmt >= 6 && x >= HIST_SHAPE && x < HIST_SHAPE + NSHAPE) ? x : TIMBRE;
     }
     std::vector<Timbre> ts(cnt(1e5));
     for (Timbre& t : ts) {
@@ -134,7 +149,7 @@ inline bool decodeState(const std::vector<double>& v, Brain& b, LaneMarks* lanes
         if (!ok) return false;
         std::sort(m.w.begin(), m.w.end(), [](const Wob& a, const Wob& c) { return a.id < c.id; });
     }
-    LaneMarks L[3];
+    LaneMarks L[NLANES];
     auto lane = [&](LaneMarks& M) {
         M.marks.resize(cnt(32)); for (int& x : M.marks) x = (int)std::lround(num());
         M.legs.resize(cnt(32)); for (int& x : M.legs) x = (int)std::lround(num());
@@ -182,8 +197,23 @@ inline bool decodeState(const std::vector<double>& v, Brain& b, LaneMarks* lanes
             }
         if (!ok) return false;
     }
+    std::vector<ShapeTable> S[NSHAPE];
+    double cS[NSHAPE] = {0, 0, 0};
+    if (fmt >= 6) {   // (12h)
+        for (int l = 0; l < NSHAPE; l++) {
+            S[l].resize(cnt(1e5));
+            for (ShapeTable& t : S[l]) {
+                const int k = cnt(SH_N);
+                for (int j = 0; j < k; j++) { const int i = cnt(SH_N - 1); t.v[i] = (float)num(); }
+            }
+        }
+        for (double& c : cS) c = num();
+        for (int l = 3; l < NLANES; l++) lane(L[l]);
+        if (!ok) return false;
+    }
     b.restore(std::move(ts), std::move(pl), std::move(mp), std::move(ap), std::move(hist), next, cT, cM, cA);
-    if (lanes) { lanes[0] = L[0]; lanes[1] = L[1]; lanes[2] = L[2]; }
+    b.restoreShapes(S, cS);
+    if (lanes) for (int l = 0; l < NLANES; l++) lanes[l] = L[l];
     return true;
 }
 

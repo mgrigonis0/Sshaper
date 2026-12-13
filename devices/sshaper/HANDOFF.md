@@ -1,12 +1,12 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-12 (build 2026-12-12g, released)_
+_Last updated: 2026-12-13 (build 2026-12-13a: undo cut, SHIMMER / DRIFT, BODY / SHAPE / RANDOM pages, PITCH)_
 
 ## Start here (a fresh chat)
 1. Read the repo's `RULEBOOK.md` first, then `CONVENTIONS.md` (this device's own working rules), then this file. The design's agreed decisions are in the project files
    `shaper/timbre-test/RULES.md`; the latest mockups in `design/` (v23 is current).
 2. Code lives on `main`; `claude/amp-rhythms` is the working branch and is level with main after every release
-   (2026-12-12: both at 12g). Work on it, push it, then push the same commit to `main`. Earlier thread branches are
+   (2026-12-13: both at 13a). Work on it, push it, then push the same commit to `main`. Earlier thread branches are
    merged in; `claude/sound-wheel-archive` keeps the last commit with SOUND's WHEEL in the UI.
 3. Build and release: every push to `main` or `claude/project-thread-n4v31z` that touches `devices/sshaper/**` runs
    `.github/workflows/sshaper.yml`: the offline gate (engine_test, display_test, build_device.py, check_view.js on every
@@ -19,9 +19,17 @@ _Last updated: 2026-12-12 (build 2026-12-12g, released)_
    `tools/tests/null_test.cpp` and compare after.
 5. Local checks (from `devices/sshaper`): `g++ -std=c++17 -O2 -Wall -Wextra -o et tools/tests/engine_test.cpp && ./et`
    (about 30 s), `g++ -std=c++17 -O2 -o dt tools/tests/display_test.cpp && ./dt /tmp`, `python3 tools/build_device.py`,
-   `node tools/ui/check_view.js Sshaper/sshaper.<view>.js` (header, tone, follow, adsr, anchor, lanes, rcol).
+   `node tools/ui/check_view.js Sshaper/sshaper.<view>.js` (header, tone, follow, adsr, anchor, lanes, rcol, random).
 
 ## Agreed and not yet built
+- Everything below agreed up to 12-13 15:38 is built in 13a (the SHAPE page, RANDOM, PITCH, tabs, longer lanes, the
+  undo cut, SHIMMER / DRIFT). User 15:35: the SCALE names short (off, maj, min, dor, mixo, pent+, pent-, chrom) to fit
+  the box; the lane squeezes its points while a wheel is held so the ghost point fits at its end ("isnt that how we've
+  done it": the line used to stop short for it).
+- Not yet followed here (RULEBOOK changes from Wanderer, 12-13, after this work started; not asked for in this
+  build): the knob standard (a transparent live.dial over a front-layer jsui; Sshaper uses see-through live.sliders
+  over back-layer jsuis for POS / FADE / TONE) and "never bang Live controls at load" (Sshaper bangs every parameter
+  at load, `tinit` outlet 1). Ask the user before changing either.
 - Everything agreed up to 12-12 02:41 is built and released (12a). DRIFT is whole-note only (user 12-12: "for now just
   whole tone"), and its top stays 10 ct (user 12-12: "10 ct fine for now").
 - POS dials stay 14 x 21 (user agreed 12-12); RULEBOOK's dial rule now allows a view-drawn dial under a see-through
@@ -42,7 +50,17 @@ _Last updated: 2026-12-12 (build 2026-12-12g, released)_
   arcs in the same places: RETURN (a random pick of the moved tones goes home), FLATTEN (randomly softens vowel peaks),
   FILL (randomly fills sieve holes) - random on purpose (user 13:20: "variation by taking something away not the same
   way that it was added"). The LANES page stays as it is (its wheels split differently; the user: "maybe that's not
-  bad"). Each gesture's along / aim / pull: still to agree. Agreed 13:40 (after mockup `shape_page_v2.png`): the KEY /
+  bad"). Gestures, agreed 13:53 (along / aim / pull): REVOICE how far (near .. octave) / which tones (low .. high) /
+  how many tones; VOWEL peaks 2 .. 10 / where the main peak sits / how strong; SIEVE how many harmonics stay (sparse ..
+  dense) / where in the spectrum / how deep the holes; RETURN, FLATTEN, FILL how much (few .. many) / where in the
+  spectrum / how strong. KEY C .. B, SCALE off (the default: no quantising), major, minor, dorian, mixolydian,
+  pentatonic major, pentatonic minor, chromatic. Everything gets a mockup before it is built (user 13:53: "everything
+  will need a mockup"). PITCH: a slider row left of GAIN, GAIN moved to the right half of its row (user 14:01; mockup
+  `new_layout_v2.png`). The SHAPE page's REVOICE lane: two menu boxes under POS, KEY and SCALE, no labels (user 14:01, 14:03; `new_layout_v3.png`: "it needs
+  two"). The RANDOM page as in the mockup ("random panel is good"): two rows, COMMIT and ACTION, each a button and 6
+  lane toggles grouped BODY / SHAPE; the TONE column stays. User 14:08: the buttons read "Roll" and are not
+  Live parameters (no automation); the 12 toggles are not saved with the set (no undo steps) and start all on. Hover words (user 14:08 "ok"): REVOICE the semitones ("3 st", ends near / octave), VOWEL
+  "N peaks" (ends broad / comb), SIEVE sparse / medium / dense, RETURN / FLATTEN / FILL few / some / many. Agreed 13:40 (after mockup `shape_page_v2.png`): the KEY /
   SCALE box sits inside the lane, at its right end, next to FADE where FADE applies; the SHAPE lanes are as tall as
   TIMBRE / AMP / PITCH MOD. The tabs: the two lane pages first, then FILTER, then AMP, then a gap, then a new RANDOM tab
   (below). "LANES" is renamed BODY (user 13:47: "Body and Shape"), so the tabs read BODY / SHAPE / FILTER / AMP,
@@ -447,6 +465,19 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   down, so a commit rewrites two stores (three where a store fills); old saves still read; (5) Reset / its Undo set only
   the controls that differ, never POS or the page; (6) the page is a Hidden parameter (no undo, not saved: a set opens
   on LANES). Trade-off: the POS knob can show an old place after a drag or commit until it is turned.
+- Build **2026-12-13a** (user 12-13 15:38: "build"; one build with everything since 12g, user 14:40: "we were going for
+  everything in one build"; mockups `new_layout_v3.png`, rendered from the code as `one_build_12h_real.png`; code
+  comments call it 12h): the undo cut above; SHIMMER as two whole-note copies (0 .. 50 ct, pan +-60 %, noise copied),
+  DRIFT to 50 ct, both knobs curved (the SHIMMER thread's patch, same commit as branch `claude/shimmer-copies`);
+  five tabs BODY / SHAPE / FILTER / AMP, a gap, RANDOM, all 52 wide with Undo / Reset (option B); the lanes run on to
+  POS / FADE (line.h RX 351; rcol 41 wide at 526). SHAPE page (`shape.h`): lanes REVOICE, VOWEL, SIEVE (3 .. 5, each
+  Drag / Road / Seq, ORDER, POS; saving format 6), the left wheel SHAPE (REVOICE / VOWEL / SIEVE add), the right TAKE
+  AWAY (RETURN / FLATTEN / FILL), gestures as agreed 13:53, hover words as 14:08; REVOICE's KEY and SCALE live.menus
+  under its POS (SCALE off = no snapping, the default). PITCH -48 .. +48 st (TONE's last row, left of GAIN), glided.
+  RANDOM page (`sshaper.random.js`, no Live controls): COMMIT and ACTION rows, Roll plus six lane toggles each (all on,
+  not saved); COMMIT a random wheel commit per lane on, ACTION one random road (Road) or dot / short road (Seq) at a
+  random place and length, Drag lanes skipped. The page parameter now has five values (Hidden, not saved). Null test
+  vs 12g bit-identical with the new features at rest.
 
 ## Structure
 - `source/engine/`: `model.h` (blocks, wobbles, rolls with tension), `plan.h` (the way between two timbres or two
@@ -539,5 +570,6 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   (mousemove / mouseleave on sshaper.circle); the Max wrappers were only syntax-checked here (CI builds them).
 
 ## Next step
-The user's Live test of 2026-12-12g (BLEND's hover guide), 2026-12-12f (the tidied TONE panel), 2026-12-12e (HARMONIC on overtones only), 2026-12-12d (SHIMMER; the new header and TONE layout; POS and FADE knobs) and of 2026-12-12c (per-note movement, SYNC to 100 %, layer cuts following the note) and 12b: POS by FADE (invisible slider, whole knob takes the drag, automatable), FADE automatable, the CPU meter on their heavy chords (was peaking at 70 %), then `INSTALL.md`'s
+The user's Live test of 2026-12-13a (`INSTALL.md`'s list: the SHAPE page and its wheels, KEY / SCALE menus in Live,
+RANDOM, PITCH, the undo cut, SHIMMER / DRIFT), then of 2026-12-12g (BLEND's hover guide), 2026-12-12f (the tidied TONE panel), 2026-12-12e (HARMONIC on overtones only), 2026-12-12d (SHIMMER; the new header and TONE layout; POS and FADE knobs) and of 2026-12-12c (per-note movement, SYNC to 100 %, layer cuts following the note) and 12b: POS by FADE (invisible slider, whole knob takes the drag, automatable), FADE automatable, the CPU meter on their heavy chords (was peaking at 70 %), then `INSTALL.md`'s
 lists for 11c, 11b, 11a, 10b, 10a, 09e, 09d, 09c and 09a. If peaks stay high: the chord-change work under Agreed.

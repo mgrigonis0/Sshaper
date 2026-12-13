@@ -581,9 +581,9 @@ static void test05a() {
         for (int k = 0; k < 2; k++) { b.pull(MOVE, ADD, 1, 1); b.release(); }
         b.pull(MOVE, PRUNE, 0.4, 1); b.release();
         b.markClear();
-        LaneMarks L[3];
+        LaneMarks L[NLANES];
         const std::vector<double> v = encodeState(b, L);
-        Brain c(1); LaneMarks M[3];
+        Brain c(1); LaneMarks M[NLANES];
         CHECK(decodeState(v, c, M), "format 3 reads back");
         CHECK(c.mcount() == b.mcount() && std::fabs(c.move(c.mcount() - 1).together - b.move(b.mcount() - 1).together) < 1e-6, "together comes back (%.3f)", c.move(c.mcount() - 1).together);
         bool noClear = true; for (int h : c.history()) noClear = noClear && h != HIST_CLEAR;
@@ -741,7 +741,7 @@ static void testState() {
     for (int k = 0; k < 2; k++) { b.pull(MOVE, ARC2, 0.8, 0.9); b.release(); }
     b.pull(MOVE, PRUNE, 0.5, 0.7); b.release();
     b.setCursor(1.5); b.setMCursor(1); b.setACursor(1.25);
-    LaneMarks L[3];
+    LaneMarks L[NLANES];
     L[0].marks = {0, 3, 1}; L[0].legs = {4, 2}; L[1].steps = {0, -1, 2, 1, 2, 3}; L[2].marks = {0, 2}; L[2].legs = {3}; L[2].steps = {1, -1, 0};
     std::vector<double> v = encodeState(b, L);
     for (double& x : v) x = (float)x;   // Live may hand back 32-bit floats
@@ -750,7 +750,7 @@ static void testState() {
     for (int k = (int)chunks.size() - 1; k >= 0; k--) got = g.take(k, chunks[k], whole);
     CHECK(got && whole == v, "the stores put back together (%d store(s), %d numbers)", (int)chunks.size(), (int)v.size());
     Brain c(1);
-    LaneMarks M[3];
+    LaneMarks M[NLANES];
     CHECK(decodeState(whole, c, M), "a saved state reads back");
     bool same = c.count() == b.count() && c.mcount() == b.mcount() && std::fabs(c.cursor() - 1.5) < 1e-6 && c.mcursor() == 1;
     for (int i = 0; same && i < b.count(); i++) {
@@ -831,7 +831,7 @@ static void testState() {
         CHECK(most2 <= 3 && over <= 1, "12h: a commit rewrites two stores at most, three where a store fills (%d, %d)", most2, over);
         e.undo(); const std::vector<double> wu = split2(e, s1);
         CHECK(back(s1, &s0) == wu, "12h: after an undo too");
-        Brain f(1); LaneMarks N[3];
+        Brain f(1); LaneMarks N[NLANES];
         CHECK(decodeState(back(s1, &s0), f, N) && f.count() == e.count(), "12h: and decodes");
         const auto old = splitState(v, 41);
         Gather g3; std::vector<double> wo; bool okO = false;
@@ -1592,7 +1592,7 @@ static void testMoveSweep() {
         const Wob w3 = *b.amp(3).find(w1.id);
         CHECK(w3.db > w2.db + 1 && std::fabs(w3.db2 - w2.db2) < 1e-3, "AMP: the same rate deepens its own drift (%.1f -> %.1f dB)", w2.db, w3.db);
         // saved and opened again: the second drifts come back
-        LaneMarks L[3];
+        LaneMarks L[NLANES];
         const std::vector<double> v = encodeState(b, L);
         Brain c(99);
         CHECK(decodeState(v, c, L) && c.acount() == b.acount(), "AMP: the stacked line saves");
@@ -1657,7 +1657,7 @@ static void testStandIns() {
         for (const Wob& w : o.w) if (!before.find(w.id) || !inBand(*before.find(w.id), 0.3, 0.6)) exact = false;
         CHECK(exact, "on the point it was made on, exactly its own tones (%d)", (int)o.w.size());
         // saved and opened again (format 5): the pulls come back, and so do the stand-ins
-        LaneMarks L[3];
+        LaneMarks L[NLANES];
         std::vector<double> v = encodeState(b, L);
         for (double& x : v) x = (float)x;
         Brain c(5);
@@ -2110,6 +2110,142 @@ static void test11a() {
     }
 }
 
+// 12h (user 12-13): the SHAPE lines (REVOICE, VOWEL, SIEVE), their two wheels, KEY / SCALE, PITCH, RANDOM COMMIT, saving
+static void test12h() {
+    Run run(77);
+    rich(run.c);
+    Controller& c = run.c;
+    c.engine.noteOn(45, 100);
+    run.play(0.3);
+    const double noteHz = 110;
+    // each harmonic sine's slot and its pitch (st over its own harmonic), and its level
+    struct T { int n; double st, amp; };
+    auto tones = [&]() {
+        std::vector<T> r;
+        const Timbre tb = c.brain.at(c.brain.cursor());
+        const Voice& v = c.engine.voice(0);
+        for (int i = 0; i < v.ns; i++) {
+            const Block* b = tb.find(v.skey[i]);
+            if (!b || b->layer != HARM) continue;
+            const double hz = noteHz * v.sratio[i], own = noteHz * b->ratio * std::exp2(b->cents / 1200);
+            r.push_back({b->slot, 12 * std::log2(hz / own), (double)v.sampT[i]});
+        }
+        return r;
+    };
+    auto moved = [&](double st) {   // (the harmonics moved: slots, each may hold several tones)
+        std::vector<int> ns;
+        for (const T& t : tones()) if (std::fabs(std::fabs(t.st) - st) < 0.05 && std::find(ns.begin(), ns.end(), t.n) == ns.end()) ns.push_back(t.n);
+        return (int)ns.size();
+    };
+    const std::vector<T> t0 = tones();
+    int present = 0;
+    { std::vector<int> ns; for (const T& t : t0) if (t.n >= 2 && std::find(ns.begin(), ns.end(), t.n) == ns.end()) ns.push_back(t.n); present = (int)ns.size(); }
+    CHECK(moved(3) == 0, "SHAPE: at first nothing is revoiced");
+    // REVOICE: along 2/11 = 3 st, the whole band, a full pull: REV_PICK_MAX tones (or all there are)
+    c.shapePull(0, REVOICE, 2.0 / 11, 0, 1, 1);
+    run.play(0.1);
+    const int mPrev = moved(3);
+    CHECK(mPrev == std::min(REV_PICK_MAX, present), "REVOICE preview: %d tones moved 3 st (want %d)", mPrev, std::min(REV_PICK_MAX, present));
+    CHECK(c.shapeRelease() && c.brain.scount(REVOICE) == 2, "REVOICE commits a point");
+    run.play(0.1);
+    CHECK(moved(3) == mPrev, "and plays it (%d)", moved(3));
+    bool fundStill = true;
+    for (const T& t : tones()) if (t.n == 1 && std::fabs(t.st) > 1e-3) fundStill = false;
+    CHECK(fundStill, "the fundamental never moves");
+    // KEY / SCALE: C major; every moved tone lands on a note of it
+    c.setKey(0); c.setScale(1);
+    run.play(0.1);
+    int inKey = 0, out = 0;
+    {
+        const Timbre tb = c.brain.at(c.brain.cursor());
+        const Voice& v = c.engine.voice(0);
+        for (int i = 0; i < v.ns; i++) {
+            const Block* b = tb.find(v.skey[i]);
+            if (!b || b->layer != HARM || b->slot < 2 || c.brain.shapes(REVOICE).back().v[b->slot - 1] == 0) continue;
+            const double m = 69 + 12 * std::log2(noteHz * v.sratio[i] / 440);
+            const double own = 69 + 12 * std::log2(noteHz * b->ratio * std::exp2(b->cents / 1200) / 440);
+            const int pc = ((int)std::lround(m) % 12 + 12) % 12;
+            if (std::fabs(m - std::round(m)) < 0.02 && inScale(pc, 1) && std::fabs(m - own) > 0.5) inKey++; else out++;
+        }
+    }
+    CHECK(inKey > 0 && out == 0, "SCALE major: %d moved tones on C major notes, %d off", inKey, out);
+    c.setScale(0);
+    // RETURN (take away, all of them, full): every moved tone goes home
+    c.shapePull(1, REVOICE, 1, 0, 1, 1);
+    run.play(0.1);
+    CHECK(moved(3) == 0, "RETURN, many, full: the moved tones go home (%d left)", moved(3));
+    CHECK(c.shapeRelease() && c.brain.scount(REVOICE) == 3, "and commits");
+    CHECK(c.undo() && c.brain.scount(REVOICE) == 2, "Undo takes the RETURN back");
+    run.play(0.1);
+    CHECK(moved(3) == mPrev, "the moved tones again (%d)", moved(3));
+    // SIEVE: sparse (most of the band's harmonics drop SIEVE_DB), the fundamental stays
+    auto level = [&](int n) { double a = 0; for (const T& t : tones()) if (t.n == n) a += t.amp * t.amp; return a; };
+    const double f0 = level(1);
+    double h0 = 0; for (int n = 2; n <= SH_N; n++) h0 += level(n);
+    c.shapePull(0, SIEVE, 0, 0, 1, 1); c.shapeRelease();
+    run.play(0.2);
+    double h1 = 0; for (int n = 2; n <= SH_N; n++) h1 += level(n);
+    const double f1 = level(1);
+    std::printf("  12h SIEVE sparse, full: harmonics 2+ %+.1f dB, the fundamental %+.2f dB\n", 10 * std::log10(h1 / h0), 10 * std::log10(f1 / f0));
+    CHECK(h1 < h0 * 0.5, "SIEVE takes most of the harmonics away");
+    CHECK(std::fabs(10 * std::log10(f1 / f0)) < 1.5, "and the fundamental stays (within the keeper's reach)");
+    // FILL: every hole back
+    c.shapePull(1, SIEVE, 1, 0, 1, 1); c.shapeRelease();
+    run.play(0.2);
+    double h2 = 0; for (int n = 2; n <= SH_N; n++) h2 += level(n);
+    CHECK(std::fabs(10 * std::log10(h2 / h0)) < 0.5, "FILL, many, full: the holes fill (%+.2f dB)", 10 * std::log10(h2 / h0));
+    // VOWEL: some tones lower, none higher; FLATTEN over the whole band at full flattens it
+    c.shapePull(0, VOWEL, 0.5, 0.4, 0.6, 1); c.shapeRelease();
+    const ShapeTable& vw = c.brain.shapes(VOWEL).back();
+    float lo = 0, hi = -1e9f; for (float x : vw.v) { lo = std::min(lo, x); hi = std::max(hi, x); }
+    CHECK(lo < -10 && hi <= 1e-4f, "VOWEL: valleys down to %.1f dB, peaks at %.2f", lo, hi);
+    auto bandMean = [&]() { double m = 0; int k = 0; for (int i = 0; i < SH_N; i++) if (vowelHz(i) >= VOW_PEAK_LO && vowelHz(i) <= VOW_PEAK_HI) { m += c.brain.shapes(VOWEL).back().v[i]; k++; } return m / k; };
+    const double vm0 = bandMean();
+    c.shapePull(1, VOWEL, 1, 0, 1, 1); c.shapeRelease();
+    const double vm1 = bandMean();
+    CHECK(vm1 > vm0 + 2, "FLATTEN softens it (the band's mean %.1f -> %.1f dB)", vm0, vm1);
+    // PITCH (a plain sine): +12 st doubles the note
+    auto hzOf = [](double pitch) {
+        Run r(3);
+        r.c.setPitch(pitch);
+        r.c.engine.noteOn(57, 100);
+        r.play(0.5);
+        int zc = 0;
+        for (size_t i = r.out.size() / 2 + 1; i < r.out.size(); i++) if (r.out[i - 1] < 0 && r.out[i] >= 0) zc++;
+        return zc / ((r.out.size() / 2) / (double)SR);
+    };
+    const double hz0 = hzOf(0), hz12 = hzOf(12), hzm = hzOf(-24);
+    std::printf("  12h PITCH: %.1f Hz at 0, %.1f at +12, %.2f at -24\n", hz0, hz12, hzm);
+    CHECK(std::fabs(hz0 - 220) < 2 && std::fabs(hz12 - 440) < 3 && std::fabs(hzm - 55) < 5, "PITCH: +12 st an octave up, -24 two down");
+    // saving: the SHAPE lines, cursors and lanes come back
+    LaneMarks L[NLANES];
+    L[4].marks = {0, 2}; L[4].legs = {3};
+    const std::vector<double> st = encodeState(c.brain, L);
+    Brain b2(5); LaneMarks M[NLANES];
+    bool same = decodeState(st, b2, M);
+    for (int l = 0; l < NSHAPE && same; l++) {
+        same = b2.scount(l) == c.brain.scount(l) && b2.scursor(l) == c.brain.scursor(l);
+        for (int k = 0; same && k < b2.scount(l); k++) for (int i = 0; i < SH_N; i++) if (std::fabs(b2.shapes(l)[k].v[i] - c.brain.shapes(l)[k].v[i]) > 1e-4f) same = false;
+    }
+    CHECK(same && M[4].marks == L[4].marks && M[4].legs == L[4].legs && b2.history() == c.brain.history(), "saving: the SHAPE lines, cursors, lanes and undo order come back");
+    // RANDOM COMMIT: each lane gets a point
+    int got = 0;
+    for (int l = 0; l < NLANES; l++) {
+        const int n0 = l < 3 ? c.brain.countOf(l) : c.brain.scount(l - 3);
+        for (int tries = 0; tries < 5; tries++) if (c.randomCommit(l)) break;
+        const int n1 = l < 3 ? c.brain.countOf(l) : c.brain.scount(l - 3);
+        if (n1 == n0 + 1) got++;
+    }
+    CHECK(got == NLANES, "RANDOM COMMIT: a new point on each of the %d lanes (%d)", NLANES, got);
+    // Reset clears them, Undo brings them back
+    const int keep = c.brain.scount(VOWEL);
+    c.reroll();
+    CHECK(c.brain.scount(VOWEL) == 1, "Reset: the SHAPE lines start over");
+    c.undo();
+    CHECK(c.brain.scount(VOWEL) == keep, "and Undo brings them back");
+    CHECK(finite(run.out), "SHAPE: the output stays finite");
+}
+
 int main(int argc, char** argv) {
     testModel();
     testPlans();
@@ -2144,6 +2280,7 @@ int main(int argc, char** argv) {
     test12c();
     test11b();
     test08b();
+    test12h();
     if (argc > 1) render(argv[1]);
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails ? 1 : 0;

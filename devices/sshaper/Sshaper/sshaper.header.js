@@ -13,7 +13,7 @@
 // arms it ("Again") for RESET_MS; a second click inside that resets. Each line's ORDER is on the line (08a).
 // It repaints only when one of its values changes.
 //
-// in:  page <0|1|2>, canundo <0|1>, note <midi>, eqfo <oct> (10 = open), eqfr <0..1>, fslope <0|1>
+// in:  page <0..4> (BODY, SHAPE, FILTER, AMP, RANDOM), canundo <0|1>, note <midi>, eqfo <oct> (10 = open), eqfr <0..1>, fslope <0|1>
 // out: "p page <i>" (to the hidden parameter), "undo", "reset"
 // Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
@@ -32,10 +32,13 @@ var C = {
 
 // layout (1x, this box's own coordinates). tools/build_device.py checks W and H.
 var W = 560, H = 27;
-var TAB_X = [5, 53, 101], TAB_W = [44, 44, 44];   // LANES, FILTER, AMP (12d: equal, 4 px apart; 5 px from the wall, as Drag / Road / Seq)
-var TAB_T = ["LANES", "FILTER", "AMP"];
+// 12h (user 12-13 13:40 .. 13:50, option B of tabs_width_v1): BODY (was LANES), SHAPE, FILTER, AMP, a gap, RANDOM, and
+// Undo / Reset, every button 52 wide like Drag (4 px apart, 5 px from the wall); Reset still ends on the wells' right wall
+var NT = 5, TAB_X = [5, 61, 117, 173, 239], TAB_W = [52, 52, 52, 52, 52];
+var TAB_T = ["BODY", "SHAPE", "FILTER", "AMP", "RANDOM"];
+var BODY = 0, SHAPE = 1, FILTER = 2, AMP = 3, RANDOM = 4;
 var BTN_Y = 9, BTN_H = 12;
-var UNDO_X = 316, RESET_X = 364, BTN_W = 44;      // 12d: the tabs' size, Reset ending on the wells' right wall (x 408 = device 563)
+var UNDO_X = 300, RESET_X = 356, BTN_W = 52;      // 12h: the tabs' size, Reset ending on the wells' right wall (x 408 = device 563)
 // 12d: the TONE column's titles on the LANES page (sshaper.tone.js CX, CW: its box at this box's x TONE_X)
 var TONE_X = 412, TCX = [5, 78.5], TCW = 64.5, TITLE_Y = 19;
 var RESET_MS = 400;                               // HAND-PICKED (user 12-05: "a short amount of time"): the double-click window
@@ -109,15 +112,16 @@ function toneTitles() {
 function paint() {
     rect(0, 0, W, H, C.bg);
     rect(0, 4, W, H - 4, C.panel);
-    var page = Math.max(0, Math.min(2, Math.round(P.page)));
-    for (var k = 0; k < 3; k++) {
+    var page = Math.max(0, Math.min(NT - 1, Math.round(P.page)));
+    for (var k = 0; k < NT; k++) {
         if (k === page) { rect(TAB_X[k], BTN_Y, TAB_W[k], BTN_H, C.accent); text(TAB_T[k], TAB_X[k] + TAB_W[k] / 2, BTN_Y + 8.6, 7.5, C.bg, 1, 1, 1.2); }
         else { frame(TAB_X[k], BTN_Y, TAB_W[k], BTN_H, C.track); text(TAB_T[k], TAB_X[k] + TAB_W[k] / 2, BTN_Y + 8.6, 7.5, C.label, 1, 1, 1.2); }
     }
-    hdiv(TAB_X[2] + TAB_W[2] + 5);
+    hdiv(TAB_X[AMP] + TAB_W[AMP] + 7);
+    hdiv(TAB_X[RANDOM] + TAB_W[RANDOM] + 5);
     hdiv(UNDO_X - 6);
-    if (page === 1) text("note " + noteName(P.note) + DOT + filterText(), W - 6, 19, 7, C.label, 0, 2);
-    if (page === 0) toneTitles();
+    if (page === FILTER) text("note " + noteName(P.note) + DOT + filterText(), W - 6, 19, 7, C.label, 0, 2);
+    if (page === BODY || page === SHAPE || page === RANDOM) toneTitles();
     iconBtn(UNDO_X, "Undo", "undo", !(P.canundo > 0), false);
     iconBtn(RESET_X, armed ? "Again" : "Reset", "reset", false, armed);
 }
@@ -133,7 +137,7 @@ function anything() {
 function inRect(x, y, r) { return x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; }
 
 function onclick(x, y, but, cmd, shift, capslock, option, ctrl) {
-    for (var k = 0; k < 3; k++) if (inRect(x, y, [TAB_X[k] - 1, BTN_Y - 3, TAB_W[k] + 2, BTN_H + 6])) { outlet(0, "p", "page", k); return; }
+    for (var k = 0; k < NT; k++) if (inRect(x, y, [TAB_X[k] - 1, BTN_Y - 3, TAB_W[k] + 2, BTN_H + 6])) { outlet(0, "p", "page", k); return; }
     if (inRect(x, y, [RESET_X - 1, BTN_Y - 3, BTN_W + 2, BTN_H + 6])) {
         disarm.cancel();
         if (armed) { armed = false; outlet(0, "reset"); }

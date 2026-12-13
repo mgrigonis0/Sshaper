@@ -29,6 +29,12 @@
 //   right (left of FADE on TIMBRE): a Live parameter (tpos, mpos, apos), 0 .. 100 % of the lane, so the Drag cursor can
 //   be automated; drag it up / down (1 % a pixel); it follows a drag on the strip (sshaper~ moves the parameter).
 //
+//   12h (user 12-13, mockup new_layout_v3): two sets of three lanes, BODY (TIMBRE, PITCH MOD, AMP: lanes 0 .. 2) and
+//   SHAPE (REVOICE, VOWEL, SIEVE: lanes 3 .. 5); the page shows one set (setSet), the other keeps its lanes. Lanes in and
+//   out are numbered 0 .. 5. The lines run on to just before POS (user 13:50: "lanes extend to pos and fade"; mockup
+//   lane_longer_v1: RX 351, the line to 345). RANDOM ACTION (user 13:45 .. 13:47): one random road leg (Road) or one
+//   random step, a point or a short road (Seq), its place and its time random, on each lane asked for that is not in
+//   Drag.
 // in:  line <lane> <n> <cursor>, mode <lane> <0|1|2>, order <lane> <0|1|2>, heads <t m a  t m a ...>, fade <0..100>,
 //      tpos / mpos / apos <0..100> (11a: the POSITION knobs' parameters),
 //      pulling <lane mask> (0: none), setroad <lane> <i t i t ... i>, setseq <lane> <a b t ...> (a saved set put back)
@@ -37,6 +43,7 @@
 #include "draw.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -63,7 +70,7 @@ struct LineSink {
     virtual void fade(double v) = 0;          // the fade dragged: the Live parameter (it echoes back)
     virtual void pos(int, double) {}          // 11a: a POSITION knob turned: its Live parameter, 0 .. 100 (it echoes back)
     virtual void count(int lane, int n) = 0;  // markers (Road) / steps (Seq) on a lane, for the header's status
-    virtual void focused(int) {}              // 11b: a strip clicked into focus (the lanes' column, sshaper.lanes.js, follows)
+    virtual void focused(int) {}              // 11b: a strip clicked into focus (the lanes' column, sshaper.lanes.js, follows; 12h: 0 .. 5)
     // a lane's road or steps about to be cleared by a double-click (05a: the wrapper keeps them for Undo); what was
     // published just before is what was there
     virtual void cleared(int) {}
@@ -71,7 +78,7 @@ struct LineSink {
 
 class LineView {
 public:
-    static constexpr int NL = 3;
+    static constexpr int NL = 3, NALL = 6;   // (12h) the lanes shown, and every lane
     static constexpr double W = 392, H = 142, PANEL_H = 138;
     // 08b (user 12-08): 5 px from the panel's left wall, as GAIN's gap on the right
     static constexpr double COL_X = 5, COL_W = 34;                         // the lanes' left column (modes, ORDER)
@@ -79,9 +86,9 @@ public:
     static constexpr double FOCUS_H = 85, STRIP_H = 21, GAP = 3;           // 85 + 3 + 21 + 3 + 21 = 133
     // 12b (user 12-12: POS "where there's space", by FADE): the wells' right end, from RX on (POS, FADE and the strips'
     // chevrons), is drawn by sshaper.rcol.js under real Live controls, so this box ends at RX
-    static constexpr double RX = 344;
-    static constexpr double X0 = 55, X1 = 310;                             // the focused line (room for the ghost before RX)
-    static constexpr double SX0 = 105, SX1 = 324;                          // a strip's line
+    static constexpr double RX = 351;                                      // (12h: was 344)
+    static constexpr double X0 = 55, X1 = 345;                             // the focused line (12h: to 345; the ghost before RX)
+    static constexpr double SX0 = 105, SX1 = 345;                          // a strip's line (12h: to 345)
     // offsets in the focused lane, from its top
     static constexpr double LYF = 64, TOPF = 14;                           // the line's y, its grid's top
     static constexpr double BAND_TOP = 16;                                 // where the legs' rows end (mockup v22)
@@ -108,13 +115,27 @@ public:
         bool fromRight = false;         // 08a: stretched by its left handle (around its rightmost point)
         std::vector<double> heads;
     };
-    Lane lane[NL];
+    Lane lanes_[NALL];                  // (12h) every lane; lane: the set shown
+    Lane* lane = lanes_;
+    int set = 0;                        // (12h) 0 BODY, 1 SHAPE
     int focus = 0;
+    int focusOf_[2] = {0, 0};
+    int off() const { return set * NL; }   // (12h) the shown lanes' first number
     // 11b: the lane in focus set from outside (the lanes' column's strip buttons); nothing is sent back
     void setFocus(int l) { if (l < 0 || l >= NL || l == focus) return; focus = l; backVersion++; press_ = hover_ = act_ = hov_ = -1; }
-    int pulling = 0;                    // the lanes a pull would commit to (bits), for the ghost point
+    // 12h: from outside the lane is 0 .. 5 (a lane of the set not shown: it is in focus when that set shows)
+    void setFocusG(int g) { if (g < 0 || g >= NALL) return; if (g / NL == set) setFocus(g % NL); else focusOf_[g / NL] = g % NL; }
+    // 12h: the page shows one set of lanes
+    void setSet(int s) {
+        s = s == 1 ? 1 : 0;
+        if (s == set) return;
+        focusOf_[set] = focus; set = s; lane = lanes_ + off(); posV = posAll_ + off(); focus = focusOf_[s];
+        press_ = hover_ = act_ = hov_ = pop_ = -1; grab_ = NONE; dragging_ = false; backVersion++;
+    }
+    int pulling = 0;                    // the lanes a pull would commit to (bits 0 .. 5), for the ghost point
     double fadeV = 40;
-    double posV[NL] = {0, 0, 0};        // (11a) the POSITION knobs, 0 .. 100
+    double posAll_[NALL] = {0, 0, 0, 0, 0, 0};   // (11a) the POSITION knobs, 0 .. 100 (12h: every lane's)
+    double* posV = posAll_;
     unsigned backVersion = 1;
 
     explicit LineView(LineSink* s) : sink_(s) {}
@@ -127,12 +148,15 @@ public:
     double topF() const { return fy() + TOPF; }
     double x0(int l) const { return l == focus ? X0 : SX0; }
     double x1(int l) const { return l == focus ? X1 : SX1; }
-    double xOf(int l, double p) const { const int n = lane[l].n; return n <= 1 ? (x0(l) + x1(l)) / 2 : x0(l) + (x1(l) - x0(l)) * p / (n - 1); }
-    double pOf(int l, double x) const { const int n = lane[l].n; return n <= 1 ? 0 : std::max(0.0, std::min((double)n - 1, (x - x0(l)) / (x1(l) - x0(l)) * (n - 1))); }
-    double step(int l) const { const int n = lane[l].n; return n <= 1 ? 30 : (x1(l) - x0(l)) / (n - 1); }
+    // 12h (user 13:50, mockup lane_longer_v1: the line runs on to 345, no room is left after it): a lane a pull would
+    // commit to makes room for one more point, the ghost at the line's end
+    int nShown(int l) const { return lane[l].n + (pulling >> (l + off()) & 1); }
+    double xOf(int l, double p) const { const int n = nShown(l); return n <= 1 ? (x0(l) + x1(l)) / 2 : x0(l) + (x1(l) - x0(l)) * p / (n - 1); }
+    double pOf(int l, double x) const { const int n = nShown(l); return n <= 1 ? 0 : std::max(0.0, std::min((double)lane[l].n - 1, (x - x0(l)) / (x1(l) - x0(l)) * (n - 1))); }
+    double step(int l) const { const int n = nShown(l); return n <= 1 ? 30 : (x1(l) - x0(l)) / (n - 1); }
     double rightWall(int l) const { return FADE_HERE && l == 0 ? FADE_X : RX; }   // what the focused lane's things stay left of
     // the ghost point: one step past the line's last point (at most 30 px, before FADE / the well's wall)
-    double ghostX(int l) const { return l == focus ? std::min(X1 + std::min(30.0, step(l)), rightWall(l) - 6) : SX1 + 8; }   // (strips: < RX)
+    double ghostX(int l) const { return xOf(l, lane[l].n); }   // (12h: the line's end, the line making room)
 
     // ---- what is played: the placed marks after the stretch (around the leftmost, or the rightmost), snapped to commits
     double factor(int l) const { return lane[l].stretch / 4.0; }
@@ -228,8 +252,47 @@ public:
     double rowTop(const Leg& e) const { return rowBot(e) - rowH(e); }
     double tagY(const Leg& e) const { return rowTop(e) + 6; }
 
-    // ---- in
-    void setLine(int l, int count, double cursor) {
+    // ---- in (12h: lanes 0 .. 5; one of the set not shown is set as if shown, then the shown set is back)
+    template <typename F> void inSet(int g, F f) {
+        if (g < 0 || g >= NALL) return;
+        Lane* keepL = lane; double* keepP = posV; const int keepS = set;
+        set = g / NL; lane = lanes_ + set * NL; posV = posAll_ + set * NL;
+        f(g % NL);
+        set = keepS; lane = keepL; posV = keepP;
+    }
+    void setLine(int g, int count, double cursor) { inSet(g, [&](int l) { setLine1(l, count, cursor); }); }
+    void setMode(int g, int m) { inSet(g, [&](int l) { setMode1(l, m); }); }
+    void setOrder(int g, int o) { inSet(g, [&](int l) { setOrder1(l, o); }); }
+    void setPos(int g, double v) { if (g >= 0 && g < NALL && std::fabs(v - posAll_[g]) > 1e-9) { posAll_[g] = v; backVersion++; } }
+    void setRoad(int g, const std::vector<int>& marks, const std::vector<int>& legs) { inSet(g, [&](int l) { setRoad1(l, marks, legs); }); }
+    void setSeq(int g, const std::vector<Step>& steps) { inSet(g, [&](int l) { setSeq1(l, steps); }); }
+    // 12h, RANDOM ACTION (user 13:45 .. 13:47): lanes in the bits (0 .. 5) that are in Road or Seq get one random action
+    void randomAction(int bits) { for (int g = 0; g < NALL; g++) if (bits >> g & 1) inSet(g, [&](int l) { randomAction1(l); }); }
+    uint32_t rnd_ = 0x9E3779B9u;
+    int rint(int n) { rnd_ ^= rnd_ << 13; rnd_ ^= rnd_ >> 17; rnd_ ^= rnd_ << 5; return n <= 1 ? 0 : (int)(rnd_ % (uint32_t)n); }
+    void randomAction1(int l) {
+        Lane& L = lane[l];
+        if (L.mode == 0) return;   // (Drag: by hand or automation, user 13:47)
+        bake(l);
+        const int n = L.n, t = TIME_LIST[rint(NT)];
+        if (L.mode == 1) {   // a road leg: from the road's end (or a random marker) to a new random marker
+            if (n < 2 || L.marks.size() + 1 > 32) return;
+            if (L.marks.empty()) L.marks.push_back(rint(n));
+            int to = rint(n - 1);
+            if (to >= L.marks.back()) to++;
+            L.marks.push_back(to);
+            while (L.legs.size() + 2 < L.marks.size()) L.legs.push_back(ROAD_DEFAULT);
+            L.legs.push_back(t);
+        } else {             // a step: a point or a short road, at random
+            if (L.steps.size() + 1 > 64) return;
+            const int a = rint(n);
+            int b = -1;
+            if (n >= 2 && rint(2)) { b = rint(n - 1); if (b >= a) b++; }
+            L.steps.push_back({a, b, t});
+        }
+        publish(l);
+    }
+    void setLine1(int l, int count, double cursor) {
         if (l < 0 || l >= NL) return;
         count = std::max(1, count);
         Lane& L = lane[l];
@@ -238,23 +301,22 @@ public:
         L.n = count; L.cur = cursor;
         if (trimmed) publish(l);
     }
-    void setMode(int l, int m) { if (l < 0 || l >= NL) return; Lane& L = lane[l]; if (m != L.mode) { L.mode = std::max(0, std::min(2, m)); backVersion++; hov_ = -1; publishCount(l); } }
-    void setOrder(int l, int o) { if (l < 0 || l >= NL) return; o = std::max(0, std::min(2, o)); if (o != lane[l].order) { lane[l].order = o; backVersion++; } }
+    void setMode1(int l, int m) { if (l < 0 || l >= NL) return; Lane& L = lane[l]; if (m != L.mode) { L.mode = std::max(0, std::min(2, m)); backVersion++; hov_ = -1; publishCount(l); } }
+    void setOrder1(int l, int o) { if (l < 0 || l >= NL) return; o = std::max(0, std::min(2, o)); if (o != lane[l].order) { lane[l].order = o; backVersion++; } }
     void setPulling(int mask) { if (mask != pulling) { pulling = mask; backVersion++; } }
-    void setHeads(const std::vector<double>& h) {   // triples: timbre, movement, AMP
-        for (Lane& L : lane) L.heads.clear();
-        for (size_t i = 0; i + 3 <= h.size(); i += 3) for (int l = 0; l < NL; l++) lane[l].heads.push_back(h[i + l]);
+    void setHeads(const std::vector<double>& h) {   // sixes (12h): timbre, movement, AMP, REVOICE, VOWEL, SIEVE
+        for (Lane& L : lanes_) L.heads.clear();
+        for (size_t i = 0; i + NALL <= h.size(); i += NALL) for (int g = 0; g < NALL; g++) lanes_[g].heads.push_back(h[i + g]);
     }
     void setFade(double v) { if (std::fabs(v - fadeV) > 1e-9) { fadeV = v; backVersion++; } }
-    void setPos(int l, double v) { if (l >= 0 && l < NL && std::fabs(v - posV[l]) > 1e-9) { posV[l] = v; backVersion++; } }
-    void setRoad(int l, const std::vector<int>& marks, const std::vector<int>& legs) {
+    void setRoad1(int l, const std::vector<int>& marks, const std::vector<int>& legs) {
         if (l < 0 || l >= NL) return;
         lane[l].marks = marks; lane[l].legs = legs; lane[l].stretch = 4; lane[l].fromRight = false;
         for (int& t : lane[l].legs) t = timeIndex(t);
         while (lane[l].legs.size() + 1 < lane[l].marks.size()) lane[l].legs.push_back(ROAD_DEFAULT);
         hov_ = pop_ = -1; backVersion++; publishCount(l);
     }
-    void setSeq(int l, const std::vector<Step>& steps) {
+    void setSeq1(int l, const std::vector<Step>& steps) {
         if (l < 0 || l >= NL) return;
         lane[l].steps = steps; lane[l].stretch = 4; lane[l].fromRight = false;
         for (Step& s : lane[l].steps) s.t = timeIndex(s.t);
@@ -283,16 +345,16 @@ public:
         }
         for (int l = 0; l < NL; l++) {   // a strip: bring it into focus
             if (l == focus) continue;
-            if (y >= top(l) && y < top(l) + STRIP_H && x >= COL_X - 2 && x < WX + WW + 2) { setFocus(l); if (sink_) sink_->focused(l); return true; }
+            if (y >= top(l) && y < top(l) + STRIP_H && x >= COL_X - 2 && x < WX + WW + 2) { setFocus(l); if (sink_) sink_->focused(l + off()); return true; }
         }
         const int l = focus;
         Lane& L = lane[l];
         const double y0 = fy();
         if (y < y0 - 1 || y >= y0 + FOCUS_H + 2) return false;
         for (int i = 0; i < 3; i++)
-            if (in(x, y, COL_X, tabY(i), COL_W, TAB_H)) { if (sink_) sink_->mode(l, i); return false; }   // (echoes back)
+            if (in(x, y, COL_X, tabY(i), COL_W, TAB_H)) { if (sink_) sink_->mode(l + off(), i); return false; }   // (echoes back)
         for (int k = 0; k < 3; k++)
-            if (x >= ordX(k) && x < ordX(k) + COL_W / 3 && y >= ordY() - 2 && y < ordY() + ORD_H + 2) { if (sink_) sink_->order(l, k); return false; }
+            if (x >= ordX(k) && x < ordX(k) + COL_W / 3 && y >= ordY() - 2 && y < ordY() + ORD_H + 2) { if (sink_) sink_->order(l + off(), k); return false; }
         if (FADE_HERE && l == 0 && x >= FADE_X - 2 && x <= FADE_X + FADE_W + 2 && y >= y0 + FADE_Y0 - 4 && y <= y0 + FADE_Y1 + 4) {
             grab_ = FADE; fadeAt(y); return true;
         }
@@ -320,7 +382,7 @@ public:
         if (x < WX || x > WX + WW || y > y0 + FOCUS_H) return false;
         press_ = -1; hover_ = -1; act_ = l;
         prePrev_ = pre_; pre_ = Snap{l, L.marks, L.legs, L.steps, L.stretch, L.fromRight};   // (a double-click's first press)
-        if (L.mode == 0) { dragging_ = true; L.cur = pOf(l, x); if (sink_) sink_->cursor(l, L.cur); return true; }
+        if (L.mode == 0) { dragging_ = true; L.cur = pOf(l, x); if (sink_) sink_->cursor(l + off(), L.cur); return true; }
         const std::vector<Leg> g = legs(l);
         const int tg = tagAt(g, x, y);
         if (tg >= 0) {   // a click on a tag: the list of times opens (08b, user 12-08: click, then click the time)
@@ -406,13 +468,13 @@ public:
         if (grab_ == POS) {   // HAND-PICKED: 1 % a pixel, up = further along
             const double v = std::max(0.0, std::min(100.0, std::round((grabV_ + (grabX_ - y)) * 10) / 10));
             if (v == posV[grabLane_]) return false;
-            posV[grabLane_] = v; backVersion++; if (sink_) sink_->pos(grabLane_, v);
+            posV[grabLane_] = v; backVersion++; if (sink_) sink_->pos(grabLane_ + off(), v);
             return true;
         }
         const int l = act_;
         if (l < 0) return false;
         Lane& L = lane[l];
-        if (L.mode == 0 && dragging_) { L.cur = pOf(l, x); if (sink_) sink_->cursor(l, L.cur); return true; }
+        if (L.mode == 0 && dragging_) { L.cur = pOf(l, x); if (sink_) sink_->cursor(l + off(), L.cur); return true; }
         if (L.mode == 2 && press_ >= 0) { const int h = nearest(l, x); if (h != hover_) { hover_ = h; return true; } }
         return false;
     }
@@ -452,7 +514,7 @@ public:
             // Undo brings back what was there before the double-click's first press (its step or marker aside)
             if (prePrev_.l == l) { L.marks = prePrev_.marks; L.legs = prePrev_.legs; L.steps = prePrev_.steps; L.stretch = prePrev_.stretch; L.fromRight = prePrev_.fromRight; publish(l); }
             pre_.l = prePrev_.l = -1;
-            if (sink_ && (L.mode == 1 ? !L.marks.empty() : !L.steps.empty())) sink_->cleared(l);
+            if (sink_ && (L.mode == 1 ? !L.marks.empty() : !L.steps.empty())) sink_->cleared(l + off());
             if (L.mode == 1) { L.marks.clear(); L.legs.clear(); } else L.steps.clear();
             L.stretch = 4; L.fromRight = false; publish(l);
             press_ = hover_ = act_ = -1;   // (a second press before the double-click must not add a step on release)
@@ -518,15 +580,15 @@ private:
     void publish(int l) {
         backVersion++; hov_ = -1;
         if (sink_) {
-            sink_->road(l, marksOut(l), lane[l].legs);
-            sink_->seq(l, stepsOut(l));
+            sink_->road(l + off(), marksOut(l), lane[l].legs);
+            sink_->seq(l + off(), stepsOut(l));
         }
         publishCount(l);
     }
     void publishCount(int l) {
         if (!sink_) return;
         const Lane& L = lane[l];
-        sink_->count(l, L.mode == 1 ? (int)L.marks.size() : (L.mode == 2 ? (int)L.steps.size() : 0));
+        sink_->count(l + off(), L.mode == 1 ? (int)L.marks.size() : (L.mode == 2 ? (int)L.steps.size() : 0));
     }
     // an edit works on what is shown: the stretch is kept in the placed marks and goes back to 1x
     void bake(int l) {
@@ -624,7 +686,9 @@ private:
         d_.text(OW[o], ox + ow / 2, oy + oh + 8, 6, C::label, SANS, 1);
     }
 
-    static const char* laneName(int l) { static const char* N[NL] = {"TIMBRE", "PITCH MOD", "AMP"}; return N[l]; }
+public:
+    const char* laneName(int l) const { static const char* N[2][NL] = {{"TIMBRE", "PITCH MOD", "AMP"}, {"REVOICE", "VOWEL", "SIEVE"}}; return N[set][l]; }
+private:
 
     void back() {
         d_.box(0, 0, W, H, 0, C::bg);
@@ -669,7 +733,7 @@ private:
         d_.knob(POS_X, y0 + POS_Y, POS_R, std::max(0.0, std::min(1.0, posV[l] / 100)));
     }
     void ghost(int l) {
-        if (!(pulling >> l & 1)) return;
+        if (!(pulling >> (l + off()) & 1)) return;
         const double gx = ghostX(l), gy = LY(l), r = l == focus ? 3.6 : 3;
         d_.P->dash(1.5, 1.2); d_.ring(gx, gy, r, C::accent, 1); d_.P->dash(0, 0);
     }

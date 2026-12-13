@@ -19,6 +19,7 @@ public:
         engine.send(SET_MLINE, brain.makeMoveLine().release());
         engine.send(SET_ALINE, brain.makeAmpLine().release());
         engine.send(SET_PLAY, new PlayData());
+        engine.send(SET_SHAPE, makeShapes());
         setEq(eq_);
     }
 
@@ -48,6 +49,40 @@ public:
         dropPreviews();
         return made;
     }
+    // 12h: a SHAPE wheel held (shape.h): wheel 0 add, 1 take away; arc = the line (REVOICE, VOWEL, SIEVE); along
+    // where the press was; f0 .. f1 the puck's band; s its strength
+    void shapePull(int wheel, int arc, double along, double f0, double f1, double s) {
+        if (!brain.shapePull(wheel, arc, along, f0, f1, s)) return;
+        ShapePreview* p = new ShapePreview();
+        p->line = brain.shapeArc(); p->t = brain.shapeHeld();
+        engine.send(SET_SPREVIEW, p);
+    }
+    bool shapeRelease() {
+        const bool made = brain.shapeRelease();
+        if (made) sendLines(brain.lastLine());
+        engine.send(SET_SPREVIEW, nullptr);
+        return made;
+    }
+    // 12h, RANDOM COMMIT (user 13:45): lane l (0 .. 5) gets one fully random wheel commit
+    bool randomCommit(int l) {
+        bool made = false;
+        if (l >= 3 && l < NLANES) made = brain.randomShape(l - 3);
+        else if (l >= 0 && l < 3) {
+            Rng& r = rng_;
+            const double along = r.uni(), s = r.range(0.1, 1.0);
+            if (l == TIMBRE) brain.pull(SOUND, r.irange(0, 2), along, s);
+            else if (l == MOTION) brain.pull(MOVE, r.uni() < 0.5 ? ADD : PRUNE, along, s);
+            else brain.pull(MOVE, r.uni() < 0.5 ? ARC2 : PRUNE, along, s);
+            made = brain.release();
+        }
+        if (made) sendLines(brain.lastLine());
+        dropPreviews();
+        return made;
+    }
+    // 12h: KEY (0 .. 11 over C), SCALE (shape.h: 0 off), PITCH (semitones)
+    void setKey(int k) { engine.keyRoot = ((k % 12) + 12) % 12; }
+    void setScale(int s) { engine.scaleIdx = std::max(0, std::min(NSCALES - 1, s)); }
+    void setPitch(double st) { engine.pitchSt = (float)std::max(-PITCH_MAX, std::min(PITCH_MAX, st)); }
     bool undo() {
         if (!brain.undo()) return false;
         if (brain.lastLine() != CLEARED) sendLines(brain.lastLine());   // (a lane's clear: the wrapper puts it back)
@@ -143,6 +178,7 @@ public:
     // MOVE AMOUNT (04f): every wobble's depth together, 0 .. 2 (1 = as committed)
     void setMoveAmount(double a) { engine.moveAmount = (float)std::max(0.0, std::min(2.0, a)); }
     void setCursor(int line, double p) {
+        if (line >= 3 && line < NLANES) { brain.setSCursor(line - 3, p); engine.scursor[line - 3] = (float)brain.scursor(line - 3); return; }
         if (line == TIMBRE) { brain.setCursor(p); engine.cursor = (float)brain.cursor(); }
         else if (line == MOTION) { brain.setMCursor(p); engine.mcursor = (float)brain.mcursor(); }
         else { brain.setACursor(p); engine.acursor = (float)brain.acursor(); }
@@ -164,6 +200,8 @@ public:
 
 private:
     double eq_[EQ_P] = {0, 0, 2, 0, 4, 0, 6, 0, 5, 0, EQ_Q0, EQ_Q0, EQ_Q0};
+    Rng rng_{0x5EEDu};   // (12h: RANDOM COMMIT's gestures)
+    ShapeLines* makeShapes() const { ShapeLines* L = new ShapeLines(); for (int l = 0; l < NSHAPE; l++) L->line[l] = brain.shapes(l); return L; }
     bool haveEq_ = false;
 
     // a sound pull's preview: its plan, and the movement lines played on its base and its target (10a)
@@ -183,6 +221,7 @@ private:
         engine.send(SET_APREVIEW, brain.previewsAmp() ? brain.previewMoveLine(true).release() : nullptr);
     }
     void dropPreviews() {
+        engine.send(SET_SPREVIEW, nullptr);
         engine.send(SET_PREVIEW, nullptr);
         engine.send(SET_MPREVIEW, nullptr);
         engine.send(SET_APREVIEW, nullptr);
@@ -196,6 +235,9 @@ private:
         if (all || which == TIMBRE || which == AMPL || which == HIST_CALM) engine.send(SET_ALINE, brain.makeAmpLine().release());
         engine.cursor = (float)brain.cursor(); engine.mcursor = (float)brain.mcursor(); engine.acursor = (float)brain.acursor();
         engine.cursorJumps++; engine.mcursorJumps++; engine.acursorJumps++;
+        // 12h: the SHAPE lines (small: sent whole on any change of theirs)
+        if (all || (which >= HIST_SHAPE && which < HIST_SHAPE + NSHAPE)) engine.send(SET_SHAPE, makeShapes());
+        for (int l = 0; l < NSHAPE; l++) { engine.scursor[l] = (float)brain.scursor(l); engine.scursorJumps[l]++; }
     }
 };
 

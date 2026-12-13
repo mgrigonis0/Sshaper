@@ -72,6 +72,8 @@ struct CircleSink {
     virtual void sweep(int, double, double, double, double /*along: the press's place on its arc, 11b*/) {}
     // 09a: a MOVEMENT sweep (the speed the press set: WOBBLE turn s, AMP bars); the held gesture for the show-case
     virtual void msweep(int, double, double, double, double) {}
+    // 12h: a SHAPE wheel's sweep: wheel (0 add, 1 take away), arc, the band, the strength, the press's place on its arc
+    virtual void ssweep(int, int, double, double, double, double) {}
     virtual void gesture(const Gesture&) {}
 };
 
@@ -87,7 +89,15 @@ public:
     static constexpr double RDX = WX + S - 10, RDY = WY + 10, RDR = 8;  // the re-deal button: centre, click radius
     static constexpr bool REDEAL_ARROW = false;   // (11b, user 12-11) the arrow is gone: a held dot back in the middle ring deals again
 
-    int kind = 0;                 // 0 sound, 1 movement
+    int kind = 0;                 // 0 sound, 1 movement; 12h (the SHAPE page): 2 SHAPE (add), 3 TAKE AWAY
+    int base = 0;                 // 12h: this wheel's BODY kind (0 left, 1 right)
+    // 12h (user 12-13 13:22, mockup new_layout_v3): on the SHAPE page both wheels swap out, the left adding (REVOICE,
+    // VOWEL, SIEVE), the right taking away (RETURN, FLATTEN, FILL), arcs in the same places
+    void setSet(int s) {
+        const int k = base + (s == 1 ? 2 : 0);
+        if (k == kind) return;
+        kind = k; held = sweeping = false; hovArc = -1; backVersion++;
+    }
     int m[3] = {0, 0, 0};
     std::string info;
     bool held = false, safe = false;
@@ -142,12 +152,13 @@ public:
     std::string hint() const {
         if (held || hovArc < 0 || !sweepsHere()) return "";
         std::string s = std::string("\xE2\x86\x92 ") + LW(kind, hovArc);
+        if (kind >= 2) return s + " " + shapeWord(hovArc, hovAlong);
         if (kind == 1 && hovArc < 2) s += " " + speedWord(hovArc, speedAt(hovArc, hovAlong));
         if (kind == 0 && hovArc == 1) s += " " + blendWord(hovAlong);
         return s;
     }
 
-    CircleView(CircleSink* s, int k) : sink_(s) { kind = k; }
+    CircleView(CircleSink* s, int k) : sink_(s) { kind = base = k; }
 
     static double midOf(int a) { return -90 + a * 120; }
     static int kFor(double al, int mm) { return mm <= 0 ? 0 : std::max(1, std::min(mm, (int)std::ceil(al * mm - 1e-9))); }
@@ -230,12 +241,18 @@ public:
     void paint(Painter& p) { paintBack(p); paintTop(p); }
 
     static const char* word(int k, int a) { return gestureWord(k, a); }
-    static const char* LW(int k, int a) { static const char* W[2][3] = {{"add", "blend", "prune"}, {"pitch mod", "amp", "calm"}}; return W[k & 1][a]; }
+    static const char* LW(int k, int a) {
+        static const char* W[4][3] = {{"add", "blend", "prune"}, {"pitch mod", "amp", "calm"}, {"revoice", "vowel", "sieve"}, {"return", "flatten", "fill"}};
+        return W[k & 3][a];
+    }
     // the pull in words (the header and the tag by the puck): the arc, where / how many, how strong
     static const char* bandWord(double f) { return f < 0.2 ? "low" : f < 0.4 ? "low mids" : f < 0.6 ? "mids" : f < 0.8 ? "high mids" : "high"; }
     std::string readout() const {
-        static const char* LW[2][3] = {{"add", "blend", "prune"}, {"pitch mod", "amp", "calm"}};
-        std::string s = LW[kind][arc];
+        std::string s = LW(kind, arc);
+        if (kind >= 2) {   // (12h)
+            if (sweeping) { const std::string a = bandWord(bandLo), b = bandWord(bandHi); return s + " " + shapeWord(arc, along) + " " + (a == b ? a : a + " .. " + b) + MIDDOT + pct(strength); }
+            return s + " " + shapeWord(arc, along) + MIDDOT + pct(strength);
+        }
         if (sweeping) {
             const std::string a = bandWord(bandLo), b = bandWord(bandHi);
             return s + (kind == 1 && arc < 2 ? " " + speedWord(arc, speed) : "") + " " + (a == b ? a : a + " .. " + b) + MIDDOT + pct(strength);
@@ -300,7 +317,8 @@ private:
     }
     void send(double st) {
         if (!sink_) return;
-        if (kind == 1) sink_->msweep(arc, bandLo, bandHi, speed, st); else sink_->sweep(arc, bandLo, bandHi, st, along);
+        if (kind >= 2) sink_->ssweep(kind - 2, arc, bandLo, bandHi, st, along);   // (12h)
+        else if (kind == 1) sink_->msweep(arc, bandLo, bandHi, speed, st); else sink_->sweep(arc, bandLo, bandHi, st, along);
         sink_->gesture(gesture());
     }
 
@@ -348,6 +366,20 @@ private:
     // the arcs' pictures (08a, theme B, mockup v21): x, y = the picture's centre; 1 px strokes, round caps
     void bar(double x, double y0, double h, const Col& c) { d_.line(x, y0, x, y0 - h, c, 1); }
     void sign(int a, double x, double y, const Col& c) {
+        if (kind == 2) {   // 12h (mockup shape_page_v2): REVOICE bars with a dot where each was; VOWEL two peaks; SIEVE a gapped comb
+            if (a == 0) { const double B[4][3] = {{-6, 8, 4}, {-2, 4, 8}, {2, 7, 3}, {6, 3, 7}}; for (auto& b : B) { bar(x + b[0], y + 4.5, b[2], c); d_.disc(x + b[0], y + 4.5 - b[1], 0.75, c); } return; }
+            if (a == 2) { const double B[7] = {8, 0, 6, 0, 0, 7, 3}; for (int i = 0; i < 7; i++) { if (B[i] > 0) bar(x - 9 + i * 3, y + 4.5, B[i], c); else d_.disc(x - 9 + i * 3, y + 4, 0.6, c); } return; }
+            d_.col(c); d_.P->lineWidth(1); d_.P->newPath();
+            for (int i = 0; i <= 40; i++) { const double t = i / 40.0, px = x - 9 + 18 * t, py = y + 4 - 8 * (std::exp(-std::pow((t - 0.25) / 0.09, 2)) + 0.7 * std::exp(-std::pow((t - 0.68) / 0.08, 2))); if (i == 0) d_.P->moveTo(px, py); else d_.P->lineTo(px, py); }
+            d_.P->stroke(); return;
+        }
+        if (kind == 3) {   // RETURN bars and an arrow down; FLATTEN low humps; FILL a full comb
+            if (a == 0) { const double B[4] = {8, 4, 7, 3}; for (int i = 0; i < 4; i++) bar(x - 7 + i * 4, y + 4.5, B[i], c); d_.line(x + 7, y - 4, x + 7, y + 1, c, 1); d_.line(x + 5, y - 1, x + 7, y + 1, c, 1); d_.line(x + 9, y - 1, x + 7, y + 1, c, 1); return; }
+            if (a == 2) { const double B[7] = {8, 3, 6, 3, 7, 3, 5}; for (int i = 0; i < 7; i++) bar(x - 9 + i * 3, y + 4.5, B[i], c); return; }
+            d_.col(c); d_.P->lineWidth(1); d_.P->newPath();
+            for (int i = 0; i <= 40; i++) { const double t = i / 40.0, px = x - 9 + 18 * t, py = y + 4 - 3.5 * (std::exp(-std::pow((t - 0.25) / 0.12, 2)) + 0.8 * std::exp(-std::pow((t - 0.68) / 0.11, 2))); if (i == 0) d_.P->moveTo(px, py); else d_.P->lineTo(px, py); }
+            d_.P->stroke(); return;
+        }
         if (kind == 0) {
             if (a == 0) { const double B[5][2] = {{-6, 5}, {-3, 8}, {0, 4}, {3, 9}, {6, 6}}; for (auto& b : B) bar(x + b[0], y + 4.5, b[1], c); }
             else if (a == 1) {   // bars, each with a dot where it was
@@ -370,7 +402,7 @@ private:
     void back() {
         d_.box(0, 0, W, H, 0, C::bg);
         d_.box(PX, PY, PW, PH, 1, C::panel);
-        d_.title(PX, PY, kind == 0 ? "SOUND" : "MOVEMENT");
+        d_.title(PX, PY, kind == 0 ? "SOUND" : kind == 1 ? "MOVEMENT" : kind == 2 ? "SHAPE" : "TAKE AWAY");
         if (SOUND_WHEEL && kind == 0) {   // 08b: WHEEL | SWEEP (mockup v22)
             d_.box(SWX + 0.5, SWY + 0.5, SWW - 1, SWH - 1, 1.5, C::well);
             d_.frame(SWX + 0.5, SWY + 0.5, SWW - 1, SWH - 1, 1.5, C::track, 1, 0.7);
@@ -396,12 +428,24 @@ private:
     }
     // 09a (mockup v24/b): the speed guides along WOBBLE and AMP: one small tick a mark (inside the arc), named only on
     // the arc under the mouse
-    bool guided(int a) const { return (kind == 1 && a < 2) || (kind == 0 && a == 1); }   // (12g, mockup blend_hover_v2: BLEND too, its complexity)
+    bool guided(int a) const { return kind >= 2 || (kind == 1 && a < 2) || (kind == 0 && a == 1); }   // (12g, mockup blend_hover_v2: BLEND too, its complexity; 12h: every SHAPE arc)
     static const std::vector<Mark>& blendMarks() { static const std::vector<Mark> B = {{0, "simple", false}, {0.25, "", false}, {0.5, "medium", false}, {0.75, "", false}, {1, "rich", false}}; return B; }
     static std::string blendWord(double u) { return u < 1.0 / 3 ? "simple" : u < 2.0 / 3 ? "medium" : "rich"; }
-    double markDeg(int a, double v) const { return midOf(a) - HALF + 2 * HALF * (kind == 0 ? v : speedU(a, v)); }
+    // 12h (user 14:08 "ok"): what along means on the SHAPE wheels: REVOICE its semitones, VOWEL its peaks, SIEVE sparse ..
+    // dense; RETURN, FLATTEN, FILL few / some / many
+public:
+    std::string shapeWord(int a, double u) const {
+        if (kind == 3) return u < 1.0 / 3 ? "few" : u < 2.0 / 3 ? "some" : "many";
+        if (a == 0) return std::to_string(1 + (int)std::lround(std::max(0.0, std::min(1.0, u)) * 11)) + " st";   // (shape.h revoiceSt)
+        if (a == 1) return std::to_string(2 + (int)std::lround(std::max(0.0, std::min(1.0, u)) * 8)) + " peaks";   // (shape.h vowelPeaks)
+        return u < 1.0 / 3 ? "sparse" : u < 2.0 / 3 ? "medium" : "dense";
+    }
+private:
+    static const std::vector<Mark>& stMarks() { static std::vector<Mark> V; if (V.empty()) for (int i = 0; i <= 11; i++) V.push_back({i / 11.0, "", false}); return V; }
+    static const std::vector<Mark>& peakMarks() { static std::vector<Mark> V; if (V.empty()) for (int i = 0; i <= 8; i++) V.push_back({i / 8.0, "", false}); return V; }
+    double markDeg(int a, double v) const { return midOf(a) - HALF + 2 * HALF * (kind != 1 ? v : speedU(a, v)); }
     void speedMarks(int a, bool lit) {
-        for (const Mark& m : (kind == 0 ? blendMarks() : marks(a))) {
+        for (const Mark& m : (kind == 2 && a == 0 ? stMarks() : kind == 2 && a == 1 ? peakMarks() : kind != 1 ? blendMarks() : marks(a))) {
             const double g = markDeg(a, m.v);
             double ax, ay, bx, by; pt(R - 3.4, g, ax, ay); pt(R - 6.4, g, bx, by);
             d_.line(ax, ay, bx, by, lit ? C::text : C::dim, 0.8);
@@ -437,8 +481,10 @@ public:
     double sliceAlpha() const { return held && !safe ? SLICE_LO + (SLICE_HI - SLICE_LO) * strength : 0; }
     // the arcs' end words (06b): along's meaning at each end
     const char* endWord(int a, int end) const {
-        static const char* W[2][3][2] = {{{"low", "high"}, {"simple", "rich"}, {"low", "high"}},   // (12g: BLEND's along is its complexity)
-                                         {{"slow", "fast"}, {"slow", "fast"}, {"less", "still"}}};   // (09a)
+        static const char* W[4][3][2] = {{{"low", "high"}, {"simple", "rich"}, {"low", "high"}},   // (12g: BLEND's along is its complexity)
+                                         {{"slow", "fast"}, {"slow", "fast"}, {"less", "still"}},   // (09a)
+                                         {{"near", "octave"}, {"broad", "comb"}, {"sparse", "dense"}},   // (12h)
+                                         {{"few", "many"}, {"few", "many"}, {"few", "many"}}};
         return W[kind][a][end];
     }
     void endWordAt(int a, int end, double& x, double& y) const { pt(R - 12, midOf(a) + (end ? HALF - 9 : -HALF + 9), x, y); }   // (08a: R - 12)
@@ -510,6 +556,7 @@ private:
         d_.P->dash(2, 2); d_.ring(cx, cy, AIM, out_ ? C::dim : C::accent, aimed_ ? 0.7 : 1.4); d_.P->dash(0, 0);
         d_.text(word(kind, arc), cx, cy - 1, WORD_SIZE + 0.6, out_ ? C::dim : C::text, BOLDF, 1, 1, 0.64);
         if (kind == 0 && arc == 1) d_.text(blendWord(along), cx, cy + 6, END_SIZE, out_ ? C::dim : C::accent, SANS, 1);
+        if (kind >= 2) d_.text(shapeWord(arc, along), cx, cy + 6, END_SIZE, out_ ? C::dim : C::accent, SANS, 1);
         if (kind == 1 && arc < 2) d_.text(speedWord(arc, speed), cx, cy + 6, END_SIZE, out_ ? C::dim : C::accent, SANS, 1);
         const double mx = std::max(WX + 4, std::min(WX + S - 4, cx + (mx_ - px_))), my = std::max(WY + 4, std::min(WY + SH - 4, cy + (my_ - py_)));
         d_.disc(mx, my, 4, C::well); d_.ring(mx, my, 4, C::text, 1.3); d_.disc(mx, my, 1.8, C::accent);
@@ -561,7 +608,7 @@ private:
         // the header
         const std::string hn = hint();   // (09a: at rest, what a press on the arc under the mouse does)
         if (!hn.empty()) d_.text(hn, PX + PW - 8, PY + 15, 7.5, C::accent, MONOF, 2);
-        else d_.text(kind == 0 ? info : header(), PX + PW - 8, PY + 15, 7.5, C::text, MONOF, 2);   // (08b: SOUND's switch is there;
+        else d_.text(kind != 1 ? info : header(), PX + PW - 8, PY + 15, 7.5, C::text, MONOF, 2);   // (08b: SOUND's switch is there;
                                                                                            // the tag by the puck reads the pull)
         for (int a = 0; a < 3; a++) {
             const bool on = held && a == arc;

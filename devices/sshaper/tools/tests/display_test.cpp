@@ -67,17 +67,19 @@ struct CS : CircleSink {
     int sweeps = 0, sArc = -1; double f0 = -1, f1 = -1, sStr = -1;
     double sAlong = -1;
     void sweep(int a, double x0, double x1, double st, double al) override { sweeps++; sArc = a; f0 = x0; f1 = x1; sStr = st; sAlong = al; }
+    int ssweeps = 0, ssWheel = -1, ssArc = -1; double ssStr = -1;   // (12h)
+    void ssweep(int w, int a, double, double, double st, double) override { ssweeps++; ssWheel = w; ssArc = a; ssStr = st; }
 };
 struct LS : LineSink {
-    double cur[3] = {-1, -1, -1}; std::vector<int> marks[3], legs[3]; std::vector<Step> steps[3];
-    int m[3] = {-1, -1, -1}, ord[3] = {-1, -1, -1}, counts[3] = {-1, -1, -1}; double fadeV = -1;
+    double cur[6] = {-1, -1, -1, -1, -1, -1}; std::vector<int> marks[6], legs[6]; std::vector<Step> steps[6];   // (12h: six lanes)
+    int m[6] = {-1, -1, -1, -1, -1, -1}, ord[6] = {-1, -1, -1, -1, -1, -1}, counts[6] = {-1, -1, -1, -1, -1, -1}; double fadeV = -1;
     void order(int l, int o) override { ord[l] = o; }
     void cursor(int l, double p) override { cur[l] = p; }
     void road(int l, const std::vector<int>& mk, const std::vector<int>& lg) override { marks[l] = mk; legs[l] = lg; }
     void seq(int l, const std::vector<Step>& s) override { steps[l] = s; }
     void mode(int l, int x) override { m[l] = x; }
     void fade(double v) override { fadeV = v; }
-    double posV[3] = {-1, -1, -1};
+    double posV[6] = {-1, -1, -1, -1, -1, -1};
     void pos(int l, double v) override { posV[l] = v; }
     void count(int l, int n) override { counts[l] = n; }
     int clears = 0, clearLane = -1; std::vector<Step> clearedSteps; std::vector<int> clearedMarks;
@@ -386,7 +388,9 @@ int main(int argc, char** argv) {
     // this view stops at RX: nothing it draws or takes reaches past it
     {
         CHECK(!LineView::FADE_HERE && l.rightWall(0) == LineView::RX, "12b: no FADE in the view; its things stay left of RX");
-        CHECK(l.ghostX(0) + 3.6 < LineView::RX && LineView::SX1 + 8 + 3 < LineView::RX, "the ghost points fit before RX (%.1f)", l.ghostX(0));
+        l.setPulling(7);
+        CHECK(l.ghostX(0) + 3.6 < LineView::RX && l.ghostX(1) + 3 < LineView::RX && l.ghostX(2) + 3 < LineView::RX, "the ghost points fit before RX (%.1f)", l.ghostX(0));
+        l.setPulling(0);
         SvgPainter sp; l.paint(sp);
         CHECK(sp.o.str().find(">FADE<") == std::string::npos, "12b: no FADE drawn in the view");
     }
@@ -494,7 +498,8 @@ int main(int argc, char** argv) {
         g.setPulling(1); const int one = dashes();
         g.setPulling(6); const int two = dashes();
         CHECK(one == none + 1 && two == none + 2, "a ghost per pulled lane (%d, %d, %d)", none, one, two);
-        CHECK(g.ghostX(0) <= LineView::RX - 6 && g.ghostX(0) > LineView::X1, "the ghost sits past the line, before RX");
+        g.setPulling(1);
+        CHECK(g.ghostX(0) <= LineView::RX - 6 && g.ghostX(0) == LineView::X1 && g.xOf(0, 5) < LineView::X1 - 20, "12h: the ghost at the line's end, the line making room for it");
     }
 
     // ---- 11b (user 12-11): the POSITION knobs are real Live dials beside the view; the view draws none and a press
@@ -710,6 +715,44 @@ int main(int argc, char** argv) {
         { std::ostringstream o; o << "<g>" << pl.o.str() << "</g>"; save(dir + "/display_line" + std::to_string(mode) + ".svg", o.str(), LineView::W, LineView::H); }
         { std::ostringstream o; o << "<g>" << ps.o.str() << "</g>"; save(dir + "/display_sound" + std::to_string(mode) + ".svg", o.str(), 155, 169); }
         { std::ostringstream o; o << "<g>" << pm.o.str() << "</g>"; save(dir + "/display_move" + std::to_string(mode) + ".svg", o.str(), 155, 169); }
+    }
+    // ---- 12h (user 12-13): the SHAPE page: the line view's second set of lanes, RANDOM ACTION, the SHAPE wheels
+    {
+        LS s6; LineView v(&s6);
+        for (int g = 0; g < 6; g++) v.setLine(g, 6, 0);
+        v.setRoad(4, {1, 3}, {2});   // (a SHAPE lane, set while BODY shows)
+        CHECK(v.lane[1].marks.empty() && v.lanes_[4].marks == std::vector<int>({1, 3}), "12h: a SHAPE lane's road kept while BODY shows");
+        v.setSet(1);
+        CHECK(v.lane[1].marks == std::vector<int>({1, 3}) && std::string(v.laneName(0)) == "REVOICE", "the SHAPE set shows REVOICE / VOWEL / SIEVE");
+        SvgPainter sp; v.paint(sp);
+        v.setSet(0); SvgPainter sb; v.paint(sb); v.setSet(1);
+        CHECK(sp.o.str() != sb.o.str() && sp.o.str().find(">V<") != std::string::npos, "and draws them");
+        v.mouseDown(v.xOf(0, 2), v.LY(0)); v.mouseUp();
+        CHECK(std::fabs(s6.cur[3] - 2) < 0.05, "a drag on REVOICE moves lane 3's cursor (%.2f)", s6.cur[3]);
+        v.setMode(4, 1); v.setMode(5, 2); v.setMode(3, 0);
+        v.randomAction(0x38);
+        CHECK(s6.marks[4].size() == 3 && s6.legs[4].size() == 2, "RANDOM ACTION: a Road lane gets one more leg (%d marks)", (int)s6.marks[4].size());
+        CHECK(s6.steps[5].size() == 1 && s6.marks[3].empty() && s6.steps[3].empty(), "a Seq lane one step; a Drag lane nothing");
+        v.setMode(1, 1); v.randomAction(0x02);
+        CHECK(s6.marks[1].size() == 2, "a Road lane with no road gets its first leg (two markers)");
+        v.setSet(0);
+        CHECK(std::string(v.laneName(0)) == "TIMBRE" && v.lanes_[4].marks.size() == 3, "back on BODY: TIMBRE; the SHAPE lanes keep theirs");
+        CS cs; CircleView c(&cs, 0), r(&cs, 1);
+        c.setSet(1); r.setSet(1);
+        CHECK(c.kind == 2 && r.kind == 3 && std::string(c.LW(c.kind, 0)) == "revoice" && std::string(r.LW(r.kind, 2)) == "fill", "12h: on SHAPE the wheels swap: SHAPE (revoice ..) and TAKE AWAY (.. fill)");
+        CHECK(c.shapeWord(0, 2.0 / 11) == "3 st" && c.shapeWord(1, 0.5) == "6 peaks" && c.shapeWord(2, 0.9) == "dense" && r.shapeWord(1, 0.1) == "few",
+              "the hover words: 3 st, 6 peaks, dense, few");
+        {   // a press on VOWEL and a pull out: a SHAPE sweep, not a sound one
+            const double cx = CircleView::CX, cy = CircleView::CY, R = CircleView::R;
+            const double a = CircleView::midOf(1) * kPi / 180;
+            r.mouseDown(cx + 0.8 * R * std::cos(a), cy + 0.8 * R * std::sin(a));
+            r.mouseDrag(cx + 0.95 * R * std::cos(a + 0.2), cy + 0.95 * R * std::sin(a + 0.2));
+            r.mouseDrag(cx + 0.95 * R * std::cos(a), cy + 0.95 * R * std::sin(a));
+            r.mouseUp();
+            CHECK(cs.ssweeps > 0 && cs.ssWheel == 1 && cs.ssArc == 1 && cs.sweeps == 0 && cs.releases == 1, "a TAKE AWAY press on FLATTEN sends SHAPE sweeps (wheel 1, arc 1) and a release");
+        }
+        c.setSet(0);
+        CHECK(c.kind == 0, "and back on BODY");
     }
     std::printf(fails ? "%d FAILED\n" : "displays: all passed\n", fails);
     return fails ? 1 : 0;

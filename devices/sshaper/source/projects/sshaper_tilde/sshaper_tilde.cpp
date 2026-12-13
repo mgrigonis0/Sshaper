@@ -19,12 +19,16 @@
 //   cursor <lane> <p>, road <lane> <i t i t ... i>, seq <lane> <a b t ...>         from the lines (sshaper.line)
 //   hello                              the displays loaded: send them everything
 //   init                               the device loaded (live.thisdevice): ask the stores for a saved state
+//   12h: ssweep <wheel> <arc> <from> <to> <strength> <along> (a SHAPE wheel, sshaper.circle), the SHAPE lanes' rvmode
+//   vwmode svmode, rvorder vworder svorder, rvpos vwpos svpos (lanes 3, 4, 5: REVOICE, VOWEL, SIEVE), skey, sscale,
+//   pitch; rcommit <lanes> (RANDOM COMMIT: bits 0 .. 5), raction <lanes> (RANDOM ACTION: passed on to the lines)
 //   load <k> <chunk...>                a store's value (pattr k; also its echo of our own save)
 // Outlets: 0 left audio, 1 right audio, 2 the sound circle, 3 the movement circle, 4 the lines, 5 the header,
 //   6 the EQ display, 7 the stores, 8 the parameters (<name> <value>: Reset and its Undo)
 //   (circles: deal <m0 m1 m2>, kmap <arc k0 .. k100>, info <text>, tones <f dB layer width flags ...> (09a, at a sweep's press); lines: line <lane> <n> <cursor>, heads <t m ...>, setroad, setseq;
 //    header: canundo <0|1>, note <midi>; EQ: note <midi>, partials <o dB ...>; stores: getstate <k>, statelist <k> ...)
 //   08a: three lanes (0 timbre, 1 movement, 2 AMP); heads are triples (t m a ...)
+//   12h: six lanes (3 REVOICE, 4 VOWEL, 5 SIEVE); heads are sixes
 // Threads: the audio thread runs Engine::process (never allocates, locks or frees); everything else runs on the
 // main thread. A 40 ms clock sets a qelem that frees used plans, sends the notes' positions (only when they move),
 // and runs the saving (RULEBOOK "Saving in the Live set"): on load it asks at 0, 300 and 800 ms, calls it a new
@@ -66,7 +70,7 @@ struct t_shaper {
     float* bufR;
     long bufN;
     PlayData* play;        // the main thread's copy (sent as a new PlayData on every change)
-    float lastHeads[VOICES][3];
+    float lastHeads[VOICES][NLANES];
     int lastOn[VOICES];
     int lastDeal[2][3];
     int lastCanUndo;
@@ -83,7 +87,7 @@ struct t_shaper {
     double lenv[3][10];    // the layer envelopes (08a), as amp
     double cut[3][4];      // the layer cuts (08c): low Hz, high Hz, low slope, high slope (0 = 12, 1 = 24 dB per octave)
     // saving
-    LaneMarks* lanes;      // [3]: what the lines' markers and steps are (the line display tells us)
+    LaneMarks* lanes;      // [NLANES]: what the lines' markers and steps are (the line display tells us)
     Gather* gather;
     std::vector<double>* lastSaved;    // the list last saved or loaded
     std::vector<double>* written;      // [STORES]: what each store holds now (as far as we wrote it)
@@ -97,7 +101,7 @@ struct t_shaper {
     std::map<std::string, double>* defaults;   // every parameter's default but the page's (the generator sends them)
     std::map<std::string, double>* params;     // every parameter's value as it last came in
     std::map<std::string, double>* resetParams;   // before the last Reset (with resetLanes; Undo straight after)
-    LaneMarks* resetLanes;                     // [3]
+    LaneMarks* resetLanes;                     // [NLANES]
     std::vector<std::pair<int, LaneMarks>>* clears;   // the lanes cleared by a double-click, in order (Undo)
     std::vector<double>* lastLive;     // (08b) the live partials last sent to the EQ display
     bool liveShown;                    // (08b) the display shows live partials (else the sound at the cursor)
@@ -122,7 +126,10 @@ static void outList(void* o, const char* sel, const std::vector<double>& v, long
 // 11a (user 12-10): each lane's POSITION knob (tpos, mpos, apos: 0 .. 100 % of the lane) follows the cursor: when the
 // cursor sits somewhere else than the knob says (a drag on the strip, a commit, an Undo, a saved set), the knob is moved
 // (its Live parameter echoes back here and changes nothing more)
-static const char* POSN[3] = {"tpos", "mpos", "apos"};
+static const char* POSN[NLANES] = {"tpos", "mpos", "apos", "rvpos", "vwpos", "svpos"};   // (12h: the SHAPE lanes' too)
+static const char* MODEN[NLANES] = {"mode", "mmode", "amode", "rvmode", "vwmode", "svmode"};
+static const char* ORDERN[NLANES] = {"order", "morder", "aorder", "rvorder", "vworder", "svorder"};
+static bool isPos(const std::string& n) { for (const char* p : POSN) if (n == p) return true; return false; }
 // 12h (user 12-13: "keep the knob as it is, just stop turning it"): the device no longer moves the knob (every move
 // was a step in Live's undo history, one per mouse step of a strip drag); POS_FOLLOWS keeps the old way
 constexpr bool POS_FOLLOWS = false;
@@ -202,6 +209,18 @@ static void sendTones(t_shaper* x, int kind) {
     outList(x->out[kind], "tones", v);
 }
 
+// 12h: at a SHAPE wheel's press, the sound at the TIMBRE cursor as the sweep view's dots (to the wheel held: 0 left, 1 right)
+static void sendShapeTones(t_shaper* x, int wheel) {
+    std::vector<double> v;
+    const Timbre t = x->c->brain.at(x->c->brain.cursor());
+    for (const Block& k : t.blocks) {
+        if ((int)v.size() >= 600 * 5) break;
+        v.push_back(std::round(std::log2(std::max(1.0, k.ratio)) / SWEEP_TOP * 1e4) / 1e4);
+        v.push_back(std::round(k.db * 10) / 10); v.push_back((int)k.layer); v.push_back(0); v.push_back(k.id == 1 ? 8 : 0);
+    }
+    outList(x->out[wheel == 0 ? 0 : 1], "tones", v);
+}
+
 static void sendInfo(t_shaper* x) {
     Controller& c = *x->c;
     for (int k = 0; k < 2; k++) {
@@ -220,7 +239,7 @@ static void sendInfo(t_shaper* x) {
         t_atom t; atom_setsym(&t, gensym(s.c_str()));
         outlet_anything(x->out[k], gensym("info"), 1, &t);
     }
-    sendLine(x, 0); sendLine(x, 1); sendLine(x, 2);
+    for (int l = 0; l < NLANES; l++) sendLine(x, l);
     x->lastCanUndo = -1; sendCanUndo(x);
     sendPartials(x);
 }
@@ -263,7 +282,7 @@ static void putLane(t_shaper* x, int l, const LaneMarks& L) {
 // parameters out to Live's (they echo back here, to the displays and the views)
 static void sendParams(t_shaper* x, const std::map<std::string, double>& v) {
     for (const auto& kv : v) {
-        if (kv.first == "page" || kv.first == "tpos" || kv.first == "mpos" || kv.first == "apos") continue;   // (12h: POS never set from here)
+        if (kv.first == "page" || isPos(kv.first)) continue;   // (12h: POS never set from here)
         // 12h (user 12-13): only the controls that differ (each set from here is a step in Live's undo history)
         const auto it = x->params->find(kv.first);
         if (it != x->params->end() && std::fabs(it->second - kv.second) <= 1e-6 * std::max(1.0, std::fabs(kv.second))) continue;
@@ -290,14 +309,14 @@ static void save(t_shaper* x) {
 
 static void restore(t_shaper* x, const std::vector<double>& whole) {
     Controller& c = *x->c;
-    LaneMarks L[3];
+    LaneMarks L[NLANES];
     if (!decodeState(whole, c.brain, L)) { object_warn((t_object*)x, "a saved state this build can't read: starting new"); return; }
     c.restored();
     *x->lastSaved = whole;
     x->decided = true;
     x->dirty = false;
     sendInfo(x);   // (the line counts first: the lines trim nothing they are about to get)
-    for (int l = 0; l < 3; l++) putLane(x, l, L[l]);
+    for (int l = 0; l < NLANES; l++) putLane(x, l, L[l]);
     x->clears->clear();   // (a saved state holds no lane clears in its undo order)
     sendPlay(x);
     post("sshaper~: the saved memory lines are back (%d timbre, %d movement, %d AMP commits)", c.brain.count(), c.brain.mcount(), c.brain.acount());
@@ -352,15 +371,16 @@ static void sh_q(t_shaper* x) {
     bool changed = false;
     for (int i = 0; i < VOICES; i++) {
         const int on = x->c->engine.voiceOn[i].load();
-        const float p[3] = {x->c->engine.voicePos[i].load(), x->c->engine.voiceMPos[i].load(), x->c->engine.voiceAPos[i].load()};
+        const Engine& e = x->c->engine;
+        const float p[NLANES] = {e.voicePos[i].load(), e.voiceMPos[i].load(), e.voiceAPos[i].load(), e.voiceSPos[0][i].load(), e.voiceSPos[1][i].load(), e.voiceSPos[2][i].load()};
         if (on != x->lastOn[i]) changed = true;
-        for (int l = 0; l < 3; l++) { if (on && std::fabs(p[l] - x->lastHeads[i][l]) > 0.002f) changed = true; x->lastHeads[i][l] = p[l]; }
+        for (int l = 0; l < NLANES; l++) { if (on && std::fabs(p[l] - x->lastHeads[i][l]) > 0.002f) changed = true; x->lastHeads[i][l] = p[l]; }
         x->lastOn[i] = on;
     }
     if (!changed) return;
-    t_atom a[VOICES * 3];
+    t_atom a[VOICES * NLANES];
     int n = 0;
-    for (int i = 0; i < VOICES; i++) if (x->lastOn[i]) for (int l = 0; l < 3; l++) atom_setfloat(a + n++, x->lastHeads[i][l]);
+    for (int i = 0; i < VOICES; i++) if (x->lastOn[i]) for (int l = 0; l < NLANES; l++) atom_setfloat(a + n++, x->lastHeads[i][l]);
     outlet_anything(x->out[2], gensym("heads"), n, a);
 }
 static void sh_tick(t_shaper* x) { qelem_set(x->q); clock_fdelay(x->clock, TICK_MS); }
@@ -392,14 +412,13 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         return;
     }
     if (is(n, "tempo")) { if (f(0) > 1) c.engine.bpm = (float)f(0); return; }
-    if (is(n, "mode") || is(n, "mmode") || is(n, "amode")) {
-        x->play->lane[n[0] == 'm' && n[1] == 'm' ? 1 : n[0] == 'a' ? 2 : 0].mode = std::max(0, std::min(2, (int)f(0)));
-        sendPlay(x); return;
+    for (int l = 0; l < NLANES; l++) {   // (08a: each line its own mode and order; 12h: six lanes)
+        if (is(n, MODEN[l])) { x->play->lane[l].mode = std::max(0, std::min(2, (int)f(0))); sendPlay(x); return; }
+        if (is(n, ORDERN[l])) { x->play->lane[l].order = std::max(0, std::min(2, (int)f(0))); sendPlay(x); return; }
     }
-    if (is(n, "order") || is(n, "morder") || is(n, "aorder")) {   // (08a: each line its own order)
-        x->play->lane[n[0] == 'm' ? 1 : n[0] == 'a' ? 2 : 0].order = std::max(0, std::min(2, (int)f(0)));
-        sendPlay(x); return;
-    }
+    if (is(n, "skey")) { c.setKey((int)std::lround(f(0))); return; }        // (12h) KEY, 0 = C
+    if (is(n, "sscale")) { c.setScale((int)std::lround(f(0))); return; }    // (12h) SCALE, 0 = off (shape.h)
+    if (is(n, "pitch")) { c.setPitch(f(0)); return; }                       // (12h) PITCH, semitones
     if (is(n, "gain")) { c.setGain(f(0) <= -70 ? -100 : f(0)); return; }   // GAIN -inf (-70 on the slider) .. +6 dB (08a)
     if (is(n, "speed")) return;                                            // (08a's SPEED in s: kept for old sets, unused since 08b)
     if (is(n, "rate")) { c.setSpeed(sh::GLUE_TURN / std::max(0.05, f(0))); return; }   // SPEED as a rate, 1 = as committed (08b)
@@ -418,10 +437,11 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         c.setHighpass(x->hp[0], x->hp[1] >= 0.5 ? 24 : 12);
         return;
     }
-    for (int lane = 0; lane < 3; lane++) if (is(n, POSN[lane])) {   // (11a) a lane's POSITION knob: its Drag cursor
+    for (int lane = 0; lane < NLANES; lane++) if (is(n, POSN[lane])) {   // (11a) a lane's POSITION knob: its Drag cursor
         const int cnt = c.brain.countOf(lane);
         c.setCursor(lane, std::max(0.0, std::min(100.0, f(0))) / 100 * std::max(0, cnt - 1));
         sendLine(x, lane);
+        if (lane >= 3) return;   // (12h: a SHAPE lane)
         if (lane == 0) sendPartials(x);
         t_atom a; atom_setsym(&a, gensym((lane == 0 ? c.soundInfo() : c.moveInfo()).c_str()));
         outlet_anything(x->out[lane == 0 ? 0 : 1], gensym("info"), 1, &a);
@@ -487,7 +507,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
             }
         } else if (what == UNDO_RESET) {       // a Reset: the parameters and the lanes from before it
             sendParams(x, *x->resetParams);
-            for (int l = 0; l < 3; l++) putLane(x, l, x->resetLanes[l]);
+            for (int l = 0; l < NLANES; l++) putLane(x, l, x->resetLanes[l]);
             sendPlay(x);
         }
         sendInfo(x); markDirty(x);
@@ -495,23 +515,47 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     }
     if (is(n, "reset") || is(n, "reroll")) {
         *x->resetParams = *x->params;
-        for (int l = 0; l < 3; l++) x->resetLanes[l] = x->lanes[l];
+        for (int l = 0; l < NLANES; l++) x->resetLanes[l] = x->lanes[l];
         c.reroll();
         sendInfo(x);
-        for (int l = 0; l < 3; l++) putLane(x, l, LaneMarks());
+        for (int l = 0; l < NLANES; l++) putLane(x, l, LaneMarks());
         sendPlay(x);
         sendParams(x, *x->defaults);
         markDirty(x);
         return;
     }
     if (is(n, "cleared")) {   // (the line published what was there just before: that is what Undo brings back)
-        const int l = std::max(0, std::min(2, (int)f(0)));
+        const int l = std::max(0, std::min(NLANES - 1, (int)f(0)));
         x->clears->push_back({l, x->lanes[l]});
         c.brain.markClear();
         sendCanUndo(x);
         return;
     }
-    if (is(n, "redeal")) { c.redeal((int)f(0) == 0 ? SOUND : MOVE); sendInfo(x); return; }
+    if (is(n, "redeal")) {
+        if (c.brain.shapeHolding()) { c.brain.shapeCancel(); return; }   // (12h: a SHAPE hold back in the middle: its next pull deals again)
+        c.redeal((int)f(0) == 0 ? SOUND : MOVE); sendInfo(x); return;
+    }
+    if (is(n, "ssweep")) {   // 12h: a SHAPE wheel: wheel, arc, the band from .. to, strength, the press's along
+        const bool was = c.brain.shapeHolding();
+        const int arc = std::max(0, std::min(NSHAPE - 1, (int)f(1)));
+        c.shapePull((int)f(0), arc, f(5), f(2), f(3), f(4));
+        if (!was) sendShapeTones(x, (int)f(0));
+        const int mask = 8 << arc;   // (the ghost point on the SHAPE lane a release would commit to)
+        if (mask != x->pulling) { x->pulling = mask; t_atom a; atom_setlong(&a, mask); outlet_anything(x->out[2], gensym("pulling"), 1, &a); }
+        return;
+    }
+    if (is(n, "rcommit")) {   // 12h, RANDOM COMMIT: each lane on in the bits gets a random wheel commit
+        const int bits = (int)f(0);
+        bool any = false;
+        for (int l = 0; l < NLANES; l++) if (bits & (1 << l)) any |= c.randomCommit(l);
+        if (any) { sendInfo(x); markDirty(x); }
+        return;
+    }
+    if (is(n, "raction")) {   // 12h, RANDOM ACTION: the lines make the roads and steps (they send them back as road / seq)
+        t_atom a; atom_setlong(&a, (long)f(0));
+        outlet_anything(x->out[2], gensym("raction"), 1, &a);
+        return;
+    }
     if (is(n, "pull")) {
         c.pull((int)f(0) == 0 ? SOUND : MOVE, (int)f(1), f(2), f(3));
         {   // 08a: the ghost point on the line(s) a release would commit to
@@ -542,15 +586,16 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         return;
     }
     if (is(n, "release")) {
-        if (c.release()) markDirty(x);
+        if (c.brain.shapeHolding() ? c.shapeRelease() : c.release()) markDirty(x);
         x->pulling = 0; { t_atom a; atom_setlong(&a, 0); outlet_anything(x->out[2], gensym("pulling"), 1, &a); }
         sendInfo(x);
         return;
     }
     if (is(n, "cursor")) {
-        const int lane = std::max(0, std::min(2, (int)f(0)));
+        const int lane = std::max(0, std::min(NLANES - 1, (int)f(0)));
         c.setCursor(lane, f(1));
         sendLine(x, lane);
+        if (lane >= 3) { markDirty(x); return; }   // (12h: a SHAPE lane)
         if (lane == 0) sendPartials(x);
         t_atom a; atom_setsym(&a, gensym((lane == 0 ? c.soundInfo() : c.moveInfo()).c_str()));
         outlet_anything(x->out[lane == 0 ? 0 : 1], gensym("info"), 1, &a);
@@ -562,13 +607,13 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         const std::vector<int> v = ints(1);
         std::vector<int> marks, legs;
         for (size_t i = 0; i < v.size(); i += 2) { marks.push_back(v[i]); if (i + 1 < v.size()) legs.push_back(v[i + 1]); }
-        applyRoad(x, std::max(0, std::min(2, (int)f(0))), marks, legs);
+        applyRoad(x, std::max(0, std::min(NLANES - 1, (int)f(0))), marks, legs);
         sendPlay(x); markDirty(x);
         return;
     }
     if (is(n, "seq")) {    // lane, a b t ...
         if (argc < 1) return;
-        applySeq(x, std::max(0, std::min(2, (int)f(0))), ints(1));
+        applySeq(x, std::max(0, std::min(NLANES - 1, (int)f(0))), ints(1));
         sendPlay(x); markDirty(x);
         return;
     }
@@ -619,7 +664,7 @@ static void* sh_new(t_symbol*, long argc, t_atom* argv) {
     x->c->engine.prepare(sys_getsr());
     x->bufN = 4096; x->bufL = new float[x->bufN]; x->bufR = new float[x->bufN];
     x->play = new PlayData();
-    for (int i = 0; i < VOICES; i++) { x->lastHeads[i][0] = x->lastHeads[i][1] = x->lastHeads[i][2] = -1; x->lastOn[i] = 0; }
+    for (int i = 0; i < VOICES; i++) { for (int l = 0; l < NLANES; l++) x->lastHeads[i][l] = -1; x->lastOn[i] = 0; }
     for (int k = 0; k < 2; k++) for (int i = 0; i < 3; i++) x->lastDeal[k][i] = -1;
     x->lastCanUndo = -1;
     x->pulling = 0;
@@ -634,7 +679,7 @@ static void* sh_new(t_symbol*, long argc, t_atom* argv) {
     for (int i = 0; i < 10; i++) { x->fenv[i] = fe0[i]; x->amp[i] = am0[i]; for (int l = 0; l < 3; l++) x->lenv[l][i] = le0[i]; }
     for (int l = 0; l < 3; l++) { x->cut[l][0] = sh::CUT_LO_OFF; x->cut[l][1] = sh::CUT_HI_OFF; x->cut[l][2] = 0; x->cut[l][3] = 0; }
     x->feamt = 0;   // (08b: AMOUNT starts at 0)
-    x->lanes = new LaneMarks[3];
+    x->lanes = new LaneMarks[NLANES];
     x->gather = new Gather();
     x->lastSaved = new std::vector<double>();
     x->lastLive = new std::vector<double>(); x->liveShown = false;
@@ -644,7 +689,7 @@ static void* sh_new(t_symbol*, long argc, t_atom* argv) {
     x->defaults = new std::map<std::string, double>();
     x->params = new std::map<std::string, double>();
     x->resetParams = new std::map<std::string, double>();
-    x->resetLanes = new LaneMarks[3];
+    x->resetLanes = new LaneMarks[NLANES];
     x->clears = new std::vector<std::pair<int, LaneMarks>>();
     x->q = qelem_new(x, (method)sh_q);
     x->clock = clock_new(x, (method)sh_tick);

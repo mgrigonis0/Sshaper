@@ -7,18 +7,36 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-12g`, `sshaper.circle: 2026-12-12g`, `sshaper.line: 2026-12-12g`,
-`sshaper.eq: 2026-12-12g`, `sshaper.show: 2026-12-12g` and `patch 2026-12-12g`.
+The Max window should print `sshaper~ 2026-12-13a`, `sshaper.circle: 2026-12-13a`, `sshaper.line: 2026-12-13a`,
+`sshaper.eq: 2026-12-13a`, `sshaper.show: 2026-12-13a` and `patch 2026-12-13a`.
+
+## This build (2026-12-13a): what to check
+Use a fresh copy of `Sshaper.amxd`. It should look like `one_build_12h_real.png`.
+1. Tabs: BODY / SHAPE / FILTER / AMP, a gap, RANDOM, all as wide as Undo / Reset. BODY is the old LANES page; its
+   lanes now run on to POS / FADE.
+2. SHAPE: the left wheel reads SHAPE (REVOICE, VOWEL, SIEVE), the right TAKE AWAY (RETURN, FLATTEN, FILL); the lanes
+   read REVOICE, VOWEL, SIEVE. Hold a note, sweep REVOICE: some tones move by semitones; let go: a point on REVOICE.
+   VOWEL adds peaks, SIEVE thins the harmonics; RETURN / FLATTEN / FILL take some of it back. Hover shows "N st",
+   "N peaks", sparse .. dense, few .. many.
+3. On REVOICE (in focus): two menu boxes under POS, KEY (C) and SCALE (off). Pick a key and "maj": REVOICE's moved
+   tones land in that scale. Check the boxes look right in Live (Live draws them; the names should fit).
+4. Switch BODY <-> SHAPE: each keeps its own lane in focus; FADE only on TIMBRE.
+5. PITCH (TONE's last row, left of GAIN): -48 .. +48 st, the whole sound moves smoothly; automate it over a curve: no
+   steps.
+6. RANDOM: COMMIT's Roll gives each lit lane a random commit (new points appear); ACTION's Roll adds one random road
+   (Road lanes) or dot / short road (Seq lanes), nothing on Drag lanes. Toggle a lane off: Roll skips it.
+7. A set saved with SHAPE points reopens with them; an older set opens as before.
+Then the undo and SHIMMER lists below.
 
 ## Undo (ships with SHIMMER / DRIFT): what to check
 1. Work for a minute (gestures, strip drags, page tabs), then open Live's Edit menu: Undo names your last own action,
-   not "Change in Sshaper". Dragging a lane strip adds nothing; clicking LANES / FILTER / AMP adds nothing.
+   not "Change in Sshaper". Dragging a lane strip adds nothing; clicking the page tabs adds nothing.
 2. The POS knob no longer follows the cursor; turning it (or automating it) moves the cursor as before.
 3. Reset, then Undo: the controls come back as before.
-4. Save the set (wait 10 s after your last change first), close and reopen: the lines come back; the set opens on LANES.
+4. Save the set (wait 10 s after your last change first), close and reopen: the lines come back; the set opens on BODY.
    An older set still opens with its lines.
 
-## This build (2026-12-12g): what to check
+## 2026-12-12g: what to check
 1. Hover over SOUND's BLEND arc: small ticks along it, a dashed tick under the mouse, and the header reads
    "→ blend simple", "medium" or "rich" as you move along it. Its ends read simple .. rich, placed like ADD's low .. high.
 2. Press on BLEND: the sweep view shows the word under BLEND; a press near "rich" makes a busier new sound than one near
