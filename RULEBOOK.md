@@ -333,15 +333,34 @@ restored on reopen, per device, no crosstalk. For a generated device:
 - The jsui and the C++ box **never overlap**: each owns its own rectangle (e.g. panel 0..84, strip below), and
   `tools/build_device.py` checks it. The C++ object draws in the device's coordinates shifted by its box offset, so
   shared shapes (a rounded panel) continue exactly across the seam.
-- Live controls (`live.dial`, `live.text`, `live.menu`) sit in front of the jsui. Where Live draws the dial itself, the
-  jsui draws no knob under it, only labels, values and ticks around it, and the dial box is 24 x 24. Where the view draws
-  the control under a see-through Live control (Sshaper since 08a), the box follows the layout but stays at least
+- Live controls (`live.dial`, `live.text`, `live.menu`) sit in front of the jsui. Knobs follow "Knobs: the standard for
+  every device" below. Where the view draws any other control under a see-through Live control (Sshaper since 08a), the
+  box follows the layout but stays at least
   14 px each way so it is easy to click (user agreed 2026-12-12: Sshaper's POS dials stay 14 x 21 beside each lane's
   Drag button rather than widening the device).
 - A `umenu` over a jsui never gets clicks: draw the menu inside the view.
-- A see-through `live.dial` is not see-through in Live: with every colour at alpha 0 it still drew its knob (Sshaper 11b
-  to 12a, the POS dials). Use a `live.slider` (`relative` 1 so a click does not jump) or `live.numbox` with alpha-0
-  colours, which do disappear (Sshaper since 08a).
+- **Knobs: the standard for every device** (measured in Live with Wanderer's knob probe, user 2026-12-13,
+  `wanderer-synth/devices/wanderer/tools/probes/knob_probe.py`). A knob is drawn by a jsui in the **front** layer
+  (`ignoreclick` 1), with a `live.dial` exactly over it whose **every colour is alpha 0**: `activedialcolor`,
+  `dialcolor`, `activefgdialcolor`, `fgdialcolor`, `activeneedlecolor`, `needlecolor`, `textcolor`, `bordercolor`,
+  `focusbordercolor` (else Live draws corner brackets around the last-clicked knob), `panelcolor`, `tricolor`, `color`;
+  `triangle` 0, `showname` 0, `shownumber` 1. Then nothing of the dial shows, and the dial gives Live's own handling:
+  the whole ring and the number take the mouse, double-click resets every time, automation and right-click work.
+  - Live draws its controls **above** a front-layer jsui, so the transparent dial sits on top and gets the mouse; a
+    jsui in the **back** layer (`background` 1) did not draw at all in the probe, even with no dial over it.
+  - The dial's mouse area is its ring and its number only, not the box; there is a small dead gap between them. Draw
+    the knob where Live puts its ring: **Vertical** (`appearance` 0): ring ~25.6 px (r 12.2), centred in the box,
+    0.75 under its top, the number 17.3 under the centre; box 30 x 36. **Large** (`appearance` 3): ring ~36 px
+    (r 17.25), **7 px in from the box's left edge** (not centred) and 2.25 under its top, the number 25.5 under the
+    centre; box 50 x 48 so the ring is centred. **Free** (4) draws the same as Large whatever the box size; **Tiny** (1)
+    is ~15 px with the number beside it. There is no in-between size.
+  - Whole-number ranges as Int parameters so the number reads "30 %", not "30.0 %".
+  - What failed, so it is not tried again: a see-through `live.slider` (it spreads the whole range over its ~30 px,
+    so 1 px of wobble between two clicks counts as a drag and double-click reset works only sometimes); a see-through
+    `live.numbox` (Live takes the mouse only in about its top 25 px; stacking two left a dead band); a `live.dial`
+    drawn by Live itself in the theme's colours (works, but its look differs from the drawn controls of every other
+    device); a jsui drawn over a visible dial (Live draws the dial on top). Earlier note (Sshaper 11b-12a): "a
+    see-through `live.dial` still drew its knob" - with every colour above set to alpha 0 it does not.
 - **Never put a Live control (`live.dial`, `live.text`, `live.menu`) over a C++ (jbox) display.** In Live it ends up
   behind the display, hidden and unclickable (Sshaper 06a's SPREAD dial). Inside a C++ view, draw the control
   yourself and send its value to a hidden Live parameter ("p <name> <v>"). `tools/build_device.py` asserts that no
@@ -361,8 +380,8 @@ restored on reopen, per device, no crosstalk. For a generated device:
   strips came out heavy and uneven. The view draws them at the theme's sizes (separators 0.8 px `divider`, title bar
   2 x 10). Likewise a jsui only a few px tall rendered far larger in Live (a 2.5 px bar showed as a black box over
   the control below it): keep every jsui at least 8 px each way.
-- A `live.dial` in Vertical appearance draws a fixed ~24 x 24 ring at the top of its box whatever the box size, so it
-  cannot make big knobs: draw knobs of any other size in the view under a see-through `live.slider` (above).
+- A `live.dial` draws a fixed ring whatever the box size (Vertical ~25.6 px, Large ~36 px; see "Knobs" above): size the
+  drawn knob to the dial's ring, never the dial to the drawing.
 - Keep Live sliders that share a row at least 9 px apart (Sshaper 11a: at 3 px, clicks on the second column moved the
   first; the exact cause in Live is unverified, so one slider a row is safest).
 
@@ -443,8 +462,10 @@ restored on reopen, per device, no crosstalk. For a generated device:
   with `mgraphics.image_surface_draw(img)` under `scale(0.5, 0.5)` for a 2x image. To draw part of an image shifted,
   use `set_source_surface(img, dx, dy)` + `rectangle` + `fill`: `image_surface_draw(img, sourceRect)` drew nothing in
   Live (Cshaper display test, 2026-12-02).
-- A jsui is drawn above Live controls whatever the patch order: where controls sit over a jsui, the jsui sets
-  `ignoreclick` there and every clickable part gets its own invisible Live control.
+- Live controls are drawn **above** a front-layer jsui (Wanderer knob probe, 2026-12-13: a jsui did not cover a
+  `live.dial`; an older note said the opposite after a jsui covered a `live.menu` in Wanderer 11-16a, cause not
+  re-measured). Where controls sit over a jsui, the jsui sets `ignoreclick` there and every clickable part gets its own
+  Live control.
 - live.text in Button mode sends a bang, not 1 (a `[sel 1]` after it drops the click).
 - A Live number box the user types into must draw its own value (a real text colour): Live's typing shows only in the
   box, and a value drawn by the jsui under it stays and mixes with what is typed (Sshaper 08a, user 12-08). Live draws
