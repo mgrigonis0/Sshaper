@@ -32,9 +32,9 @@
 //   12h (user 12-13, mockup new_layout_v3): two sets of three lanes, BODY (TIMBRE, PITCH MOD, AMP: lanes 0 .. 2) and
 //   SHAPE (REVOICE, VOWEL, SIEVE: lanes 3 .. 5); the page shows one set (setSet), the other keeps its lanes. Lanes in and
 //   out are numbered 0 .. 5. The lines run on to just before POS (user 13:50: "lanes extend to pos and fade"; mockup
-//   lane_longer_v1: RX 351, the line to 345). RANDOM ACTION (user 13:45 .. 13:47): one random road leg (Road) or one
-//   random step, a point or a short road (Seq), its place and its time random, on each lane asked for that is not in
-//   Drag.
+//   lane_longer_v1: RX 351, the line to 345). RANDOM ACTION (user 13:45 .. 13:47; 13b, user 16:40: "being in drag
+//   doesnt mean you can't commit actions to road and seq"): on each lane asked for, whatever its mode, one random road
+//   leg on its road and one random step (a point or a short road) on its Seq, their places and times random.
 // in:  line <lane> <n> <cursor>, mode <lane> <0|1|2>, order <lane> <0|1|2>, heads <t m a  t m a ...>, fade <0..100>,
 //      tpos / mpos / apos <0..100> (11a: the POSITION knobs' parameters),
 //      pulling <lane mask> (0: none), setroad <lane> <i t i t ... i>, setseq <lane> <a b t ...> (a saved set put back)
@@ -266,31 +266,35 @@ public:
     void setPos(int g, double v) { if (g >= 0 && g < NALL && std::fabs(v - posAll_[g]) > 1e-9) { posAll_[g] = v; backVersion++; } }
     void setRoad(int g, const std::vector<int>& marks, const std::vector<int>& legs) { inSet(g, [&](int l) { setRoad1(l, marks, legs); }); }
     void setSeq(int g, const std::vector<Step>& steps) { inSet(g, [&](int l) { setSeq1(l, steps); }); }
-    // 12h, RANDOM ACTION (user 13:45 .. 13:47): lanes in the bits (0 .. 5) that are in Road or Seq get one random action
+    // 12h, RANDOM ACTION (user 13:45 .. 13:47): lanes in the bits (0 .. 5) get one random road leg and one random step
+    // (13b: in every mode; the mode only picks which of them plays)
     void randomAction(int bits) { for (int g = 0; g < NALL; g++) if (bits >> g & 1) inSet(g, [&](int l) { randomAction1(l); }); }
     uint32_t rnd_ = 0x9E3779B9u;
     int rint(int n) { rnd_ ^= rnd_ << 13; rnd_ ^= rnd_ >> 17; rnd_ ^= rnd_ << 5; return n <= 1 ? 0 : (int)(rnd_ % (uint32_t)n); }
     void randomAction1(int l) {
         Lane& L = lane[l];
-        if (L.mode == 0) return;   // (Drag: by hand or automation, user 13:47)
         bake(l);
-        const int n = L.n, t = TIME_LIST[rint(NT)];
-        if (L.mode == 1) {   // a road leg: from the road's end (or a random marker) to a new random marker
-            if (n < 2 || L.marks.size() + 1 > 32) return;
+        const int n = L.n;
+        bool any = false;
+        // a road leg: from the road's end (or a random marker) to a new random marker (a road needs two points)
+        if (n >= 2 && L.marks.size() + (L.marks.empty() ? 2 : 1) <= 32) {
             if (L.marks.empty()) L.marks.push_back(rint(n));
             int to = rint(n - 1);
             if (to >= L.marks.back()) to++;
             L.marks.push_back(to);
             while (L.legs.size() + 2 < L.marks.size()) L.legs.push_back(ROAD_DEFAULT);
-            L.legs.push_back(t);
-        } else {             // a step: a point or a short road, at random
-            if (L.steps.size() + 1 > 64) return;
+            L.legs.push_back(TIME_LIST[rint(NT)]);
+            any = true;
+        }
+        // a step: a point or a short road, at random
+        if (L.steps.size() + 1 <= 64) {
             const int a = rint(n);
             int b = -1;
             if (n >= 2 && rint(2)) { b = rint(n - 1); if (b >= a) b++; }
-            L.steps.push_back({a, b, t});
+            L.steps.push_back({a, b, TIME_LIST[rint(NT)]});
+            any = true;
         }
-        publish(l);
+        if (any) publish(l);
     }
     void setLine1(int l, int count, double cursor) {
         if (l < 0 || l >= NL) return;

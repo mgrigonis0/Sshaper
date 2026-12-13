@@ -17,6 +17,8 @@
 //      page <0..4>, focus <lane> (the line view: a strip clicked there), pick <lane> (a strip's button here), hidden (the
 //      show-case covers the middle: hide every control until the next page message)
 // out 0: script ... (to [thispatcher]); out 1: focus <lane> (to the line view)
+// 13b (user 12-13 16:40 .. 16:44, mockup knobs_lanes_13b_v1 option B: "it's hard to discern which buttons belong to the
+// lane"): the folded lanes' buttons dimmed, the open lane's dark well under its own buttons.
 // Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
 inlets = 1;
@@ -29,7 +31,7 @@ var FONT = "Ableton Sans Semibold", SANS = "Ableton Sans Medium", MONO = "Menlo"
 function hex(h) { return [parseInt(h.substr(1, 2), 16) / 255, parseInt(h.substr(3, 2), 16) / 255, parseInt(h.substr(5, 2), 16) / 255]; }
 var C = {
     bg: hex("#19181a"), panel: hex("#1f1f20"), well: hex("#100f11"), divider: hex("#2e2e30"), text: hex("#efeeef"),
-    label: hex("#b7b7b8"), second: hex("#d6d6d7"), track: hex("#4b4c4e"), arc: hex("#3a3a3c"), accent: hex("#469bc5")
+    label: hex("#b7b7b8"), dimtext: hex("#6a6b6c"), second: hex("#d6d6d7"), track: hex("#4b4c4e"), arc: hex("#3a3a3c"), accent: hex("#469bc5")
 };
 
 // layout (1x, this box's own coordinates; the same lanes as source/display/line.h: tools/build_device.py checks them)
@@ -99,11 +101,12 @@ function paint() {
         var y0 = top(l);
         var g = curSet() * 3 + l;
         if (l === focus) {
+            rect(0, y0, W, FOCUS_H, C.well);   // (13b, option B: the open lane's well runs on under its own buttons)
             for (var i = 0; i < 3; i++) button(COL_X, y0 + i * TAB_DY, COL_W, TAB_H, TABS[i], i === mode[g]);
             orderControl(y0, order[g]);
         } else {
-            frame(COL_X, y0, COL_W, STRIP_H, C.track, 1);
-            text(TABS[mode[g]], COL_X + COL_W / 2, y0 + STRIP_H / 2 + 2.6, 7.5, C.label, SANS, 1);
+            frame(COL_X, y0, COL_W, STRIP_H, C.divider, 1);   // (13b: a folded lane's button dimmed)
+            text(TABS[mode[g]], COL_X + COL_W / 2, y0 + STRIP_H / 2 + 2.6, 7.5, C.dimtext, SANS, 1);
         }
     }
 }

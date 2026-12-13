@@ -179,7 +179,7 @@ INFO = ("Sshaper: a sound built sine by sine. Hold a note or a chord. Both wheel
         "and its AMOUNT. SHAPE: the wheels turn into SHAPE (REVOICE, VOWEL, SIEVE: add) and TAKE AWAY (RETURN, FLATTEN, "
         "FILL), and the lanes into REVOICE, VOWEL and SIEVE; REVOICE's KEY and SCALE boxes snap its moves (SCALE off: no "
         "snapping). PITCH (by GAIN): -48 .. +48 semitones. RANDOM: Roll gives each lane that is on a random wheel commit "
-        "(COMMIT) or one random Road or Seq action (ACTION; Drag lanes skipped). AMP: each layer's level "
+        "(COMMIT) or a random road and Seq step (ACTION, in any mode); Road / Seq switch all six lanes. AMP: each layer's level "
         "envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the "
         "last point; Reset (click twice) starts everything over, and Undo right after brings it back.")
 # 12h (user 12-13, new_layout_v3): five pages, BODY / SHAPE / FILTER / AMP, a gap, RANDOM. BODY and SHAPE show the same
@@ -225,8 +225,10 @@ lanes = box("jsui", (380, 520, 62, 142), ins=1, outs=2, pres=LANES_R, varname="s
 # 12b (user 12-12: POS "where there's space", by FADE): the lanes' right end, a jsui under real Live controls that it
 # places (POS per lane, FADE); a click on a strip there opens it (outlet 1: focus <lane>)
 add_page("sh_rcol", SEQ)
+# 13b (RULEBOOK knob standard): in the front layer, before the dials in the patch, so Live draws the see-through
+# dials above it and they take the knobs' clicks; the strips' chevrons stay this view's own clicks
 rcol = box("jsui", (860, 520, 41, 142), ins=1, outs=2, pres=RCOL_R, varname="sh_rcol", filename="sshaper.rcol.js",
-           parameter_enable=0, border=0, background=1, annotation=INFO, annotation_name="Sshaper")
+           parameter_enable=0, border=0, background=0, annotation=INFO, annotation_name="Sshaper")
 tone = view("jsui", (960, 520, 148, 142), TONE_R, "sh_tone", TONE_PAGES, filename="sshaper.tone.js")
 # 12h (user 12-13 14:12): the RANDOM page, a jsui taking its own clicks (no Live controls: the toggles are not saved, the
 # Rolls not automated); "rcommit <bits>" and "raction <bits>" straight to sshaper~
@@ -276,7 +278,8 @@ lfoc = obj("prepend focus", (620, 680, 80, 22))   # (11b: a strip clicked in the
 wire(lroute, 2, lfoc, 0); wire(lfoc, 0, lanes, 0); wire(lfoc, 0, rcol, 0)
 wire(lanes, 1, lin, 0); wire(lanes, 1, rcol, 0)   # (a strip's button in the column: the line view and the right end follow)
 wire(rcol, 1, lin, 0); wire(rcol, 1, lanes, 0)    # (12b: a strip clicked at its right end: the line view and the column follow)
-wire(rnd, 0, eng, 0)                              # (12h: RANDOM's Rolls)
+rroute = obj("route p", (380, 1060, 60, 22), ins=2, outs=2)   # (12h: RANDOM's Rolls to sshaper~; 13b: Road / Seq to the modes)
+wire(rnd, 0, rroute, 0); wire(rroute, 1, eng, 0)
 # the strips' buttons: invisible Live buttons (no parameter) the column places over each strip's box (12h: six, a set's
 # three on its page)
 for l in range(6):
@@ -478,7 +481,7 @@ PARAMS += [("skey", "Key", "Key", 2, 0, 11, 0, 0, 1.0, KEYS),
            ("pitch", "Pitch", "Pitch", 0, -48, 48, 0, 1, 1.0, None)]
 NAMES = [p[0] for p in PARAMS]
 proute = obj("route " + " ".join(NAMES), (40, 760, 1400, 22), ins=2, outs=len(NAMES) + 1)
-for r in [lroute, hroute, froute, croute, mroute] + eroutes:
+for r in [lroute, hroute, froute, croute, mroute, rroute] + eroutes:
     wire(r, 0, proute, 0)
 wire(eng, 8, proute, 0)   # 05a: Reset and its Undo set the parameters ("<name> <value>")
 # 05a: every parameter's default, for Reset (sent at load, before the parameters' own values)
@@ -535,8 +538,13 @@ TAB = dict(bgcolor=CLEAR, bgoncolor=CLEAR, activebgcolor=CLEAR, activebgoncolor=
            spacing_x=0.0, spacing_y=0.0)
 DIAL = dict(showname=0, shownumber=0, dialcolor=CLEAR, activedialcolor=CLEAR, needlecolor=CLEAR, activeneedlecolor=CLEAR,
             panelcolor=CLEAR, textcolor=CLEAR, tricolor=CLEAR, tribordercolor=CLEAR, focusbordercolor=CLEAR)
+# 13b (RULEBOOK "Knobs: the standard for every device", measured in Live with Wanderer's probe): a Vertical live.dial
+# with every colour at alpha 0, no triangle, no name, its number on (its click area: the ring and the number)
+KNOB = dict(appearance=0, activedialcolor=CLEAR, dialcolor=CLEAR, activefgdialcolor=CLEAR, fgdialcolor=CLEAR,
+            activeneedlecolor=CLEAR, needlecolor=CLEAR, textcolor=CLEAR, bordercolor=CLEAR, focusbordercolor=CLEAR,
+            panelcolor=CLEAR, tricolor=CLEAR, color=CLEAR, triangle=0, showname=0, shownumber=1)
 L_COLX, L_COLW, L_TABDY, L_TABH, L_ORDY, L_ORDH = (jsconst(LANES_JS, k) for k in ("COL_X", "COL_W", "TAB_DY", "TAB_H", "ORD_Y", "ORD_H"))
-R_POSX, R_POSY, R_FADEY, R_HIT = (jsconst(RCOL_JS, k) for k in ("POS_X", "POS_Y", "FADE_Y", "HIT"))
+R_POSX, R_POSY, R_FADEY, R_DW, R_DH, R_DCY = (jsconst(RCOL_JS, k) for k in ("POS_X", "POS_Y", "FADE_Y", "DIAL_W", "DIAL_H", "DIAL_CY"))
 R_MW, R_MH, R_KEYY, R_SCALEY = (jsconst(RCOL_JS, k) for k in ("MENU_W", "MENU_H", "KEY_Y", "SCALE_Y"))
 L_FH, L_SH, L_GAP = (jsconst(LANES_JS, k) for k in ("FOCUS_H", "STRIP_H", "GAP"))
 def lane_tops(f):
@@ -552,9 +560,9 @@ def rcol_rects(f, l, s=0):   # 12b: where sshaper.rcol.js puts lane l's POS (and
     if l != f:                  # (12h: s the set: on SHAPE, REVOICE has KEY and SCALE under POS, no FADE)
         return {}
     y0 = lane_tops(f)[l]
-    r = {"pos": (R_POSX - R_HIT / 2, y0 + R_POSY - R_HIT / 2, R_HIT, R_HIT)}
+    r = {"pos": (R_POSX - R_DW / 2, y0 + R_POSY - R_DCY, R_DW, R_DH)}
     if l == 0 and s == 0:
-        r["fade"] = (R_POSX - R_HIT / 2, y0 + R_FADEY - R_HIT / 2, R_HIT, R_HIT)   # (12d: a knob under POS)
+        r["fade"] = (R_POSX - R_DW / 2, y0 + R_FADEY - R_DCY, R_DW, R_DH)   # (12d: a knob under POS)
     if l == 0 and s == 1:
         r["skey"] = (R_POSX - R_MW / 2, y0 + R_KEYY, R_MW, R_MH)
         r["sscale"] = (R_POSX - R_MW / 2, y0 + R_SCALEY, R_MW, R_MH)
@@ -573,10 +581,11 @@ for g, (mn, on, pn) in enumerate(LANE_P):
     # alpha 0 still draws in Live, so the POS control is a see-through live.slider (proven since 08a on TONE), relative
     # so a click does not jump: dragged up / down like a dial; on the right end's knob (sshaper.rcol.js). The parameter
     # (name, range) is unchanged.
-    CONTROLS[pn] = ("live.slider", at_rcol(rcol_rects(l, l)["pos"]), dict(SLIDER, relative=1), SEQ, RCOL_R)
+    # 13b (user 12-13 16:40): the RULEBOOK knob standard, a see-through live.dial (KNOB) over the drawn knob
+    CONTROLS[pn] = ("live.dial", at_rcol(rcol_rects(l, l)["pos"]), KNOB, SEQ, RCOL_R)
     DYNAMIC |= {mn, on, pn}
 # 12b: FADE a see-through live.slider over the right end's FADE; 12d: a knob like POS (relative, dragged up / down)
-CONTROLS["fade"] = ("live.slider", at_rcol(rcol_rects(0, 0)["fade"]), dict(SLIDER, relative=1), SEQ, RCOL_R)
+CONTROLS["fade"] = ("live.dial", at_rcol(rcol_rects(0, 0)["fade"]), KNOB, SEQ, RCOL_R)   # (13b: a live.dial)
 DYNAMIC.add("fade")
 # 12h (user 12-13 14:01 .. 14:03, new_layout_v3): KEY and SCALE, two live.menus drawn by Live (no labels: "just boxes
 # containing menus for keys and scales"), in the views' well, track and text colours; on REVOICE under its POS
@@ -797,7 +806,8 @@ def check():
     # 12d: the knobs inside the well, inside the open lane; 12h (new_layout_v3): their column centred in the wells' end
     assert jsconst(RCOL_JS, "POS_X") == jsconst(RCOL_JS, "WELL_R") / 2, "the knobs' column centred in the wells' end"
     assert jsconst(RCOL_JS, "POS_X") + jsconst(RCOL_JS, "POS_R") + 2 <= jsconst(RCOL_JS, "WELL_R")
-    assert jsconst(RCOL_JS, "FADE_Y") + jsconst(RCOL_JS, "POS_R") + 2 <= lx["FOCUS_H"] and jsconst(RCOL_JS, "POS_Y") - 14 - 6 >= 0
+    assert jsconst(RCOL_JS, "FADE_Y") - R_DCY + R_DH <= lx["FOCUS_H"] and jsconst(RCOL_JS, "POS_Y") - R_DCY >= 0, "13b: the dials inside the open lane"
+    assert (R_DW, R_DH) == (30, 36) and abs(R_DCY - (0.75 + 12.8)) < 1e-9 and abs(jsconst(RCOL_JS, "LABEL_DY") - 17.3) < 2, "13b: Live's Vertical dial (RULEBOOK)"
     assert jsconst(RCOL_JS, "CHEV_X") == lx["WX"] + lx["WW"] - 12 - rx
     for k in ("FOCUS_H", "STRIP_H", "GAP"):
         assert jsconst(RCOL_JS, k) == lx[k], f"rcol.js {k} differs from line.h"

@@ -7,8 +7,8 @@
 //   value on one line above it;
 //   a strip: the chevron (a click here opens the lane); no POS (user 12-12: "folded, it doesnt need to be seen").
 // POS and FADE are real Live controls laid over this view, see-through, the size of what they cover, so they can be
-// automated (user 12-11: right-click "Show Automation"): POS and FADE each a live.slider on its knob (relative: dragged
-// up / down like a knob; 12b: a live.dial with every colour at alpha 0 still drew its knob in Live). They move with the focus, so this view places them: [thispatcher] "script sendbox <name>
+// automated (user 12-11: right-click "Show Automation"): POS and FADE each a see-through live.dial on its knob (13b:
+// the RULEBOOK knob standard; 12b to 13a a live.slider, whose click area spilled onto KEY). They move with the focus, so this view places them: [thispatcher] "script sendbox <name>
 // presentation_rect ..." and "script show / hide <name>" whenever the focus, a mode or the page changes.
 //
 // in:  mode, mmode, amode <0..2>, tpos, mpos, apos <0..100>, fade <0..100>, page <0..2>, focus <lane>, hidden (the
@@ -43,11 +43,15 @@ var WELL_R = 37;                                   // the wells' right wall (lin
 var FOCUS_H = 85, STRIP_H = 21, GAP = 3;           // line.h
 // 12d: the knobs' column, POS's and FADE's centres from the lane's top, the radius (user 12-12: about 11 px, "not so
 // big", only the free space by the lanes' ends); 12h: the column centred in the wells' end (new_layout_v3)
-var POS_X = 18.5, POS_Y = 24, FADE_Y = 65, POS_R = 11;
+var POS_X = 18.5, POS_Y = 15.5, FADE_Y = 55.5, POS_R = 11.6;   // (13b: the knob standard, Live's Vertical ring)
 // 12h: KEY and SCALE, two menu boxes under REVOICE's POS (new_layout_v3)
-var MENU_W = 31, MENU_H = 12, KEY_Y = 44, SCALE_Y = 61;
+var MENU_W = 31, MENU_H = 12, KEY_Y = 44, SCALE_Y = 60;
 var CHEV_X = 25;                                   // a strip's chevron (line.h WX + WW - 12 - RX)
-var HIT = 26;                                      // a knob's Live slider: a square this wide on the knob
+// 13b (user 12-13 16:40, RULEBOOK "Knobs: the standard for every device"; mockup knobs_lanes_13b_v1): each knob a
+// see-through live.dial (Vertical) exactly over it, its box 30 x 36 with the ring 0.75 under its top (centre 13.55 under
+// it) and Live's number 17.3 under the centre: the word and value are drawn there (Live takes clicks on its ring and
+// number only, so POS no longer covers KEY: user 16:15)
+var DIAL_W = 30, DIAL_H = 36, DIAL_CY = 13.55, LABEL_DY = 19;
 var POS_N = ["sh_tpos", "sh_mpos", "sh_apos", "sh_rvpos", "sh_vwpos", "sh_svpos"], FADE_N = "Inharm Fade";   // the Live controls' names
 var KEY_N = "sh_skey", SCALE_N = "sh_sscale";
 var MODE_M = ["mode", "mmode", "amode", "rvmode", "vwmode", "svmode"], POS_M = ["tpos", "mpos", "apos", "rvpos", "vwpos", "svpos"];
@@ -74,7 +78,7 @@ function text(s, x, y, size, c, face, align) {
 // a knob as the line view drew it (draw.h knob): the track, the value's arc, the pointer
 function knob(cx, cy, r, v) {
     var a0 = Math.PI * 0.75, a1 = Math.PI * 2.25, f = Math.max(0, Math.min(1, v / 100)), a = a0 + (a1 - a0) * f;
-    col(C.track); mgraphics.set_line_width(r > 9 ? 2.4 : (r > 6 ? 2 : 1.6)); mgraphics.new_path(); mgraphics.arc(cx, cy, r, a0, a1); mgraphics.stroke();
+    col(C.track); mgraphics.set_line_width(r > 9 ? 2.2 : (r > 6 ? 2 : 1.6)); mgraphics.new_path(); mgraphics.arc(cx, cy, r, a0, a1); mgraphics.stroke();
     if (f > 0.002) { col(C.accent); mgraphics.new_path(); mgraphics.arc(cx, cy, r, a0, a); mgraphics.stroke(); }
     line(cx + Math.cos(a) * r * 0.25, cy + Math.sin(a) * r * 0.25, cx + Math.cos(a) * r * 0.95, cy + Math.sin(a) * r * 0.95, C.text, r > 9 ? 1.5 : 1.2);
 }
@@ -84,8 +88,8 @@ function knobUnit(name, v, cy) {
     mgraphics.select_font_face(SANS); mgraphics.set_font_size(5.4); var wn = mgraphics.text_measure(name)[0];
     mgraphics.select_font_face(MONO); var wv = mgraphics.text_measure(sv)[0];
     var x0 = POS_X - (wn + 3 + wv) / 2;
-    text(name, x0, cy - 14, 5.4, C.label, SANS, 0);
-    text(sv, x0 + wn + 3, cy - 14, 5.4, C.second, MONO, 0);
+    text(name, x0, cy + LABEL_DY, 5.4, C.label, SANS, 0);
+    text(sv, x0 + wn + 3, cy + LABEL_DY, 5.4, C.second, MONO, 0);
     knob(POS_X, cy, POS_R, v);
 }
 function chevron(cy) {
@@ -120,8 +124,8 @@ onclick.local = 1;
 
 // the Live controls: where each one goes, and whether it shows
 function rectOf(n) { return [BOX_X + n[0], BOX_Y + n[1], n[2], n[3]]; }
-function posRect(l) { return [POS_X - HIT / 2, top(l) + POS_Y - HIT / 2, HIT, HIT]; }
-function fadeRect() { return [POS_X - HIT / 2, top(0) + FADE_Y - HIT / 2, HIT, HIT]; }
+function posRect(l) { return [POS_X - DIAL_W / 2, top(l) + POS_Y - DIAL_CY, DIAL_W, DIAL_H]; }
+function fadeRect() { return [POS_X - DIAL_W / 2, top(0) + FADE_Y - DIAL_CY, DIAL_W, DIAL_H]; }
 function menuRect(y) { return [POS_X - MENU_W / 2, top(0) + y, MENU_W, MENU_H]; }
 function want() {
     var w = [], on = (page === 0 || page === 1) && !hidden, s = curSet();

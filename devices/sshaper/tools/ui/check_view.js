@@ -170,8 +170,8 @@ if (kind === "rcol") {
     expect(t.indexOf("POS") >= 0 && t.indexOf("FADE") >= 0 && t.filter(x => x === "POS").length === 1, "one POS (the open lane's), and FADE");
     const pr = Array.prototype.slice.call(ctx.rectOf(ctx.posRect(0)));   // (where place() sends it)
     const kx = ctx.BOX_X + ctx.POS_X, ky = ctx.BOX_Y + ctx.POS_Y;
-    expect(Math.abs(pr[0] + pr[2] / 2 - kx) < 1e-9 && Math.abs(pr[1] + pr[3] / 2 - ky) < 1e-9 && pr[2] >= 2 * ctx.POS_R && pr[3] >= 2 * ctx.POS_R,
-        "POS's Live slider is centred on its knob and covers it (" + pr.join(" ") + ")");
+    expect(Math.abs(pr[0] + pr[2] / 2 - kx) < 1e-9 && Math.abs(pr[1] + ctx.DIAL_CY - ky) < 1e-9 && pr[2] === 30 && pr[3] === 36 && pr[2] >= 2 * ctx.POS_R,
+        "13b: POS's live.dial (30 x 36) on its knob: the ring centred on it (" + pr.join(" ") + ")");
     const fr = Array.prototype.slice.call(ctx.rectOf(ctx.fadeRect()));
     expect(Math.abs(fr[0] - pr[0]) < 1e-9 && fr[2] === pr[2] && fr[3] === pr[3] && fr[1] >= pr[1] + pr[3] && fr[1] + fr[3] <= ctx.BOX_Y + ctx.FOCUS_H,
         "12d: FADE a knob the size of POS, under it in one column, inside the open lane (" + fr.join(" ") + ")");
@@ -231,6 +231,15 @@ if (kind === "random") {
     }
     expect(inside && ctx.ROW_Y[1] + ctx.WELL_H === 133, "the toggles inside the wells, the groups either side of the split; the wells end where the lanes do (133)");
     expect(!/Task\.prototype|function\s+(rcommit|raction)\b/.test(code), "no stray handlers");
+    // 13b (user 16:44 / 16:46): Road / Seq under ACTION's Roll set all six lanes' modes
+    const mb = k => { const r = ctx.mbRect(k); ctx.onclick(r[0] + 3, r[1] + 3); };
+    sent.length = 0; mb(0);
+    expect(sent.join(", ") === "p mode 1, p mmode 1, p amode 1, p rvmode 1, p vwmode 1, p svmode 1", "13b: Road sets all six lanes to Road (" + sent.join(", ") + ")");
+    sent.length = 0; mb(1);
+    expect(sent.length === 6 && sent.every(x => / 2$/.test(x)), "13b: Seq all six to Seq");
+    const r1 = ctx.mbRect(1);
+    expect(r1[1] + r1[3] <= ctx.ROW_Y[1] + ctx.WELL_H - 3 && ctx.mbRect(0)[0] === ctx.ROLL_X && r1[0] + r1[2] === ctx.ROLL_X + ctx.ROLL_W,
+        "13b: Road / Seq under Roll, on its edges, inside the well");
     process.exit(failures ? 1 : 0);
 }
 if (kind === "follow") {

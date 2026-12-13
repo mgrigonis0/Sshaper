@@ -732,7 +732,9 @@ int main(int argc, char** argv) {
         v.setMode(4, 1); v.setMode(5, 2); v.setMode(3, 0);
         v.randomAction(0x38);
         CHECK(s6.marks[4].size() == 3 && s6.legs[4].size() == 2, "RANDOM ACTION: a Road lane gets one more leg (%d marks)", (int)s6.marks[4].size());
-        CHECK(s6.steps[5].size() == 1 && s6.marks[3].empty() && s6.steps[3].empty(), "a Seq lane one step; a Drag lane nothing");
+        CHECK(s6.steps[5].size() == 1 && s6.steps[4].size() == 1 && s6.marks[5].size() == 2,
+              "13b: every lane gets a road leg and a step, whatever its mode (Seq lane: %d marks)", (int)s6.marks[5].size());
+        CHECK(s6.marks[3].size() == 2 && s6.steps[3].size() == 1, "13b (user 16:40): a Drag lane too (%d marks, %d steps)", (int)s6.marks[3].size(), (int)s6.steps[3].size());
         v.setMode(1, 1); v.randomAction(0x02);
         CHECK(s6.marks[1].size() == 2, "a Road lane with no road gets its first leg (two markers)");
         v.setSet(0);
