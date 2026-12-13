@@ -10,6 +10,14 @@
 The Max window should print `sshaper~ 2026-12-12g`, `sshaper.circle: 2026-12-12g`, `sshaper.line: 2026-12-12g`,
 `sshaper.eq: 2026-12-12g`, `sshaper.show: 2026-12-12g` and `patch 2026-12-12g`.
 
+## Undo (ships with SHIMMER / DRIFT): what to check
+1. Work for a minute (gestures, strip drags, page tabs), then open Live's Edit menu: Undo names your last own action,
+   not "Change in Sshaper". Dragging a lane strip adds nothing; clicking LANES / FILTER / AMP adds nothing.
+2. The POS knob no longer follows the cursor; turning it (or automating it) moves the cursor as before.
+3. Reset, then Undo: the controls come back as before.
+4. Save the set (wait 10 s after your last change first), close and reopen: the lines come back; the set opens on LANES.
+   An older set still opens with its lines.
+
 ## This build (2026-12-12g): what to check
 1. Hover over SOUND's BLEND arc: small ticks along it, a dashed tick under the mouse, and the header reads
    "→ blend simple", "medium" or "rich" as you move along it. Its ends read simple .. rich, placed like ADD's low .. high.

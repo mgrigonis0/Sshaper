@@ -53,7 +53,7 @@ constexpr double TICK_MS = 40;
 constexpr double ASK_MS[3] = {0, 300, 800};   // RULEBOOK: ask more than once on load
 constexpr double NEW_DEVICE_MS = 1500;        // RULEBOOK: a new device only after 1.5 s
 constexpr double LATE_MS = 10000;             // HAND-PICKED: a saved state arriving later than that is not loaded
-constexpr double SAVE_AFTER_MS = 1500;        // HAND-PICKED: save 1.5 s after the last change
+constexpr double SAVE_AFTER_MS = 10000;       // 12h (user 12-13): save after 10 s of quiet (was 1.5 s): each save is an undo step in Live
 constexpr int MAX_PARTIALS = 256;             // HAND-PICKED: the EQ display's faint partials (o, dB pairs)
 
 struct t_shaper {
@@ -123,7 +123,11 @@ static void outList(void* o, const char* sel, const std::vector<double>& v, long
 // cursor sits somewhere else than the knob says (a drag on the strip, a commit, an Undo, a saved set), the knob is moved
 // (its Live parameter echoes back here and changes nothing more)
 static const char* POSN[3] = {"tpos", "mpos", "apos"};
+// 12h (user 12-13: "keep the knob as it is, just stop turning it"): the device no longer moves the knob (every move
+// was a step in Live's undo history, one per mouse step of a strip drag); POS_FOLLOWS keeps the old way
+constexpr bool POS_FOLLOWS = false;
 static void syncPos(t_shaper* x, int lane) {
+    if (!POS_FOLLOWS) return;
     Controller& c = *x->c;
     const int n = c.brain.countOf(lane);
     const double cur = c.brain.cursorOf(lane);
@@ -259,7 +263,10 @@ static void putLane(t_shaper* x, int l, const LaneMarks& L) {
 // parameters out to Live's (they echo back here, to the displays and the views)
 static void sendParams(t_shaper* x, const std::map<std::string, double>& v) {
     for (const auto& kv : v) {
-        if (kv.first == "page") continue;
+        if (kv.first == "page" || kv.first == "tpos" || kv.first == "mpos" || kv.first == "apos") continue;   // (12h: POS never set from here)
+        // 12h (user 12-13): only the controls that differ (each set from here is a step in Live's undo history)
+        const auto it = x->params->find(kv.first);
+        if (it != x->params->end() && std::fabs(it->second - kv.second) <= 1e-6 * std::max(1.0, std::fabs(kv.second))) continue;
         t_atom a; atom_setfloat(&a, kv.second);
         outlet_anything(x->out[6], gensym(kv.first.c_str()), 1, &a);
     }
@@ -268,13 +275,14 @@ static void sendParams(t_shaper* x, const std::map<std::string, double>& v) {
 // ---------------------------------------------------------------------------------------------------------- saving
 static void save(t_shaper* x) {
     x->dirty = false;
-    std::vector<double> v = encodeState(x->c->brain, x->lanes);
+    size_t span[2] = {0, 0};
+    std::vector<double> v = encodeState(x->c->brain, x->lanes, span);
     if (v == *x->lastSaved) return;
-    const std::vector<std::vector<double>> parts = splitState(v, (int)x->saveId);
+    const std::vector<std::vector<double>> parts = splitState2(v, span[0], span[1], (int)x->saveId);   // (12h: few stores a save)
     if (parts.empty()) { object_warn((t_object*)x, "the memory lines are too long to save (%ld numbers); the last save stays", (long)v.size()); return; }
     *x->lastSaved = v;
     for (size_t k = 0; k < parts.size(); k++) {
-        if (parts[k] == x->written[k]) continue;   // RULEBOOK: rewrite a store only when its part changed
+        if (parts[k].empty() || parts[k] == x->written[k]) continue;   // RULEBOOK: rewrite a store only when its part changed (12h: unused stores keep what they hold)
         x->written[k] = parts[k];
         outList(x->out[5], "statelist", parts[k], (long)k);
     }
@@ -417,7 +425,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         if (lane == 0) sendPartials(x);
         t_atom a; atom_setsym(&a, gensym((lane == 0 ? c.soundInfo() : c.moveInfo()).c_str()));
         outlet_anything(x->out[lane == 0 ? 0 : 1], gensym("info"), 1, &a);
-        markDirty(x);
+        // (12h, user 12-13: a POS move, by hand or automation, saves nothing: it goes with the next real change)
         return;
     }
     if (is(n, "finh") || is(n, "fnoise") || is(n, "anchor")) {

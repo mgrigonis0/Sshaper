@@ -795,6 +795,49 @@ static void testState() {
     size_t mostItems = 0; for (const auto& x : ce) mostItems = std::max(mostItems, x.size());
     std::printf("  saving: %d numbers in %d store(s) for 41 commits of ~100 blocks\n", (int)ve.size(), (int)ce.size());
     CHECK(!ce.empty() && mostItems <= (size_t)STORE_MAX, "each store under 30000 numbers");
+    // 12h (user 12-13: each store written is a step in Live's undo history): the timbres from store 0 up, the rest from
+    // the last store down; a commit rewrites two stores at most; an old save (splitState) still reads back
+    {
+        auto split2 = [&](const Brain& br, std::vector<std::vector<double>>& out) {
+            size_t sp[2];
+            std::vector<double> w = encodeState(br, L, sp);
+            out = splitState2(w, sp[0], sp[1], 9);
+            return w;
+        };
+        std::vector<std::vector<double>> s0, s1;
+        const std::vector<double> w0 = split2(e, s0);
+        auto back = [&](const std::vector<std::vector<double>>& st, const std::vector<std::vector<double>>* stale) {
+            Gather g2; std::vector<double> wh; bool ok2 = false;
+            for (int k = 0; k < STORES; k++) {
+                const std::vector<double>& c2 = !st[k].empty() ? st[k] : stale ? (*stale)[k] : st[k];
+                if (!c2.empty()) ok2 = g2.take(k, c2, wh) || ok2;
+            }
+            return ok2 ? wh : std::vector<double>();
+        };
+        int used = 0; size_t big = 0; for (const auto& x : s0) if (!x.empty()) { used++; big = std::max(big, x.size()); }
+        CHECK(back(s0, nullptr) == w0 && big <= (size_t)STORE_MAX, "12h: the new split reads back (%d stores)", used);
+        int most2 = 0, over = 0;
+        for (int k = 0; k < 6; k++) {
+            e.pull(k == 1 ? MOVE : SOUND, ADD, 0.6, 1); e.release();
+            const std::vector<double> w1 = split2(e, s1);
+            int changed = 0; for (int j = 0; j < STORES; j++) if (!s1[j].empty() && s1[j] != s0[j]) changed++;
+            most2 = std::max(most2, changed);
+            if (changed > 2) over++;   // (only where the timbres fill a store and start the next)
+            // the stores a save leaves alone still hold the last save's parts: they must not get in the way
+            CHECK(back(s1, &s0) == w1, "12h: after a commit the stores read back (the untouched ones kept)");
+            s0 = s1;
+        }
+        std::printf("  saving (12h): a commit rewrites at most %d stores (%d of 6 commits more than 2: a store filled)\n", most2, over);
+        CHECK(most2 <= 3 && over <= 1, "12h: a commit rewrites two stores at most, three where a store fills (%d, %d)", most2, over);
+        e.undo(); const std::vector<double> wu = split2(e, s1);
+        CHECK(back(s1, &s0) == wu, "12h: after an undo too");
+        Brain f(1); LaneMarks N[3];
+        CHECK(decodeState(back(s1, &s0), f, N) && f.count() == e.count(), "12h: and decodes");
+        const auto old = splitState(v, 41);
+        Gather g3; std::vector<double> wo; bool okO = false;
+        for (int k = 0; k < (int)old.size(); k++) okO = g3.take(k, old[k], wo);
+        CHECK(okO && wo == v, "12h: a save from before 12h still reads back");
+    }
 }
 
 // ------------------------------------------------------------------------------------------------ the sound

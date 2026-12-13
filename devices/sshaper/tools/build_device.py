@@ -557,6 +557,9 @@ for n in NAMES[NAMES.index("aorder") + 1:NAMES.index("rate")]:   # the layers' e
 for n in CUT_NAMES:   # 08c: the cuts (the strip lights a cut that is on and its slope)
     TARGETS[n] = [eng, astrip]
 assert set(TARGETS) == set(NAMES), set(NAMES) ^ set(TARGETS)
+# 12h (user 12-13: "limit the undo to the absolute minimum"; the page "dont need this at all"): the page is a Hidden
+# parameter: not in Live's undo history, not saved (a set opens on the first page), not automatable
+HIDDEN_PARAMS = ("page",)
 dials = {}
 for i, (name, longn, short, ptype, lo, hi, init, ustyle, expo, enum) in enumerate(PARAMS):
     px, py = 40 + (i % 16) * 90, 800 + (i // 16) * 110
@@ -571,7 +574,8 @@ for i, (name, longn, short, ptype, lo, hi, init, ustyle, expo, enum) in enumerat
         cls, pres, look, page, _ = CONTROLS[name]
         extra = dict(presentation=1, presentation_rect=[float(v) for v in pres], **look, **({"hidden": 1} if page or name in DYNAMIC else {}))
     d = box(cls, (px, py, 44, 48), ins=1, outs=2, outtypes=["", "float"], varname=VARNAME[name], parameter_enable=1,
-            saved_attribute_attributes=valueof(longn, short, ptype, lo, hi, init, ustyle, exponent=expo, enum=enum, units=units), **extra)
+            saved_attribute_attributes=valueof(longn, short, ptype, lo, hi, init, ustyle, exponent=expo, enum=enum, units=units,
+                                               invisible=2 if name in HIDDEN_PARAMS else 0), **extra)
     wire(proute, i, d, 0)
     pre = obj(f"prepend {name}", (px, py + 55, 80, 22))
     wire(d, 0, pre, 0)

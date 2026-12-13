@@ -26,6 +26,37 @@ _Last updated: 2026-12-12 (build 2026-12-12g, released)_
   whole tone"), and its top stays 10 ct (user 12-12: "10 ct fine for now").
 - POS dials stay 14 x 21 (user agreed 12-12); RULEBOOK's dial rule now allows a view-drawn dial under a see-through
   control at its layout's size (at least 14 px each way).
+- Agreed, not built (user 12-13 11:09: "we need that pitch parameter ... smooth, so that if automated over a curve, the
+  pitch follows the curve in a non-stepped fashion"): a PITCH parameter (automatable Live control) that moves the whole
+  sound's pitch, +-48 semitones (user 11:10), glided per sample (no steps from the 32-sample control block or
+  from automation's own steps). Its place on the panel: on hold (user). Rejected the same morning: PITCH SLIDE, CHORD ("midi dimension"),
+  ARTICULATION, FILTER / SPACE / TUNING lanes, LAYER MIX (user 11:21, after the browser test).
+- SHAPE page, agreed for now (user 12-13 11:21 .. 13:22; browser labs https://claude.ai/artifact/KezwESYx745zivKPj8qq4w
+  and https://claude.ai/artifact/Pocc1PU5Kx5aAqrpmBZNH2; mockup `shape_page_v1.png`, before REVOICE): a 4th page tab next
+  to LANES / FILTER / AMP with three lanes, each with Drag / Road / Seq:
+  - REVOICE: a few tones (never the fundamental) moved by some semitones, each snapped to a KEY / SCALE (always
+    quantised; the user: "it would definitely need key quantisation").
+  - VOWEL: 2 to 10 peaks in fixed Hz over every tone (broad, vowel-like .. metallic comb).
+  - SIEVE: which harmonics may sound (any set, a depth, an offset); the fundamental always stays.
+  On this page both wheels swap out. The left wheel adds: arcs REVOICE, VOWEL, SIEVE. The right wheel takes away, its
+  arcs in the same places: RETURN (a random pick of the moved tones goes home), FLATTEN (randomly softens vowel peaks),
+  FILL (randomly fills sieve holes) - random on purpose (user 13:20: "variation by taking something away not the same
+  way that it was added"). The LANES page stays as it is (its wheels split differently; the user: "maybe that's not
+  bad"). Each gesture's along / aim / pull: still to agree. Agreed 13:40 (after mockup `shape_page_v2.png`): the KEY /
+  SCALE box sits inside the lane, at its right end, next to FADE where FADE applies; the SHAPE lanes are as tall as
+  TIMBRE / AMP / PITCH MOD. The tabs: the two lane pages first, then FILTER, then AMP, then a gap, then a new RANDOM tab
+  (below). "LANES" is renamed BODY (user 13:47: "Body and Shape"), so the tabs read BODY / SHAPE / FILTER / AMP,
+  a gap, RANDOM.
+- RANDOM tab, agreed (user 12-13 13:45 .. 13:47): two buttons, each with its own 6 lane toggles (the 3 LANES-page lanes and
+  the 3 SHAPE lanes). RANDOM COMMIT: each lane whose toggle is on gets a fully random wheel commit (arc, where, how
+  strong). RANDOM ACTION: each lane whose toggle is on gets one random action at a random interval (place and length
+  both random): on Seq a placed dot or a dragged length, on Road a road. Lanes in Drag mode are skipped (Drag is for the
+  hand or automation). Nothing mocked or built.
+  Rejected on the way: LAYER MIX, STAGGER, RING, SHIFT, STACK, CONTRAST, a 3-arc REVOICE-only wheel (mimicry).
+  Nothing built: wait for the user.
+- Agreed, not built (user 12-13 13:50: "B for widths. and yes lanes extend to pos and fade"): the page tabs and Undo /
+  Reset all 52 wide like Drag (`tabs_width_v1.png`, option B); the lanes run on to just before POS / FADE
+  (`lane_longer_v1.png`, line.h RX 351, X1 = SX1 = 345, rcol 41 wide at 526; the ghost point then at the lane's end).
 - HARMONIC moves harmonics 2 and up only (built 12e). It sits after the dominance cap, so HARMONIC up can lift overtones
   over the fundamental (user 12-12: "its own separate level ... not something that influences the inner workings").
 - CPU, still open (user 12-12: only if the peaks stay high after 12a): the chord-change peak (a releasing note drops its
@@ -407,6 +438,15 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   it, the dashed ghost tick under the mouse, the header "-> blend simple / medium / rich" (thirds of the arc), the word
   under BLEND in the sweep view. BLEND's end words read simple .. rich (were low .. high; user 15:57: placed as ADD's and
   PRUNE's low / high). Display only: the complexity itself is 11b's (`blendRolls`, 12 .. 320 rolls).
+
+- Undo cut (user 12-13 10:15-10:44: "is something eating up undo history?"; "keep the knob as it is, just stop turning
+  it"; "yes, all ship with shimmer and drift"; plan points 1-6), in the build after 12g together with SHIMMER copies /
+  DRIFT 50 ct: (1) the device never sets POS (`POS_FOLLOWS` false; a strip drag used to write it every mouse step);
+  (2) a POS move, by hand or automation, does not save (it goes with the next real change); (3) the state saves after
+  10 s of quiet (was 1.5 s); (4) `splitState2`: the timbre commits fill the stores from 0 up, the rest from store 7
+  down, so a commit rewrites two stores (three where a store fills); old saves still read; (5) Reset / its Undo set only
+  the controls that differ, never POS or the page; (6) the page is a Hidden parameter (no undo, not saved: a set opens
+  on LANES). Trade-off: the POS knob can show an old place after a drag or commit until it is turned.
 
 ## Structure
 - `source/engine/`: `model.h` (blocks, wobbles, rolls with tension), `plan.h` (the way between two timbres or two

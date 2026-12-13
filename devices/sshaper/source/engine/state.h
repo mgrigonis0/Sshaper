@@ -38,7 +38,8 @@ inline void putId(std::vector<double>& v, uint32_t x) { v.push_back((double)(x >
 inline void put32(std::vector<double>& v, uint32_t x) { v.push_back((double)(x >> 16)); v.push_back((double)(x & 65535)); }
 inline float f32(double x) { return (float)x; }
 
-inline std::vector<double> encodeState(const Brain& b, const LaneMarks* lanes) {
+// span (12h): where the timbre commits sit in the list ([0] first number of the first commit, [1] one past the last)
+inline std::vector<double> encodeState(const Brain& b, const LaneMarks* lanes, size_t* span = nullptr) {
     std::vector<double> v;
     v.push_back(STATE_MAGIC); v.push_back(STATE_FORMAT);
     putId(v, b.idsNext());
@@ -48,6 +49,7 @@ inline std::vector<double> encodeState(const Brain& b, const LaneMarks* lanes) {
     v.push_back((double)hist.size());
     for (int h : hist) v.push_back(h);
     v.push_back((double)b.timbres().size());
+    if (span) span[0] = v.size();
     for (const Timbre& t : b.timbres()) {
         v.push_back(f32(t.s)); v.push_back((double)t.blocks.size());
         for (const Block& x : t.blocks) {
@@ -55,6 +57,7 @@ inline std::vector<double> encodeState(const Brain& b, const LaneMarks* lanes) {
             v.push_back(f32(x.ratio)); v.push_back(f32(x.cents)); v.push_back(f32(x.db)); v.push_back(f32(x.width));
         }
     }
+    if (span) span[1] = v.size();
     v.push_back((double)b.moves().size());
     for (size_t k = 0; k < b.moves().size(); k++) v.push_back(0);   // (10a: the points' pulls come at the end)
     auto lane = [&](const LaneMarks& L) {
@@ -200,12 +203,45 @@ inline std::vector<std::vector<double>> splitState(const std::vector<double>& v,
     return out;
 }
 
+// 12h (user 12-13: Live's undo history fills up; "limit the undo to the absolute minimum"): every store Sshaper rewrites
+// is one undo step in Live, so a save rewrites as few as it can. The timbre commits (most of the list, and they only
+// grow or shrink at their end) fill the stores from store 0 up; everything else (the head, the movement and AMP points,
+// the lanes, the pulls) from the last store down. A commit then rewrites the timbres' last store and the rest's first:
+// two at most, often one. Store 0 .. nT-1: CHUNK_MAGIC2, save id, k, its part of the timbres. The rest's stores
+// (STORES-1 down): CHUNK_MAGIC2, save id, k, and in the first (STORES-1) also nT, nR, where the timbres go back in.
+constexpr double CHUNK_MAGIC2 = 5152;
+inline std::vector<std::vector<double>> splitState2(const std::vector<double>& v, size_t t0, size_t t1, int saveId) {
+    std::vector<std::vector<double>> out(STORES);
+    const size_t per = STORE_MAX - 6;
+    t0 = std::min(t0, v.size()); t1 = std::max(t0, std::min(t1, v.size()));
+    std::vector<double> R(v.begin(), v.begin() + t0);
+    R.insert(R.end(), v.begin() + t1, v.end());
+    const int nT = (int)((t1 - t0 + per - 1) / per), nR = std::max(1, (int)((R.size() + per - 1) / per));
+    if (nT + nR > STORES) return std::vector<std::vector<double>>();
+    for (int k = 0; k < nT; k++) {
+        std::vector<double> c = {CHUNK_MAGIC2, (double)saveId, (double)k};
+        const size_t a = t0 + (size_t)k * per, e = std::min(t1, a + per);
+        c.insert(c.end(), v.begin() + a, v.begin() + e);
+        out[k] = c;
+    }
+    for (int j = 0; j < nR; j++) {
+        const int k = STORES - 1 - j;
+        std::vector<double> c = {CHUNK_MAGIC2, (double)saveId, (double)k};
+        if (j == 0) { c.push_back(nT); c.push_back(nR); c.push_back((double)t0); }
+        const size_t a = (size_t)j * per, e = std::min(R.size(), a + per);
+        c.insert(c.end(), R.begin() + a, R.begin() + e);
+        out[k] = c;
+    }
+    return out;
+}
+
 // the stores' answers put back together: true once every part of one save is here
 struct Gather {
     std::vector<double> part[STORES];
     bool take(int k, const std::vector<double>& c, std::vector<double>& whole) {
         if (k < 0 || k >= STORES) return false;
         part[k] = c;
+        if (two(whole)) return true;
         if (c.size() < 4 || c[0] != CHUNK_MAGIC) return false;
         const double id = c[1];
         const int n = (int)std::lround(c[3]);
@@ -216,6 +252,31 @@ struct Gather {
             if (p.size() < 4 || p[0] != CHUNK_MAGIC || p[1] != id || (int)std::lround(p[2]) != j) return false;
             whole.insert(whole.end(), p.begin() + 4, p.end());
         }
+        return true;
+    }
+    // 12h: the split of splitState2, once its first rest store and every part it names are here
+    bool two(std::vector<double>& whole) const {
+        const std::vector<double>& h = part[STORES - 1];
+        if (h.size() < 6 || h[0] != CHUNK_MAGIC2 || (int)std::lround(h[2]) != STORES - 1) return false;
+        const double id = h[1];
+        const int nT = (int)std::lround(h[3]), nR = (int)std::lround(h[4]);
+        if (nT < 0 || nR < 1 || nT + nR > STORES) return false;
+        std::vector<double> T, R(h.begin() + 6, h.end());
+        for (int j = 1; j < nR; j++) {
+            const std::vector<double>& p = part[STORES - 1 - j];
+            if (p.size() < 3 || p[0] != CHUNK_MAGIC2 || p[1] != id || (int)std::lround(p[2]) != STORES - 1 - j) return false;
+            R.insert(R.end(), p.begin() + 3, p.end());
+        }
+        for (int k = 0; k < nT; k++) {
+            const std::vector<double>& p = part[k];
+            if (p.size() < 3 || p[0] != CHUNK_MAGIC2 || p[1] != id || (int)std::lround(p[2]) != k) return false;
+            T.insert(T.end(), p.begin() + 3, p.end());
+        }
+        const size_t t0 = (size_t)std::lround(h[5]);
+        if (t0 > R.size()) return false;
+        whole.assign(R.begin(), R.begin() + t0);
+        whole.insert(whole.end(), T.begin(), T.end());
+        whole.insert(whole.end(), R.begin() + t0, R.end());
         return true;
     }
 };

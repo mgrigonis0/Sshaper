@@ -280,6 +280,13 @@ restored on reopen, per device, no crosstalk. For a generated device:
   at the end, so an older set reads as a prefix and new values get neutral defaults.
 - Debug: a `.als` is gzip'd XML; `gunzip -c set.als` and look at the device's `<BlobSlot>` (empty `<Blob />` = nothing
   stored).
+- **Live's undo history** (user 2026-12-13: "limit the undo to the absolute minimum"; Max docs, Parameter Mode): every
+  value the device writes to a Stored parameter (Automated and Stored, Stored Only: the pattr stores too) is one step
+  in Live's undo history. Hidden parameters are not in it, but are not saved either; nothing both saves and stays out
+  of undo in Live 11 / Max 8, and an automatable control can't be kept out. So: never set a visible control from code
+  (a knob that "follows" something floods undo); set from code only on a user action (Reset), and only the controls
+  that differ; save the state after a quiet spell (Sshaper: 10 s), rewriting as few stores as possible (lay the data
+  out so a change touches one store); UI state nobody needs back (a page tab) is Hidden.
 
 ## UI building
 
