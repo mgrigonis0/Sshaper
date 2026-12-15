@@ -18,6 +18,8 @@
 //   (format 6, 12h: the SHAPE lines, shape.h) per line (REVOICE, VOWEL, SIEVE): n, per point: k, (index, value) x k (its
 //   non-zero numbers); the three SHAPE cursors; the three SHAPE lanes' markers, legs and steps. The undo order may then
 //   hold HIST_SHAPE + line too.
+//   (format 7, 15b: FM in SIEVE's place) per FM point: k, (carrier n, modulator, depth) x k. A format 6 set's SIEVE
+//   points are read and emptied (SIEVE is gone; its lane keeps its points as FM points without FM)
 // The undo order keeps no lane clears (what they cleared is not saved): an undo after a reload skips them.
 // Each store holds: CHUNK_MAGIC, save id, its index, how many stores this save uses, then its part of the list.
 // Numbers may come back as 32-bit floats: whole numbers above 2^24 are split in two (hi * 4096 + lo).
@@ -31,7 +33,7 @@
 namespace sh {
 
 constexpr double STATE_MAGIC = 5150, CHUNK_MAGIC = 5151;
-constexpr int STATE_FORMAT = 6;
+constexpr int STATE_FORMAT = 7;
 constexpr int STORES = 8;          // pattrs in the device
 constexpr int STORE_MAX = 29000;   // numbers each (RULEBOOK: under 30000)
 
@@ -110,6 +112,13 @@ inline std::vector<double> encodeState(const Brain& b, const LaneMarks* lanes, s
     }
     for (int l = 0; l < NSHAPE; l++) v.push_back(f32(b.scursor(l)));
     for (int l = 3; l < NLANES; l++) lane(lanes[l]);
+    // format 7 (15b): the FM pairs
+    for (const ShapeTable& t : b.shapes(FM)) {
+        int k = 0;
+        for (int n = 0; n < SH_N; n++) for (int q = 0; q < FM_GLIDE; q++) if (t.fm[n][q]) k++;
+        v.push_back(k);
+        for (int n = 0; n < SH_N; n++) for (int q = 0; q < FM_GLIDE; q++) if (t.fm[n][q]) { v.push_back(n); v.push_back(t.fm[n][q]); v.push_back(f32(t.fd[n][q])); }
+    }
     return v;
 }
 
@@ -209,6 +218,18 @@ inline bool decodeState(const std::vector<double>& v, Brain& b, LaneMarks* lanes
         }
         for (double& c : cS) c = num();
         for (int l = 3; l < NLANES; l++) lane(L[l]);
+        if (!ok) return false;
+        for (ShapeTable& t : S[FM]) for (float& x : t.v) x = 0;   // (15b: SIEVE's numbers are gone)
+    }
+    if (fmt >= 7) {   // (15b) the FM pairs
+        for (ShapeTable& t : S[FM]) {
+            const int k = cnt(SH_N * FM_GLIDE);
+            for (int j = 0; j < k; j++) {
+                const int n = cnt(SH_N - 1), m = cnt(FM_MOD_MAX * 4);
+                const double d = num();
+                if (ok && m >= 1) { int q = 0; while (q < FM_GLIDE && t.fm[n][q]) q++; if (q < FM_GLIDE) { t.fm[n][q] = (uint8_t)m; t.fd[n][q] = (float)std::max(0.0, std::min(FM_DEPTH_MAX, d)); } }
+            }
+        }
         if (!ok) return false;
     }
     b.restore(std::move(ts), std::move(pl), std::move(mp), std::move(ap), std::move(hist), next, cT, cM, cA);

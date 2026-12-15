@@ -49,7 +49,7 @@ public:
         dropPreviews();
         return made;
     }
-    // 12h: a SHAPE wheel held (shape.h): wheel 0 add, 1 take away; arc = the line (REVOICE, VOWEL, SIEVE); along
+    // 12h: a SHAPE wheel held (shape.h): wheel 0 add, 1 take away; arc = the line (REVOICE, VOWEL, FM); along
     // where the press was; f0 .. f1 the puck's band; s its strength
     void shapePull(int wheel, int arc, double along, double f0, double f1, double s) {
         if (!brain.shapePull(wheel, arc, along, f0, f1, s)) return;
@@ -108,6 +108,7 @@ public:
     void setDrift(double ct) { engine.driftCt = (float)std::max(0.0, std::min(DRIFT_MAX, ct)); }
     // 12h: SHIMMER, cents (0 .. SHIMMER_MAX): the two copies' wander
     void setShimmer(double ct) { engine.shimmerCt = (float)std::max(0.0, std::min(SHIMMER_MAX, ct)); }
+    void setFmAmt(double a) { engine.fmAmt = (float)std::max(0.0, std::min(FM_AMT_MAX, a)); }   // (15b) FM STRENGTH, 0 .. 2
     void setWidth(double w) { engine.width = (float)std::max(0.0, std::min(1.0, w)); }
     // 11a (user 12-10): the high-pass, octaves over the note (HP_OFF or less: off), 12 or 24 dB per octave
     void setHighpass(double oct, double slope) { engine.hpOct = (float)std::max(HP_OFF, oct); engine.hpSlope = (float)(slope > 18 ? 24 : 12); }

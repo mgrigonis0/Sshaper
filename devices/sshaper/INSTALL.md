@@ -7,10 +7,20 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-15a`, `sshaper.circle: 2026-12-15a`, `sshaper.line: 2026-12-15a`,
-`sshaper.eq: 2026-12-15a`, `sshaper.show: 2026-12-15a` and `patch 2026-12-15a`.
+The Max window should print `sshaper~ 2026-12-15b`, `sshaper.circle: 2026-12-15b`, `sshaper.line: 2026-12-15b`,
+`sshaper.eq: 2026-12-15b`, `sshaper.show: 2026-12-15b` and `patch 2026-12-15b`.
 
-## This build (2026-12-15a): what to check
+## This build (2026-12-15b): what to check
+FM replaces SIEVE (SHAPE page; the redesign comes later, this is FM on today's wheels).
+1. SHAPE wheel, FM arc: press, aim at part of the spectrum, pull. Along picks the modulator (h1 near the bottom end ..
+   h32), the pull sets depth and how many harmonics (1 .. 8). Listen: buzzy at h1 / h2, bright and glassy higher up.
+2. Pull again with the same modulator: deeper. With another one: both act (at most 2 on a harmonic).
+3. TAKE AWAY, LESS: few .. all of the FM'd harmonics in the aim lose depth; a full pull takes FM off.
+4. FM points glide on the FM lane (Drag / Road / Seq) like the other lanes; Undo removes the last one.
+5. Prune TIMBRE after an FM commit: the FM keeps going on the nearest harmonics left.
+6. An older set: its SIEVE points come back as empty FM points (SIEVE is gone).
+
+## 2026-12-15a: what to check
 1. TONE: each slider shows its number; click it, type a value, Enter. Right-click > Show Automation works.
 2. CPU: a heavy chord peaks lower than in 13c (control block now 64 samples). Sound unchanged otherwise.
 3. Reset: RANDOM's six lane switches come back on.

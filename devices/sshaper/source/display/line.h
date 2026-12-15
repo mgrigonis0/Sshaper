@@ -30,7 +30,7 @@
 //   be automated; drag it up / down (1 % a pixel); it follows a drag on the strip (sshaper~ moves the parameter).
 //
 //   12h (user 12-13, mockup new_layout_v3): two sets of three lanes, BODY (TIMBRE, PITCH MOD, AMP: lanes 0 .. 2) and
-//   SHAPE (REVOICE, VOWEL, SIEVE: lanes 3 .. 5); the page shows one set (setSet), the other keeps its lanes. Lanes in and
+//   SHAPE (REVOICE, VOWEL, FM: lanes 3 .. 5); the page shows one set (setSet), the other keeps its lanes. Lanes in and
 //   out are numbered 0 .. 5. The lines run on to just before POS (user 13:50: "lanes extend to pos and fade"; mockup
 //   lane_longer_v1: RX 351, the line to 345). RANDOM ACTION (user 13:45 .. 13:47; 13b, user 16:40: "being in drag
 //   doesnt mean you can't commit actions to road and seq"): on each lane asked for, whatever its mode, one random road
@@ -308,7 +308,7 @@ public:
     void setMode1(int l, int m) { if (l < 0 || l >= NL) return; Lane& L = lane[l]; if (m != L.mode) { L.mode = std::max(0, std::min(2, m)); backVersion++; hov_ = -1; publishCount(l); } }
     void setOrder1(int l, int o) { if (l < 0 || l >= NL) return; o = std::max(0, std::min(2, o)); if (o != lane[l].order) { lane[l].order = o; backVersion++; } }
     void setPulling(int mask) { if (mask != pulling) { pulling = mask; backVersion++; } }
-    void setHeads(const std::vector<double>& h) {   // sixes (12h): timbre, movement, AMP, REVOICE, VOWEL, SIEVE
+    void setHeads(const std::vector<double>& h) {   // sixes (12h): timbre, movement, AMP, REVOICE, VOWEL, FM
         for (Lane& L : lanes_) L.heads.clear();
         for (size_t i = 0; i + NALL <= h.size(); i += NALL) for (int g = 0; g < NALL; g++) lanes_[g].heads.push_back(h[i + g]);
     }
@@ -691,7 +691,7 @@ private:
     }
 
 public:
-    const char* laneName(int l) const { static const char* N[2][NL] = {{"TIMBRE", "PITCH MOD", "AMP"}, {"REVOICE", "VOWEL", "SIEVE"}}; return N[set][l]; }
+    const char* laneName(int l) const { static const char* N[2][NL] = {{"TIMBRE", "PITCH MOD", "AMP"}, {"REVOICE", "VOWEL", "FM"}}; return N[set][l]; }
 private:
 
     void back() {

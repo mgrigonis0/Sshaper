@@ -20,7 +20,7 @@
 //   hello                              the displays loaded: send them everything
 //   init                               the device loaded (live.thisdevice): ask the stores for a saved state
 //   12h: ssweep <wheel> <arc> <from> <to> <strength> <along> (a SHAPE wheel, sshaper.circle), the SHAPE lanes' rvmode
-//   vwmode svmode, rvorder vworder svorder, rvpos vwpos svpos (lanes 3, 4, 5: REVOICE, VOWEL, SIEVE), skey, sscale,
+//   vwmode svmode, rvorder vworder svorder, rvpos vwpos svpos (lanes 3, 4, 5: REVOICE, VOWEL, FM), skey, sscale,
 //   pitch; rcommit <lanes> (RANDOM COMMIT: bits 0 .. 5), raction <lanes> (RANDOM ACTION: passed on to the lines)
 //   load <k> <chunk...>                a store's value (pattr k; also its echo of our own save)
 // Outlets: 0 left audio, 1 right audio, 2 the sound circle, 3 the movement circle, 4 the lines, 5 the header,
@@ -28,7 +28,7 @@
 //   (circles: deal <m0 m1 m2>, kmap <arc k0 .. k100>, info <text>, tones <f dB layer width flags ...> (09a, at a sweep's press); lines: line <lane> <n> <cursor>, heads <t m ...>, setroad, setseq;
 //    header: canundo <0|1>, note <midi>; EQ: note <midi>, partials <o dB ...>; stores: getstate <k>, statelist <k> ...)
 //   08a: three lanes (0 timbre, 1 movement, 2 AMP); heads are triples (t m a ...)
-//   12h: six lanes (3 REVOICE, 4 VOWEL, 5 SIEVE); heads are sixes
+//   12h: six lanes (3 REVOICE, 4 VOWEL, 5 FM); heads are sixes
 // Threads: the audio thread runs Engine::process (never allocates, locks or frees); everything else runs on the
 // main thread. A 40 ms clock sets a qelem that frees used plans, sends the notes' positions (only when they move),
 // and runs the saving (RULEBOOK "Saving in the Live set"): on load it asks at 0, 300 and 800 ms, calls it a new

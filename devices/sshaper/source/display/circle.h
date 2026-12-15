@@ -92,7 +92,7 @@ public:
     int kind = 0;                 // 0 sound, 1 movement; 12h (the SHAPE page): 2 SHAPE (add), 3 TAKE AWAY
     int base = 0;                 // 12h: this wheel's BODY kind (0 left, 1 right)
     // 12h (user 12-13 13:22, mockup new_layout_v3): on the SHAPE page both wheels swap out, the left adding (REVOICE,
-    // VOWEL, SIEVE), the right taking away (RETURN, FLATTEN, FILL), arcs in the same places
+    // VOWEL, FM), the right taking away (RETURN, FLATTEN, LESS), arcs in the same places
     void setSet(int s) {
         const int k = base + (s == 1 ? 2 : 0);
         if (k == kind) return;
@@ -242,7 +242,7 @@ public:
 
     static const char* word(int k, int a) { return gestureWord(k, a); }
     static const char* LW(int k, int a) {
-        static const char* W[4][3] = {{"add", "blend", "prune"}, {"pitch mod", "amp", "calm"}, {"revoice", "vowel", "sieve"}, {"return", "flatten", "fill"}};
+        static const char* W[4][3] = {{"add", "blend", "prune"}, {"pitch mod", "amp", "calm"}, {"revoice", "vowel", "fm"}, {"return", "flatten", "less"}};
         return W[k & 3][a];
     }
     // the pull in words (the header and the tag by the puck): the arc, where / how many, how strong
@@ -366,16 +366,16 @@ private:
     // the arcs' pictures (08a, theme B, mockup v21): x, y = the picture's centre; 1 px strokes, round caps
     void bar(double x, double y0, double h, const Col& c) { d_.line(x, y0, x, y0 - h, c, 1); }
     void sign(int a, double x, double y, const Col& c) {
-        if (kind == 2) {   // 12h (mockup shape_page_v2): REVOICE bars with a dot where each was; VOWEL two peaks; SIEVE a gapped comb
+        if (kind == 2) {   // 12h (mockup shape_page_v2): REVOICE bars with a dot where each was; VOWEL two peaks; FM (15b) a carrier with its sidebands
             if (a == 0) { const double B[4][3] = {{-6, 8, 4}, {-2, 4, 8}, {2, 7, 3}, {6, 3, 7}}; for (auto& b : B) { bar(x + b[0], y + 4.5, b[2], c); d_.disc(x + b[0], y + 4.5 - b[1], 0.75, c); } return; }
-            if (a == 2) { const double B[7] = {8, 0, 6, 0, 0, 7, 3}; for (int i = 0; i < 7; i++) { if (B[i] > 0) bar(x - 9 + i * 3, y + 4.5, B[i], c); else d_.disc(x - 9 + i * 3, y + 4, 0.6, c); } return; }
+            if (a == 2) { const double B[7] = {1.5, 3, 5, 9, 5, 3, 1.5}; for (int i = 0; i < 7; i++) bar(x - 9 + i * 3, y + 4.5, B[i], c); return; }
             d_.col(c); d_.P->lineWidth(1); d_.P->newPath();
             for (int i = 0; i <= 40; i++) { const double t = i / 40.0, px = x - 9 + 18 * t, py = y + 4 - 8 * (std::exp(-std::pow((t - 0.25) / 0.09, 2)) + 0.7 * std::exp(-std::pow((t - 0.68) / 0.08, 2))); if (i == 0) d_.P->moveTo(px, py); else d_.P->lineTo(px, py); }
             d_.P->stroke(); return;
         }
-        if (kind == 3) {   // RETURN bars and an arrow down; FLATTEN low humps; FILL a full comb
+        if (kind == 3) {   // RETURN bars and an arrow down; FLATTEN low humps; LESS (15b) the carrier, its sidebands small
             if (a == 0) { const double B[4] = {8, 4, 7, 3}; for (int i = 0; i < 4; i++) bar(x - 7 + i * 4, y + 4.5, B[i], c); d_.line(x + 7, y - 4, x + 7, y + 1, c, 1); d_.line(x + 5, y - 1, x + 7, y + 1, c, 1); d_.line(x + 9, y - 1, x + 7, y + 1, c, 1); return; }
-            if (a == 2) { const double B[7] = {8, 3, 6, 3, 7, 3, 5}; for (int i = 0; i < 7; i++) bar(x - 9 + i * 3, y + 4.5, B[i], c); return; }
+            if (a == 2) { const double B[7] = {0, 0, 1.5, 9, 1.5, 0, 0}; for (int i = 0; i < 7; i++) { if (B[i] > 0) bar(x - 9 + i * 3, y + 4.5, B[i], c); else d_.disc(x - 9 + i * 3, y + 4, 0.6, c); } return; }
             d_.col(c); d_.P->lineWidth(1); d_.P->newPath();
             for (int i = 0; i <= 40; i++) { const double t = i / 40.0, px = x - 9 + 18 * t, py = y + 4 - 3.5 * (std::exp(-std::pow((t - 0.25) / 0.12, 2)) + 0.8 * std::exp(-std::pow((t - 0.68) / 0.11, 2))); if (i == 0) d_.P->moveTo(px, py); else d_.P->lineTo(px, py); }
             d_.P->stroke(); return;
@@ -431,14 +431,14 @@ private:
     bool guided(int a) const { return kind >= 2 || (kind == 1 && a < 2) || (kind == 0 && a == 1); }   // (12g, mockup blend_hover_v2: BLEND too, its complexity; 12h: every SHAPE arc)
     static const std::vector<Mark>& blendMarks() { static const std::vector<Mark> B = {{0, "simple", false}, {0.25, "", false}, {0.5, "medium", false}, {0.75, "", false}, {1, "rich", false}}; return B; }
     static std::string blendWord(double u) { return u < 1.0 / 3 ? "simple" : u < 2.0 / 3 ? "medium" : "rich"; }
-    // 12h (user 14:08 "ok"): what along means on the SHAPE wheels: REVOICE its semitones, VOWEL its peaks, SIEVE sparse ..
-    // dense; RETURN, FLATTEN, FILL few / some / many
+    // 12h (user 14:08 "ok"): what along means on the SHAPE wheels: REVOICE its semitones, VOWEL its peaks, FM its
+    // modulator h1 .. h32 (15b); RETURN, FLATTEN, LESS few / some / many
 public:
     std::string shapeWord(int a, double u) const {
         if (kind == 3) return u < 1.0 / 3 ? "few" : u < 2.0 / 3 ? "some" : "many";
         if (a == 0) return std::to_string(1 + (int)std::lround(std::max(0.0, std::min(1.0, u)) * 11)) + " st";   // (shape.h revoiceSt)
         if (a == 1) return std::to_string(2 + (int)std::lround(std::max(0.0, std::min(1.0, u)) * 8)) + " peaks";   // (shape.h vowelPeaks)
-        return u < 1.0 / 3 ? "sparse" : u < 2.0 / 3 ? "medium" : "dense";
+        return "h" + std::to_string(1 + (int)std::lround(std::max(0.0, std::min(1.0, u)) * 31)) + " mod";   // (shape.h fmMod)
     }
 private:
     static const std::vector<Mark>& stMarks() { static std::vector<Mark> V; if (V.empty()) for (int i = 0; i <= 11; i++) V.push_back({i / 11.0, "", false}); return V; }
@@ -483,7 +483,7 @@ public:
     const char* endWord(int a, int end) const {
         static const char* W[4][3][2] = {{{"low", "high"}, {"simple", "rich"}, {"low", "high"}},   // (12g: BLEND's along is its complexity)
                                          {{"slow", "fast"}, {"slow", "fast"}, {"less", "still"}},   // (09a)
-                                         {{"near", "octave"}, {"broad", "comb"}, {"sparse", "dense"}},   // (12h)
+                                         {{"near", "octave"}, {"broad", "comb"}, {"h1", "h32"}},   // (12h; 15b: FM's modulator)
                                          {{"few", "many"}, {"few", "many"}, {"few", "many"}}};
         return W[kind][a][end];
     }

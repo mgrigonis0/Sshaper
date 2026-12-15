@@ -723,7 +723,7 @@ int main(int argc, char** argv) {
         v.setRoad(4, {1, 3}, {2});   // (a SHAPE lane, set while BODY shows)
         CHECK(v.lane[1].marks.empty() && v.lanes_[4].marks == std::vector<int>({1, 3}), "12h: a SHAPE lane's road kept while BODY shows");
         v.setSet(1);
-        CHECK(v.lane[1].marks == std::vector<int>({1, 3}) && std::string(v.laneName(0)) == "REVOICE", "the SHAPE set shows REVOICE / VOWEL / SIEVE");
+        CHECK(v.lane[1].marks == std::vector<int>({1, 3}) && std::string(v.laneName(0)) == "REVOICE", "the SHAPE set shows REVOICE / VOWEL / FM");
         SvgPainter sp; v.paint(sp);
         v.setSet(0); SvgPainter sb; v.paint(sb); v.setSet(1);
         CHECK(sp.o.str() != sb.o.str() && sp.o.str().find(">V<") != std::string::npos, "and draws them");
@@ -741,9 +741,11 @@ int main(int argc, char** argv) {
         CHECK(std::string(v.laneName(0)) == "TIMBRE" && v.lanes_[4].marks.size() == 3, "back on BODY: TIMBRE; the SHAPE lanes keep theirs");
         CS cs; CircleView c(&cs, 0), r(&cs, 1);
         c.setSet(1); r.setSet(1);
-        CHECK(c.kind == 2 && r.kind == 3 && std::string(c.LW(c.kind, 0)) == "revoice" && std::string(r.LW(r.kind, 2)) == "fill", "12h: on SHAPE the wheels swap: SHAPE (revoice ..) and TAKE AWAY (.. fill)");
-        CHECK(c.shapeWord(0, 2.0 / 11) == "3 st" && c.shapeWord(1, 0.5) == "6 peaks" && c.shapeWord(2, 0.9) == "dense" && r.shapeWord(1, 0.1) == "few",
-              "the hover words: 3 st, 6 peaks, dense, few");
+        CHECK(c.kind == 2 && r.kind == 3 && std::string(c.LW(c.kind, 0)) == "revoice" && std::string(r.LW(r.kind, 2)) == "less", "12h: on SHAPE the wheels swap: SHAPE (revoice ..) and TAKE AWAY (.. less, 15b)");
+        { SvgPainter pp; c.paint(pp); save(dir + "/display_shape_add.svg", "<g>" + pp.o.str() + "</g>", CircleView::W, CircleView::H); }
+        { SvgPainter pp; r.paint(pp); save(dir + "/display_shape_take.svg", "<g>" + pp.o.str() + "</g>", CircleView::W, CircleView::H); }
+        CHECK(c.shapeWord(0, 2.0 / 11) == "3 st" && c.shapeWord(1, 0.5) == "6 peaks" && c.shapeWord(2, 0.9) == "h29 mod" && r.shapeWord(1, 0.1) == "few",
+              "the hover words: 3 st, 6 peaks, h29 mod (15b: FM), few");
         {   // a press on VOWEL and a pull out: a SHAPE sweep, not a sound one
             const double cx = CircleView::CX, cy = CircleView::CY, R = CircleView::R;
             const double a = CircleView::midOf(1) * kPi / 180;

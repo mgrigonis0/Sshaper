@@ -210,7 +210,7 @@ if (kind === "random") {
     // 12h (user 12-13, new_layout_v3): two rows, Roll and six lane toggles each; all on at first, not saved
     expect(paints() > 20, "paints");
     const t = texts().map(e => e[0]);
-    expect(["RANDOM COMMIT", "RANDOM ACTION", "BODY", "SHAPE", "TIMBRE", "PITCH MOD", "AMP", "REVOICE", "VOWEL", "SIEVE"].every(w => t.join("").indexOf(w) >= 0)
+    expect(["RANDOM COMMIT", "RANDOM ACTION", "BODY", "SHAPE", "TIMBRE", "PITCH MOD", "AMP", "REVOICE", "VOWEL", "FM"].every(w => t.join("").indexOf(w) >= 0)
         && t.filter(w => w === "Roll").length === 2, "the titles, two Rolls, the groups and the six lanes");
     const roll = r => ctx.onclick(ctx.ROLL_X + 5, ctx.ROW_Y[r] + ctx.ROLL_Y + 5);
     const tog = (r, l) => ctx.onclick(ctx.togX(l) + 5, ctx.ROW_Y[r] + ctx.TOG_Y + 5);

@@ -176,8 +176,9 @@ INFO = ("Sshaper: a sound built sine by sine. Hold a note or a chord. Both wheel
         "tones share), VOICE's DRIFT (each note's tones a few random cents apart) and WIDTH (the higher tones spread "
         "left and right), GAIN. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: "
         "resonance), HP the high-pass (off at the left end), each with its own 12 / 24 dB SLOPE; the FILTER envelope "
-        "and its AMOUNT. SHAPE: the wheels turn into SHAPE (REVOICE, VOWEL, SIEVE: add) and TAKE AWAY (RETURN, FLATTEN, "
-        "FILL), and the lanes into REVOICE, VOWEL and SIEVE; REVOICE's KEY and SCALE boxes snap its moves (SCALE off: no "
+        "and its AMOUNT. SHAPE: the wheels turn into SHAPE (REVOICE, VOWEL, FM: add) and TAKE AWAY (RETURN, FLATTEN, "
+        "LESS), and the lanes into REVOICE, VOWEL and FM (some harmonics frequency-modulated by another harmonic of the "
+        "note: along picks the modulator h1 .. h32, the pull the depth and how many; LESS takes depth away); REVOICE's KEY and SCALE boxes snap its moves (SCALE off: no "
         "snapping). PITCH (by GAIN): -48 .. +48 semitones. RANDOM: Roll gives each lane that is on a random wheel commit "
         "(COMMIT) or a random road and Seq step (ACTION, in any mode); Road / Seq switch all six lanes. AMP: each layer's level "
         "envelope and the master AMP envelope. Every slider and A / D / S / R box can be automated. Undo removes the "
@@ -468,10 +469,10 @@ PARAMS += [
 # SHIMMER_MAX); 0 in old sets: an old set sounds as before
 # 12h (user 12-13 10:10, the 2-copy plan agreed): SHIMMER 0 .. 50 ct (synth.h SHIMMER_MAX), 10 ct at mid-travel
 PARAMS += [("shim", "Shimmer", "Shimmer", 0, 0, 50, 0, 1, SHIM_EXP, None)]
-# 12h (user 12-13, new_layout_v3): the SHAPE lanes REVOICE, VOWEL, SIEVE (each its mode, ORDER and POSITION, as the BODY
+# 12h (user 12-13, new_layout_v3): the SHAPE lanes REVOICE, VOWEL, SIEVE (15b: FM) (each its mode, ORDER and POSITION, as the BODY
 # lanes'); REVOICE's KEY (C .. B) and SCALE (off = no snapping, the default: user 12-13 13:58; shape.h scaleName); PITCH,
 # -48 .. +48 st (user 12-13: "+- 48 of course"), 0 in old sets: an old set sounds as before
-SHAPE_LANES = (("rv", "Revoice", "Rv"), ("vw", "Vowel", "Vw"), ("sv", "Sieve", "Sv"))
+SHAPE_LANES = (("rv", "Revoice", "Rv"), ("vw", "Vowel", "Vw"), ("sv", "FM", "FM"))   # (15b: FM in SIEVE's place; its messages keep the name sv)
 for pre, longp, shortp in SHAPE_LANES:
     PARAMS += [(pre + "mode", f"{longp} Mode", f"{shortp} Mode", 2, 0, 2, 0, 0, 1.0, ["Drag", "Road", "Seq"]),
                (pre + "order", f"{longp} Order", f"{shortp} Order", 2, 0, 2, 0, 0, 1.0, ["Up", "Down", "Random"]),

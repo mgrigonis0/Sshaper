@@ -57,6 +57,9 @@ This rule is Sshaper's own (not a RULEBOOK rule). Check every change to a lane a
   so a TIMBRE point without that harmonic plays nothing of it)**. VOWEL is exempt (fixed Hz over whatever tones are
   there). SIEVE is by harmonic number by design; whether it should follow this rule is to be decided with the user. Any
   new tone-picking lane (e.g. a selective FM) follows this rule from its first build.
+- FM (15b) follows it at play time (synth.h fmResolve): a carrier missing on this TIMBRE point is played by the
+  nearest harmonic there within an octave (one to one; never a harmonic that is a carrier itself), a missing modulator
+  by the nearest harmonic there. Simpler than PITCH MOD / AMP's (pitch only, no level; the place is the octave around).
 
 ## Gotchas met here
 - A see-through `live.dial` still draws its knob in Live (12b): use a see-through `live.slider` (relative for a knob).

@@ -1,7 +1,7 @@
 // sshaper.random.js - the RANDOM page (build 12h, user 12-13 13:41 .. 14:12, mockup new_layout_v3; jsui in the
 // background layer; Max 8 / ES5: no let, const, arrows, classes or template strings; plain ASCII). The box is 412 x 142
 // at the device's (155, 27), under the header, left of the TONE column (which stays on this page). Two rows:
-//   RANDOM COMMIT: Roll, then six lane toggles (BODY: TIMBRE, PITCH MOD, AMP | SHAPE: REVOICE, VOWEL, SIEVE); Roll gives
+//   RANDOM COMMIT: Roll, then six lane toggles (BODY: TIMBRE, PITCH MOD, AMP | SHAPE: REVOICE, VOWEL, FM); Roll gives
 //     each lane that is on a fully random wheel commit ("rcommit <bits>" to sshaper~, bit l = lane l);
 //   RANDOM ACTION: the same; Roll gives each lane that is on a random road leg and a random Seq step (a dot or a dragged
 //     length), at a random place and length, whatever the lane's mode (13b, user 12-13 16:40): "raction <bits>", sshaper~
@@ -38,7 +38,7 @@ var MODE_P = ["mode", "mmode", "amode", "rvmode", "vwmode", "svmode"], MB_T = ["
 var GROUP_X = [73, 241], GROUP_Y = 28, TOG_Y = 34, TOG_W = 50, TOG_H = 13.5, TOG_GAP = 4, SPLIT_X = 236;
 var TITLES = ["RANDOM COMMIT", "RANDOM ACTION"], MSG = ["rcommit", "raction"];
 var DESC = ["a random wheel commit on each lane that is on", "a random road and Seq step on each lane that is on; Road / Seq switch all six lanes"];
-var LANE_T = ["TIMBRE", "PITCH MOD", "AMP", "REVOICE", "VOWEL", "SIEVE"], GROUP_T = ["BODY", "SHAPE"];
+var LANE_T = ["TIMBRE", "PITCH MOD", "AMP", "REVOICE", "VOWEL", "FM"], GROUP_T = ["BODY", "SHAPE"];
 
 var on = [[1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1]];  // (all on at load; not saved)
 var pressed = -1;                                   // the Roll lit for a moment after a click

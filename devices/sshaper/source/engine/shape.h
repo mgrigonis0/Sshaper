@@ -4,16 +4,20 @@
 //   REVOICE  some harmonics (never the fundamental) moved by semitones; with a SCALE set, each lands on a note of the
 //            KEY / SCALE (default off: no quantising, user 13:53)
 //   VOWEL    2 to 10 peaks in fixed Hz over every tone (broad .. metallic comb)
-//   SIEVE    which harmonics may sound (holes, a depth); the fundamental always stays
-// A point on each line is one table of SH_N numbers: REVOICE semitones and SIEVE dB per harmonic n (index n - 1),
-// VOWEL dB per frequency bin (VOW_LO Hz up, VOW_PER_OCT a octave). Between two points every number glides.
+//   FM       (15b, replaces SIEVE; user 12-15 "FM replaces sieve") cross-FM inside the note: some harmonics (carriers)
+//            frequency-modulated by another harmonic of the same note (the modulator, h1 .. h32), every sideband true
+//            (the carrier's own sine, its phase pushed by the modulator's: synth.h), at most FM_SLOTS modulators a
+//            carrier (user 08:19 "go with 2"); the fundamental is never a carrier
+// A point on each line is one table of SH_N numbers: REVOICE semitones per harmonic n (index n - 1), VOWEL dB per
+// frequency bin (VOW_LO Hz up, VOW_PER_OCT a octave); FM's point is its fm / fd pairs per carrier n. Between two points
+// every number glides (FM: each pair's depth, a pair on one side only from or to 0).
 //
 // The SHAPE page's wheels (agreed 13:20 .. 13:53, along / aim / pull; aim is the band of the spectrum the puck points
 // at, as the SWEEP gestures):
 //   add (left)          REVOICE how far (1 .. 12 st) / which tones / how many tones
 //                       VOWEL peaks (2 .. 10) / where the main peak sits / how strong
-//                       SIEVE how many harmonics stay (sparse .. dense) / where / how deep the holes
-//   take away (right)   RETURN, FLATTEN, FILL: how much (few .. many) / where / how strong; each picks at random
+//                       FM the modulator (h1 .. h32) / which harmonics / depth and how many (1 .. 8 carriers)
+//   take away (right)   RETURN, FLATTEN, LESS (FM: how much of the depth goes, a full pull takes FM off): how much (few .. many) / where / how strong; each picks at random
 //                       (user 13:20: "variation by taking something away not the same way that it was added")
 // Every gesture's picks are dealt once at the press (as the sound circle's), so moving the puck only slides along them.
 // Main thread: the deals and the commits (brain.h). Audio thread: shapeAt and the lookups (synth.h).
@@ -27,23 +31,29 @@
 namespace sh {
 
 constexpr int SH_N = 128;                    // harmonics 1 .. 128 (SWEEP_TOP octaves); VOWEL: 128 bins
-constexpr int NSHAPE = 3;                    // REVOICE, VOWEL, SIEVE
-enum ShapeLine_ { REVOICE = 0, VOWEL = 1, SIEVE = 2 };
+constexpr int NSHAPE = 3;                    // REVOICE, VOWEL, FM
+enum ShapeLine_ { REVOICE = 0, VOWEL = 1, FM = 2 };
 constexpr double VOW_LO = 50;                // the VOWEL table's first bin, Hz
 constexpr double VOW_PER_OCT = 16;           // its bins per octave (128 bins: 50 Hz .. 12.8 kHz)
 constexpr double VOW_PEAK_LO = 200, VOW_PEAK_HI = 5000;   // HAND-PICKED (lab): where vowel peaks sit, Hz
 constexpr double VOW_DB = 30;                // HAND-PICKED (lab: floor 0.02 .. 0.14): a full-strength vowel's valleys
 constexpr double VOW_MAKEUP_DB = 30;         // 13d: VOWEL's make-up gain at most (its valleys' depth: a full cut comes back)
-constexpr double SIEVE_DB = 48;              // HAND-PICKED: a full-depth hole (as good as gone)
+constexpr int FM_SLOTS = 2;                  // agreed (user 12-15 08:19 "go with 2"): modulators a carrier holds at most
+constexpr int FM_GLIDE = 2 * FM_SLOTS;       // between two points a carrier may hold both sides' pairs
+constexpr int FM_MOD_MAX = 32;               // agreed (user 12-15 05:50: "32 is good"): the modulator h1 .. h32
+constexpr double FM_DEPTH_MAX = 12;          // agreed (user 12-15 05:41): a full pull's depth (the index), and stacking's top
+constexpr int FM_CARRIERS = 8;               // agreed: a full pull puts FM on up to 8 carriers
+constexpr double FM_DEPTH_MIN = 0.05;        // HAND-PICKED (mockup fm_wheel_13d): a pair under this depth is gone
 constexpr int REV_ST_MAX = 12;               // agreed (13:53, "near .. octave"): REVOICE's along, 1 .. 12 semitones
 constexpr int REV_PICK_MAX = 8;              // HAND-PICKED (lab: 1 .. 8 tones): a full REVOICE pull moves this many
 constexpr double REV_LIMIT = 24;             // HAND-PICKED: a harmonic is never moved further than 2 octaves
-constexpr double SIEVE_KEEP_LO = 0.15;       // HAND-PICKED: SIEVE's along at "sparse": 15 % of the band's harmonics stay
 constexpr double TAKE_LO = 0.15;             // HAND-PICKED: RETURN / FLATTEN / FILL at "few": 15 % of what is there
 constexpr int FLAT_BUMPS_MAX = 6;            // HAND-PICKED: FLATTEN at "many" softens this many places
 constexpr double FLAT_W = 0.5;               // HAND-PICKED: each FLATTEN place is half an octave wide
 
-struct ShapeTable { float v[SH_N] = {}; };
+// fm[n - 1][k]: carrier n's k-th modulator (harmonic number, 0: none), fd its depth (the FM index); a point holds at most
+// FM_SLOTS a carrier, a glided table up to FM_GLIDE (FM line only; the other lines leave them empty)
+struct ShapeTable { float v[SH_N] = {}; uint8_t fm[SH_N][FM_GLIDE] = {}; float fd[SH_N][FM_GLIDE] = {}; };
 struct ShapeLines { std::vector<ShapeTable> line[NSHAPE]; };   // what the audio thread plays; immutable once sent
 struct ShapePreview { int line = -1; ShapeTable t; };           // a held SHAPE pull: what that line plays meanwhile
 
@@ -55,8 +65,33 @@ inline void shapeAt(const std::vector<ShapeTable>& L, float p, ShapeTable& out) 
     const int a = std::min(n - 1, (int)p), b = std::min(n - 1, a + 1);
     const float t = p - a;
     for (int i = 0; i < SH_N; i++) out.v[i] = L[a].v[i] + (L[b].v[i] - L[a].v[i]) * t;
+    // FM: per carrier the pairs of both points, each by its share (a pair on both sides glides its depth)
+    for (int i = 0; i < SH_N; i++) {
+        int k = 0;
+        for (int j = 0; j < FM_GLIDE; j++) { out.fm[i][j] = 0; out.fd[i][j] = 0; }
+        for (int j = 0; j < FM_GLIDE; j++) {
+            const int m = L[a].fm[i][j];
+            if (!m) continue;
+            float d = L[a].fd[i][j];
+            if (a != b) {
+                d *= 1 - t;
+                for (int q = 0; q < FM_GLIDE; q++) if (L[b].fm[i][q] == m) { d += L[b].fd[i][q] * t; break; }
+            }
+            if (k < FM_GLIDE && d > 1e-6f) { out.fm[i][k] = (uint8_t)m; out.fd[i][k] = d; k++; }
+        }
+        if (a != b) for (int q = 0; q < FM_GLIDE; q++) {
+            const int m = L[b].fm[i][q];
+            if (!m) continue;
+            bool both = false;
+            for (int j = 0; j < FM_GLIDE; j++) if (L[a].fm[i][j] == m) both = true;
+            if (both) continue;
+            const float d = L[b].fd[i][q] * t;
+            if (k < FM_GLIDE && d > 1e-6f) { out.fm[i][k] = (uint8_t)m; out.fd[i][k] = d; k++; }
+        }
+    }
 }
-inline bool zeroTable(const ShapeTable& t) { for (float x : t.v) if (std::fabs(x) > 1e-6f) return false; return true; }
+inline bool fmAny(const ShapeTable& t) { for (int i = 0; i < SH_N; i++) for (int j = 0; j < FM_GLIDE; j++) if (t.fm[i][j] && t.fd[i][j] > 1e-6f) return true; return false; }
+inline bool zeroTable(const ShapeTable& t) { for (float x : t.v) if (std::fabs(x) > 1e-6f) return false; return !fmAny(t); }
 
 // VOWEL at a frequency (dB)
 inline float vowelDb(const ShapeTable& t, double hz) {
@@ -102,7 +137,7 @@ inline double bandHz(double f) { return VOW_PEAK_LO * std::pow(VOW_PEAK_HI / VOW
 
 // what a press deals (once; the puck then only picks among it)
 struct ShapeDeal {
-    std::vector<int> order;        // harmonics 2 .. SH_N in a random order (REVOICE, SIEVE, RETURN, FILL)
+    std::vector<int> order;        // harmonics 2 .. SH_N in a random order (REVOICE, FM, RETURN, LESS)
     std::vector<int8_t> sign;      // REVOICE: each harmonic's direction (index n - 1)
     std::vector<double> peakHz;    // VOWEL: 9 more peaks' places (Hz), the main one goes where the puck aims
     std::vector<double> peakW, peakA;   // their widths (octaves) and heights (0 .. 1)
@@ -120,6 +155,45 @@ struct ShapeDeal {
     }
 };
 
+// FM (mockup fm_wheel_13d): along -> the modulator h1 .. h32; the pull -> the depth, gentle at first, wild at the end
+inline int fmMod(double along) { return 1 + (int)std::lround(std::max(0.0, std::min(1.0, along)) * (FM_MOD_MAX - 1)); }
+inline double fmDepth(double s) { return FM_DEPTH_MAX * std::pow(std::max(0.0, std::min(1.0, s)), 1.6); }
+// a carrier's pairs to the front (no gaps)
+inline void fmPack(ShapeTable& t, int n) {
+    auto& M = t.fm[n - 1]; auto& D = t.fd[n - 1];
+    int k = 0;
+    for (int q = 0; q < FM_GLIDE; q++) if (M[q]) { M[k] = M[q]; D[k] = D[q]; k++; }
+    for (; k < FM_GLIDE; k++) { M[k] = 0; D[k] = 0; }
+}
+// stacking (agreed 08:19): the same modulator again adds depth (up to FM_DEPTH_MAX); a new one acts with it; past
+// FM_SLOTS the weakest drops
+inline void fmStack(ShapeTable& t, int n, int m, float I) {
+    auto& M = t.fm[n - 1]; auto& D = t.fd[n - 1];
+    for (int q = 0; q < FM_GLIDE; q++) if (M[q] == m) { D[q] = std::min((float)FM_DEPTH_MAX, D[q] + I); return; }
+    int k = 0;
+    for (; k < FM_GLIDE && M[k]; k++) {}
+    if (k < FM_GLIDE) { M[k] = (uint8_t)m; D[k] = I; k++; }
+    while (k > FM_SLOTS) {   // (the weakest goes)
+        int w = 0;
+        for (int q = 1; q < k; q++) if (D[q] < D[w]) w = q;
+        M[w] = 0; D[w] = 0; fmPack(t, n); k--;
+    }
+}
+
+// a point holds at most FM_SLOTS a carrier (a pull made between two points starts from both sides' pairs)
+inline void fmCap(ShapeTable& t) {
+    for (int n = 1; n <= SH_N; n++) {
+        int k = 0;
+        for (int q = 0; q < FM_GLIDE; q++) if (t.fm[n - 1][q]) k++;
+        while (k > FM_SLOTS) {
+            int w = -1;
+            for (int q = 0; q < FM_GLIDE; q++) if (t.fm[n - 1][q] && (w < 0 || t.fd[n - 1][q] < t.fd[n - 1][w])) w = q;
+            t.fm[n - 1][w] = 0; t.fd[n - 1][w] = 0; k--;
+        }
+        fmPack(t, n);
+    }
+}
+
 // along 0 .. 1 in the words the header shows (agreed 14:08)
 inline int revoiceSt(double along) { return 1 + (int)std::lround(std::max(0.0, std::min(1.0, along)) * (REV_ST_MAX - 1)); }
 inline int vowelPeaks(double along) { return 2 + (int)std::lround(std::max(0.0, std::min(1.0, along)) * 8); }
@@ -127,7 +201,7 @@ inline double takeShare(double along) { return TAKE_LO + (1 - TAKE_LO) * std::ma
 
 // the target a pull makes from the base (the line at the cursor). wheel 0 = add, 1 = take away; arc = line;
 // f0 .. f1 the aim's band; s the pull's strength (0 .. 1); present: the harmonics the sound at the TIMBRE cursor has
-// (REVOICE and SIEVE pick among those; null: any). Returns how many things it changed (0: nothing to do)
+// (REVOICE and FM pick among those; null: any). Returns how many things it changed (0: nothing to do)
 inline int shapeTarget(int wheel, int arc, double along, double f0, double f1, double s, const ShapeDeal& d,
                        const ShapeTable& base, ShapeTable& out, const bool* present = nullptr) {
     out = base;
@@ -159,20 +233,30 @@ inline int shapeTarget(int wheel, int arc, double along, double f0, double f1, d
             out.v[i] = base.v[i] + (float)s * (target - base.v[i]);
         }
         changed = s >= 0.02 ? np : 0;
-    } else if (wheel == 0 && arc == SIEVE) {   // along: how many stay; pull: how deep the holes go
+    } else if (wheel == 0 && arc == FM) {   // along: the modulator; pull: the depth (gentle at first) and how many carriers
+        if (s < 0.02) return 0;
+        const int m = fmMod(along);
+        const float I = (float)fmDepth(s);
+        const int k = std::max(1, (int)std::lround(s * FM_CARRIERS));
         std::vector<int> c;
         for (int n : d.order) if (inBand(n, f0, f1, top) && (!present || present[n - 1])) c.push_back(n);
-        const double keep = SIEVE_KEEP_LO + (1 - SIEVE_KEEP_LO) * std::max(0.0, std::min(1.0, along));
-        const int holes = (int)std::lround((1 - keep) * c.size());
-        for (int j = 0; j < holes; j++) {
-            const int n = c[j];
-            out.v[n - 1] = base.v[n - 1] + (float)s * ((float)-SIEVE_DB - base.v[n - 1]);
+        for (int j = 0; j < k && j < (int)c.size(); j++) { fmStack(out, c[j], m, I); changed++; }
+        fmCap(out);
+    } else if (wheel == 1 && arc == FM) {   // LESS: a share of the band's FM'd carriers lose some (all: FM off) of their depth
+        if (s < 0.02) return 0;
+        std::vector<int> c;
+        for (int n : d.order) if (inBand(n, f0, f1, top)) { bool on = false; for (int j = 0; j < FM_GLIDE; j++) on |= base.fm[n - 1][j] != 0; if (on) c.push_back(n); }
+        const int k = c.empty() ? 0 : std::max(1, (int)std::lround(takeShare(along) * c.size()));
+        for (int j = 0; j < k && j < (int)c.size(); j++) {
+            auto& M = out.fm[c[j] - 1]; auto& D = out.fd[c[j] - 1];
+            for (int q = 0; q < FM_GLIDE; q++) { D[q] *= (float)(1 - s); if (D[q] < FM_DEPTH_MIN) { M[q] = 0; D[q] = 0; } }
+            fmPack(out, c[j]);
             changed++;
         }
-        if (s < 0.02) changed = 0;
-    } else if (wheel == 1 && (arc == REVOICE || arc == SIEVE)) {   // RETURN / FILL: a random share of what is there goes home
+        fmCap(out);
+    } else if (wheel == 1 && arc == REVOICE) {   // RETURN: a random share of what is there goes home
         std::vector<int> c;
-        for (int n : d.order) if (inBand(n, f0, f1, top) && std::fabs(base.v[n - 1]) > (arc == SIEVE ? 1.0 : 0.01)) c.push_back(n);
+        for (int n : d.order) if (inBand(n, f0, f1, top) && std::fabs(base.v[n - 1]) > 0.01) c.push_back(n);
         const int k = c.empty() ? 0 : std::max(1, (int)std::lround(takeShare(along) * c.size()));
         for (int j = 0; j < k && j < (int)c.size(); j++) { out.v[c[j] - 1] = base.v[c[j] - 1] * (float)(1 - s); changed++; }
         if (s < 0.02) changed = 0;

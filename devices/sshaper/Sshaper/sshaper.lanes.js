@@ -11,7 +11,7 @@
 // presentation_rect ..." and "script show / hide <name>" whenever the focus, a mode or the page changes.
 //
 // 12h (user 12-13, mockup new_layout_v3): on the BODY page (0) the lanes TIMBRE, PITCH MOD, AMP (0 .. 2), on the SHAPE
-// page (1) REVOICE, VOWEL, SIEVE (3 .. 5), each set its own lane in focus; lanes in and out are numbered 0 .. 5.
+// page (1) REVOICE, VOWEL, FM (3 .. 5), each set its own lane in focus; lanes in and out are numbered 0 .. 5.
 //
 // in:  mode, mmode, amode, rvmode, vwmode, svmode <0..2>, order, morder, aorder, rvorder, vworder, svorder <0..2>,
 //      page <0..4>, focus <lane> (the line view: a strip clicked there), pick <lane> (a strip's button here), hidden (the

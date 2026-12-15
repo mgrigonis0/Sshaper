@@ -44,6 +44,7 @@ constexpr int VOICES = 8;          // HAND-PICKED: chords of up to 8 notes
 constexpr int MAXS = MAX_SINES;    // sines a voice plays at most (plan.h keepLoudest: the quietest beyond are not played)
 constexpr int MAXN = MAX_BANDS;    // noise bands a voice plays at most
 constexpr int MAXE = 1024;         // HAND-PICKED: plan entries a voice remembers its oscillator for (a hint, not a cap)
+constexpr double FM_AMT_MAX = 2;   // agreed (user 12-15 10:35: "to 200% as a test"): FM STRENGTH's top
 constexpr int BLOCK = 64;          // control block, samples (13d, user 12-14 13:13: from 32, for CPU; moving voices every other: 128)
 constexpr double SMOOTH_S = 0.005;  // levels and cents glide over ~5 ms (RULEBOOK: fades >= 3 ms)
 // 12a: what counts as a jump between two worked-out blocks (0.7 ms apart), so the step is not carried on: HAND-PICKED.
@@ -273,7 +274,9 @@ struct Voice {
     bool sseen[MAXS];
     WobCache swc[MAXS][2];
     WobCache sdc[MAXS][2];         // the AMP drift's (08a)
-    float scurUsed[MAXS];          // the ratio sc, ss were made for         // (two: a glide between two paired tones carries both wobbles)
+    float scurUsed[MAXS];          // the ratio sc, ss were made for
+    int16_t sharm[MAXS];           // (15b) its harmonic number (HARM layer; 0: none), for FM
+    float sfmg[MAXS];              // (15b) its level's movement this block (PITCH MOD and AMP), a gain: an FM depth follows it         // (two: a glide between two paired tones carries both wobbles)
     // noise bands
     int nn = 0;
     uint32_t nkey[MAXN]; float namp[MAXN], nampT[MAXN], ncents[MAXN], nratio[MAXN], ncur[MAXN], nwidth[MAXN];
@@ -323,6 +326,12 @@ struct Voice {
     double dtAcc = 0;              // the time since they were last worked out
     int ctlN = 1;                  // and the blocks
     float fundRaw = 0;             // the fundamental's target before its ducking
+    // (15b) FM: the carriers this block, by harmonic number (the stand-ins already worked out), each with its modulators
+    // and depths; fmo: what the last render played (a depth glides from it over the block; a pair gone fades out)
+    struct FmCar { uint8_t c = 0, k = 0; uint8_t m[FM_GLIDE] = {}; float I[FM_GLIDE] = {}; };
+    static constexpr int FMC_MAX = 64;
+    FmCar fmc[FMC_MAX]; int nfc = 0;
+    FmCar fmo[FMC_MAX]; int nfo = 0;
 };
 
 class Engine {
@@ -340,6 +349,7 @@ public:
     std::atomic<float> driftCt{0}, width{0};
     // 12c: SHIMMER, cents (0 .. SHIMMER_MAX)
     std::atomic<float> shimmerCt{0};
+    std::atomic<float> fmAmt{1};   // (15b) FM STRENGTH: every FM depth times this (0 .. FM_AMT_MAX)
     // 11a: the high-pass, octaves over the note (HP_OFF or less: off), 12 or 24 dB per octave
     std::atomic<float> hpOct{(float)HP_OFF}, hpSlope{12};
     // MOVE AMOUNT (user 12-04, build 04f; replaces the stretch dial): every tone's wobble depth scaled together, 0 .. 2
@@ -604,7 +614,7 @@ private:
     float moveAmt_ = 1;                                        // the global movement amount this block
     float widthS_ = 0;                                         // (11a) WIDTH this block (glided)
     float spd_ = 1;                                            // SPEED this block: the rate scale (GLUE_TURN / speedS)
-    static constexpr int TONE_NSIG = 32;
+    static constexpr int TONE_NSIG = 33;
     float toneSig_[TONE_NSIG] = {};                                 // the tone settings last block (a change: toneVersion_++)
     unsigned toneVersion_ = 1;
     unsigned eqVersion_ = 0, planVersion_ = 0, seenEq_ = 0, seenPlan_ = 0;                // counted up as a new EQ / line / preview arrives
@@ -768,7 +778,7 @@ private:
                                    cutLo[0].load(), cutLo[1].load(), cutLo[2].load(), cutHi[0].load(), cutHi[1].load(), cutHi[2].load(),
                                    cutLoS[0].load(), cutLoS[1].load(), cutLoS[2].load(), cutHiS[0].load(), cutHiS[1].load(), cutHiS[2].load(),
                                    driftCt.load(), hpOct.load(), hpSlope.load(), syncAmt.load(), shimmerCt.load(),
-                                   pitchS_, (float)keyRoot.load(), (float)scaleIdx.load()};
+                                   pitchS_, (float)keyRoot.load(), (float)scaleIdx.load(), fmAmt.load()};
             // (SPEED needs no entry: a moving tone is worked out every block anyway)
             bool same = true;
             for (int i = 0; i < TONE_NSIG; i++) if (sig[i] != toneSig_[i]) { same = false; toneSig_[i] = sig[i]; }
@@ -1131,8 +1141,8 @@ private:
             const bool isN = en.layer == NOISE;
             cents += noteDrift;   // (the note's DRIFT: every tone the same, so the whole note moves)
             // 12h: REVOICE moves harmonic n (never the fundamental) by its semitones (with a SCALE, each end of the way
-            // snapped to a note of the KEY / SCALE, then glided); SIEVE lowers it by its dB
-            if (en.layer == HARM && en.key != 1 && (v.shpAny[REVOICE] || v.shpAny[SIEVE])) {
+            // snapped to a note of the KEY / SCALE, then glided)
+            if (en.layer == HARM && en.key != 1 && v.shpAny[REVOICE]) {
                 const int n = (int)std::lround(en.ratio);
                 if (n >= 2 && n <= SH_N) {
                     if (v.shpAny[REVOICE]) {
@@ -1143,7 +1153,6 @@ private:
                         }
                         cents += 100 * (a + (b - a) * v.rvT);
                     }
-                    if (v.shpAny[SIEVE]) db += v.shp[SIEVE].v[n - 1];
                 }
             }
             // its oscillator (the hint first: plans change rarely)
@@ -1195,6 +1204,10 @@ private:
                 wobbled |= drift(ap.b, at, en.idB, 1, wd, dk[0], glue, v.np);
             }
             cents += wc; db += wd;
+            if (!isN) {   // (15b: FM finds its tones by harmonic number; a depth follows its modulator's movement)
+                v.sharm[s] = (int16_t)(en.layer == HARM ? std::max(0, std::min(SH_N, (int)std::lround(en.ratio))) : 0);
+                v.sfmg[s] = std::exp2(std::max(-60.f, std::min(24.f, wd)) * 0.16609640f);
+            }
             // the EQ curve and the filter, at the tone's pitch measured from the note
             const float o = off[en.layer] + lr + cents / 1200.f + eqShift;
             if (eq) {
@@ -1247,9 +1260,50 @@ private:
         for (int i = 0; i < v.nn; i++) if (!v.nseen[i]) v.nampT[i] = 0;
         v.fundRaw = fundAmp;
         v.h234 = (float)h234;
+        fmResolve(v);
         // fix (05c): a tone that found no free oscillator must be tried again next block (a tone fading out frees one),
         // so the targets are not reused as "still" (until 05c it waited until something else moved: maybe never)
         v.wobbled = wobbled || starved;
+    }
+    // 15b: the FM line on the tones this voice plays now. CONVENTIONS' stand-in rule: a carrier the timbre does not have
+    // here is played by the nearest harmonic it has (within an octave, one to one, never one that is a carrier itself);
+    // a missing modulator by the nearest harmonic there is. Each depth times FM STRENGTH and the modulator's movement
+    void fmResolve(Voice& v) {
+        v.nfc = 0;
+        if (!v.shpAny[FM]) return;
+        int slotOf[SH_N + 1];
+        for (int& x : slotOf) x = -1;
+        for (int i = 0; i < v.ns; i++) if (v.sseen[i] && v.slay[i] == HARM && v.sharm[i] >= 1 && v.sampT[i] > 0) slotOf[v.sharm[i]] = i;
+        const ShapeTable& T = v.shp[FM];
+        bool car[SH_N + 1] = {}, taken[SH_N + 1] = {};
+        for (int n = 2; n <= SH_N; n++) for (int q = 0; q < FM_GLIDE; q++) if (T.fm[n - 1][q] && T.fd[n - 1][q] > 1e-6f) car[n] = true;
+        auto nearest = [&](int n, int lo, int hi, bool free) {
+            int best = -1; double bd = 1e9;
+            for (int x = std::max(1, lo); x <= std::min(SH_N, hi); x++) {
+                if (slotOf[x] < 0 || (free && (car[x] || taken[x]))) continue;
+                const double d = std::fabs(std::log2((double)x / n));
+                if (d < bd) { bd = d; best = x; }
+            }
+            return best;
+        };
+        const float amt = std::max(0.f, std::min((float)FM_AMT_MAX, fmAmt.load()));
+        for (int n = 2; n <= SH_N && v.nfc < Voice::FMC_MAX; n++) {
+            if (!car[n]) continue;
+            const int c = slotOf[n] >= 0 ? n : nearest(n, std::max(2, n / 2), 2 * n, true);
+            if (c < 0) continue;
+            taken[c] = true;
+            Voice::FmCar f; f.c = (uint8_t)c;
+            for (int q = 0; q < FM_GLIDE; q++) {
+                const int m = T.fm[n - 1][q];
+                if (!m || T.fd[n - 1][q] <= 1e-6f) continue;
+                const int mm = slotOf[m] >= 0 ? m : nearest(m, 1, SH_N, false);
+                if (mm < 0) continue;
+                const float I = T.fd[n - 1][q] * amt * v.sfmg[slotOf[mm]];
+                if (I <= 1e-6f) continue;
+                f.m[f.k] = (uint8_t)mm; f.I[f.k] = I; f.k++;
+            }
+            if (f.k) v.fmc[v.nfc++] = f;
+        }
     }
     // the fundamental's ducking and the oscillators' coefficients (every block: they glide)
     void finish(Voice& v, double noteHz) {
@@ -1326,7 +1380,7 @@ private:
         v.sratio[s] = v.scur[s] = std::exp2(lr);
         v.sre2[s] = 1; v.sim2[s] = 0; v.sc2[s] = 1; v.ss2[s] = 0; v.sw2[s] = -1; v.sgl2[s] = -1;   // (12h: the second copy starts in step with the first)
         v.scurUsed[s] = -1; v.swc[s][0] = WobCache(); v.swc[s][1] = WobCache(); v.sdc[s][0] = WobCache(); v.sdc[s][1] = WobCache();
-        v.slay[s] = HARM;
+        v.slay[s] = HARM; v.sharm[s] = 0; v.sfmg[s] = 1;
         v.span[s] = panOf(key, lr); v.sgl[s] = -1; v.sgr[s] = 1;   // (11a: its gains are made at the next render)
         v.lastPlan = nullptr;   // (a new tone: work everything out again)
     }
@@ -1357,6 +1411,7 @@ private:
                     v.span[i] = v.span[l]; v.sgl[i] = v.sgl[l]; v.sgr[i] = v.sgr[l];
                     v.sre2[i] = v.sre2[l]; v.sim2[i] = v.sim2[l]; v.sc2[i] = v.sc2[l]; v.ss2[i] = v.ss2[l]; v.sgl2[i] = v.sgl2[l]; v.sgr2[i] = v.sgr2[l];
                     v.sw2[i] = v.sw2[l]; v.swc2_[i] = v.swc2_[l]; v.sws2_[i] = v.sws2_[l];
+                    v.sharm[i] = v.sharm[l]; v.sfmg[i] = v.sfmg[l];
                 }
                 moved = true;
                 continue;
@@ -1395,12 +1450,104 @@ private:
     // 11a: the per-sample loop of render, both sides: the same sines and bands, each summed into left and right by its gains
     // (12h, CPU: __restrict, the arrays never overlap, so the compiler works them LANES at a time as in the mono loop; without
     // it this loop ran 2-4x the mono one's time)
+    // 15b FM: one carrier as rendered: its rotation (and SHIMMER's copy), level, gains, and its modulators' rotations
+    // with their depths (gliding over the block)
+    static constexpr int FMP = 2 * FM_GLIDE;
+    struct FmR {
+        int cs = 0, np = 0;
+        float r = 1, y = 0, cc = 1, sn = 0, r2 = 1, y2 = 0, cc2 = 1, sn2 = 0, am = 0, da = 0, gl = 1, gr = 1, gl2 = 0, gr2 = 0;
+        float mr[FMP], my[FMP], mc[FMP], ms[FMP], I[FMP], dI[FMP];
+        uint8_t m[FMP];
+    };
+    int fmSetup(Voice& v, FmR* fr, bool* skip, float k, const float* lg, bool cp, bool st, float sg) const {
+        int slotOf[SH_N + 1];
+        for (int& x : slotOf) x = -1;
+        for (int i = 0; i < v.ns; i++) {
+            skip[i] = false;
+            if (v.slay[i] == HARM && v.sharm[i] >= 1 && (slotOf[v.sharm[i]] < 0 || v.sseen[i])) slotOf[v.sharm[i]] = i;
+        }
+        float gAl = 1, gAr = 1, gBl = 0, gBr = 0;
+        const bool one = cp && widthS_ <= 0;   // (WIDTH 0 with copies: each copy at its one place)
+        if (one) { panGains((float)-SHIM_PAN, 1, gAl, gAr); panGains((float)SHIM_PAN, 1, gBl, gBr); gAl *= sg; gAr *= sg; gBl *= sg; gBr *= sg; }
+        const int m = BLOCK;
+        (void)m;
+        int n = 0;
+        auto carrier = [&](int c) -> FmR* {
+            const int cs = slotOf[c];
+            if (cs < 0) return nullptr;
+            for (int i = 0; i < n; i++) if (fr[i].cs == cs) return &fr[i];
+            if (n >= Voice::FMC_MAX) return nullptr;
+            FmR& f = fr[n++];
+            f.cs = cs; f.np = 0; skip[cs] = true;
+            f.r = v.sre[cs]; f.y = v.sim[cs]; f.cc = v.sc[cs]; f.sn = v.ss[cs];
+            f.r2 = v.sre2[cs]; f.y2 = v.sim2[cs]; f.cc2 = v.sc2[cs]; f.sn2 = v.ss2[cs];
+            f.am = v.samp[cs];
+            f.da = v.samp[cs] + (v.sampT[cs] * lg[v.slay[cs]] * v.scut[cs] - v.samp[cs]) * k;   // (the level it ends on; a step below)
+            if (one) { f.gl = gAl; f.gr = gAr; f.gl2 = gBl; f.gr2 = gBr; }
+            else if (st) { f.gl = v.sgl[cs] * sg; f.gr = v.sgr[cs] * sg; f.gl2 = cp ? v.sgl2[cs] * sg : 0; f.gr2 = cp ? v.sgr2[cs] * sg : 0; }
+            else { f.gl = 1; f.gr = 0; f.gl2 = f.gr2 = 0; }
+            return &f;
+        };
+        auto pair = [&](FmR* f, int mh, float I0, float I1) {
+            if (!f || f->np >= FMP) return;
+            const int ms = slotOf[mh];
+            if (ms < 0) return;
+            for (int q = 0; q < f->np; q++) if (f->m[q] == mh) { f->I[q] += I0; f->dI[q] += I1; return; }   // (dI holds the end for now)
+            const int q = f->np++;
+            f->m[q] = (uint8_t)mh; f->mr[q] = v.sre[ms]; f->my[q] = v.sim[ms]; f->mc[q] = v.sc[ms]; f->ms[q] = v.ss[ms];
+            f->I[q] = I0; f->dI[q] = I1;
+        };
+        auto prevI = [&](int c, int mh) { for (int i = 0; i < v.nfo; i++) if (v.fmo[i].c == c) for (int q = 0; q < v.fmo[i].k; q++) if (v.fmo[i].m[q] == mh) return v.fmo[i].I[q]; return 0.f; };
+        auto nowHas = [&](int c, int mh) { for (int i = 0; i < v.nfc; i++) if (v.fmc[i].c == c) for (int q = 0; q < v.fmc[i].k; q++) if (v.fmc[i].m[q] == mh) return true; return false; };
+        for (int i = 0; i < v.nfc; i++) { FmR* f = carrier(v.fmc[i].c); for (int q = 0; q < v.fmc[i].k; q++) pair(f, v.fmc[i].m[q], prevI(v.fmc[i].c, v.fmc[i].m[q]), v.fmc[i].I[q]); }
+        for (int i = 0; i < v.nfo; i++) for (int q = 0; q < v.fmo[i].k; q++)
+            if (!nowHas(v.fmo[i].c, v.fmo[i].m[q])) pair(carrier(v.fmo[i].c), v.fmo[i].m[q], v.fmo[i].I[q], 0.f);   // (gone: fades out)
+        // what this render plays, for the next one to glide from
+        v.nfo = v.nfc;
+        for (int i = 0; i < v.nfc; i++) v.fmo[i] = v.fmc[i];
+        return n;
+    }
+    void fmRender(Voice& v, FmR* fr, int nfr, float* out, float* outR, int m, const float* eb, bool cp, bool st) const {
+        constexpr float IT = 0.15915494f;   // 1 / (2 pi): radians to turns (kCosT)
+        for (int i = 0; i < nfr; i++) {
+            FmR& f = fr[i];
+            const float to = f.da;
+            f.da = (to - f.am) / m;
+            for (int q = 0; q < f.np; q++) f.dI[q] = (f.dI[q] - f.I[q]) / m;
+            for (int j = 0; j < m; j++) {
+                const float r = f.r * f.cc - f.y * f.sn, y = f.r * f.sn + f.y * f.cc;
+                f.r = r; f.y = y;
+                float u = 0;
+                for (int q = 0; q < f.np; q++) {
+                    const float a = f.mr[q] * f.mc[q] - f.my[q] * f.ms[q], b = f.mr[q] * f.ms[q] + f.my[q] * f.mc[q];
+                    f.mr[q] = a; f.my[q] = b;
+                    u += f.I[q] * b;
+                    f.I[q] += f.dI[q];
+                }
+                const float tu = u * IT, cu = kCosT(tu), su = kCosT(tu - 0.25);
+                const float o = f.am * (y * cu + r * su);
+                if (!st) out[j] += o * eb[j];
+                else {
+                    float o2 = 0;
+                    if (cp) {
+                        const float r2 = f.r2 * f.cc2 - f.y2 * f.sn2, y2 = f.r2 * f.sn2 + f.y2 * f.cc2;
+                        f.r2 = r2; f.y2 = y2;
+                        o2 = f.am * (y2 * cu + r2 * su);
+                    }
+                    out[j] += (o * f.gl + o2 * f.gl2) * eb[j]; outR[j] += (o * f.gr + o2 * f.gr2) * eb[j];
+                }
+                f.am += f.da;
+            }
+            v.sre[f.cs] = f.r; v.sim[f.cs] = f.y; v.samp[f.cs] = to;
+            if (cp) { v.sre2[f.cs] = f.r2; v.sim2[f.cs] = f.y2; }
+        }
+    }
     void renderStereo(Voice& v, float* __restrict out, float* __restrict outR, int m, int ps8, int pn8, float* __restrict re,
                       float* __restrict im, const float* __restrict cc, const float* __restrict sn, float* __restrict am,
                       const float* __restrict da, const float* __restrict gl, const float* __restrict gr, float* __restrict b1,
                       float* __restrict b2, float* __restrict b3, float* __restrict b4, const float* __restrict a1,
                       const float* __restrict a2, const float* __restrict a3, const float* __restrict kk, const float* __restrict ga,
-                      float* __restrict na, const float* __restrict dn, const float* __restrict ngl, const float* __restrict ngr, const EnvP& ap, float level, float dl, int pnA8 = -1, float nc = 1, float ns = 0) {
+                      float* __restrict na, const float* __restrict dn, const float* __restrict ngl, const float* __restrict ngr, const EnvP& ap, float level, float dl, float* __restrict eb, int pnA8 = -1, float nc = 1, float ns = 0) {
         constexpr int LANES = 8;
         for (int j = 0; j < m; j++) {
             float accL[LANES] = {0, 0, 0, 0, 0, 0, 0, 0}, accR[LANES] = {0, 0, 0, 0, 0, 0, 0, 0};
@@ -1445,6 +1592,7 @@ private:
             float sl = 0, sr = 0;
             for (int q = 0; q < LANES; q++) { sl += accL[q]; sr += accR[q]; }
             const float e = v.amp.step(1, ap, kHold1_);
+            eb[j] = e * level;
             out[j] += sl * e * level; outR[j] += sr * e * level;
             level += dl;
         }
@@ -1461,6 +1609,7 @@ private:
         alignas(32) float b1[2 * MAXN], b2[2 * MAXN], b3[2 * MAXN], b4[2 * MAXN], a1[2 * MAXN], a2[2 * MAXN], a3[2 * MAXN], kk[2 * MAXN],
                           ga[2 * MAXN], na[2 * MAXN], dn[2 * MAXN];
         alignas(32) float sgl[2 * MAXS], sgr[2 * MAXS], ngl[2 * MAXN], ngr[2 * MAXN];
+        float eb[BLOCK];   // (15b) each sample's envelope times level, for the FM carriers played after
         int idxS[MAXS], idxN[MAXN];
         const bool cp = v.shOn;   // (12h: SHIMMER's two copies, always both sides)
         const bool st = widthS_ > 0 || cp;
@@ -1501,8 +1650,15 @@ private:
         for (int i = 0; i < v.ns; i++) loud = std::max(loud, std::max(v.samp[i], v.sampT[i] * lg[v.slay[i]] * v.scut[i]));
         for (int i = 0; i < v.nn; i++) loud = std::max(loud, std::max(v.namp[i], v.nampT[i] * lg[NOISE] * v.ncut[i]));
         const float quiet = quietSkip ? loud * QUIET_GAIN : -1.f;
+        // 15b FM: the carriers are played on their own (below), each from its rotation, its phase pushed by its modulators'
+        // (their rotations copied here, before the quiet tones turn theirs by the whole stretch)
+        FmR fr[Voice::FMC_MAX];
+        int nfr = 0;
+        bool fmSkip[MAXS];
+        if (v.nfc || v.nfo) nfr = fmSetup(v, fr, fmSkip, k, lg, cp, st, sg);
         int ps = 0, pn = 0;
         for (int i = 0; i < v.ns; i++) {
+            if (nfr && fmSkip[i]) continue;
             const float to = v.samp[i] + (v.sampT[i] * lg[v.slay[i]] * v.scut[i] - v.samp[i]) * k;
             if (v.samp[i] <= quiet && to <= quiet) {   // turn its phase by the whole stretch at once, glide its level
                 float cr = v.sc[i], ci = v.ss[i], rr = 1, ri = 0;   // (c + i s)^m by squaring
@@ -1619,11 +1775,12 @@ private:
                 float sA = 0, sB = 0;
                 for (int q = 0; q < LANES; q++) { sA += acA[q]; sB += acB[q]; }
                 const float e = v.amp.step(1, ap, kHold1_) * level;
+                eb[j] = e;
                 out[j] += (sA * gAl + sB * gBl) * e; outR[j] += (sA * gAr + sB * gBr) * e;
                 level += dl;
             }
         }
-        else if (st) { renderStereo(v, out, outR, m, psT, pnT, re, im, cc, sn, am, da, sgl, sgr, b1, b2, b3, b4, a1, a2, a3, kk, ga, na, dn, ngl, ngr, ap, level, dl, cp ? pn8 : -1, ncs, nsn); }
+        else if (st) { renderStereo(v, out, outR, m, psT, pnT, re, im, cc, sn, am, da, sgl, sgr, b1, b2, b3, b4, a1, a2, a3, kk, ga, na, dn, ngl, ngr, ap, level, dl, eb, cp ? pn8 : -1, ncs, nsn); }
         else for (int j = 0; j < m; j++) {
             float acc[LANES] = {0, 0, 0, 0, 0, 0, 0, 0};
             for (int i = 0; i < ps8; i += LANES)
@@ -1658,9 +1815,11 @@ private:
             for (int q = 0; q < LANES; q++) s += acc[q];
             // the volume envelope (AMP)
             const float e = v.amp.step(1, ap, kHold1_);
+            eb[j] = e * level;
             out[j] += s * e * level;
             level += dl;
         }
+        if (nfr) fmRender(v, fr, nfr, out, outR, m, eb, cp, st);
         for (int p = 0; p < ps; p++) { const int i = idxS[p]; v.sre[i] = re[p]; v.sim[i] = im[p]; v.samp[i] = am[p]; }   // (both paths)
         for (int p = 0; p < pn; p++) {
             const int i = idxN[p];

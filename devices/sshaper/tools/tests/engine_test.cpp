@@ -2114,7 +2114,7 @@ static void test11a() {
     }
 }
 
-// 12h (user 12-13): the SHAPE lines (REVOICE, VOWEL, SIEVE), their two wheels, KEY / SCALE, PITCH, RANDOM COMMIT, saving
+// 12h (user 12-13): the SHAPE lines (REVOICE, VOWEL, SIEVE; 15b: FM in SIEVE's place, test15bFm), their two wheels, KEY / SCALE, PITCH, RANDOM COMMIT, saving
 static void test12h() {
     Run run(77);
     rich(run.c);
@@ -2182,22 +2182,6 @@ static void test12h() {
     CHECK(c.undo() && c.brain.scount(REVOICE) == 2, "Undo takes the RETURN back");
     run.play(0.1);
     CHECK(moved(3) == mPrev, "the moved tones again (%d)", moved(3));
-    // SIEVE: sparse (most of the band's harmonics drop SIEVE_DB), the fundamental stays
-    auto level = [&](int n) { double a = 0; for (const T& t : tones()) if (t.n == n) a += t.amp * t.amp; return a; };
-    const double f0 = level(1);
-    double h0 = 0; for (int n = 2; n <= SH_N; n++) h0 += level(n);
-    c.shapePull(0, SIEVE, 0, 0, 1, 1); c.shapeRelease();
-    run.play(0.2);
-    double h1 = 0; for (int n = 2; n <= SH_N; n++) h1 += level(n);
-    const double f1 = level(1);
-    std::printf("  12h SIEVE sparse, full: harmonics 2+ %+.1f dB, the fundamental %+.2f dB\n", 10 * std::log10(h1 / h0), 10 * std::log10(f1 / f0));
-    CHECK(h1 < h0 * 0.5, "SIEVE takes most of the harmonics away");
-    CHECK(std::fabs(10 * std::log10(f1 / f0)) < 1.5, "and the fundamental stays (within the keeper's reach)");
-    // FILL: every hole back
-    c.shapePull(1, SIEVE, 1, 0, 1, 1); c.shapeRelease();
-    run.play(0.2);
-    double h2 = 0; for (int n = 2; n <= SH_N; n++) h2 += level(n);
-    CHECK(std::fabs(10 * std::log10(h2 / h0)) < 0.5, "FILL, many, full: the holes fill (%+.2f dB)", 10 * std::log10(h2 / h0));
     // VOWEL: some tones lower, none higher; FLATTEN over the whole band at full flattens it
     c.shapePull(0, VOWEL, 0.5, 0.4, 0.6, 1); c.shapeRelease();
     const ShapeTable& vw = c.brain.shapes(VOWEL).back();
@@ -2272,7 +2256,89 @@ static void test13dVowel() {
     CHECK(worst < 1.5, "VOWEL keeps the note's loudness (make-up gain)");
 }
 
+// 15b (user 12-15: "FM replaces sieve"): the FM line. Its pulls (stacking at most 2 a carrier, LESS), then the sound:
+// two runs alike but for an FM commit: FM STRENGTH 0 plays exactly as without; at 100 % the sound changes, its level
+// stays near; LESS at full takes FM off again
+static void test15bFm() {
+    {   // the pulls
+        ShapeDeal d; Rng r(5); d.deal(r);
+        ShapeTable a, b, c2, e;
+        CHECK(shapeTarget(0, FM, 0, 0, 1, 1, d, a, b) == FM_CARRIERS, "a full FM pull: %d carriers", FM_CARRIERS);
+        int car = 0; float dmax = 0;
+        for (int n = 1; n <= SH_N; n++) if (b.fm[n - 1][0]) { car++; dmax = std::max(dmax, b.fd[n - 1][0]); CHECK(b.fm[n - 1][0] == 1 && n >= 2, "modulator h1, never on the fundamental"); }
+        CHECK(car == FM_CARRIERS && std::fabs(dmax - FM_DEPTH_MAX) < 1e-4, "%d carriers at depth %.2f", car, dmax);
+        shapeTarget(0, FM, 0, 0, 1, 0.5, d, b, c2);   // the same modulator again: depth adds, up to the top
+        bool capped = true; for (int n = 1; n <= SH_N; n++) if (c2.fd[n - 1][0] > FM_DEPTH_MAX + 1e-4) capped = false;
+        CHECK(capped, "stacking the same modulator stays within depth %.0f", FM_DEPTH_MAX);
+        ShapeTable x = b;
+        for (int k = 0; k < 4; k++) { ShapeTable y; shapeTarget(0, FM, 0.2 + 0.25 * k, 0, 1, 1, d, x, y); x = y; }
+        int most = 0; for (int n = 1; n <= SH_N; n++) { int k = 0; for (int q = 0; q < FM_GLIDE; q++) k += x.fm[n - 1][q] != 0; most = std::max(most, k); }
+        CHECK(most == FM_SLOTS, "five modulators on the same carriers: at most %d a carrier (%d)", FM_SLOTS, most);
+        shapeTarget(1, FM, 1, 0, 1, 1, d, x, e);
+        CHECK(!fmAny(e), "LESS, all, full: no FM left");
+        std::vector<ShapeTable> L = {b, ShapeTable()};
+        ShapeTable h; shapeAt(L, 0.5f, h);
+        CHECK(std::fabs(h.fd[d.order[0] - 1][0] - 0.5f * b.fd[d.order[0] - 1][0]) < 1e-4 || !b.fm[d.order[0] - 1][0], "between two points the depth glides");
+    }
+    auto make = [](Run& r, bool fm) {
+        Controller& c = r.c;
+        richSound(c, true);
+        if (fm) { c.shapePull(0, FM, 0.1, 0, 1, 0.8); c.shapeRelease(); }
+        c.engine.noteOn(45, 100);
+    };
+    Run A(31), B(31);
+    make(A, true); make(B, false);
+    A.c.setFmAmt(0);
+    A.play(0.4); B.play(0.4);
+    double diff0 = 0; for (size_t i = 0; i < A.out.size(); i++) diff0 = std::max(diff0, (double)std::fabs(A.out[i] - B.out[i]));
+    CHECK(diff0 < 1e-6, "FM STRENGTH 0 plays exactly as without FM (%.2g)", diff0);
+    A.c.setFmAmt(1);
+    A.out.clear(); B.out.clear(); A.outR.clear(); B.outR.clear();
+    A.play(0.6); B.play(0.6);
+    double dd = 0, ee = 0;
+    for (size_t i = 4800; i < A.out.size(); i++) { const double x = A.out[i] - B.out[i]; dd += x * x; ee += (double)B.out[i] * B.out[i]; }
+    const double lvA = 20 * std::log10(rmsOf(A.out)), lvB = 20 * std::log10(rmsOf(B.out));
+    std::printf("  15b FM: the change %.1f dB under the sound; level %+.1f dB against without\n", 10 * std::log10(dd / ee), lvA - lvB);
+    CHECK(finite(A.out) && dd > 0.001 * ee, "FM at 100 %% changes the sound");
+    CHECK(std::fabs(lvA - lvB) < 6, "and keeps its level near (%+.1f dB)", lvA - lvB);
+    A.c.shapePull(1, FM, 1, 0, 1, 1); A.c.shapeRelease();
+    A.out.clear(); B.out.clear();
+    A.play(0.3); B.play(0.3);
+    {   // CONVENTIONS' stand-in rule: TIMBRE pruned under the FM commit, FM keeps its count of carriers on the tones there
+        Run C(31);
+        make(C, true);
+        C.play(0.3);
+        const int had = C.c.engine.voice(0).nfc;
+        for (int k = 0; k < 8; k++) { C.c.pull(SOUND, PRUNE, (k % 4) / 3.0, 1); C.c.release(); }
+        C.play(0.3);
+        const ShapeTable& T = C.c.brain.shapes(FM).back();
+        bool present[SH_N + 1] = {};
+        for (const Block& x : C.c.brain.at(C.c.brain.cursor()).blocks) if (x.layer == HARM && x.slot >= 1 && x.slot <= SH_N) present[x.slot] = true;
+        int car = 0, there = 0;
+        for (int n = 2; n <= SH_N; n++) if (T.fm[n - 1][0]) { car++; there += present[n]; }
+        std::printf("  15b FM stand-ins: %d carriers, %d still in the pruned timbre, %d played (%d before)\n", car, there, C.c.engine.voice(0).nfc, had);
+        CHECK(there < car && C.c.engine.voice(0).nfc == car, "every carrier played, the missing ones by stand-ins");
+    }
+    {   // saving (format 7): the FM points come back as they were
+        LaneMarks L[NLANES];
+        const std::vector<double> v = encodeState(A.c.brain, L);
+        Brain b2(9);
+        LaneMarks L2[NLANES];
+        CHECK(decodeState(v, b2, L2), "an FM set reads back");
+        bool same = b2.scount(FM) == A.c.brain.scount(FM);
+        for (int i = 0; same && i < b2.scount(FM); i++)
+            for (int n = 0; n < SH_N; n++) for (int q = 0; q < FM_GLIDE; q++)
+                same &= b2.shapes(FM)[i].fm[n][q] == A.c.brain.shapes(FM)[i].fm[n][q] && std::fabs(b2.shapes(FM)[i].fd[n][q] - A.c.brain.shapes(FM)[i].fd[n][q]) < 1e-5f;
+        CHECK(same, "with every FM pair and depth");
+    }
+    double d1 = 0, e1 = 0;
+    for (size_t i = 4800; i < A.out.size(); i++) { const double x = A.out[i] - B.out[i]; d1 += x * x; e1 += (double)B.out[i] * B.out[i]; }
+    // (not exact: the carriers' rotations were turned outside the packed loop meanwhile, a rounding apart)
+    CHECK(d1 < 1e-4 * e1, "LESS, all, full: as without FM again (%.1f dB under the sound)", 10 * std::log10(d1 / e1 + 1e-30));
+}
+
 int main(int argc, char** argv) {
+    if (argc > 1 && std::string(argv[1]) == "fm") { test15bFm(); std::printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails ? 1 : 0; }   // (one test: engine_test fm)
     testModel();
     testPlans();
     testCircles();
@@ -2308,6 +2374,7 @@ int main(int argc, char** argv) {
     test08b();
     test12h();
     test13dVowel();
+    test15bFm();
     if (argc > 1) render(argv[1]);
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails ? 1 : 0;

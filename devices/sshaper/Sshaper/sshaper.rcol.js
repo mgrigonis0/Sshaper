@@ -15,7 +15,7 @@
 //      show-case covers the middle: hide every control until the next page message)
 // out 0: script ... (to [thispatcher]); out 1: focus <lane> (a strip clicked here: the line view and the lanes' column)
 // 12h (user 12-13, mockup new_layout_v3): the box is 41 wide at the device's (526, 27) (the lanes run on to x 351). On the
-// BODY page (0) the lanes TIMBRE, PITCH MOD, AMP (0 .. 2), on the SHAPE page (1) REVOICE, VOWEL, SIEVE (3 .. 5); each set
+// BODY page (0) the lanes TIMBRE, PITCH MOD, AMP (0 .. 2), on the SHAPE page (1) REVOICE, VOWEL, FM (3 .. 5); each set
 // its own lane in focus (focus <0..5>, as sshaper.lanes.js). FADE on TIMBRE only. On REVOICE, under POS, two menu boxes
 // without labels (user 12-13 14:03: "just boxes containing menus for keys and scales"): KEY (C .. B) and SCALE (off ..
 // chromatic), live.menus that draw themselves; this view places and shows them with the lane.

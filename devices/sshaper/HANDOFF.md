@@ -1,12 +1,12 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-15 (build 2026-12-15a: TONE numbers, BLOCK 64, RANDOM reset, VOWEL make-up)_
+_Last updated: 2026-12-15 (build 2026-12-15b: FM replaces SIEVE)_
 
 ## Start here (a fresh chat)
 1. Read the repo's `RULEBOOK.md` first, then `CONVENTIONS.md` (this device's own working rules), then this file. The design's agreed decisions are in the project files
    `shaper/timbre-test/RULES.md`; the latest mockups in `design/` (v23 is current).
 2. Code lives on `main`; `claude/amp-rhythms` is the working branch and is level with main after every release
-   (2026-12-15: both at 15a). Work on it, push it, then push the same commit to `main`. Earlier thread branches are
+   (2026-12-15: both at 15b). Work on it, push it, then push the same commit to `main`. Earlier thread branches are
    merged in; `claude/sound-wheel-archive` keeps the last commit with SOUND's WHEEL in the UI.
 3. Build and release: every push to `main` or `claude/project-thread-n4v31z` that touches `devices/sshaper/**` runs
    `.github/workflows/sshaper.yml`: the offline gate (engine_test, display_test, build_device.py, check_view.js on every
@@ -526,6 +526,11 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
 - Build **2026-12-15a** (user 12-15 10:41 local: "build"): the 13d contents (TONE sliders show Live's number; control
   block 64; Reset turns RANDOM's lane switches on; VOWEL make-up gain). Next in the same "build": FM, then the
   redesign (mockup `redesign_v3`).
+- Build **2026-12-15b** (same "build"): FM in SIEVE's place on today's SHAPE wheels (shape.h FM: fmMod, fmDepth,
+  fmStack, LESS; synth.h fmResolve / fmSetup / fmRender: each carrier's own sine with its phase pushed by its
+  modulators' rotations, so every sideband is true and follows PITCH MOD; the depth follows the modulator's movement
+  level; save format 7). Stand-ins at play time by harmonic number (CONVENTIONS). FM STRENGTH is in the engine
+  (`fmAmt`, 0 .. 2) but gets its control with the redesign. Not heard by the user yet.
 
 ## Structure
 - `source/engine/`: `model.h` (blocks, wobbles, rolls with tension), `plan.h` (the way between two timbres or two
@@ -618,6 +623,6 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   (mousemove / mouseleave on sshaper.circle); the Max wrappers were only syntax-checked here (CI builds them).
 
 ## Next step
-The user's Live test of 2026-12-15a (INSTALL.md), then 2026-12-13c / 13b (INSTALL.md), then 2026-12-13a (`INSTALL.md`'s list: the SHAPE page and its wheels, KEY / SCALE menus in Live,
+The user's Live test of 2026-12-15b (FM, INSTALL.md), 2026-12-15a, then 2026-12-13c / 13b (INSTALL.md), then 2026-12-13a (`INSTALL.md`'s list: the SHAPE page and its wheels, KEY / SCALE menus in Live,
 RANDOM, PITCH, the undo cut, SHIMMER / DRIFT), then of 2026-12-12g (BLEND's hover guide), 2026-12-12f (the tidied TONE panel), 2026-12-12e (HARMONIC on overtones only), 2026-12-12d (SHIMMER; the new header and TONE layout; POS and FADE knobs) and of 2026-12-12c (per-note movement, SYNC to 100 %, layer cuts following the note) and 12b: POS by FADE (invisible slider, whole knob takes the drag, automatable), FADE automatable, the CPU meter on their heavy chords (was peaking at 70 %), then `INSTALL.md`'s
 lists for 11c, 11b, 11a, 10b, 10a, 09e, 09d, 09c and 09a. If peaks stay high: the chord-change work under Agreed.
