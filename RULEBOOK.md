@@ -234,6 +234,7 @@ Max JS rules · Patching · gen~ rules
 
 ## C++ engines and threads
 
+- CPU work: `DSP_OPTIMISATION.md` is the reference (measured tricks, each tagged by whether the sound stays the same).
 - Max's `z_dsp.h` defines `PI` (and `TWOPI`) as macros: never name a constant `PI` (use `kPi`). The wrapper can be
   syntax-checked on Linux against max-sdk-base with stub `MacTypes.h` / `libkern/OSAtomic.h`.
 - The audio thread never allocates, locks or frees. The main thread talks to it through a command ring; it answers
