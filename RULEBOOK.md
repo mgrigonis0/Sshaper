@@ -416,6 +416,8 @@ restored on reopen, per device, no crosstalk. For a generated device:
 
 ### Process
 - The UI comes first: a mockup approved by the user before any final build.
+- A redesign follows `UI_REDESIGN.md` (the workflow behind Wanderer's redesign v2: grid first, mockup rendered from
+  the generated patch, guide lines, measured, rejected layouts recorded).
 - A mockup uses its whole box: no empty band left over (rows, gaps and controls grow to fill it), and every edge,
   row and baseline lines up with the neighbouring UI (measured, e.g. a group's top and bottom against the meter or the
   panel beside it), at the device's real size next to what surrounds it (user 12-10: "there's unused space here").
