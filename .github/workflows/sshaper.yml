@@ -27,12 +27,11 @@ jobs:
       - name: The views (ES5, plain ASCII, paints every state, clicks)
         run: |
           node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.header.js
-          node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.tone.js
+          node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.sound.js
+          node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.list.js
           node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.follow.js
           node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.adsr.js
           node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.anchor.js
-          node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.lanes.js
-          node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.rcol.js
           node devices/sshaper/tools/ui/check_view.js devices/sshaper/Sshaper/sshaper.random.js
 
   mac:

@@ -1,12 +1,12 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-15 (build 2026-12-15b: FM replaces SIEVE)_
+_Last updated: 2026-12-15 (build 2026-12-15c: the redesign: the SOUND page with lane list, tools and SPECTRUM; the knob sound column)_
 
 ## Start here (a fresh chat)
 1. Read the repo's `RULEBOOK.md` first, then `CONVENTIONS.md` (this device's own working rules), then this file. The design's agreed decisions are in the project files
    `shaper/timbre-test/RULES.md`; the latest mockups in `design/` (v23 is current).
 2. Code lives on `main`; `claude/amp-rhythms` is the working branch and is level with main after every release
-   (2026-12-15: both at 15b). Work on it, push it, then push the same commit to `main`. Earlier thread branches are
+   (2026-12-15: both at 15c). Work on it, push it, then push the same commit to `main`. Earlier thread branches are
    merged in; `claude/sound-wheel-archive` keeps the last commit with SOUND's WHEEL in the UI.
 3. Build and release: every push to `main` or `claude/project-thread-n4v31z` that touches `devices/sshaper/**` runs
    `.github/workflows/sshaper.yml`: the offline gate (engine_test, display_test, build_device.py, check_view.js on every
@@ -19,7 +19,8 @@ _Last updated: 2026-12-15 (build 2026-12-15b: FM replaces SIEVE)_
    `tools/tests/null_test.cpp` and compare after.
 5. Local checks (from `devices/sshaper`): `g++ -std=c++17 -O2 -Wall -Wextra -o et tools/tests/engine_test.cpp && ./et`
    (about 30 s), `g++ -std=c++17 -O2 -o dt tools/tests/display_test.cpp && ./dt /tmp`, `python3 tools/build_device.py`,
-   `node tools/ui/check_view.js Sshaper/sshaper.<view>.js` (header, tone, follow, adsr, anchor, lanes, rcol, random).
+   `node tools/ui/check_view.js Sshaper/sshaper.<view>.js` (header, sound, list, random, follow, adsr, anchor). 15c: to look at
+   a page as Live shows it: `node tools/ui/render_device.js Sshaper/Sshaper.maxpat <display_test out dir> out.svg <page 0..3>`.
 
 ## Agreed and not yet built
 - **Built as 2026-12-15a (user 12-15 10:41 local: "build"):** TONE sliders show Live's (see-through)
@@ -44,7 +45,10 @@ _Last updated: 2026-12-15 (build 2026-12-15b: FM replaces SIEVE)_
   ADD and PRUNE gain an amount by the press place (thickness: how many of the area's tones come in / go; BLEND keeps
   its complexity). After the press the sweep stays as it is (aim, strength, swing to widen). Comparison mockup:
   `/mnt/project-files/sshaper/mockups/picker_compare/` (B). Next: a full device mockup. Not built.
-- **Redesign (12-15, mockup `/mnt/project-files/sshaper/mockups/redesign_v3/`, agreed so far, not built):** tool +
+- **Built as 2026-12-15c (user 12-15 14:40 local: "build", mockup `/mnt/project-files/sshaper/mockups/redesign_v4/`):** the redesign below.
+  Kept beyond the mockup: RANDOM ACTION's Road / Seq buttons (13b) under its Roll. The circles (sshaper.circle) and SPREAD
+  are out of the UI (SPREAD's parameter stays, unused by the new picker's band). Earlier notes:
+- **Redesign (12-15, mockup `/mnt/project-files/sshaper/mockups/redesign_v3/` then `redesign_v4/` at Live's knob sizes):** tool +
   spectrum after-press (pick a tool line at an amount, then aim/spread on the spectrum; a fixed "re-roll / cancel"
   strip on the spectrum's bottom quarter); lane list with a small "POS" (50 %) before each POS dial; the same tool
   area on every lane (an empty slot where a lane has no settings: PITCH MOD, AMP this build); INHARMONIC FADE
@@ -545,8 +549,9 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   formulas as the engine, the display test checks).
 - `source/projects/`: `sshaper_tilde` (engine wrapper, saving), `sshaper.circle`, `sshaper.line`, `sshaper.eq`,
   `sshaper.show` (09a) (jbox UI objects), `maxpainter.h`.
-- `Sshaper/sshaper.header.js` (tabs, Undo, Reset, the FILTER page's read-out), `sshaper.tone.js` (TONE column:
-  sliders, ANCHOR, GAIN), `sshaper.lanes.js` (11b: the lanes' left column and the placing of its Live controls),
+- `Sshaper/sshaper.header.js` (tabs, Undo, Reset, the FILTER page's read-out), `sshaper.sound.js` (15c: the sound
+  column, knobs, NOTE, the meter's wells), `sshaper.list.js` (15c: the lane list, the tool column, RANDOM's Rolls),
+  `sshaper.random.js` (15c: RANDOM's switches),
   `sshaper.anchor.js` (08b: the ANCHOR menu), `sshaper.follow.js` (the FILTER page's left column: EQ FOLLOW, SLOPE), `sshaper.adsr.js`
   (the A / D / S / R strips under the FILTER envelope and the AMP page); `tools/build_device.py` (never hand-edit the `.amxd`; pages
   by [thispatcher] script show / hide), `tools/tests/engine_test.cpp`, `tools/tests/display_test.cpp`,
@@ -623,6 +628,8 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   (mousemove / mouseleave on sshaper.circle); the Max wrappers were only syntax-checked here (CI builds them).
 
 ## Next step
-The user's Live test of 2026-12-15b (FM, INSTALL.md), 2026-12-15a, then 2026-12-13c / 13b (INSTALL.md), then 2026-12-13a (`INSTALL.md`'s list: the SHAPE page and its wheels, KEY / SCALE menus in Live,
-RANDOM, PITCH, the undo cut, SHIMMER / DRIFT), then of 2026-12-12g (BLEND's hover guide), 2026-12-12f (the tidied TONE panel), 2026-12-12e (HARMONIC on overtones only), 2026-12-12d (SHIMMER; the new header and TONE layout; POS and FADE knobs) and of 2026-12-12c (per-note movement, SYNC to 100 %, layer cuts following the note) and 12b: POS by FADE (invisible slider, whole knob takes the drag, automatable), FADE automatable, the CPU meter on their heavy chords (was peaking at 70 %), then `INSTALL.md`'s
-lists for 11c, 11b, 11a, 10b, 10a, 09e, 09d, 09c and 09a. If peaks stay high: the chord-change work under Agreed.
+The user's Live test of 2026-12-15c (the redesign, INSTALL.md). To confirm in Live (not measurable here): the list's POS
+knobs as Live's Tiny dial (15 x 15, no number); the live.meter~ colours and orientation; the tool column's hover marker
+(jsui onidle); the NOTE menu over the sound column (the dials under it are hidden while it is open); KEY / SCALE
+live.menus inside their slot boxes; the SPECTRUM always showing the sound at the cursor. Then the earlier lists:
+2026-12-15b (FM), 2026-12-15a, 2026-12-13c / 13b, 2026-12-13a and older (INSTALL.md).

@@ -2337,8 +2337,54 @@ static void test15bFm() {
     CHECK(d1 < 1e-4 * e1, "LESS, all, full: as without FM again (%.1f dB under the sound)", 10 * std::log10(d1 / e1 + 1e-30));
 }
 
+// 15c (the redesign's engine side): TIMBRE ADD / PRUNE take an amount by the press place; a held pull rolls again or
+// drops; VOWEL STRENGTH (bipolar) keeps the level
+static void test15c() {
+    {
+        Controller c(7);
+        richSound(c, false);
+        c.sweep(ADD, 0, 1, 1, 0); const int a0 = c.brain.pullK(); c.cancelHold();
+        c.sweep(ADD, 0, 1, 1, 1); const int a1 = c.brain.pullK(); c.cancelHold();
+        c.sweep(PRUNE, 0, 1, 1, 0); const int p0 = c.brain.pullK(); c.cancelHold();
+        c.sweep(PRUNE, 0, 1, 1, 1); const int p1 = c.brain.pullK(); c.cancelHold();
+        std::printf("  15c ADD sparse %d .. thick %d tones, PRUNE few %d .. all %d\n", a0, a1, p0, p1);
+        CHECK(a0 >= 1 && a0 * 4 < a1 && p0 >= 1 && p0 * 4 < p1, "the press place sets how many come in / go");
+        const int n0 = c.brain.count();
+        c.sweep(ADD, 0.2, 0.6, 0.8, 0.5);
+        const Timbre t1 = c.brain.previewTarget();
+        CHECK(c.rerollHold(), "a held pull rolls again");
+        c.sweep(ADD, 0.2, 0.6, 0.8, 0.5);
+        const Timbre t2 = c.brain.previewTarget();
+        bool differ = t1.count() != t2.count();
+        for (int i = 0; !differ && i < t1.count(); i++) differ = t1.blocks[i].id != t2.blocks[i].id;
+        CHECK(differ && c.brain.holding(), "with other tones, still held");
+        c.cancelHold();
+        CHECK(!c.release() && c.brain.count() == n0, "a cancel keeps nothing");
+        c.shapePull(0, FM, 0.3, 0.2, 0.8, 1);
+        const ShapeTable s1 = c.brain.shapeHeld();
+        c.rerollHold(); c.shapePull(0, FM, 0.3, 0.2, 0.8, 1);
+        CHECK(std::memcmp(&s1, &c.brain.shapeHeld(), sizeof(ShapeTable)) != 0 && c.brain.shapeHolding(), "a SHAPE pull rolls again too");
+        c.cancelHold();
+        CHECK(!c.shapeRelease() && c.brain.scount(FM) == 1, "and cancels");
+    }
+    double worst = 0;
+    for (double k : {1.0, 2.0, -1.0, -2.0, 0.0}) {
+        Run r(77);
+        richSound(r.c, false);
+        r.c.shapePull(0, VOWEL, 0.4, 0.3, 0.4, 1); r.c.shapeRelease();
+        r.c.setVowAmt(k);
+        r.c.engine.noteOn(45, 100); r.play(0.4);
+        r.out.clear(); r.play(0.6);
+        static double lv1 = 0;
+        const double lv = 20 * std::log10(rmsOf(r.out));
+        if (k == 1.0) lv1 = lv; else worst = std::max(worst, std::fabs(lv - lv1));
+    }
+    std::printf("  15c VOWEL STRENGTH -200 .. 200 %%: the level within %.1f dB of 100 %%\n", worst);
+    CHECK(worst < 2.5, "VOWEL STRENGTH keeps the note's loudness");
+}
+
 int main(int argc, char** argv) {
-    if (argc > 1 && std::string(argv[1]) == "fm") { test15bFm(); std::printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails ? 1 : 0; }   // (one test: engine_test fm)
+    if (argc > 1 && std::string(argv[1]) == "fm") { test15bFm(); test15c(); std::printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails ? 1 : 0; }   // (one test: engine_test fm)
     testModel();
     testPlans();
     testCircles();
@@ -2375,6 +2421,7 @@ int main(int argc, char** argv) {
     test12h();
     test13dVowel();
     test15bFm();
+    test15c();
     if (argc > 1) render(argv[1]);
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails ? 1 : 0;

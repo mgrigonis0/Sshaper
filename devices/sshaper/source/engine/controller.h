@@ -95,6 +95,14 @@ public:
         sendLines(-1);
         dropPreviews();
     }
+    // 15c (the redesign's re-roll / cancel strip): the held pull rolled again (its picks), or dropped (nothing kept)
+    bool rerollHold() { return brain.rerollHold(); }
+    void cancelHold() {
+        if (brain.shapeHolding()) brain.shapeCancel(); else brain.cancel();
+        dropPreviews();
+    }
+    // 15c: VOWEL STRENGTH (-2 .. 2: 1 as drawn, past 1 deeper, below 0 the curve turned over: its peaks become notches)
+    void setVowAmt(double a) { engine.vowAmt = (float)std::max(-VOW_AMT_MAX, std::min(VOW_AMT_MAX, a)); }
     // a circle's re-deal button (nothing is committed; a hold in progress is dropped)
     void redeal(int circle) {
         brain.redeal(circle);

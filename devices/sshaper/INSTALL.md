@@ -7,10 +7,22 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-15b`, `sshaper.circle: 2026-12-15b`, `sshaper.line: 2026-12-15b`,
-`sshaper.eq: 2026-12-15b`, `sshaper.show: 2026-12-15b` and `patch 2026-12-15b`.
+The Max window should print `sshaper~ 2026-12-15c`, `sshaper.line: 2026-12-15c`, `sshaper.eq: 2026-12-15c`,
+`sshaper.show: 2026-12-15c` and `patch 2026-12-15c`.
 
-## This build (2026-12-15b): what to check
+## This build (2026-12-15c): what to check
+The redesign (mockup redesign_v4). Use a fresh copy of Sshaper.amxd.
+1. SOUND page: click a lane in the list (TIMBRE .. AMP); its tools show beside it. Click a tool at an amount (left
+   less, right more), then press on SPECTRUM: aim, move sideways to widen, up for stronger, let go to keep. The new
+   point shows under POINTS.
+2. While pressing, move down into "re-roll / cancel": the pull is dropped. Move back up: a new roll. Let go down
+   there: nothing kept.
+3. Each lane's mode (Drag / Road / Seq) and ORDER under its tools; the POS knob on its row in the list.
+4. Slots: TIMBRE INHARMONIC FADE, REVOICE KEY / SCALE, VOWEL STRENGTH (-200 .. 200 %), FM STRENGTH (0 .. 200 %).
+5. Sound column: every knob drags, double-click resets, right-click Show Automation; NOTE opens its menu; the meter moves.
+6. FILTER and AMP: as before, now the panel's full width. RANDOM: Rolls in the tool column, switches by each lane.
+
+## 2026-12-15b: what to check
 FM replaces SIEVE (SHAPE page; the redesign comes later, this is FM on today's wheels).
 1. SHAPE wheel, FM arc: press, aim at part of the spectrum, pull. Along picks the modulator (h1 near the bottom end ..
    h32), the pull sets depth and how many harmonics (1 .. 8). Listen: buzzy at h1 / h2, bright and glassy higher up.

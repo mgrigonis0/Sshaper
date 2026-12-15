@@ -44,6 +44,7 @@ constexpr int VOICES = 8;          // HAND-PICKED: chords of up to 8 notes
 constexpr int MAXS = MAX_SINES;    // sines a voice plays at most (plan.h keepLoudest: the quietest beyond are not played)
 constexpr int MAXN = MAX_BANDS;    // noise bands a voice plays at most
 constexpr int MAXE = 1024;         // HAND-PICKED: plan entries a voice remembers its oscillator for (a hint, not a cap)
+constexpr double VOW_AMT_MAX = 2;   // agreed (user 12-15 10:25: "vowel bipolar and -200% to 200%"): VOWEL STRENGTH
 constexpr double FM_AMT_MAX = 2;   // agreed (user 12-15 10:35: "to 200% as a test"): FM STRENGTH's top
 constexpr int BLOCK = 64;          // control block, samples (13d, user 12-14 13:13: from 32, for CPU; moving voices every other: 128)
 constexpr double SMOOTH_S = 0.005;  // levels and cents glide over ~5 ms (RULEBOOK: fades >= 3 ms)
@@ -349,7 +350,8 @@ public:
     std::atomic<float> driftCt{0}, width{0};
     // 12c: SHIMMER, cents (0 .. SHIMMER_MAX)
     std::atomic<float> shimmerCt{0};
-    std::atomic<float> fmAmt{1};   // (15b) FM STRENGTH: every FM depth times this (0 .. FM_AMT_MAX)
+    std::atomic<float> fmAmt{1};
+    std::atomic<float> vowAmt{1};  // (15c) VOWEL STRENGTH: -VOW_AMT_MAX .. VOW_AMT_MAX   // (15b) FM STRENGTH: every FM depth times this (0 .. FM_AMT_MAX)
     // 11a: the high-pass, octaves over the note (HP_OFF or less: off), 12 or 24 dB per octave
     std::atomic<float> hpOct{(float)HP_OFF}, hpSlope{12};
     // MOVE AMOUNT (user 12-04, build 04f; replaces the stretch dial): every tone's wobble depth scaled together, 0 .. 2
@@ -614,7 +616,7 @@ private:
     float moveAmt_ = 1;                                        // the global movement amount this block
     float widthS_ = 0;                                         // (11a) WIDTH this block (glided)
     float spd_ = 1;                                            // SPEED this block: the rate scale (GLUE_TURN / speedS)
-    static constexpr int TONE_NSIG = 33;
+    static constexpr int TONE_NSIG = 34;
     float toneSig_[TONE_NSIG] = {};                                 // the tone settings last block (a change: toneVersion_++)
     unsigned toneVersion_ = 1;
     unsigned eqVersion_ = 0, planVersion_ = 0, seenEq_ = 0, seenPlan_ = 0;                // counted up as a new EQ / line / preview arrives
@@ -778,7 +780,7 @@ private:
                                    cutLo[0].load(), cutLo[1].load(), cutLo[2].load(), cutHi[0].load(), cutHi[1].load(), cutHi[2].load(),
                                    cutLoS[0].load(), cutLoS[1].load(), cutLoS[2].load(), cutHiS[0].load(), cutHiS[1].load(), cutHiS[2].load(),
                                    driftCt.load(), hpOct.load(), hpSlope.load(), syncAmt.load(), shimmerCt.load(),
-                                   pitchS_, (float)keyRoot.load(), (float)scaleIdx.load(), fmAmt.load()};
+                                   pitchS_, (float)keyRoot.load(), (float)scaleIdx.load(), fmAmt.load(), vowAmt.load()};
             // (SPEED needs no entry: a moving tone is worked out every block anyway)
             bool same = true;
             for (int i = 0; i < TONE_NSIG; i++) if (sig[i] != toneSig_[i]) { same = false; toneSig_[i] = sig[i]; }
@@ -1102,6 +1104,7 @@ private:
         double h234 = 0;
         double vowW = 0, vowN = 0;   // 13d: the tones' power with VOWEL and without it (its make-up gain)
         float fundOwn = 0;           // 13d: the fundamental without VOWEL (the dominance cap's measure)
+        const float vowK = std::max((float)-VOW_AMT_MAX, std::min((float)VOW_AMT_MAX, vowAmt.load()));
         const float slope = filterSlope.load() > 18 ? 24.f : 12.f;
         const float fq = filterQ(fRes, slope), iq2 = 1 / (fq * fq);
         const bool two = slope > 18;
@@ -1217,7 +1220,8 @@ private:
                 db += eq->db[i0] + (eq->db[i0 + 1] - eq->db[i0]) * f;
             }
             const double hz = base[en.layer] * std::exp2((double)lr + cents / 1200.0);
-            const float vdb = v.shpAny[VOWEL] ? vowelDb(v.shp[VOWEL], hz) : 0.f;
+            float vdb = v.shpAny[VOWEL] ? vowelDb(v.shp[VOWEL], hz) : 0.f;
+            if (v.shpAny[VOWEL] && vowK != 1.f) vdb = vowK >= 0 ? vdb * vowK : ((float)-VOW_DB - vdb) * -vowK;   // (15c: VOWEL STRENGTH; below 0 turned over)
             db += vdb;   // 12h: VOWEL, in fixed Hz over every tone
             const float amp = gain * std::exp2(db * 0.16609640f) * (filterOn ? filterGain(o - fc, iq2, two) : 1.f) *
                               (hpOn ? hpGain(o - hpO, hp2) : 1.f);   // (10^(dB/20); 11a: the high-pass)
@@ -1244,7 +1248,7 @@ private:
         // so the note is turned back up to the power it had without it: VOWEL changes colour, not loudness (as the level
         // keeper does for adds). At most VOW_MAKEUP_DB
         if (v.shpAny[VOWEL] && vowW > 1e-12 && vowN > vowW) {
-            const float mk = (float)std::min(std::sqrt(vowN / vowW), std::pow(10.0, VOW_MAKEUP_DB / 20));
+            const float mk = (float)std::min(std::sqrt(vowN / vowW), std::pow(10.0, VOW_MAKEUP_DB * std::max(1.f, std::fabs(vowK)) / 20));   // (15c: a deeper vowel, a deeper make-up)
             for (int i = 0; i < v.ns; i++) if (v.sseen[i]) v.sampT[i] *= mk;
             for (int i = 0; i < v.nn; i++) if (v.nseen[i]) v.nampT[i] *= mk;
             fundAmp *= mk; fundOwn *= mk; h234 *= (double)mk * mk;

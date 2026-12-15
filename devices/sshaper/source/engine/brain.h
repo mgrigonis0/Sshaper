@@ -94,6 +94,8 @@ constexpr double BLEND_C_LO = 12, BLEND_C_HI = 320;   // HAND-PICKED: the middle
 inline int blendRolls(double along) { along = std::max(0.0, std::min(1.0, along)); return (int)std::lround(BLEND_C_LO * std::pow(BLEND_C_HI / BLEND_C_LO, along)); }
 constexpr int START_LO = 0, START_HI = 0;        // user 12-09: the first timbre is a plain sine (the fundamental alone; was 3 .. 8 rolls)
 constexpr double COMMIT_MIN = 0.02;              // a release under 2 % strength changes nothing: no commit
+constexpr double THICK_LO = 0.1;                  // HAND-PICKED (15c): TIMBRE ADD / PRUNE at "sparse" / "few": 10 % of the band's
+inline double thickShare(double a) { return THICK_LO + (1 - THICK_LO) * std::max(0.0, std::min(1.0, a)); }   //   candidates
 // build 05a (agreed 12-05: strength as audible change, ear.h)
 constexpr double EAR_TOP = 1.7;                  // measured: the median audible change of an old add deal (15-60 rolls,
                                                  // 400 bases): the sound arcs' add and prune reach this much at the right end
@@ -499,13 +501,20 @@ public:
         int k = 0;
         uint64_t key = 1469598103934665603ull;   // (what the band picks: the plan is built again only when it changes)
         auto mix = [&](uint64_t v) { key = (key ^ v) * 1099511628211ull; };
+        // 15c (the redesign's tool lines, user 12-15): ADD and PRUNE take an amount by the press place (sweepAmt_,
+        // 0 .. 1; -1 the wheels': all): how many of the band's candidates come in / go, in the deal's order
+        auto most = [&](int n) { return sweepAmt_ < 0 || n == 0 ? n : std::max(1, (int)std::lround(thickShare(sweepAmt_) * n)); };
         if (arc == ADD) {
-            for (const Block& b : sweepAdd_) if (inBand(b)) { t.blocks.push_back(b); k++; mix(b.id); }
+            int inN = 0;
+            for (const Block& b : sweepAdd_) if (inBand(b)) inN++;
+            const int lim = most(inN);
+            for (const Block& b : sweepAdd_) if (k < lim && inBand(b)) { t.blocks.push_back(b); k++; mix(b.id); }
             t.s = sweepS_;
             t_ = strength * strength;   // (as the wheel: squared, the new tones fade in)
         } else if (arc == PRUNE) {
             std::vector<uint32_t> in;
             for (uint32_t id : sweepPrune_) if (const Block* b = baseT_.find(id)) if (inBand(*b)) in.push_back(id);
+            in.resize((size_t)most((int)in.size()));
             k = (int)in.size();   // 09a (user 12-08: "at 99 % still undimmed, at 100 % it disappears"): every tone of the
             for (int i = 0; i < k; i++) {   // band fades out together, further out = quieter (all the way: gone)
                 const uint32_t id = in[i]; mix(id);
@@ -677,6 +686,16 @@ public:
         lastLine_ = -1;
         deal();
     }
+    // 15c (the redesign's re-roll / cancel strip, user 12-15): while a pull is held, its random picks rolled again (a
+    // new deal for the held tool; the bases and the hold stay). The caller sends the gesture again to hear it
+    bool rerollHold() {
+        if (sHold_) { sdeal_.deal(r_); return true; }
+        if (!holding_) return false;
+        if (pc_ == SOUND || sweepArc_ >= 0) dealSweep(sweepArc_, sweepAlong_);
+        if (pc_ == MOVE) { dealMove(); mseed_ = (uint32_t)(r_.next() >> 32) | 1u; }
+        havePlan_ = false;
+        return true;
+    }
     // one circle dealt again (its re-deal button); the other keeps its deal
     void redeal(int circle) {
         cancel();
@@ -695,6 +714,8 @@ public:
     // there (not the fundamental) in a shuffled order; BLEND the deal's newly rolled sound (blend_)
     void dealSweep(int arc, double along = -1) {
         sweepArc_ = arc;
+        sweepAmt_ = arc == ARC2 ? -1 : along;   // (15c: ADD / PRUNE's amount; BLEND's along is its complexity)
+        sweepAlong_ = along;
         sweepAdd_.clear(); sweepPrune_.clear();
         Rng rr(r_.next());
         if (arc == ADD) {
@@ -959,6 +980,7 @@ private:
     std::vector<uint32_t> mprune_;
     // SWEEP (08b): this press's candidates
     int sweepArc_ = -1;
+    double sweepAmt_ = -1, sweepAlong_ = -1;   // (15c) the press's amount (ADD / PRUNE) and along, kept for a re-roll
     std::vector<Block> sweepAdd_;
     double sweepS_ = 0;
     std::vector<uint32_t> sweepPrune_;

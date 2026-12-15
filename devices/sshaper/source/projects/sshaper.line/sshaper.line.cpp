@@ -69,11 +69,13 @@ struct t_shline {
     OutSink* sink;
     shd::LineView* view;
     unsigned backBuilt;
+    long solo;   // (15c, attribute) the redesign's SOUND page: one lane alone (LineView::setSolo), the box from its x 0
 };
 
 // 11b (user 12-11): the lanes' left column (modes, ORDER, the POS dials) is its own jsui with real Live controls
-// (sshaper.lanes.js); this box shows the view from its x X0 on (its logic keeps its 392 px)
-static constexpr double X0 = 42;
+// (sshaper.lanes.js); this box shows the view from its x X0 on (its logic keeps its 392 px). 15c: solo from 0
+static constexpr double X0_OLD = 42;
+#define X0 (x->solo ? 0.0 : X0_OLD)
 
 static t_class* s_class = nullptr;
 static t_symbol* s_back;
@@ -81,7 +83,7 @@ static t_symbol* s_back;
 static void shl_paint(t_shline* x, t_object* pv) {
     t_jgraphics* g = (t_jgraphics*)patcherview_get_jgraphics(pv);
     if (x->view->backVersion != x->backBuilt) { jbox_invalidate_layer((t_object*)x, nullptr, s_back); x->backBuilt = x->view->backVersion; }
-    if (t_jgraphics* lg = jbox_start_layer((t_object*)x, pv, s_back, shd::LineView::RX - X0, shd::LineView::H)) {
+    if (t_jgraphics* lg = jbox_start_layer((t_object*)x, pv, s_back, x->view->RX - X0, x->solo ? shd::LineView::SOLO_BOX_H : x->view->H)) {   // (15c: solo, the foot under the well)
         jgraphics_translate(lg, -X0, 0);
         MaxPainter p; p.g = lg; x->view->paintBack(p);
         jbox_end_layer((t_object*)x, pv, s_back);
@@ -146,7 +148,9 @@ static void* shl_new(t_symbol*, long argc, t_atom* argv) {
     x->sink = new OutSink(); x->sink->out = x->out;
     x->view = new shd::LineView(x->sink);
     x->backBuilt = 0;
+    x->solo = 0;
     attr_dictionary_process(x, d);
+    if (x->solo) x->view->setSolo(shd::LineView::SOLO_W, shd::LineView::SOLO_H);
     jbox_ready(&x->box);
     return x;
 }
@@ -170,6 +174,7 @@ void ext_main(void*) {
     class_addmethod(c, (method)shl_mouseleave, "mouseleave", A_CANT, 0);
     class_addmethod(c, (method)shl_anything, "anything", A_GIMME, 0);
     class_addmethod(c, (method)shl_assist, "assist", A_CANT, 0);
+    CLASS_ATTR_LONG(c, "solo", 0, t_shline, solo);
     CLASS_ATTR_DEFAULT(c, "patching_rect", 0, "0. 0. 350. 142.");
     class_register(CLASS_BOX, c);
     s_class = c;

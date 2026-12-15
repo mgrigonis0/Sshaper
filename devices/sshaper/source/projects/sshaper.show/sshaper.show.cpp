@@ -1,12 +1,10 @@
-// sshaper.show (09a, user 12-08): the show-case as a Max UI object (source/display/show.h draws it; this is only the
-// Max side). It sits over the whole middle section, hidden; while a wheel's sweep is held it says "on" (the patch hides
-// the middle section's own views and shows this box: 09c, Live drew the line display in front of it) and draws what
-// the pull does; on let-go "off".
-//   in:  tones <f dB layer width flags ...> (sshaper~, at a sweep's press; the circles' other messages are ignored),
-//        gesture <kind arc on aimed out lo hi strength speed> (from the held circle; 09b: also as a plain list, which is
-//        how [route gesture] passes it on)
-//   out: on, off (the patch's [route on off]: show / hide by [thispatcher])
-// It takes no clicks (ignoreclick in the patch): the held wheel keeps the mouse.
+// sshaper.show (15c: the redesign's SPECTRUM strip; 09a's show-case before it): a Max UI object; source/display/show.h
+// draws it and reads the mouse, this is only the Max side.
+//   in:  tones <f dB layer width flags ...> (sshaper~: the sound at the cursor, and at a press with its candidates),
+//        tool <lane> <action> <amount> (the tool column, sshaper.tool.js; lane -1: none armed)
+//   out: sweep <circle> <arc> <from> <to> <strength> <along>, msweep <circle> <arc> <from> <to> <speed> <strength>,
+//        ssweep <wheel> <arc> <from> <to> <strength> <along>, release <circle>, cancel, redeal <circle> (to sshaper~)
+// It repaints only while pressed or when it is told something new.
 #include "ext.h"
 #include "ext_obex.h"
 #include "jpatcher_api.h"
@@ -19,11 +17,26 @@
 #include <cstring>
 #include <vector>
 
+struct OutSink : shd::ShowSink {
+    void* out = nullptr;
+    void six(const char* m, int a, int b, double c, double d, double e, double f) {
+        t_atom v[6];
+        atom_setlong(v, a); atom_setlong(v + 1, b); atom_setfloat(v + 2, c); atom_setfloat(v + 3, d); atom_setfloat(v + 4, e); atom_setfloat(v + 5, f);
+        outlet_anything(out, gensym(m), 6, v);
+    }
+    void sweep(int arc, double f0, double f1, double s, double along) override { six("sweep", 0, arc, f0, f1, s, along); }
+    void msweep(int arc, double f0, double f1, double speed, double s) override { six("msweep", 1, arc, f0, f1, speed, s); }
+    void ssweep(int wheel, int arc, double f0, double f1, double s, double along) override { six("ssweep", wheel, arc, f0, f1, s, along); }
+    void release() override { t_atom a; atom_setlong(&a, 0); outlet_anything(out, gensym("release"), 1, &a); }
+    void cancel() override { outlet_anything(out, gensym("cancel"), 0, nullptr); }
+    void redeal(int circle) override { t_atom a; atom_setlong(&a, circle); outlet_anything(out, gensym("redeal"), 1, &a); }
+};
+
 struct t_shshow {
     t_jbox box;
     void* out;
+    OutSink* sink;
     shd::ShowView* view;
-    bool shown;
 };
 
 static t_class* s_class = nullptr;
@@ -32,12 +45,10 @@ static void shs_paint(t_shshow* x, t_object* pv) {
     t_jgraphics* g = (t_jgraphics*)patcherview_get_jgraphics(pv);
     MaxPainter p; p.g = g; x->view->paint(p);
 }
-
-// on / off (09c): the patch hides the middle section's own views and shows this box, and the other way round
-static void script(t_shshow* x, bool show) {
-    outlet_anything(x->out, gensym(show ? "on" : "off"), 0, nullptr);
-    x->shown = show;
-}
+static void redraw(t_shshow* x, bool yes) { if (yes) jbox_redraw(&x->box); }
+static void shs_mousedown(t_shshow* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDown(pt.x, pt.y)); }
+static void shs_mousedrag(t_shshow* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDrag(pt.x, pt.y)); }
+static void shs_mouseup(t_shshow* x, t_object*, t_pt, long) { redraw(x, x->view->mouseUp()); }
 
 static void shs_anything(t_shshow* x, t_symbol* s, long argc, t_atom* argv) {
     const char* m = s->s_name;
@@ -45,20 +56,12 @@ static void shs_anything(t_shshow* x, t_symbol* s, long argc, t_atom* argv) {
         std::vector<double> v((size_t)argc);
         for (long i = 0; i < argc; i++) v[(size_t)i] = atom_getfloat(argv + i);
         x->view->setTones(v.data(), (int)argc);
-        if (x->shown) jbox_redraw(&x->box);
-    } else if (!std::strcmp(m, "gesture") && argc >= 9) {
-        shd::Gesture& g = x->view->g;
-        g.kind = (int)atom_getlong(argv); g.arc = (int)atom_getlong(argv + 1); g.on = atom_getlong(argv + 2) != 0;
-        g.aimed = atom_getlong(argv + 3) != 0; g.out = atom_getlong(argv + 4) != 0;
-        g.lo = atom_getfloat(argv + 5); g.hi = atom_getfloat(argv + 6); g.str = atom_getfloat(argv + 7); g.speed = atom_getfloat(argv + 8);
-        if (g.on != x->shown) script(x, g.on);
-        if (g.on) jbox_redraw(&x->box);
+        jbox_redraw(&x->box);
+    } else if (!std::strcmp(m, "tool") && argc >= 3) {
+        x->view->setTool((int)atom_getlong(argv), (int)atom_getlong(argv + 1), atom_getfloat(argv + 2));
+        jbox_redraw(&x->box);
     }
 }
-
-// 09b (user 12-09: the show-case never showed): [route p gesture] passes "gesture ..." on without its word, as a
-// plain list of numbers; the list is the gesture
-static void shs_list(t_shshow* x, t_symbol*, long argc, t_atom* argv) { shs_anything(x, gensym("gesture"), argc, argv); }
 
 static void* shs_new(t_symbol*, long argc, t_atom* argv) {
     t_dictionary* d = object_dictionaryarg(argc, argv);
@@ -70,16 +73,16 @@ static void* shs_new(t_symbol*, long argc, t_atom* argv) {
     x->box.b_firstin = (t_object*)x;
     x->out = outlet_new((t_object*)x, nullptr);
     attr_dictionary_process(x, d);
-    x->view = new shd::ShowView();
-    x->shown = false;
+    x->sink = new OutSink(); x->sink->out = x->out;
+    x->view = new shd::ShowView(x->sink);
     jbox_ready(&x->box);
     return x;
 }
 
-static void shs_free(t_shshow* x) { jbox_free(&x->box); delete x->view; }
+static void shs_free(t_shshow* x) { jbox_free(&x->box); delete x->view; delete x->sink; }
 
 static void shs_assist(t_shshow*, void*, long m, long, char* s) {
-    std::snprintf(s, 256, "%s", m == ASSIST_INLET ? "tones <...> (sshaper~), gesture <...> (the circles)" : "on / off (the patch shows / hides it)");
+    std::snprintf(s, 256, "%s", m == ASSIST_INLET ? "tones <...> (sshaper~), tool <lane action amount> (the tool column)" : "sweep / msweep / ssweep / release / cancel / redeal (to sshaper~)");
 }
 
 void ext_main(void*) {
@@ -87,10 +90,12 @@ void ext_main(void*) {
     c->c_flags |= CLASS_FLAG_NEWDICTIONARY;
     jbox_initclass(c, 0);
     class_addmethod(c, (method)shs_paint, "paint", A_CANT, 0);
+    class_addmethod(c, (method)shs_mousedown, "mousedown", A_CANT, 0);
+    class_addmethod(c, (method)shs_mousedrag, "mousedrag", A_CANT, 0);
+    class_addmethod(c, (method)shs_mouseup, "mouseup", A_CANT, 0);
     class_addmethod(c, (method)shs_anything, "anything", A_GIMME, 0);
-    class_addmethod(c, (method)shs_list, "list", A_GIMME, 0);
     class_addmethod(c, (method)shs_assist, "assist", A_CANT, 0);
-    CLASS_ATTR_DEFAULT(c, "patching_rect", 0, "0. 0. 560. 161.");
+    CLASS_ATTR_DEFAULT(c, "patching_rect", 0, "0. 0. 438. 53.");
     class_register(CLASS_BOX, c);
     s_class = c;
     post("sshaper.show: %s ready", sh::VERSION);

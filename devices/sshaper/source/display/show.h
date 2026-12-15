@@ -1,107 +1,182 @@
-// Sshaper display (09a, user 12-08, mockup v24/c): the show-case. While a wheel's sweep is held it covers the whole
-// middle section (the header's panel and the page under it, 155 .. 715 x 4 .. 165) and shows what the pull does to
-// the sound: the spectrum (the note at the left, SWEEP_TOP octaves over it at the right), every tone as a bar (noise a
-// soft hill as wide as its band), the band shaded, the level each tone has while held (the old level dark behind
-// it, candidates dashed until they come in), and for MOVEMENT the motion the pull gives the tones it picks (WOBBLE a
-// wavy cap as deep as the pull, AMP the dip's range dashed under the top). Its title line says what, how fast,
-// where and how much; the next step is on the right (the words that were on the wheel). It goes on let-go.
+// Sshaper display (15c, the redesign, user 12-15, mockup redesign_v3 / v4): the SPECTRUM strip on the SOUND page, over
+// the chosen lane's points. It replaces the wheels and the show-case (09a): the tool column (sshaper.tool.js) arms a
+// tool (a lane's action at an amount); a press here is that tool's pull. It always shows the sound at the cursor: the
+// spectrum (the note at the left, SWEEP_TOP octaves over it at the right), every tone as a bar (noise a soft hill as
+// wide as its band); while held, the band shaded and each tone's level as the pull leaves it (tones.h Gesture).
 //
-// in:  tones <f dB layer width flags ...> (tones.h, from sshaper~ at the press), gesture (from the held wheel)
-// It draws nothing it is not told; it takes no clicks (the held wheel keeps the mouse).
+// The press (agreed 12-15, "way more intuitive than the wheel"):
+//   - where it lands is the aim; moving sideways widens the band both ways (|dx|); higher = stronger (from the strip
+//     just above the zone, 0 %, to the top, 100 %)
+//   - the bottom quarter is the zone ("re-roll / cancel", see-through over the spectrum, user 12-15): moving into it
+//     drops the pull (the sound goes back; let go there and nothing is kept); moving back up out of it rolls the tool's
+//     picks again (a new deal) and goes on from there
+//   - let go above the zone: the pull is kept (a new point on the lane)
+// A press with no tool armed does nothing. The band never runs past the strip's ends (user 12-15).
+//
+// in:  tones <f dB layer width flags ...> (tones.h, from sshaper~: the sound at the cursor, and at a press with its
+//      candidates), tool <lane> <action> <amount> (from the tool column; lane -1: none armed)
+// out (ShowSink): sweep / msweep / ssweep (as the wheels sent them), release, cancel, redeal <circle>
 #pragma once
 #include "draw.h"
 #include "tones.h"
 
 #include <algorithm>
+#include <cmath>
 #include <string>
 #include <vector>
 
 namespace shd {
 
+struct ShowSink {
+    virtual ~ShowSink() = default;
+    virtual void sweep(int arc, double f0, double f1, double strength, double along) = 0;
+    virtual void msweep(int arc, double f0, double f1, double speed, double strength) = 0;
+    virtual void ssweep(int wheel, int arc, double f0, double f1, double strength, double along) = 0;
+    virtual void release() = 0;
+    virtual void cancel() = 0;
+    virtual void redeal(int circle) = 0;
+};
+
+// the lanes and their tools (the tool column's order; sshaper.tool.js TOOLS): lane 0 TIMBRE ADD BLEND PRUNE; 1 PITCH
+// MOD ADD CALM; 2 AMP ADD CALM; 3 REVOICE ADD RETURN; 4 VOWEL ADD FLATTEN; 5 FM ADD LESS
+inline const char* laneWord(int l) { static const char* N[6] = {"timbre", "pitch mod", "amp", "revoice", "vowel", "fm"}; return N[l < 0 ? 0 : l > 5 ? 5 : l]; }
+inline const char* toolWord(int l, int a) {
+    static const char* T[6][3] = {{"add", "blend", "prune"}, {"add", "calm", ""}, {"add", "calm", ""}, {"add", "return", ""}, {"add", "flatten", ""}, {"add", "less", ""}};
+    return T[l < 0 ? 0 : l > 5 ? 5 : l][a < 0 ? 0 : a > 2 ? 2 : a];
+}
+
 class ShowView {
 public:
-    static constexpr double W = 560, H = 161;          // the middle section from the header's panel down (mockup v24/c)
-    static constexpr double M = 6;                     // HAND-PICKED (mockup v24/c): the well's margin
-    static constexpr double FLOOR_DB = -48;            // HAND-PICKED (mockup v24/c): a bar's foot; 0 dB fills the height
+    static constexpr double W = 438, H = 50;          // the strip (device x 210 .. 648, y 27 .. 77)
+    static constexpr double BOX_H = 53;               // the box: the strip, then 3 px of panel down to the points (y 80)
+    static constexpr double PAD = 8;                  // the spectrum's ends inside the strip (the band stops there)
+    static constexpr double FLOOR_DB = -48;           // HAND-PICKED (as 09a's show-case): a bar's foot; 0 dB fills the height
+    static constexpr double ZT = H * 0.75;            // agreed (12-15: "1/4 of the whole lane's height"): the zone's top
+    static constexpr double TOP = 12;                 // the bars' top (under the label line); full strength here
     std::vector<ToneDot> tones;
     Gesture g;
+    int lane = -1, act = 0;                           // the armed tool (lane -1: none)
+    double amount = 0.5;
+    bool held = false, below = false;
+    int roll = 1;                                     // the deal's number in this press (the readout)
+    double x0 = 0, fAim = 0, hw = 0, str = 0;
 
+    explicit ShowView(ShowSink* s = nullptr) : s_(s) {}
     void setTones(const double* a, int n) { readTones(tones, a, n); }
-    // the spectrum's box
-    double L() const { return M + 12; }
-    double Wd() const { return W - 2 * M - 24; }
-    double B() const { return H - M - 14; }
-    double T0() const { return M + 24; }
-    double xOf(double f) const { return L() + Wd() * f; }
-    int picked() const { int n = 0; for (const ToneDot& t : tones) if (g.picks(t)) n++; return n; }
-    std::string titleLine() const {
-        std::string s = gestureWord(g.kind, g.arc);
-        if (g.kind == 1 && g.arc < 2) s += std::string(MIDDOT) + speedWord(g.arc, g.speed);
-        if (g.aimed) s += std::string(MIDDOT) + octWords(g.lo, g.hi);
-        if (g.out) s += std::string(MIDDOT) + g.amount();
-        return s;
+    void setTool(int l, int a, double amt) { if (held) return; lane = l; act = a; amount = std::max(0.0, std::min(1.0, amt)); }
+
+    double xOf(double f) const { return PAD + (W - 2 * PAD) * f; }
+    double fOf(double x) const { return std::max(0.0, std::min(1.0, (x - PAD) / (W - 2 * PAD))); }
+    double strengthAt(double y) const { return std::max(0.0, std::min(1.0, (ZT - 3 - y) / (ZT - 3 - TOP))); }
+
+    // ---- the mouse (true: repaint)
+    bool mouseDown(double x, double y) {
+        if (lane < 0 || y >= ZT || x < 0 || x > W) return false;
+        held = true; below = false; roll = 1;
+        x0 = x; fAim = fOf(x); hw = 0; str = strengthAt(y);
+        send();
+        return true;
     }
-    // where the band is, by harmonic number over the note (1 the note, 2 an octave up ...)
-    static std::string octWords(double lo, double hi) {
-        auto h = [](double f) { char b[16]; const double x = std::pow(2.0, f * TOP_OCT); std::snprintf(b, sizeof b, x < 10 ? "%.1f" : "%.0f", x); return std::string(b); };
-        return "harmonic " + h(lo) + " .. " + h(hi);
+    bool mouseDrag(double x, double y) {
+        if (!held) return false;
+        if (y >= ZT) {   // into the zone: the pull goes (the sound back as it was)
+            if (!below) { below = true; if (s_) s_->cancel(); }
+            return true;
+        }
+        if (below) {   // back up out of the zone: the tool's picks rolled again, the pull goes on
+            below = false; roll++;
+            if (s_ && lane < 3) s_->redeal(lane == 0 ? 0 : 1);
+        }
+        hw = std::fabs(x - x0) / (W - 2 * PAD);
+        str = strengthAt(y);
+        send();
+        return true;
     }
+    bool mouseUp() {
+        if (!held) return false;
+        held = false;
+        if (s_) { if (below) s_->cancel(); else s_->release(); }
+        below = false; g.on = g.out = g.aimed = false;
+        return true;
+    }
+
+    // the band, kept inside the strip's ends
+    double lo() const { return std::max(0.0, fAim - hw); }
+    double hi() const { return std::min(1.0, fAim + hw); }
+    // the pull as the wheels sent it
+    void send() {
+        const double f0 = lo(), f1 = hi(), s = str;
+        g.on = true; g.aimed = true; g.out = s > 0; g.lo = f0; g.hi = f1; g.str = s;
+        if (lane == 0) { g.kind = 0; g.arc = act; g.speed = 0; if (s_) s_->sweep(act, f0, f1, s, amount); }
+        else if (lane <= 2) {   // PITCH MOD (WOBBLE: arc 0) / AMP (arc 1); CALM arc 2. The amount is the speed (slow .. fast)
+            const int arc = act == 1 ? 2 : lane - 1;
+            g.kind = 1; g.arc = arc; g.speed = arc == 2 ? 0 : speedAt(arc, amount);
+            if (s_) s_->msweep(arc, f0, f1, g.speed, s);
+        } else {
+            g.kind = act == 0 ? 2 : 3; g.arc = lane - 3; g.speed = 0;
+            if (s_) s_->ssweep(act == 0 ? 0 : 1, lane - 3, f0, f1, s, amount);
+        }
+    }
+    // the readout (top right): what is armed, and while held the roll and the strength
+    std::string readout() const {
+        if (lane < 0) return "";
+        char b[96];
+        std::snprintf(b, sizeof b, "%s \xC2\xB7 %s %d %%", laneWord(lane), toolWord(lane, act), (int)std::lround(amount * 100));
+        std::string t = b;
+        if (held && !below) { std::snprintf(b, sizeof b, " \xC2\xB7 roll %d \xC2\xB7 strength %d %%", roll, (int)std::lround(str * 100)); t += b; }
+        if (held && below) t += " \xC2\xB7 let go: nothing kept";
+        return t;
+    }
+    // the zone's words (user 12-15: "write just that re-roll / cancel")
+    static const char* zoneWords() { return "re-roll / cancel"; }
 
     void paint(Painter& p) {
         d_.P = &p;
-        d_.box(0, 0, W, H, 0, C::panel);
-        d_.box(M, M, W - 2 * M, H - 2 * M, 1, C::well);
-        d_.text(titleLine(), M + 8, M + 13, 7.5, C::text, BOLDF, 0);
-        d_.text(g.step(picked()), W - M - 8, M + 13, 6.5, g.out ? C::label : C::accent, SANS, 2);
-        const double b = B(), t0 = T0(), hb = b - t0;
-        for (int o = 0; o <= (int)TOP_OCT; o++) {   // the octaves: harmonic 1, 2, 4 .. 128
-            const double x = xOf(o / TOP_OCT);
-            d_.line(x, t0, x, b, C::divider, 0.5);
-            d_.text(std::to_string(1 << o), x + 2, b + 9, 6, C::dim, SANS, 0);
+        d_.box(0, H, W, BOX_H - H, 0, C::panel);
+        d_.box(0, 0, W, H, 1, C::well);
+        d_.text("SPECTRUM", 6, 8.5, 5.5, C::label, BOLDF, 0, 1, 0.4);
+        const std::string r = readout();
+        if (!r.empty()) d_.text(r, W - 6, 8.5, 5.5, C::accent, MONOF, 2);
+        const double b = H - 3, hb = b - TOP;
+        if (g.on && g.aimed && !below) {
+            const double xa = xOf(g.lo), xb = xOf(g.hi);
+            d_.box(xa, TOP - 2, std::max(0.6, xb - xa), b - TOP + 2, 0, C::accent, g.out ? 0.16 : 0.08);
+            d_.line(xa, TOP - 2, xa, b, C::accent, 0.8, 0.8); d_.line(xb, TOP - 2, xb, b, C::accent, 0.8, 0.8);
         }
-        if (g.aimed) {
-            const double x0 = xOf(g.lo), x1 = xOf(g.hi);
-            d_.box(x0, t0, x1 - x0, hb, 0, C::accent, g.out ? 0.10 : 0.05);
-            d_.line(x0, t0, x0, b, C::accent, 0.6, 0.5); d_.line(x1, t0, x1, b, C::accent, 0.6, 0.5);
-        }
+        const Gesture& G = g.on && !below ? g : idle_;
         for (const ToneDot& t : tones) {
             if (t.f > 1.0001f) continue;
-            const bool cand = t.cand(), inb = g.out && g.inBand(t), pick = g.picks(t);
-            if (cand && (g.kind != 0 || g.arc == 2 || !g.inBand(t))) continue;   // (candidates: only the band's)
-            const double full = hb * std::max(0.0, (t.db - FLOOR_DB) / -FLOOR_DB), sh = std::max(0.0, std::min(1.0, g.share(t)));
+            const bool cand = t.cand(), pick = G.picks(t);
+            if (cand && (!G.on || G.kind != 0 || G.arc == 2 || !G.inBand(t))) continue;   // (candidates: only the band's)
+            const double full = hb * std::max(0.0, (t.db - FLOOR_DB) / -FLOOR_DB), sh = std::max(0.0, std::min(1.0, G.share(t)));
             const double x = xOf(t.f), h = full * sh;
             const bool moving = t.wob() || t.drift();
-            const Col& c = pick ? (cand || g.kind == 1 ? C::accent : C::text) : moving ? C::accent : C::label;
-            const double ca = pick ? 1 : moving ? 0.55 : 0.75;
+            const Col& c = pick ? C::accent : moving ? C::accent : C::label;
+            const double ca = pick ? 1 : moving ? 0.6 : 0.8;
             if (t.noise()) {
-                const double hw = std::max(1.5, Wd() * t.w / TOP_OCT / 2);
-                if (!cand && inb && sh < 0.999) hill(x, hw, full, nullptr, &C::track, 0.6, false);   // what it was
-                if (cand) hill(x, hw, full, nullptr, &C::accent, 0.45, true);
-                if (h > 0.2) { hill(x, hw, h, &c, nullptr, 0.22 * ca, false); hill(x, hw, h, nullptr, &c, 0.8 * ca, false); }
+                const double hw2 = std::max(1.5, (W - 2 * PAD) * t.w / TOP_OCT / 2);
+                if (cand) hill(x, hw2, full, b, nullptr, &C::accent, 0.45, true);
+                if (h > 0.2) { hill(x, hw2, h, b, &c, nullptr, 0.22 * ca, false); hill(x, hw2, h, b, nullptr, &c, 0.8 * ca, false); }
             } else {
-                if (!cand && inb && sh < 0.999) d_.line(x, b, x, b - full, C::divider, 2);   // what it was, dark behind
                 if (cand) { d_.P->dash(1.2, 1.2); d_.line(x, b, x, b - full, C::accent, 0.5, 0.35); d_.P->dash(0, 0); }
-                if (h > 0.2) d_.line(x, b, x, b - h, c, 2, ca);
-            }
-            if (pick && g.kind == 1 && g.arc == 0 && h > 1) {   // WOBBLE: a wavy cap, as wide as the pull is deep
-                const double a = 1 + 3 * g.str;
-                d_.col(C::accent); d_.P->lineWidth(0.8); d_.P->newPath();
-                for (int i = 0; i <= 12; i++) { const double y = b - h - 2 - 8.0 * i / 12; const double xx = x + a * std::sin(i * kPi / 3); if (i) d_.P->lineTo(xx, y); else d_.P->moveTo(xx, y); }
-                d_.P->stroke();
-            }
-            if (pick && g.kind == 1 && g.arc == 1 && h > 1) {   // AMP: the dip's range under the top
-                const double dip = h * (1 - std::pow(10.0, -g.str * 24 / 20));   // (brain.h DRIFT_TOP)
-                d_.P->dash(1.2, 1); d_.line(x + 2.2, b - h, x + 2.2, b - h + dip, C::accent, 0.8); d_.P->dash(0, 0);
+                if (h > 0.2) d_.line(x, b, x, b - h, c, 1.2, ca);
             }
         }
+        // the zone: see-through over the spectrum's foot, its top a dashed line, two words (user 12-15)
+        const bool act = held && below;
+        d_.box(0, ZT, W, H - ZT, 1, C::well, act ? 0.55 : 0.35);
+        d_.P->dash(2, 2); d_.line(PAD, ZT, W - PAD, ZT, act ? C::accent : C::track, 0.6, act ? 0.9 : 0.6); d_.P->dash(0, 0);
+        d_.text(zoneWords(), W / 2, ZT + 9.3, 5.5, act ? C::accent : C::label, SANS, 1, act ? 0.75 : 0.32);
+        d_.text("low", PAD, H - 3.5, 5, C::dim, SANS, 0);
+        d_.text("high", W - PAD, H - 3.5, 5, C::dim, SANS, 2);
         d_.P = nullptr;
     }
 
 private:
+    ShowSink* s_;
     Draw d_;
-    // a noise band: a soft hill (a Gaussian) x +- hw wide, h tall, filled or outlined
-    void hill(double x, double hw, double h, const Col* fill, const Col* stroke, double a, bool dashed) {
-        const double b = B();
+    Gesture idle_;
+    void hill(double x, double hw, double h, double b, const Col* fill, const Col* stroke, double a, bool dashed) {
         d_.P->newPath(); d_.P->moveTo(x - hw, b);
         for (int k = 0; k <= 24; k++) { const double u = k / 24.0, e = std::exp(-std::pow((u - 0.5) * 4, 2)); d_.P->lineTo(x - hw + 2 * hw * u, b - h * e); }
         d_.P->lineTo(x + hw, b);

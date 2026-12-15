@@ -79,26 +79,28 @@ struct LineSink {
 class LineView {
 public:
     static constexpr int NL = 3, NALL = 6;   // (12h) the lanes shown, and every lane
-    static constexpr double W = 392, H = 142, PANEL_H = 138;
+    // (15c: the geometry is per view: the redesign's SOUND page shows one lane alone, setSolo)
+    double W = 392, H = 142, PANEL_H = 138;
     // 08b (user 12-08): 5 px from the panel's left wall, as GAIN's gap on the right
-    static constexpr double COL_X = 5, COL_W = 34;                         // the lanes' left column (modes, ORDER)
-    static constexpr double WX = 42, WW = 346;                             // the wells
-    static constexpr double FOCUS_H = 85, STRIP_H = 21, GAP = 3;           // 85 + 3 + 21 + 3 + 21 = 133
+    double COL_X = 5, COL_W = 34;                         // the lanes' left column (modes, ORDER)
+    double WX = 42, WW = 346;                             // the wells
+    double FOCUS_H = 85; static constexpr double STRIP_H = 21, GAP = 3;           // 85 + 3 + 21 + 3 + 21 = 133
     // 12b (user 12-12: POS "where there's space", by FADE): the wells' right end, from RX on (POS, FADE and the strips'
     // chevrons), is drawn by sshaper.rcol.js under real Live controls, so this box ends at RX
-    static constexpr double RX = 351;                                      // (12h: was 344)
-    static constexpr double X0 = 55, X1 = 345;                             // the focused line (12h: to 345; the ghost before RX)
+    double RX = 351;                                      // (12h: was 344)
+    double X0 = 55, X1 = 345;                             // the focused line (12h: to 345; the ghost before RX)
     static constexpr double SX0 = 105, SX1 = 345;                          // a strip's line (12h: to 345)
     // offsets in the focused lane, from its top
-    static constexpr double LYF = 64, TOPF = 14;                           // the line's y, its grid's top
+    double LYF = 64, TOPF = 14;                           // the line's y, its grid's top
     static constexpr double BAND_TOP = 16;                                 // where the legs' rows end (mockup v22)
     static constexpr double TAB_DY = 14.3, TAB_H = 13;
     static constexpr double ORD_Y = 57, ORD_H = 13;                        // ORDER's control
     static constexpr double BAR_DY = 9, BAR_H = 5, HANDLE_W = 7, HANDLE_H = 10;   // the shift bar under the line
     // FADE (mockup v22): 11 px wide, 3 px from the well's right wall, from 19 to 82 px; its word and value above
-    static constexpr double FADE_W = 11, FADE_X = WX + WW - FADE_W - 3, FADE_Y0 = 19, FADE_Y1 = 82;
+    static constexpr double FADE_W = 11, FADE_Y0 = 19, FADE_Y1 = 82;
+    double FADE_X = 42 + 346 - FADE_W - 3;
     // 11a: the POSITION knob, left of FADE (its word and value above it, as FADE's), the same place on every lane
-    static constexpr double POS_X = FADE_X - 19, POS_Y = 27, POS_R = 6.2;
+    double POS_X = 42 + 346 - FADE_W - 3 - 19; static constexpr double POS_Y = 27, POS_R = 6.2;
     static constexpr bool POS_KNOB = false;
     static constexpr bool FADE_HERE = false;   // (12b) FADE is drawn by sshaper.rcol.js under a Live slider; kept, switched off   // (11b, user 12-11: no right-click automation on a drawn knob) the knobs are real Live dials beside this view
     static constexpr int ROAD_DEFAULT = 4, SEQ_DEFAULT = 2;   // HAND-PICKED: a road leg starts at 1 bar, a short road at 1/4
@@ -124,7 +126,7 @@ public:
     // 11b: the lane in focus set from outside (the lanes' column's strip buttons); nothing is sent back
     void setFocus(int l) { if (l < 0 || l >= NL || l == focus) return; focus = l; backVersion++; press_ = hover_ = act_ = hov_ = -1; }
     // 12h: from outside the lane is 0 .. 5 (a lane of the set not shown: it is in focus when that set shows)
-    void setFocusG(int g) { if (g < 0 || g >= NALL) return; if (g / NL == set) setFocus(g % NL); else focusOf_[g / NL] = g % NL; }
+    void setFocusG(int g) { if (g < 0 || g >= NALL) return; if (solo) { setSet(g / NL); setFocus(g % NL); backVersion++; return; } if (g / NL == set) setFocus(g % NL); else focusOf_[g / NL] = g % NL; }
     // 12h: the page shows one set of lanes
     void setSet(int s) {
         s = s == 1 ? 1 : 0;
@@ -139,10 +141,20 @@ public:
     unsigned backVersion = 1;
 
     explicit LineView(LineSink* s) : sink_(s) {}
+    // 15c (the redesign, mockup redesign_v3): one lane alone in a w x h box (its mode and ORDER are in the tool column,
+    // the lanes' list picks it: setFocusG); the line from 14 px in at both ends, the legs' rows above it
+    bool solo = false;
+    static constexpr double SOLO_W = 438, SOLO_H = 80;   // (device x 210 .. 648, y 80 .. 160)
+    static constexpr double SOLO_BOX_H = 89;              // the box runs on to the device's foot: the panel to y 165, then the device's bg
+    void setSolo(double w, double h) {
+        solo = true; W = w; H = h; PANEL_H = h; WX = 0; WW = w; RX = w; X0 = 44; X1 = w - 14; FOCUS_H = h;   // (X0: after the POINTS word, clear of the cursor)
+       
+        LYF = h - 16; TOPF = 14; FADE_X = w; POS_X = w; backVersion++;
+    }
 
     // ---- where the lanes are: always in their own order, the one in focus tall (08b)
-    double height(int l) const { return l == focus ? FOCUS_H : STRIP_H; }
-    double top(int l) const { double y = 0; for (int i = 0; i < l; i++) y += height(i) + GAP; return y; }
+    double height(int l) const { return l == focus ? FOCUS_H : (solo ? 0 : STRIP_H); }
+    double top(int l) const { if (solo) return 0; double y = 0; for (int i = 0; i < l; i++) y += height(i) + GAP; return y; }
     double fy() const { return top(focus); }   // the focused lane's top
     double LY(int l) const { return l == focus ? fy() + LYF : top(l) + STRIP_H / 2; }
     double topF() const { return fy() + TOPF; }
@@ -330,7 +342,7 @@ public:
     // ---- the left column's controls (the focused lane)
     double tabY(int i) const { return fy() + i * TAB_DY; }
     double ordY() const { return fy() + ORD_Y; }
-    static double ordX(int k) { return COL_X + k * COL_W / 3; }
+    double ordX(int k) const { return COL_X + k * COL_W / 3; }
     double fadeYOf(double v) const { return fy() + FADE_Y1 - (FADE_Y1 - FADE_Y0) * std::max(0.0, std::min(100.0, v)) / 100; }
 
     // ---- the mouse (true: repaint)
@@ -347,7 +359,7 @@ public:
             }
             return true;
         }
-        for (int l = 0; l < NL; l++) {   // a strip: bring it into focus
+        for (int l = 0; l < NL && !solo; l++) {   // a strip: bring it into focus
             if (l == focus) continue;
             if (y >= top(l) && y < top(l) + STRIP_H && x >= COL_X - 2 && x < WX + WW + 2) { setFocus(l); if (sink_) sink_->focused(l + off()); return true; }
         }
@@ -355,7 +367,7 @@ public:
         Lane& L = lane[l];
         const double y0 = fy();
         if (y < y0 - 1 || y >= y0 + FOCUS_H + 2) return false;
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 3 && !solo; i++)
             if (in(x, y, COL_X, tabY(i), COL_W, TAB_H)) { if (sink_) sink_->mode(l + off(), i); return false; }   // (echoes back)
         for (int k = 0; k < 3; k++)
             if (x >= ordX(k) && x < ordX(k) + COL_W / 3 && y >= ordY() - 2 && y < ordY() + ORD_H + 2) { if (sink_) sink_->order(l + off(), k); return false; }
@@ -695,9 +707,17 @@ public:
 private:
 
     void back() {
-        d_.box(0, 0, W, H, 0, C::bg);
+        d_.box(0, 0, W, H, 0, solo ? C::panel : C::bg);
         d_.box(0, 0, W, PANEL_H, 0, C::panel);   // (the panel continues from the header above and into TONE on the right)
         static const char* TABS[3] = {"Drag", "Road", "Seq"};
+        if (solo) {   // 15c: the one lane, its well the whole box, "POINTS" at its top left (mockup redesign_v3)
+            const int l = focus;
+            d_.box(0, H, W, 5, 0, C::panel); d_.box(0, H + 5, W, SOLO_BOX_H - H - 5, 0, C::bg);
+            d_.box(0, 0, W, H, 1, C::well);
+            d_.text("POINTS", 6, 8.5, 5.5, C::label, BOLDF, 0, 1, 0.4);
+            focusBody(l);
+            return;
+        }
         for (int l = 0; l < NL; l++) {
             const Lane& L = lane[l];
             const double y0 = top(l), h = height(l);
@@ -805,6 +825,7 @@ private:
 
     void live() {
         for (int l = 0; l < NL; l++) {
+            if (solo && l != focus) continue;
             const Lane& L = lane[l];
             const double y0 = top(l), ly = LY(l), f = l == focus;
             // the cursor: where this line's sound comes from in Drag, and what the circles shape

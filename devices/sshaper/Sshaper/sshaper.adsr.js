@@ -27,9 +27,9 @@ var C = {
 // layout (1x, this box's own coordinates; tools/build_device.py checks these and places the Live number boxes from them)
 var H = 34, PANEL_H = 30, WELL_H = 26;               // FILTER: the middle section's panel ends at 30; the wells at 26 (eq.h ENV_WH)
 var AMP_H = 46, AMP_WELL_H = 38;                     // AMP (08c): a row more (the cuts); the display above 12 px shorter
-var FILTER_W = 138, AMP_W = 560;                     // the two boxes' widths
+var FILTER_W = 138, AMP_W = 648;                     // the two boxes' widths
 var FILTER_WX = [5], FILTER_WW = 128;                // the wells: eq.h FENV_X, FENV_WW
-var AMP_WX = [5, 140.5, 276, 425.5], AMP_WW = 129.5;       // eq.h ampX(i), AMP_GW
+var AMP_WX = [5, 162.5, 320, 491.5], AMP_WW = 151.5;       // eq.h ampX(i), AMP_GW
 var BOX_Y = [1, 13], BOX_H = 9.5, BOX_IN = 4, BOX_GAP = 3;   // the number boxes: rows, height, inset, gap
 var AMP_BOX_Y = [1, 13], MASTER_BOX_Y = [13, 25];    // (08c) the layers' rows; the master's, level with the layers' S / R and cuts
 var CUT_Y = 25, BTN_W = 8.4, BTN_GAP = 1;            // (08c, mockup v23) the cut row: a box, then the 12 and 24 buttons

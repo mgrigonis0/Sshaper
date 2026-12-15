@@ -157,8 +157,10 @@ static void sendLine(t_shaper* x, int lane) {
     outlet_anything(x->out[2], gensym("line"), 3, l);
 }
 
+static void sendShapeTones(t_shaper* x, int wheel);
 // the sound at the timbre cursor, for the EQ display: each block's octave over the note and its level
 static void sendPartials(t_shaper* x) {
+    if (!x->c->brain.holding() && !x->c->brain.shapeHolding()) sendShapeTones(x, 0);   // 15c: the SPECTRUM strip always shows the sound at the cursor
     if (x->liveShown) return;   // (08b: a note sounds: the live partials lead)
     const Timbre t = x->c->brain.at(x->c->brain.cursor());
     std::vector<double> v;
@@ -531,6 +533,14 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         sendCanUndo(x);
         return;
     }
+    if (is(n, "cancel")) {   // 15c: the SPECTRUM's zone: the held pull goes, nothing is committed (the sound back as it was)
+        c.cancelHold();
+        if (x->pulling) { x->pulling = 0; t_atom a; atom_setlong(&a, 0); outlet_anything(x->out[2], gensym("pulling"), 1, &a); }
+        sendInfo(x);
+        return;
+    }
+    if (is(n, "fmamt")) { c.setFmAmt(f(0) / 100); return; }    // 15c: FM STRENGTH 0 .. 200 %
+    if (is(n, "vowamt")) { c.setVowAmt(f(0) / 100); return; }  // 15c: VOWEL STRENGTH -200 .. 200 %
     if (is(n, "redeal")) {
         if (c.brain.shapeHolding()) { c.brain.shapeCancel(); return; }   // (12h: a SHAPE hold back in the middle: its next pull deals again)
         c.redeal((int)f(0) == 0 ? SOUND : MOVE); sendInfo(x); return;
