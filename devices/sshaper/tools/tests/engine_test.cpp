@@ -1600,7 +1600,8 @@ static void testMoveSweep() {
         const std::vector<double> v = encodeState(b, L);
         Brain c(99);
         CHECK(decodeState(v, c, L) && c.acount() == b.acount(), "AMP: the stacked line saves");
-        const Wob* r = c.amp(3).find(w1.id);
+        const MoveState c3 = c.amp(3);   // (15d leak check: amp() gives a copy; a pointer into the temporary dangled)
+        const Wob* r = c3.find(w1.id);
         CHECK(r && std::fabs(r->db2 - w3.db2) < 1e-3 && std::fabs(r->swell2 - 0.125) < 1e-6 && r->seed2 == w3.seed2, "AMP: its second drift opens again");
         // heard: the drift at 1/32 moves the level many times a bar
         Controller e(33);
@@ -2383,8 +2384,48 @@ static void test15c() {
     CHECK(worst < 2.5, "VOWEL STRENGTH keeps the note's loudness");
 }
 
+// 15d: RATE (every Road / Seq interval), REVOICE CURVE, RANDOM xN with retries and one Undo
+static void test15d() {
+    float pos[2];
+    for (int k = 0; k < 2; k++) {
+        Run rd(41);
+        Controller& e = rd.c;
+        for (int i = 0; i < 4; i++) { e.pull(SOUND, ARC2, 1, 1); e.release(); }
+        PlayData pd; LanePlay& lp = pd.lane[TIMBRE];
+        lp.mode = ROADM; lp.nroad = 2; lp.road[0] = 0; lp.road[1] = 3; lp.roadBeats[0] = 8;   // 4 s at 120
+        e.setPlay(pd);
+        e.setRate(k == 0 ? 1.0 : 2.0);
+        e.engine.noteOn(45, 100);
+        rd.play(1.0); pos[k] = e.engine.voicePos[0];
+    }
+    std::printf("  15d RATE: after 1 s the road is at %.2f (1x) and %.2f (2x)\n", pos[0], pos[1]);
+    CHECK(std::fabs(pos[0] - 0.75f) < 0.05f && std::fabs(pos[1] - 1.5f) < 0.05f, "RATE 2x: the road goes twice as fast");
+    CHECK(curveT(0.5f, 0) == 0.5f && curveT(0.01f, -1) == 1 && curveT(0.99f, 1) == 0 && curveT(1, 1) == 1 && curveT(0, -1) == 0,
+          "CURVE: 0 even, -100 a step at the start, +100 a step at the end");
+    CHECK(curveT(0.5f, -0.5f) > 0.5f && curveT(0.5f, 0.5f) < 0.5f && curveT(0.3f, 0.4f) < curveT(0.6f, 0.4f), "CURVE: curves between, rising");
+    Controller c(9);
+    richSound(c, false);
+    int n0[NLANES];
+    for (int l = 0; l < NLANES; l++) n0[l] = c.brain.countOf(l);
+    const auto hist0 = c.brain.history();
+    CHECK(c.randomCommits(63, 4), "RANDOM COMMIT x4 makes points");
+    int got = 0;
+    for (int l = 0; l < NLANES; l++) if (c.brain.countOf(l) >= n0[l] + 4) got++;   // (a CALM on PITCH MOD puts a point on AMP too)
+    std::printf("  15d RANDOM COMMIT x4: %d of %d lanes got all 4 points (", got, NLANES);
+    for (int l = 0; l < NLANES; l++) std::printf(" %d", c.brain.countOf(l) - n0[l]);
+    std::printf(" )\n");
+    CHECK(got == NLANES, "RANDOM COMMIT retries: every lane gets each of its points");
+    c.undo();
+    bool back = c.brain.history() == hist0;
+    for (int l = 0; l < NLANES; l++) back = back && c.brain.countOf(l) == n0[l];
+    CHECK(back, "one Undo takes the whole batch back");
+    c.randomCommits(1, 1); c.randomCommits(1, 1);
+    c.undo();
+    CHECK(c.brain.countOf(TIMBRE) == n0[TIMBRE] + 1, "a single roll is an ordinary Undo step");
+}
+
 int main(int argc, char** argv) {
-    if (argc > 1 && std::string(argv[1]) == "fm") { test15bFm(); test15c(); std::printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails ? 1 : 0; }   // (one test: engine_test fm)
+    if (argc > 1 && std::string(argv[1]) == "fm") { test15bFm(); test15c(); test15d(); std::printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails ? 1 : 0; }   // (one test: engine_test fm)
     testModel();
     testPlans();
     testCircles();
@@ -2422,6 +2463,7 @@ int main(int argc, char** argv) {
     test13dVowel();
     test15bFm();
     test15c();
+    test15d();
     if (argc > 1) render(argv[1]);
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails ? 1 : 0;

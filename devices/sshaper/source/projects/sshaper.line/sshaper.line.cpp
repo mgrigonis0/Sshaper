@@ -117,7 +117,7 @@ static void shl_anything(t_shline* x, t_symbol* s, long argc, t_atom* argv) {
     else if (!std::strcmp(m, "pulling") && argc >= 1) x->view->setPulling(L(0));
     else if (!std::strcmp(m, "focus") && argc >= 1) x->view->setFocusG(L(0));   // (11b: from the lanes' column; 12h: 0 .. 5)
     else if (!std::strcmp(m, "page") && argc >= 1) x->view->setSet(L(0) == 1 ? 1 : 0);   // (12h: SHAPE shows lanes 3 .. 5)
-    else if (!std::strcmp(m, "raction") && argc >= 1) x->view->randomAction(L(0));      // (12h: RANDOM ACTION)
+    else if (!std::strcmp(m, "raction") && argc >= 1) { for (int k = std::max(1, std::min(64, argc >= 2 ? L(1) : 1)); k-- > 0;) x->view->randomAction(L(0)); }   // (12h; 15d: xN)
     else if (!std::strcmp(m, "fade") && argc >= 1) x->view->setFade(atom_getfloat(argv));
     else if (laneParam(m, POSS) >= 0 && argc >= 1) x->view->setPos(laneParam(m, POSS), atom_getfloat(argv));   // (11a)
     else if (!std::strcmp(m, "heads")) {

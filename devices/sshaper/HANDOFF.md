@@ -1,12 +1,12 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-15 (build 2026-12-15c: the redesign: the SOUND page with lane list, tools and SPECTRUM; the knob sound column)_
+_Last updated: 2026-12-15 (build 2026-12-15d: mockup v5: the lane list on every page, RATE, REVOICE CURVE, RANDOM xN)_
 
 ## Start here (a fresh chat)
 1. Read the repo's `RULEBOOK.md` first, then `CONVENTIONS.md` (this device's own working rules), then this file. The design's agreed decisions are in the project files
    `shaper/timbre-test/RULES.md`; the latest mockups in `design/` (v23 is current).
 2. Code lives on `main`; `claude/amp-rhythms` is the working branch and is level with main after every release
-   (2026-12-15: both at 15c). Work on it, push it, then push the same commit to `main`. Earlier thread branches are
+   (2026-12-15: both at 15d). Work on it, push it, then push the same commit to `main`. Earlier thread branches are
    merged in; `claude/sound-wheel-archive` keeps the last commit with SOUND's WHEEL in the UI.
 3. Build and release: every push to `main` or `claude/project-thread-n4v31z` that touches `devices/sshaper/**` runs
    `.github/workflows/sshaper.yml`: the offline gate (engine_test, display_test, build_device.py, check_view.js on every
@@ -23,6 +23,24 @@ _Last updated: 2026-12-15 (build 2026-12-15c: the redesign: the SOUND page with 
    a page as Live shows it: `node tools/ui/render_device.js Sshaper/Sshaper.maxpat <display_test out dir> out.svg <page 0..3>`.
 
 ## Agreed and not yet built
+- **Built as 2026-12-15d (user 12-15 18:42 local: "please check if any memory leakages appear, build"), mockup v5
+  (user 12-15 17:07 .. 18:42 local, `/mnt/project-files/sshaper/mockups/redesign_v5/`):** no SOUND tab (a LANES title over the list; the list on every page, a lane's click goes to its tools;
+  FILTER / AMP start at the tool column); OUT's middle cell RATE (every Road / Seq interval, 0.25x .. 4x); two slot
+  rows on every lane, REVOICE's second CURVE (bipolar -100 .. 100 %: -100 a step at the start, +100 a step at the end,
+  0 even, curves between); RANDOM "x16" count beside each Roll (1 .. 64), a stroke that changes nothing rolls again
+  (user: "yes, make it retry"), one Undo takes back the whole batch; fix the offset numbers (A / D / S / R, LO / HI,
+  KEY / SCALE values).
+  How it is built: RATE is `lrate` ("Lane Rate", 0.25 .. 4, 1x at mid-travel; `rate` stays MOTION SPEED), each voice
+  keeps its own lane clock `Voice::lt` advanced by RATE per block (a change mid-note keeps the place); CURVE is
+  `rvcurve` ("Revoice Curve", -100 .. 100 %), `curveT()` in synth.h. `Controller::randomCommits(bits, n)` wraps the
+  batch in HIST_GROUP .. HIST_GROUP_END (state.h saves the markers); a stroke that changes nothing is rolled again up
+  to RANDOM_TRIES. RANDOM ACTION's n repeats in sshaper.line. The list jsui is one box: the page script sets it 210
+  (SOUND, RANDOM) or 96 wide (FILTER, AMP; `PAGE_RECT` in build_device.py). FILTER follows the mockup: KEY FOLLOW
+  (94 px), EQ 320 (eq.h EQ_W), AMP 552 (AMP_W). Number boxes: `textjustification` 2 and 1.5 px shorter (the number
+  sat low, a guess: check in Live); KEY / SCALE menus Ableton Sans Medium 7. Leak check: ASan + LeakSanitizer + UBSan on the
+  engine and display tests: one real leak fixed (~Engine never freed the SHAPE lines `shape_` / `spreview_`, since 12h:
+  each closed device left them), and a test-only dangling pointer (testMoveSweep). Both clean now. Run it with
+  `ulimit -s unlimited` (ASan's frames overflow the default stack in test08a).
 - **Built as 2026-12-15a (user 12-15 10:41 local: "build"):** TONE sliders show Live's (see-through)
   number, so typing + Enter and right-click Show Automation work; control block 64 samples (CPU); Reset turns RANDOM's
   lane toggles back on; VOWEL keeps the note's loudness (make-up gain, dominance cap measured before VOWEL). SHIMMER

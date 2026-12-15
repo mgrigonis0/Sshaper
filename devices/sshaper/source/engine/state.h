@@ -50,7 +50,7 @@ inline std::vector<double> encodeState(const Brain& b, const LaneMarks* lanes, s
     putId(v, b.idsNext());
     v.push_back(f32(b.cursor())); v.push_back(f32(b.mcursor()));
     std::vector<int> hist;
-    for (int h : b.history()) if (h == TIMBRE || h == MOTION || h == AMPL || h == HIST_CALM || (h >= HIST_SHAPE && h < HIST_SHAPE + NSHAPE)) hist.push_back(h);
+    for (int h : b.history()) if (h == TIMBRE || h == MOTION || h == AMPL || h == HIST_CALM || h == HIST_GROUP || h == HIST_GROUP_END || (h >= HIST_SHAPE && h < HIST_SHAPE + NSHAPE)) hist.push_back(h);
     v.push_back((double)hist.size());
     for (int h : hist) v.push_back(h);
     v.push_back((double)b.timbres().size());

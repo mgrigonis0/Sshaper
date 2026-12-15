@@ -540,6 +540,8 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         return;
     }
     if (is(n, "fmamt")) { c.setFmAmt(f(0) / 100); return; }    // 15c: FM STRENGTH 0 .. 200 %
+    if (is(n, "lrate")) { c.setRate(f(0)); return; }            // 15d: RATE, every Road / Seq interval 0.25 .. 4 x
+    if (is(n, "rvcurve")) { c.setRvCurve(f(0) / 100); return; } // 15d: REVOICE CURVE -100 .. 100 %
     if (is(n, "vowamt")) { c.setVowAmt(f(0) / 100); return; }  // 15c: VOWEL STRENGTH -200 .. 200 %
     if (is(n, "redeal")) {
         if (c.brain.shapeHolding()) { c.brain.shapeCancel(); return; }   // (12h: a SHAPE hold back in the middle: its next pull deals again)
@@ -554,16 +556,13 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         if (mask != x->pulling) { x->pulling = mask; t_atom a; atom_setlong(&a, mask); outlet_anything(x->out[2], gensym("pulling"), 1, &a); }
         return;
     }
-    if (is(n, "rcommit")) {   // 12h, RANDOM COMMIT: each lane on in the bits gets a random wheel commit
-        const int bits = (int)f(0);
-        bool any = false;
-        for (int l = 0; l < NLANES; l++) if (bits & (1 << l)) any |= c.randomCommit(l);
-        if (any) { sendInfo(x); markDirty(x); }
+    if (is(n, "rcommit")) {   // 12h, RANDOM COMMIT: each lane on in the bits gets a random wheel commit (15d: n rounds, one Undo)
+        if (c.randomCommits((int)f(0), argc >= 2 ? (int)f(1) : 1)) { sendInfo(x); markDirty(x); }
         return;
     }
     if (is(n, "raction")) {   // 12h, RANDOM ACTION: the lines make the roads and steps (they send them back as road / seq)
-        t_atom a; atom_setlong(&a, (long)f(0));
-        outlet_anything(x->out[2], gensym("raction"), 1, &a);
+        t_atom a[2]; atom_setlong(a, (long)f(0)); atom_setlong(a + 1, std::max(1L, std::min((long)RANDOM_N_MAX, argc >= 2 ? (long)f(1) : 1L)));
+        outlet_anything(x->out[2], gensym("raction"), 2, a);
         return;
     }
     if (is(n, "pull")) {

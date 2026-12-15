@@ -1,8 +1,9 @@
 // sshaper.header.js - the header (jsui in the background layer; Max 8 / ES5: no let, const, arrows, classes or template
 // strings; plain ASCII). 15c (the redesign, user 12-15, mockup redesign_v4): the box is 648 x 27 at the device's (0, 0),
 // over the left panel (which starts at its y 4 and runs on under the pages):
-//   [    SOUND    ][ FILTER ][  AMP  ][ RANDOM ]                      (FILTER: note A2 - F 8.6 kHz ...) [ Undo ][ Reset ]
-// On the grid below (user 12-15 14:36: "they just looked plopped down"): SOUND on the lane list's edges (8 .. 92), FILTER
+//   | LANES        [ FILTER ][  AMP  ][ RANDOM ]                      (FILTER: note A2 - F 8.6 kHz ...) [ Undo ][ Reset ]
+// On the grid below (user 12-15 14:36: "they just looked plopped down"): 15d (mockup v5) the LANES title over the lane
+// list (8 .. 92; no SOUND tab: page 0 is reached by a lane's click), FILTER
 // and AMP splitting the tool column (96 .. 206, 4 apart), RANDOM from the spectrum's left edge (210), Reset ending on its
 // right edge (648). The page tabs sit behind the hidden Page parameter (it echoes back); Undo and Reset go to sshaper~.
 // Reset (05a) needs a double-click: a first click arms it ("Again") for RESET_MS; a second click inside that resets.
@@ -27,8 +28,10 @@ var C = {
 
 // layout (1x, this box's own coordinates = the device's). tools/build_device.py checks W and H.
 var W = 648, H = 27;
-var NT = 4, TAB_X = [8, 96, 153, 210], TAB_W = [84, 53, 53, 52];
-var TAB_T = ["SOUND", "FILTER", "AMP", "RANDOM"];
+// 15d (mockup v5): no SOUND tab (a lane's click in the list is the way back to its tools); a LANES title over the list
+var NT = 3, TAB_X = [96, 153, 210], TAB_W = [53, 53, 52], TAB_P = [1, 2, 3];
+var TAB_T = ["FILTER", "AMP", "RANDOM"];
+var TITLE_X = 8, TITLE_Y = 18;
 var SOUND = 0, FILTER = 1, AMP = 2, RANDOM = 3;
 var BTN_Y = 8, BTN_H = 14;
 var UNDO_X = 540, RESET_X = 596, BTN_W = 52;      // Reset ending on the spectrum's right edge (648)
@@ -62,6 +65,8 @@ function filterText() {
     var f = hz >= 1000 ? (Math.round(hz / 100) / 10).toFixed(1) + " kHz" : Math.round(hz) + " Hz";
     return "F " + f + DOT + "res " + Math.round(P.eqfr * 100) + " %" + DOT + (P.fslope > 0.5 ? "24" : "12") + " dB";
 }
+// a section's title (as the list's and the sound column's: a 2 x 10 accent bar, 7.5 bold)
+function title(s, x, y) { rect(x, y - 7.5, 2, 10, C.accent); text(s, x + 6, y + 1, 7.5, C.text, 1, 0, 0.6); }
 // a button as the mockup's: the open one filled, the others framed
 function button(s, x, w, on, dim) {
     if (on) rect(x, BTN_Y, w, BTN_H, C.accent); else frame(x, BTN_Y, w, BTN_H, C.track);
@@ -71,8 +76,9 @@ function button(s, x, w, on, dim) {
 function paint() {
     rect(0, 0, W, H, C.bg);
     rect(4, 4, W - 4, H - 4, C.panel);
-    var page = Math.max(0, Math.min(NT - 1, Math.round(P.page)));
-    for (var k = 0; k < NT; k++) button(TAB_T[k], TAB_X[k], TAB_W[k], k === page, false);
+    var page = Math.max(0, Math.min(3, Math.round(P.page)));   // (0 the lanes, no tab; 1 .. 3 TAB_P)
+    title("LANES", TITLE_X, TITLE_Y);
+    for (var k = 0; k < NT; k++) button(TAB_T[k], TAB_X[k], TAB_W[k], TAB_P[k] === page, false);
     if (page === FILTER) text("note " + noteName(P.note) + DOT + filterText(), UNDO_X - 8, BTN_Y + BTN_H / 2 + 2.4, 6.5, C.label, 0, 2);
     button("Undo", UNDO_X, BTN_W, false, !(P.canundo > 0));
     button(armed ? "Again" : "Reset", RESET_X, BTN_W, armed, false);
@@ -89,7 +95,7 @@ function anything() {
 function inRect(x, y, r) { return x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; }
 
 function onclick(x, y, but, cmd, shift, capslock, option, ctrl) {
-    for (var k = 0; k < NT; k++) if (inRect(x, y, [TAB_X[k] - 1, BTN_Y - 3, TAB_W[k] + 2, BTN_H + 6])) { outlet(0, "p", "page", k); return; }
+    for (var k = 0; k < NT; k++) if (inRect(x, y, [TAB_X[k] - 1, BTN_Y - 3, TAB_W[k] + 2, BTN_H + 6])) { outlet(0, "p", "page", TAB_P[k]); return; }
     if (inRect(x, y, [RESET_X - 1, BTN_Y - 3, BTN_W + 2, BTN_H + 6])) {
         disarm.cancel();
         if (armed) { armed = false; outlet(0, "reset"); }

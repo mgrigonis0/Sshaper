@@ -31,8 +31,8 @@ expect(!/[^\x00-\x7f]/.test(src), "plain ASCII");
 const LANE_IN = ["mode", "mmode", "amode", "rvmode", "vwmode", "svmode", "order", "morder", "aorder", "rvorder", "vworder", "svorder",
     "tpos", "mpos", "apos", "rvpos", "vwpos", "svpos"];
 const INS = {header: ["page", "canundo", "note", "eqfo", "eqfr", "fslope"],
-    sound: ["harm", "inh", "noise", "mamt", "rate", "sync", "finh", "fnoise", "anchor", "gain", "drift", "width", "shim", "pitch"], follow: ["eqfol", "fslope", "hps"],
-    anchor: ["anchor", "page"], list: LANE_IN.concat(["page", "fade", "fmamt", "vowamt", "line", "reset"]),
+    sound: ["harm", "inh", "noise", "mamt", "rate", "sync", "finh", "fnoise", "anchor", "gain", "drift", "width", "shim", "pitch", "lrate"], follow: ["eqfol", "fslope", "hps"],
+    anchor: ["anchor", "page"], list: LANE_IN.concat(["page", "fade", "fmamt", "vowamt", "rvcurve", "line", "reset"]),
     random: ["page"],
     adsr: ["fea", "fed", "feh", "fer", "aa", "ad", "as", "ar", "ha", "hd", "hs", "hr", "ja", "jd", "js", "jr", "na", "nd", "ns", "nr",
         "hlc", "hhc", "hlcs", "hhcs", "jlc", "jhc", "jlcs", "jhcs", "nlc", "nhc", "nlcs", "nhcs"]}[kind];
@@ -75,15 +75,17 @@ if (kind === "follow") {
     expect(painted === 3, `paints every state (${painted} of 3)`);
     send("fslope", 0); send("hps", 0);
     sent.length = 0;
-    ctx.onclick(52, 55);        // LP 24
-    send("fslope", 1);          // (Live echoes the parameter)
-    ctx.onclick(52, 55);        // 24 again: nothing
-    ctx.onclick(28, 55);        // LP 12
-    ctx.onclick(52, 71);        // (11a) HP 24
-    ctx.onclick(30, 18);        // (the EQ FOLLOW slider: the Live slider's) nothing
+    const sx = k => ctx.segRect(k)[0] + 5;
+    ctx.onclick(sx(1), ctx.SEG_Y[0] + 4);   // LP 24
+    send("fslope", 1);                       // (Live echoes the parameter)
+    ctx.onclick(sx(1), ctx.SEG_Y[0] + 4);   // 24 again: nothing
+    ctx.onclick(sx(0), ctx.SEG_Y[0] + 4);   // LP 12
+    ctx.onclick(sx(1), ctx.SEG_Y[1] + 4);   // (11a) HP 24
+    ctx.onclick(30, ctx.SY + 5);             // (the EQ FOLLOW slider: the Live slider's) nothing
     expect(sent.join(", ") === "p fslope 1, p fslope 0, p hps 1", "SLOPE: LP 24, 24 again, 12, HP 24; elsewhere nothing (" + sent.join(", ") + ")");
     const s = texts().map(x => x[0]);
-    expect(s.indexOf("LP") >= 0 && s.indexOf("HP") >= 0, "the two rows are named LP and HP");
+    expect(s.indexOf("LOW-PASS SLOPE") >= 0 && s.indexOf("HIGH-PASS SLOPE") >= 0 && s.join("").replace(/ /g, "").indexOf("KEYFOLLOW") >= 0, "15d (mockup v5): KEY FOLLOW, LOW-PASS SLOPE, HIGH-PASS SLOPE");
+    expect(ctx.W === 94 && ctx.SX + ctx.SW <= ctx.W - 4 && ctx.segRect(1)[0] + ctx.segRect(1)[1] <= ctx.SX + ctx.SW + 1e-9, "15d: 94 wide, everything inside");
     process.exit(failures ? 1 : 0);
 }
 if (kind === "anchor") {   // 08b: click ANCHOR, the menu opens; an octave, then a note: set, closed
@@ -144,16 +146,16 @@ if (kind === "random") {
     const t = texts().map(e => e[0]);
     expect(t.filter(w => w === "commit on").length === 6 && t.filter(w => w === "action on").length === 6, "six commit and six action switches, all on");
     const sw = (k, l) => { const q = ctx.swRect(k, ctx.ROW_LANE.indexOf(l)); ctx.onclick(q[0] + 3, q[1] + 3); };
-    sent.length = 0; ctx.roll(0); ctx.roll(1);
-    expect(sent.join(", ") === "rcommit 63, raction 63", "all on: Roll sends every lane (" + sent.join(", ") + ")");
+    sent.length = 0; ctx.roll(0, 16); ctx.roll(1);
+    expect(sent.join(", ") === "rcommit 63 16, raction 63 1", "all on: Roll sends every lane (" + sent.join(", ") + ")");
     sw(0, 1); sw(0, 4); sw(1, 0);
-    sent.length = 0; ctx.roll(0); ctx.roll(1);
-    expect(sent.join(", ") === "rcommit 45, raction 62", "a switch takes its lane out of its own Roll only (" + sent.join(", ") + ")");
+    sent.length = 0; ctx.roll(0, 2); ctx.roll(1, 200);
+    expect(sent.join(", ") === "rcommit 45 2, raction 62 64", "a switch takes its lane out of its own Roll only (" + sent.join(", ") + ")");
     for (let l = 1; l < 6; l++) sw(1, l);
     sent.length = 0; ctx.roll(1);
     expect(sent.length === 0, "every lane off: Roll sends nothing");
     ctx.reset(); sent.length = 0; ctx.roll(1);
-    expect(sent.join(", ") === "raction 63", "Reset: every switch on again");
+    expect(sent.join(", ") === "raction 63 1", "Reset: every switch on again");
     let rows = true;
     for (let r = 0; r < 6; r++) { const q = ctx.swRect(0, r); if (Math.abs(q[1] - ctx.SW_IN - ctx.rowY(r)) > 1e-9 || q[1] + q[3] > ctx.BOT) rows = false; }
     expect(rows && ctx.SW_X[1] > ctx.SW_X[0] + ctx.SW_W && ctx.DESC_X > ctx.SW_X[1] + ctx.SW_W, "the switches on the list's rows, apart, the words after them");
@@ -194,10 +196,32 @@ if (kind === "list") {
     // RANDOM: the Rolls to the switches, Road / Seq to all six modes
     send("page", 3);
     sent.length = 0; const q = ctx.rollRect(1); ctx.onclick(q[0] + 4, q[1] + 4);
-    expect(sent.join(", ") === "roll 1", "RANDOM ACTION's Roll: roll 1 (" + sent.join(", ") + ")");
+    expect(sent.join(", ") === "roll 1 1", "RANDOM ACTION's Roll: roll 1 1 (" + sent.join(", ") + ")");
+    // 15d (mockup v5): the count box beside each Roll steps 1, 2, 4 .. 64 and back to 1; the Roll sends it
+    const cb = ctx.cntRect(0);
+    for (let i = 0; i < 3; i++) ctx.onclick(cb[0] + 4, cb[1] + 4);   // 16 -> 32 -> 64 -> 1
+    sent.length = 0; const q0 = ctx.rollRect(0); ctx.onclick(q0[0] + 4, q0[1] + 4);
+    expect(sent.join(", ") === "roll 0 1" && texts().some(e => e[0] === "x1"), "the count box steps 16, 32, 64, 1 (" + sent.join(", ") + ")");
+    expect(cb[0] >= q0[0] + q0[2] + 3 && cb[0] + cb[2] <= ctx.IN_X + ctx.IN_W + 1e-9 && cb[1] === q0[1] && cb[3] === q0[3], "the count box right of its Roll, as tall");
     sent.length = 0; const m = ctx.mbRect(1); ctx.onclick(m[0] + 3, m[1] + 3);
     expect(sent.join(", ") === "p mode 2, p mmode 2, p amode 2, p rvmode 2, p vwmode 2, p svmode 2", "Seq: all six lanes to Seq");
     expect(m[1] + m[3] < ctx.RND_Y[1] + ctx.MB_DY + ctx.MB_H + 2 && ctx.rollRect(1)[1] + ctx.rollRect(1)[3] < m[1], "Road / Seq under the Roll, above its words");
+    // 15d (mockup v5): two slot rows on every lane, between the tools and the mode; REVOICE's second is CURVE
+    expect(ctx.LY1 + 1.5 < ctx.SLOT_Y && ctx.SLOT_Y + ctx.SLOT_H <= ctx.SLOT2_Y && ctx.SLOT2_Y + ctx.SLOT_H <= ctx.MODE_Y && ctx.LY1 === 70 && ctx.SLOT_Y === 74 && ctx.SLOT2_Y === 89,
+        "15d: the tools end at 70 (device 97), slot rows at 74 and 89 (101, 116), then the mode");
+    send("page", 0); row(3); ops.length = 0; ctx.paint();
+    expect(texts().map(e => e[0]).join("|").indexOf("CURVE") >= 0, "REVOICE: CURVE on its second row");
+    expect(ctx.curveT(0.5, 0) === 0.5 && ctx.curveT(0.01, -1) === 1 && ctx.curveT(0.99, 1) === 0 && ctx.curveT(0.5, -0.5) > 0.5 && ctx.curveT(0.5, 0.5) < 0.5,
+        "CURVE's picture: 0 even, -100 a step at the start, +100 at the end (as synth.h curveT)");
+    // 15d: the list on every page; on FILTER / AMP a lane's click goes to its tools (the page back to 0)
+    for (const pg of [1, 2]) {
+        send("page", pg); sent.length = 0; row(4);
+        expect(sent.indexOf("p page 0") >= 0 && sent.indexOf("focus 4") >= 0 && ctx.lane === 4, `page ${pg}: a lane's click picks it and opens its tools (${sent.join(", ")})`);
+        send("page", 0); row(0);
+    }
+    send("page", 3); sent.length = 0; row(4);
+    expect(sent.length === 0, "RANDOM: a lane's click does nothing (the switches are the page's)");
+    expect(ctx.NARROW_W === ctx.TOOL_X0, "the narrow box is the list alone");
     expect(typeof ctx.line !== "function" && typeof ctx.reset !== "function", "no function named like a message");
     process.exit(failures ? 1 : 0);
 }
@@ -236,7 +260,8 @@ const right = texts().map(x => x[0]).join("|");
 expect(/F 8\.7 kHz/.test(right) && /24 dB/.test(right), "FILTER page: F 6.3 oct over A2 reads 8.7 kHz, 24 dB (" + right + ")");
 send("page", 0);
 sent.length = 0;
-for (const k of [1, 2, 3, 0]) ctx.onclick(ctx.TAB_X[k] + 10, 15);
+for (const k of [0, 1, 2]) ctx.onclick(ctx.TAB_X[k] + 10, 15);
+ctx.onclick(40, 15);                     // (15d: the LANES title is no tab) nothing
 ctx.onclick(ctx.RESET_X + 26, 14);       // Reset once: armed, nothing yet
 const armed = texts().some(x => x[0] === "Again");
 for (const t of tasks) t.fire();         // the window ran out
@@ -245,8 +270,14 @@ ctx.onclick(ctx.RESET_X + 26, 14);       // and a second click inside the window
 ctx.onclick(ctx.UNDO_X + 26, 14);        // Undo
 ctx.onclick(300, 5); ctx.onclick(400, 15);   // nothing
 expect(armed, "a first click on Reset shows Again");
-expect(sent.join(", ") === "p page 1, p page 2, p page 3, p page 0, reset, undo", "clicks: FILTER, AMP, RANDOM, SOUND, Reset (twice, inside the window), Undo, elsewhere nothing (" + sent.join(", ") + ")");
-expect(ctx.TAB_X[0] === 8 && ctx.TAB_X[0] + ctx.TAB_W[0] === 92 && ctx.TAB_X[1] === 96 && ctx.TAB_X[2] + ctx.TAB_W[2] === 206 && ctx.TAB_X[3] === 210
-    && ctx.RESET_X + ctx.BTN_W === 648 && ctx.RESET_X - ctx.UNDO_X - ctx.BTN_W === ctx.TAB_X[2] - ctx.TAB_X[1] - ctx.TAB_W[1],
-    "15c (user 12-15 14:36): the tabs on the grid below, Reset ending on the spectrum's right edge, the gaps 4");
+expect(sent.join(", ") === "p page 1, p page 2, p page 3, reset, undo", "clicks: FILTER, AMP, RANDOM, (LANES nothing), Reset (twice, inside the window), Undo, elsewhere nothing (" + sent.join(", ") + ")");
+expect(ctx.TAB_X[0] === 96 && ctx.TAB_X[1] + ctx.TAB_W[1] === 206 && ctx.TAB_X[2] === 210 && ctx.TITLE_X === 8 && ctx.TITLE_Y === 18
+    && ctx.RESET_X + ctx.BTN_W === 648 && ctx.RESET_X - ctx.UNDO_X - ctx.BTN_W === ctx.TAB_X[1] - ctx.TAB_X[0] - ctx.TAB_W[0],
+    "15d (mockup v5): LANES over the list, FILTER | AMP split the tool column, RANDOM at 210, Reset ending at 648, the gaps 4");
+for (const pg of [1, 2, 3]) {   // (15d: the open page's tab filled, RANDOM too: 3 pages' tabs for pages 1 .. 3)
+    send("page", pg); ops.length = 0; ctx.paint();
+    const k = ctx.TAB_P.indexOf(pg);
+    expect(ops.some(o => o[0] === "rectangle" && o[1] === ctx.TAB_X[k] && o[3] === ctx.TAB_W[k] && o[4] === ctx.BTN_H), `page ${pg}: its tab is the filled one`);
+}
+expect(texts().map(x => x[0]).join("").indexOf("LANES") >= 0 && !texts().some(x => x[0] === "SOUND"), "15d: a LANES title, no SOUND tab");
 process.exit(failures ? 1 : 0);

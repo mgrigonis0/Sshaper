@@ -79,6 +79,7 @@ constexpr int NLINES = 3;       // the memory lines (08a: timbre, movement, AMP)
 constexpr int HIST_CLEAR = 3;   // in the undo order: a lane's road or steps cleared by a double-click (the wrapper keeps them)
 constexpr int HIST_CALM = 4;    // in the undo order (08a): a CALM, one point on the movement and one on the AMP line
 constexpr int UNDO_RESET = 5;   // undoWhat(): an Undo would bring back the lines a Reset replaced
+constexpr int HIST_GROUP = 6, HIST_GROUP_END = 7;   // 15d (user 12-15: "yes, all at once"): RANDOM's xN commits, one Undo takes the batch
 constexpr int HIST_SHAPE = 10;  // 12h: in the undo order and lastLine(): a commit on SHAPE line l is HIST_SHAPE + l
 constexpr int NLANES = 6;       // 12h: the lanes (TIMBRE, PITCH MOD, AMP on BODY; REVOICE, VOWEL, SIEVE on SHAPE)
 
@@ -651,6 +652,20 @@ public:
             return true;
         }
         if (hist_.empty()) return false;
+        if (hist_.back() == HIST_GROUP_END) {   // 15d: a batch (RANDOM xN): every commit back to its start, as one Undo
+            hist_.pop_back();
+            while (!hist_.empty() && hist_.back() != HIST_GROUP) undoOne();
+            if (!hist_.empty()) hist_.pop_back();
+            lastLine_ = -1;
+            deal();
+            return true;
+        }
+        undoOne();
+        deal();
+        return true;
+    }
+    // one commit taken back (the last in the undo order)
+    void undoOne() {
         const int line = hist_.back();
         hist_.pop_back();
         if (line == TIMBRE && count() > 1) { commits_.pop_back(); cursorT_ = std::min(cursorT_, (double)count() - 1); }
@@ -661,12 +676,19 @@ public:
             if (scount(l) > 1) { shapes_[l].pop_back(); cursorS_[l] = std::min(cursorS_[l], (double)scount(l) - 1); }
         }
         lastLine_ = line;
-        deal();
-        return true;
+    }
+    // 15d: a batch of commits (RANDOM xN): opened before the first, closed after the last (nothing kept: no marks)
+    void beginGroup() { hist_.push_back(HIST_GROUP); }
+    void endGroup() {
+        if (!hist_.empty() && hist_.back() == HIST_GROUP) { hist_.pop_back(); return; }
+        int n = 0;
+        for (size_t i = hist_.size(); i-- > 0 && hist_[i] != HIST_GROUP;) n++;
+        if (n <= 1) { for (size_t i = hist_.size(); i-- > 0;) if (hist_[i] == HIST_GROUP) { hist_.erase(hist_.begin() + (long)i); break; } return; }   // (one commit: an ordinary one)
+        hist_.push_back(HIST_GROUP_END);
     }
     bool canUndo() const { return !hist_.empty() || (bool)before_; }
     // what an undo would take away: TIMBRE / MOTION / AMPL / HIST_CALM / HIST_CLEAR, -1 nothing, UNDO_RESET a reroll
-    int undoWhat() const { return before_ ? UNDO_RESET : (hist_.empty() ? -1 : hist_.back()); }
+    int undoWhat() const { return before_ ? UNDO_RESET : (hist_.empty() ? -1 : hist_.back()); }   // (15d: HIST_GROUP_END a batch)
 
     // a lane's road or steps cleared by a double-click (build 05a, user 12-05: Undo brings them back; the wrapper keeps
     // what was cleared, this keeps its place in the undo order)

@@ -69,10 +69,10 @@ inline double filterCurve(double x, double res, double slope = 12) {
 class EqView {
 public:
     // the boxes (build_device.py checks): kind 0 the EQ, 1 the FILTER envelope, 2 the AMP page
-    static constexpr double EQ_W = 443, EQ_H = 142, FENV_W = 138, ENV_H = 108, AMP_W = 648;   // (15c, the redesign: the FILTER and AMP pages fill the 648 px left panel; EQ 88 px wider)
+    static constexpr double EQ_W = 320, EQ_H = 142, FENV_W = 138, ENV_H = 108, AMP_W = 552;   // (15c: the pages fill the 648 px left panel; 15d, mockup v5: they start at the tool column, x 96: EQ 190 .. 510, AMP 96 .. 648)
     static constexpr double PANEL_H = 138;
     static constexpr double AMP_H = 96;                                 // (08c: the strip under it a row taller, the layers' cuts)
-    static constexpr double GX = 4, GY = 0, GW = 384, GH = 134;         // the EQ well (kind 0; 08b: 5 px margins, mockup v22)
+    static constexpr double GX = 4, GY = 0, GW = 261, GH = 134;         // the EQ well (kind 0; 08b: 5 px margins, mockup v22; 15d: 59 px to its right as before)
     static constexpr double DBR = 24, FOFF = 10, FDEF = 7.09;           // the curve's dB range; the filter's "open"; its
                                                                         // default (agreed 12-05: 15 kHz at A2)
     static constexpr double Q0 = 0.5 / 0.6, Q_LO = 0.3, Q_HI = 6;       // a bump's Q: default (the old 0.6-octave width);

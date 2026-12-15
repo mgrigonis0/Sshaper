@@ -7,10 +7,21 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-15c`, `sshaper.line: 2026-12-15c`, `sshaper.eq: 2026-12-15c`,
-`sshaper.show: 2026-12-15c` and `patch 2026-12-15c`.
+The Max window should print `sshaper~ 2026-12-15d`, `sshaper.line: 2026-12-15d`, `sshaper.eq: 2026-12-15d`,
+`sshaper.show: 2026-12-15d` and `patch 2026-12-15d`.
 
-## This build (2026-12-15c): what to check
+## This build (2026-12-15d): what to check
+Mockup redesign_v5. Use a fresh copy of Sshaper.amxd.
+1. No SOUND tab: the LANES list stays on every page. On FILTER or AMP, click a lane: you land on its tools.
+2. OUT, middle knob RATE: at 2.00x a Road / Seq plays twice as fast, at 0.50x half as fast; 1.00x as drawn.
+3. REVOICE: CURVE under KEY / SCALE. At -100 % the new pitch comes at once, at +100 % at the very end, 0 % even.
+4. RANDOM: click "x16" to step it (1, 2, 4 .. 64). Roll COMMIT with x16: every lane that is on gets 16 points; one
+   Undo takes them all back. ACTION's box does the same for Road / Seq actions.
+5. A / D / S / R and LO / HI numbers: right-aligned now; KEY / SCALE values larger. Tell me if they still sit low.
+6. FILTER: KEY FOLLOW column (EQ, LOW-PASS SLOPE, HIGH-PASS SLOPE), the EQ narrower. AMP: four envelopes from the
+   tool column.
+
+## 2026-12-15c: what to check
 The redesign (mockup redesign_v4). Use a fresh copy of Sshaper.amxd.
 1. SOUND page: click a lane in the list (TIMBRE .. AMP); its tools show beside it. Click a tool at an amount (left
    less, right more), then press on SPECTRUM: aim, move sideways to widen, up for stronger, let go to keep. The new

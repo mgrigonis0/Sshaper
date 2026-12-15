@@ -7,9 +7,9 @@
 // User 12-13 14:12: the switches start all on, are not saved with the set and are no Live parameters, so this view
 // takes its own clicks.
 //
-// in:  roll <0|1> (the list's Rolls), reset (13d, user 12-14 16:04: the header's Reset turns every switch back on; the
+// in:  roll <0|1> <n> (the list's Rolls; 15d: n times), reset (13d, user 12-14 16:04: the header's Reset turns every switch back on; the
 //      header's other messages come too and are ignored)
-// out: rcommit <bits>, raction <bits> (bit l = lane l: 0 TIMBRE, 1 PITCH MOD, 2 AMP, 3 REVOICE, 4 VOWEL, 5 FM)
+// out: rcommit <bits> <n>, raction <bits> <n> (bit l = lane l: 0 TIMBRE, 1 PITCH MOD, 2 AMP, 3 REVOICE, 4 VOWEL, 5 FM)
 
 inlets = 1;
 outlets = 1;
@@ -70,7 +70,11 @@ function onclick(x, y) {
 }
 onclick.local = 1;
 
-function roll(k) { k = Math.round(k); if (k !== 0 && k !== 1) return; var b = bits(k); if (b) outlet(0, MSG[k], b); }
+function roll(k, n) {   // (15d: n, how many, 1 .. 64: the list's "x16")
+    k = Math.round(k); if (k !== 0 && k !== 1) return;
+    n = Math.max(1, Math.min(64, Math.round(n > 0 ? n : 1)));
+    var b = bits(k); if (b) outlet(0, MSG[k], b, n);
+}
 function reset() { on = [[1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1]]; mgraphics.redraw(); }
 
 function anything() { }

@@ -66,18 +66,35 @@ public:
     // 12h, RANDOM COMMIT (user 13:45): lane l (0 .. 5) gets one fully random wheel commit
     bool randomCommit(int l) {
         bool made = false;
-        if (l >= 3 && l < NLANES) made = brain.randomShape(l - 3);
-        else if (l >= 0 && l < 3) {
-            Rng& r = rng_;
-            const double along = r.uni(), s = r.range(0.1, 1.0);
-            if (l == TIMBRE) brain.pull(SOUND, r.irange(0, 2), along, s);
-            else if (l == MOTION) brain.pull(MOVE, r.uni() < 0.5 ? ADD : PRUNE, along, s);
-            else brain.pull(MOVE, r.uni() < 0.5 ? ARC2 : PRUNE, along, s);
-            made = brain.release();
+        // 15d (user 12-15: "yes, make it retry"): a random stroke that changes nothing (a take-away on an empty lane, a
+        // band where nothing can change) is rolled again, up to RANDOM_TRIES times, so every lane that is on gets its point
+        for (int t = 0; t < RANDOM_TRIES && !made; t++) {
+            if (l >= 3 && l < NLANES) made = brain.randomShape(l - 3);
+            else if (l >= 0 && l < 3) {
+                Rng& r = rng_;
+                const double along = r.uni(), s = r.range(0.1, 1.0);
+                if (l == TIMBRE) brain.pull(SOUND, r.irange(0, 2), along, s);
+                else if (l == MOTION) brain.pull(MOVE, r.uni() < 0.5 ? ADD : PRUNE, along, s);
+                else brain.pull(MOVE, r.uni() < 0.5 ? ARC2 : PRUNE, along, s);
+                made = brain.release();
+            }
         }
-        if (made) sendLines(brain.lastLine());
+        if (made && !batch_) sendLines(brain.lastLine());
         dropPreviews();
         return made;
+    }
+    // 15d (mockup v5: "x16" beside RANDOM COMMIT's Roll): n rounds of a commit on every lane on in bits; one Undo takes
+    // the whole batch back (user 12-15: "yes, all at once"); the engine gets the lines once, at the end
+    bool randomCommits(int bits, int n) {
+        n = std::max(1, std::min(RANDOM_N_MAX, n));
+        bool any = false;
+        batch_ = true;
+        brain.beginGroup();
+        for (int k = 0; k < n; k++) for (int l = 0; l < NLANES; l++) if (bits & (1 << l)) any |= randomCommit(l);
+        brain.endGroup();
+        batch_ = false;
+        if (any) sendLines(-1);
+        return any;
     }
     // 12h: KEY (0 .. 11 over C), SCALE (shape.h: 0 off), PITCH (semitones)
     void setKey(int k) { engine.keyRoot = ((k % 12) + 12) % 12; }
@@ -116,6 +133,9 @@ public:
     void setDrift(double ct) { engine.driftCt = (float)std::max(0.0, std::min(DRIFT_MAX, ct)); }
     // 12h: SHIMMER, cents (0 .. SHIMMER_MAX): the two copies' wander
     void setShimmer(double ct) { engine.shimmerCt = (float)std::max(0.0, std::min(SHIMMER_MAX, ct)); }
+    // 15d: RATE, every Road and Seq interval scaled (0.25x .. 4x, 1 = as drawn); REVOICE CURVE (-1 .. 1, 0 even)
+    void setRate(double r) { engine.laneRate = (float)std::max(RATE_LO, std::min(RATE_HI, r)); }
+    void setRvCurve(double c) { engine.rvCurve = (float)std::max(-1.0, std::min(1.0, c)); }
     void setFmAmt(double a) { engine.fmAmt = (float)std::max(0.0, std::min(FM_AMT_MAX, a)); }   // (15b) FM STRENGTH, 0 .. 2
     void setWidth(double w) { engine.width = (float)std::max(0.0, std::min(1.0, w)); }
     // 11a (user 12-10): the high-pass, octaves over the note (HP_OFF or less: off), 12 or 24 dB per octave
@@ -210,6 +230,7 @@ public:
 private:
     double eq_[EQ_P] = {0, 0, 2, 0, 4, 0, 6, 0, 5, 0, EQ_Q0, EQ_Q0, EQ_Q0};
     Rng rng_{0x5EEDu};   // (12h: RANDOM COMMIT's gestures)
+    bool batch_ = false; // (15d: inside randomCommits: the lines go to the engine once, at the end)
     ShapeLines* makeShapes() const { ShapeLines* L = new ShapeLines(); for (int l = 0; l < NSHAPE; l++) L->line[l] = brain.shapes(l); return L; }
     bool haveEq_ = false;
 

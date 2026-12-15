@@ -71,7 +71,7 @@
 					"parameter_enable": 0,
 					"varname": "sh_hdr",
 					"border": 0,
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND page: pick a lane in the list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Pick a lane in the LANES list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP; from FILTER or AMP too), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY, SCALE and CURVE (how a move goes to the new pitch: -100 % jumps at the start, +100 % at the end, 0 even), VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, RATE: every Road / Seq interval 0.25x .. 4x, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); the box beside each Roll sets how many (x1 .. x64; one Undo takes a whole COMMIT batch back). Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"background": 1
 				}
@@ -102,7 +102,7 @@
 					"parameter_enable": 0,
 					"varname": "sh_sound",
 					"border": 0,
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND page: pick a lane in the list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Pick a lane in the LANES list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP; from FILTER or AMP too), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY, SCALE and CURVE (how a move goes to the new pitch: -100 % jumps at the start, +100 % at the end, 0 even), VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, RATE: every Road / Seq interval 0.25x .. 4x, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); the box beside each Roll sets how many (x1 .. x64; one Undo takes a whole COMMIT batch back). Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"background": 1
 				}
@@ -133,7 +133,7 @@
 						142.0
 					],
 					"varname": "sh_list",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND page: pick a lane in the list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Pick a lane in the LANES list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP; from FILTER or AMP too), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY, SCALE and CURVE (how a move goes to the new pitch: -100 % jumps at the start, +100 % at the end, 0 even), VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, RATE: every Road / Seq interval 0.25x .. 4x, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); the box beside each Roll sets how many (x1 .. x64; one Undo takes a whole COMMIT batch back). Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"filename": "sshaper.list.js",
 					"parameter_enable": 0,
@@ -164,7 +164,7 @@
 						142.0
 					],
 					"varname": "sh_random",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND page: pick a lane in the list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Pick a lane in the LANES list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP; from FILTER or AMP too), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY, SCALE and CURVE (how a move goes to the new pitch: -100 % jumps at the start, +100 % at the end, 0 even), VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, RATE: every Road / Seq interval 0.25x .. 4x, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); the box beside each Roll sets how many (x1 .. x64; one Undo takes a whole COMMIT batch back). Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"filename": "sshaper.random.js",
@@ -182,7 +182,7 @@
 					"patching_rect": [
 						500.0,
 						700.0,
-						67.0,
+						94.0,
 						142.0
 					],
 					"outlettype": [
@@ -190,13 +190,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						0.0,
+						96.0,
 						27.0,
-						67.0,
+						94.0,
 						142.0
 					],
 					"varname": "sh_follow",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND page: pick a lane in the list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Pick a lane in the LANES list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP; from FILTER or AMP too), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY, SCALE and CURVE (how a move goes to the new pitch: -100 % jumps at the start, +100 % at the end, 0 even), VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, RATE: every Road / Seq interval 0.25x .. 4x, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); the box beside each Roll sets how many (x1 .. x64; one Undo takes a whole COMMIT batch back). Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"filename": "sshaper.follow.js",
@@ -228,7 +228,7 @@
 						34.0
 					],
 					"varname": "sh_fstrip",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND page: pick a lane in the list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Pick a lane in the LANES list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP; from FILTER or AMP too), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY, SCALE and CURVE (how a move goes to the new pitch: -100 % jumps at the start, +100 % at the end, 0 even), VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, RATE: every Road / Seq interval 0.25x .. 4x, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); the box beside each Roll sets how many (x1 .. x64; one Undo takes a whole COMMIT batch back). Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"filename": "sshaper.adsr.js",
@@ -246,7 +246,7 @@
 					"patching_rect": [
 						1100.0,
 						1010.0,
-						648.0,
+						552.0,
 						46.0
 					],
 					"outlettype": [
@@ -254,13 +254,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						0.0,
+						96.0,
 						123.0,
-						648.0,
+						552.0,
 						46.0
 					],
 					"varname": "sh_astrip",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND page: pick a lane in the list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Pick a lane in the LANES list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP; from FILTER or AMP too), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY, SCALE and CURVE (how a move goes to the new pitch: -100 % jumps at the start, +100 % at the end, 0 even), VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, RATE: every Road / Seq interval 0.25x .. 4x, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); the box beside each Roll sets how many (x1 .. x64; one Undo takes a whole COMMIT batch back). Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"filename": "sshaper.adsr.js",
@@ -427,7 +427,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "patch 2026-12-15c"
+					"text": "patch 2026-12-15d"
 				}
 			},
 			{
@@ -597,7 +597,7 @@
 						53.0
 					],
 					"varname": "sh_show",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND page: pick a lane in the list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Pick a lane in the LANES list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP; from FILTER or AMP too), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY, SCALE and CURVE (how a move goes to the new pitch: -100 % jumps at the start, +100 % at the end, 0 even), VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, RATE: every Road / Seq interval 0.25x .. 4x, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); the box beside each Roll sets how many (x1 .. x64; one Undo takes a whole COMMIT batch back). Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper"
 				}
 			},
@@ -624,7 +624,7 @@
 						89.0
 					],
 					"varname": "sh_line",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND page: pick a lane in the list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Pick a lane in the LANES list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP; from FILTER or AMP too), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY, SCALE and CURVE (how a move goes to the new pitch: -100 % jumps at the start, +100 % at the end, 0 even), VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, RATE: every Road / Seq interval 0.25x .. 4x, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); the box beside each Roll sets how many (x1 .. x64; one Undo takes a whole COMMIT batch back). Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"solo": 1
 				}
@@ -638,7 +638,7 @@
 					"patching_rect": [
 						600.0,
 						700.0,
-						443.0,
+						320.0,
 						142.0
 					],
 					"outlettype": [
@@ -646,13 +646,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						67.0,
+						190.0,
 						27.0,
-						443.0,
+						320.0,
 						142.0
 					],
 					"varname": "sh_eq",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND page: pick a lane in the list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Pick a lane in the LANES list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP; from FILTER or AMP too), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY, SCALE and CURVE (how a move goes to the new pitch: -100 % jumps at the start, +100 % at the end, 0 even), VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, RATE: every Road / Seq interval 0.25x .. 4x, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); the box beside each Roll sets how many (x1 .. x64; one Undo takes a whole COMMIT batch back). Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"kind": 0
@@ -681,7 +681,7 @@
 						108.0
 					],
 					"varname": "sh_fenv",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND page: pick a lane in the list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Pick a lane in the LANES list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP; from FILTER or AMP too), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY, SCALE and CURVE (how a move goes to the new pitch: -100 % jumps at the start, +100 % at the end, 0 even), VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, RATE: every Road / Seq interval 0.25x .. 4x, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); the box beside each Roll sets how many (x1 .. x64; one Undo takes a whole COMMIT batch back). Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"kind": 1
@@ -696,7 +696,7 @@
 					"patching_rect": [
 						1100.0,
 						900.0,
-						648.0,
+						552.0,
 						96.0
 					],
 					"outlettype": [
@@ -704,13 +704,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						0.0,
+						96.0,
 						27.0,
-						648.0,
+						552.0,
 						96.0
 					],
 					"varname": "sh_amp",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND page: pick a lane in the list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Pick a lane in the LANES list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP; from FILTER or AMP too), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY, SCALE and CURVE (how a move goes to the new pitch: -100 % jumps at the start, +100 % at the end, 0 even), VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, RATE: every Road / Seq interval 0.25x .. 4x, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); the box beside each Roll sets how many (x1 .. x64; one Undo takes a whole COMMIT batch back). Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"kind": 2
@@ -804,7 +804,7 @@
 						0.0,
 						0
 					],
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND page: pick a lane in the list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Pick a lane in the LANES list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP; from FILTER or AMP too), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY, SCALE and CURVE (how a move goes to the new pitch: -100 % jumps at the start, +100 % at the end, 0 even), VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, RATE: every Road / Seq interval 0.25x .. 4x, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); the box beside each Roll sets how many (x1 .. x64; one Undo takes a whole COMMIT batch back). Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper"
 				}
 			},
@@ -850,7 +850,7 @@
 						136.0
 					],
 					"varname": "sh_meter0",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND page: pick a lane in the list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Pick a lane in the LANES list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP; from FILTER or AMP too), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY, SCALE and CURVE (how a move goes to the new pitch: -100 % jumps at the start, +100 % at the end, 0 even), VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, RATE: every Road / Seq interval 0.25x .. 4x, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); the box beside each Roll sets how many (x1 .. x64; one Undo takes a whole COMMIT batch back). Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"bgcolor": [
 						0.06274509803921569,
@@ -908,7 +908,7 @@
 						136.0
 					],
 					"varname": "sh_meter1",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND page: pick a lane in the list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Pick a lane in the LANES list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP; from FILTER or AMP too), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY, SCALE and CURVE (how a move goes to the new pitch: -100 % jumps at the start, +100 % at the end, 0 even), VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, RATE: every Road / Seq interval 0.25x .. 4x, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); the box beside each Roll sets how many (x1 .. x64; one Undo takes a whole COMMIT batch back). Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper",
 					"bgcolor": [
 						0.06274509803921569,
@@ -1766,7 +1766,7 @@
 					"id": "obj-69",
 					"maxclass": "newobj",
 					"numinlets": 2,
-					"numoutlets": 125,
+					"numoutlets": 127,
 					"patching_rect": [
 						40.0,
 						760.0,
@@ -1898,9 +1898,11 @@
 						"",
 						"",
 						"",
+						"",
+						"",
 						""
 					],
-					"text": "route mode order fade inh noise mmode page finh fnoise anchor eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eqfo eqfr fes fea fed feh fer aa ad as ar mamt fep fee fca fcd fcr ai ap ae aca acd acr eq3o eq3g eq1q eq2q eq3q eqfol fslope spread sync feamt adrift gain speed amode morder aorder hi ha hp hd hs hr he hca hcd hcr ji ja jp jd js jr je jca jcd jcr ni na np nd ns nr ne nca ncd ncr rate smode hlc hhc hlcs hhcs jlc jhc jlcs jhcs nlc nhc nlcs nhcs harm drift width hpo hps tpos mpos apos shim rvmode rvorder rvpos vwmode vworder vwpos svmode svorder svpos skey sscale pitch fmamt vowamt"
+					"text": "route mode order fade inh noise mmode page finh fnoise anchor eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eqfo eqfr fes fea fed feh fer aa ad as ar mamt fep fee fca fcd fcr ai ap ae aca acd acr eq3o eq3g eq1q eq2q eq3q eqfol fslope spread sync feamt adrift gain speed amode morder aorder hi ha hp hd hs hr he hca hcd hcr ji ja jp jd js jr je jca jcd jcr ni na np nd ns nr ne nca ncd ncr rate smode hlc hhc hlcs hhcs jlc jhc jlcs jhcs nlc nhc nlcs nhcs harm drift width hpo hps tpos mpos apos shim rvmode rvorder rvpos vwmode vworder vwpos svmode svorder svpos skey sscale pitch fmamt vowamt lrate rvcurve"
 				}
 			},
 			{
@@ -1918,7 +1920,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "defaults mode 0 order 0 fade 40 inh 0 noise 0 mmode 0 finh 100 fnoise 100 anchor 45 eqlo 0 eqlg 0 eq1o 2 eq1g 0 eq2o 4 eq2g 0 eqho 6 eqhg 0 eqfo 7.09 eqfr 0 fes 0 fea 5 fed 600 feh 0.85 fer 200 aa 1 ad 300 as 0 ar 80 mamt 100 fep 1 fee 0 fca 0 fcd 0 fcr 0 ai -60 ap 0 ae -60 aca 0 acd 0 acr 0 eq3o 5 eq3g 0 eq1q 0.83 eq2q 0.83 eq3q 0.83 eqfol 100 fslope 0 spread 1 sync 0 feamt 0 adrift 12 gain 0 speed 0.14 amode 0 morder 0 aorder 0 hi -60 ha 0 hp 0 hd 300 hs 0 hr 2000 he -60 hca 0 hcd 0 hcr 0 ji -60 ja 0 jp 0 jd 300 js 0 jr 2000 je -60 jca 0 jcd 0 jcr 0 ni -60 na 0 np 0 nd 300 ns 0 nr 2000 ne -60 nca 0 ncd 0 ncr 0 rate 1 hlc 20 hhc 20000 hlcs 0 hhcs 0 jlc 20 jhc 20000 jlcs 0 jhcs 0 nlc 20 nhc 20000 nlcs 0 nhcs 0 harm 0 drift 0 width 0 hpo -2 hps 0 tpos 0 mpos 0 apos 0 shim 0 rvmode 0 rvorder 0 rvpos 0 vwmode 0 vworder 0 vwpos 0 svmode 0 svorder 0 svpos 0 skey 0 sscale 0 pitch 0 fmamt 100 vowamt 100"
+					"text": "defaults mode 0 order 0 fade 40 inh 0 noise 0 mmode 0 finh 100 fnoise 100 anchor 45 eqlo 0 eqlg 0 eq1o 2 eq1g 0 eq2o 4 eq2g 0 eqho 6 eqhg 0 eqfo 7.09 eqfr 0 fes 0 fea 5 fed 600 feh 0.85 fer 200 aa 1 ad 300 as 0 ar 80 mamt 100 fep 1 fee 0 fca 0 fcd 0 fcr 0 ai -60 ap 0 ae -60 aca 0 acd 0 acr 0 eq3o 5 eq3g 0 eq1q 0.83 eq2q 0.83 eq3q 0.83 eqfol 100 fslope 0 spread 1 sync 0 feamt 0 adrift 12 gain 0 speed 0.14 amode 0 morder 0 aorder 0 hi -60 ha 0 hp 0 hd 300 hs 0 hr 2000 he -60 hca 0 hcd 0 hcr 0 ji -60 ja 0 jp 0 jd 300 js 0 jr 2000 je -60 jca 0 jcd 0 jcr 0 ni -60 na 0 np 0 nd 300 ns 0 nr 2000 ne -60 nca 0 ncd 0 ncr 0 rate 1 hlc 20 hhc 20000 hlcs 0 hhcs 0 jlc 20 jhc 20000 jlcs 0 jhcs 0 nlc 20 nhc 20000 nlcs 0 nhcs 0 harm 0 drift 0 width 0 hpo -2 hps 0 tpos 0 mpos 0 apos 0 shim 0 rvmode 0 rvorder 0 rvpos 0 vwmode 0 vworder 0 vwpos 0 svmode 0 svorder 0 svpos 0 skey 0 sscale 0 pitch 0 fmamt 100 vowamt 100 lrate 1 rvcurve 0"
 				}
 			},
 			{
@@ -2216,7 +2218,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						100.0,
-						116.0,
+						101.0,
 						102.0,
 						14.0
 					],
@@ -3678,8 +3680,8 @@
 					"presentation_rect": [
 						519.0,
 						136.0,
-						58.5,
-						9.5
+						56.5,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -3756,6 +3758,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -3815,8 +3818,8 @@
 					"presentation_rect": [
 						580.5,
 						136.0,
-						58.5,
-						9.5
+						56.5,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -3893,6 +3896,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -3950,8 +3954,8 @@
 					"presentation_rect": [
 						519.0,
 						148.0,
-						58.5,
-						9.5
+						56.5,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -4028,6 +4032,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -4087,8 +4092,8 @@
 					"presentation_rect": [
 						580.5,
 						148.0,
-						58.5,
-						9.5
+						56.5,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -4165,6 +4170,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -4222,10 +4228,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						495.5,
+						519.5,
 						136.0,
-						70.25,
-						9.5
+						56.25,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -4302,6 +4308,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -4359,10 +4366,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						568.75,
+						580.75,
 						136.0,
-						70.25,
-						9.5
+						56.25,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -4439,6 +4446,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -4494,10 +4502,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						495.5,
+						519.5,
 						148.0,
-						70.25,
-						9.5
+						56.25,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -4574,6 +4582,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -4631,10 +4640,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						568.75,
+						580.75,
 						148.0,
-						70.25,
-						9.5
+						56.25,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -4711,6 +4720,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -5733,10 +5743,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						5.0,
-						40.0,
-						58.0,
-						11.0
+						98.0,
+						46.0,
+						86.0,
+						14.0
 					],
 					"showname": 0,
 					"shownumber": 0,
@@ -6818,10 +6828,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						9.0,
+						105.0,
 						124.0,
-						70.25,
-						9.5
+						56.25,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -6898,6 +6908,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -7007,10 +7018,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						82.25,
+						166.25,
 						124.0,
-						70.25,
-						9.5
+						56.25,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -7087,6 +7098,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -7142,10 +7154,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						9.0,
+						105.0,
 						136.0,
-						70.25,
-						9.5
+						56.25,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -7222,6 +7234,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -7279,10 +7292,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						82.25,
+						166.25,
 						136.0,
-						70.25,
-						9.5
+						56.25,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -7359,6 +7372,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -7676,10 +7690,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						166.5,
+						238.5,
 						124.0,
-						70.25,
-						9.5
+						56.25,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -7756,6 +7770,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -7865,10 +7880,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						239.75,
+						299.75,
 						124.0,
-						70.25,
-						9.5
+						56.25,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -7945,6 +7960,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -8000,10 +8016,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						166.5,
+						238.5,
 						136.0,
-						70.25,
-						9.5
+						56.25,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -8080,6 +8096,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -8137,10 +8154,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						239.75,
+						299.75,
 						136.0,
-						70.25,
-						9.5
+						56.25,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -8217,6 +8234,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -8534,10 +8552,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						324.0,
+						372.0,
 						124.0,
-						70.25,
-						9.5
+						56.25,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -8614,6 +8632,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -8723,10 +8742,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						397.25,
+						433.25,
 						124.0,
-						70.25,
-						9.5
+						56.25,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -8803,6 +8822,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -8858,10 +8878,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						324.0,
+						372.0,
 						136.0,
-						70.25,
-						9.5
+						56.25,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -8938,6 +8958,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -8995,10 +9016,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						397.25,
+						433.25,
 						136.0,
-						70.25,
-						9.5
+						56.25,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -9075,6 +9096,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -9532,10 +9554,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						9.0,
+						105.0,
 						148.0,
-						34.2,
-						9.5
+						32.2,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -9612,6 +9634,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -9669,10 +9692,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						82.25,
+						166.25,
 						148.0,
-						34.2,
-						9.5
+						32.2,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -9749,6 +9772,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -9918,10 +9942,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						166.5,
+						238.5,
 						148.0,
-						34.2,
-						9.5
+						32.2,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -9998,6 +10022,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -10055,10 +10080,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						239.75,
+						299.75,
 						148.0,
-						34.2,
-						9.5
+						32.2,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -10135,6 +10160,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -10304,10 +10330,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						324.0,
+						372.0,
 						148.0,
-						34.2,
-						9.5
+						32.2,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -10384,6 +10410,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -10441,10 +10468,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						397.25,
+						433.25,
 						148.0,
-						34.2,
-						9.5
+						32.2,
+						8.0
 					],
 					"appearance": 0,
 					"activebgcolor": [
@@ -10521,6 +10548,7 @@
 					],
 					"fontname": "Menlo",
 					"fontsize": 6.0,
+					"textjustification": 2,
 					"hidden": 1
 				}
 			},
@@ -12945,8 +12973,8 @@
 					"presentation": 1,
 					"presentation_rect": [
 						122.0,
-						117.0,
-						28.0,
+						102.0,
+						27.0,
 						12.0
 					],
 					"bgcolor": [
@@ -12985,8 +13013,9 @@
 						0.5490196078431373,
 						1.0
 					],
-					"fontname": "Menlo",
-					"fontsize": 6.0,
+					"fontname": "Ableton Sans Medium",
+					"fontsize": 7.0,
+					"textjustification": 0,
 					"hidden": 1
 				}
 			},
@@ -13053,8 +13082,8 @@
 					"presentation": 1,
 					"presentation_rect": [
 						174.0,
-						117.0,
-						28.0,
+						102.0,
+						27.0,
 						12.0
 					],
 					"bgcolor": [
@@ -13093,8 +13122,9 @@
 						0.5490196078431373,
 						1.0
 					],
-					"fontname": "Menlo",
-					"fontsize": 6.0,
+					"fontname": "Ableton Sans Medium",
+					"fontsize": 7.0,
+					"textjustification": 0,
 					"hidden": 1
 				}
 			},
@@ -13287,7 +13317,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						100.0,
-						116.0,
+						101.0,
 						102.0,
 						14.0
 					],
@@ -13393,7 +13423,7 @@
 					"presentation": 1,
 					"presentation_rect": [
 						100.0,
-						116.0,
+						101.0,
 						102.0,
 						14.0
 					],
@@ -13466,6 +13496,248 @@
 			},
 			{
 				"box": {
+					"id": "obj-319",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1120.0,
+						2070.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_lrate",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Lane Rate",
+							"parameter_shortname": "Lane Rate",
+							"parameter_type": 0,
+							"parameter_mmin": 0.25,
+							"parameter_mmax": 4,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 1,
+							"parameter_initial": [
+								1
+							],
+							"parameter_exponent": 2.3219
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						817.0,
+						76.71666666666665,
+						30.0,
+						36.0
+					],
+					"appearance": 0,
+					"activedialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"dialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activefgdialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"fgdialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeneedlecolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"needlecolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"panelcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"color": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"triangle": 0,
+					"showname": 0,
+					"shownumber": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-320",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1120.0,
+						2125.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend lrate"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-321",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1210.0,
+						2070.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_rvcurve",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Revoice Curve",
+							"parameter_shortname": "Rv Curve",
+							"parameter_type": 0,
+							"parameter_mmin": -100,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						100.0,
+						116.0,
+						102.0,
+						14.0
+					],
+					"showname": 0,
+					"shownumber": 1,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"orientation": 1,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-322",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1210.0,
+						2125.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend rvcurve"
+				}
+			},
+			{
+				"box": {
 					"id": "obj-30",
 					"maxclass": "jsui",
 					"numinlets": 1,
@@ -13492,13 +13764,13 @@
 					"border": 0,
 					"background": 0,
 					"hidden": 1,
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. SOUND page: pick a lane in the list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Pick a lane in the LANES list (TIMBRE, REVOICE, VOWEL, FM, PITCH MOD, AMP; from FILTER or AMP too), then one of its tools in the column beside it; where you click along the tool is its amount (TIMBRE ADD: sparse .. thick, PITCH MOD ADD: slow .. fast, FM ADD: the modulator h1 .. h32). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY, SCALE and CURVE (how a move goes to the new pitch: -100 % jumps at the start, +100 % at the end, 0 even), VOWEL's STRENGTH (-200 .. 200 %: below 0 the curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, RATE: every Road / Seq interval 0.25x .. 4x, GAIN) and the output meter. FILTER: the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); the box beside each Roll sets how many (x1 .. x64; one Undo takes a whole COMMIT batch back). Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last point; Reset (click twice) starts everything over, and Undo right after brings it back.",
 					"annotation_name": "Sshaper"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-319",
+					"id": "obj-323",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 5,
@@ -13520,7 +13792,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-320",
+					"id": "obj-324",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -13539,7 +13811,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-321",
+					"id": "obj-325",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -13552,12 +13824,12 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_list, script show sh_show, script show sh_line, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide sh_aa, script hide sh_ad, script hide sh_amp, script hide sh_ar, script hide sh_as, script hide sh_astrip, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_follow, script hide sh_fstrip, script hide sh_ha, script hide sh_hd, script hide sh_hhc, script hide sh_hlc, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jhc, script hide sh_jlc, script hide sh_jr, script hide sh_js, script hide sh_na, script hide sh_nd, script hide sh_nhc, script hide sh_nlc, script hide sh_nr, script hide sh_ns, script hide sh_random"
+					"text": "script show sh_list, script show sh_show, script show sh_line, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide sh_aa, script hide sh_ad, script hide sh_amp, script hide sh_ar, script hide sh_as, script hide sh_astrip, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_follow, script hide sh_fstrip, script hide sh_ha, script hide sh_hd, script hide sh_hhc, script hide sh_hlc, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jhc, script hide sh_jlc, script hide sh_jr, script hide sh_js, script hide sh_na, script hide sh_nd, script hide sh_nhc, script hide sh_nlc, script hide sh_nr, script hide sh_ns, script hide sh_random, script sendbox sh_list presentation_rect 0 27 210 142"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-322",
+					"id": "obj-326",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -13570,12 +13842,12 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_follow, script show sh_eq, script show sh_fenv, script show sh_fstrip, script show sh_fea, script show sh_fed, script show sh_feh, script show sh_fer, script show sh_eqfol, script hide sh_aa, script hide sh_ad, script hide sh_amp, script hide sh_apos, script hide sh_ar, script hide sh_as, script hide sh_astrip, script hide sh_ha, script hide sh_hd, script hide sh_hhc, script hide sh_hlc, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jhc, script hide sh_jlc, script hide sh_jr, script hide sh_js, script hide sh_line, script hide sh_list, script hide sh_mpos, script hide sh_na, script hide sh_nd, script hide sh_nhc, script hide sh_nlc, script hide sh_nr, script hide sh_ns, script hide sh_random, script hide sh_rvpos, script hide sh_show, script hide sh_svpos, script hide sh_tpos, script hide sh_vwpos"
+					"text": "script show sh_list, script show sh_follow, script show sh_eq, script show sh_fenv, script show sh_fstrip, script show sh_fea, script show sh_fed, script show sh_feh, script show sh_fer, script show sh_eqfol, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide sh_aa, script hide sh_ad, script hide sh_amp, script hide sh_ar, script hide sh_as, script hide sh_astrip, script hide sh_ha, script hide sh_hd, script hide sh_hhc, script hide sh_hlc, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jhc, script hide sh_jlc, script hide sh_jr, script hide sh_js, script hide sh_line, script hide sh_na, script hide sh_nd, script hide sh_nhc, script hide sh_nlc, script hide sh_nr, script hide sh_ns, script hide sh_random, script hide sh_show, script sendbox sh_list presentation_rect 0 27 96 142"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-323",
+					"id": "obj-327",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -13588,12 +13860,12 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_amp, script show sh_astrip, script show sh_ha, script show sh_hd, script show sh_hs, script show sh_hr, script show sh_ja, script show sh_jd, script show sh_js, script show sh_jr, script show sh_na, script show sh_nd, script show sh_ns, script show sh_nr, script show sh_aa, script show sh_ad, script show sh_as, script show sh_ar, script show sh_hlc, script show sh_hhc, script show sh_jlc, script show sh_jhc, script show sh_nlc, script show sh_nhc, script hide sh_apos, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_follow, script hide sh_fstrip, script hide sh_line, script hide sh_list, script hide sh_mpos, script hide sh_random, script hide sh_rvpos, script hide sh_show, script hide sh_svpos, script hide sh_tpos, script hide sh_vwpos"
+					"text": "script show sh_list, script show sh_amp, script show sh_astrip, script show sh_ha, script show sh_hd, script show sh_hs, script show sh_hr, script show sh_ja, script show sh_jd, script show sh_js, script show sh_jr, script show sh_na, script show sh_nd, script show sh_ns, script show sh_nr, script show sh_aa, script show sh_ad, script show sh_as, script show sh_ar, script show sh_hlc, script show sh_hhc, script show sh_jlc, script show sh_jhc, script show sh_nlc, script show sh_nhc, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_follow, script hide sh_fstrip, script hide sh_line, script hide sh_random, script hide sh_show, script sendbox sh_list presentation_rect 0 27 96 142"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-324",
+					"id": "obj-328",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -13606,7 +13878,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_list, script show sh_random, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide sh_aa, script hide sh_ad, script hide sh_amp, script hide sh_ar, script hide sh_as, script hide sh_astrip, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_follow, script hide sh_fstrip, script hide sh_ha, script hide sh_hd, script hide sh_hhc, script hide sh_hlc, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jhc, script hide sh_jlc, script hide sh_jr, script hide sh_js, script hide sh_line, script hide sh_na, script hide sh_nd, script hide sh_nhc, script hide sh_nlc, script hide sh_nr, script hide sh_ns, script hide sh_show"
+					"text": "script show sh_list, script show sh_random, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide sh_aa, script hide sh_ad, script hide sh_amp, script hide sh_ar, script hide sh_as, script hide sh_astrip, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_follow, script hide sh_fstrip, script hide sh_ha, script hide sh_hd, script hide sh_hhc, script hide sh_hlc, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jhc, script hide sh_jlc, script hide sh_jr, script hide sh_js, script hide sh_line, script hide sh_na, script hide sh_nd, script hide sh_nhc, script hide sh_nlc, script hide sh_nr, script hide sh_ns, script hide sh_show, script sendbox sh_list presentation_rect 0 27 210 142"
 				}
 			}
 		],
@@ -21054,6 +21326,102 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-69",
+						124
+					],
+					"destination": [
+						"obj-319",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-319",
+						0
+					],
+					"destination": [
+						"obj-320",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-320",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-320",
+						0
+					],
+					"destination": [
+						"obj-18",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-69",
+						125
+					],
+					"destination": [
+						"obj-321",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-321",
+						0
+					],
+					"destination": [
+						"obj-322",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-322",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-322",
+						0
+					],
+					"destination": [
+						"obj-19",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-7",
 						1
 					],
@@ -22542,11 +22910,35 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-319",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-321",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-83",
 						0
 					],
 					"destination": [
-						"obj-319",
+						"obj-323",
 						0
 					]
 				}
@@ -22554,11 +22946,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-319",
+						"obj-323",
 						0
 					],
 					"destination": [
-						"obj-321",
+						"obj-325",
 						0
 					]
 				}
@@ -22566,11 +22958,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-321",
+						"obj-325",
 						0
 					],
 					"destination": [
-						"obj-320",
+						"obj-324",
 						0
 					]
 				}
@@ -22578,11 +22970,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-319",
+						"obj-323",
 						1
 					],
 					"destination": [
-						"obj-322",
+						"obj-326",
 						0
 					]
 				}
@@ -22590,11 +22982,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-322",
+						"obj-326",
 						0
 					],
 					"destination": [
-						"obj-320",
+						"obj-324",
 						0
 					]
 				}
@@ -22602,11 +22994,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-319",
+						"obj-323",
 						2
 					],
 					"destination": [
-						"obj-323",
+						"obj-327",
 						0
 					]
 				}
@@ -22614,11 +23006,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-323",
+						"obj-327",
 						0
 					],
 					"destination": [
-						"obj-320",
+						"obj-324",
 						0
 					]
 				}
@@ -22626,11 +23018,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-319",
+						"obj-323",
 						3
 					],
 					"destination": [
-						"obj-324",
+						"obj-328",
 						0
 					]
 				}
@@ -22638,11 +23030,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-324",
+						"obj-328",
 						0
 					],
 					"destination": [
-						"obj-320",
+						"obj-324",
 						0
 					]
 				}
@@ -22654,7 +23046,7 @@
 						1
 					],
 					"destination": [
-						"obj-320",
+						"obj-324",
 						0
 					]
 				}
@@ -22666,7 +23058,7 @@
 						0
 					],
 					"destination": [
-						"obj-320",
+						"obj-324",
 						0
 					]
 				}

@@ -45,6 +45,8 @@ constexpr int MAXS = MAX_SINES;    // sines a voice plays at most (plan.h keepLo
 constexpr int MAXN = MAX_BANDS;    // noise bands a voice plays at most
 constexpr int MAXE = 1024;         // HAND-PICKED: plan entries a voice remembers its oscillator for (a hint, not a cap)
 constexpr double VOW_AMT_MAX = 2;   // agreed (user 12-15 10:25: "vowel bipolar and -200% to 200%"): VOWEL STRENGTH
+constexpr double RATE_LO = 0.25, RATE_HI = 4;   // 15d (mockup v5, user 12-15: "a global speed knob for scaling the road/seq intervals")
+constexpr int RANDOM_TRIES = 10, RANDOM_N_MAX = 64;   // 15d: RANDOM COMMIT's retries for a stroke that changes nothing; the most of xN
 constexpr double FM_AMT_MAX = 2;   // agreed (user 12-15 10:35: "to 200% as a test"): FM STRENGTH's top
 constexpr int BLOCK = 64;          // control block, samples (13d, user 12-14 13:13: from 32, for CPU; moving voices every other: 128)
 constexpr double SMOOTH_S = 0.005;  // levels and cents glide over ~5 ms (RULEBOOK: fades >= 3 ms)
@@ -251,6 +253,7 @@ struct Voice {
     int note = 0;
     float vel = 0;
     uint64_t age = 0, start = 0;   // start: the sample the note began on
+    double lt = 0;                 // (15d) the lanes' time since the note began, samples times RATE (Road / Seq play by it)
     Env amp, filt;                 // the volume envelope (per sample) and the filter's (per control block)
     Env lenv[3];                   // the layer envelopes (08a; per control block): harmonic, inharmonic, noise
     float lg[3] = {1, 1, 1};       // their gains this block
@@ -335,6 +338,16 @@ struct Voice {
     FmCar fmo[FMC_MAX]; int nfo = 0;
 };
 
+// (15d) REVOICE CURVE: -1 = a step at the start, +1 = a step at the end, 0 = even, curves between
+inline float curveT(float t, float c) {
+    t = std::max(0.f, std::min(1.f, t));
+    if (c <= -0.999f) return t > 0 ? 1.f : 0.f;
+    if (c >= 0.999f) return t < 1 ? 0.f : 1.f;
+    if (c < 0) return 1.f - std::pow(1.f - t, 1.f / (1.f + c));
+    if (c > 0) return std::pow(t, 1.f / (1.f - c));
+    return t;
+}
+
 class Engine {
 public:
     Ring<Ev, 512> events;
@@ -351,6 +364,7 @@ public:
     // 12c: SHIMMER, cents (0 .. SHIMMER_MAX)
     std::atomic<float> shimmerCt{0};
     std::atomic<float> fmAmt{1};
+    std::atomic<float> laneRate{1}, rvCurve{0};   // (15d) RATE: every Road / Seq interval 1 / this; REVOICE CURVE -1 .. 1
     std::atomic<float> vowAmt{1};  // (15c) VOWEL STRENGTH: -VOW_AMT_MAX .. VOW_AMT_MAX   // (15b) FM STRENGTH: every FM depth times this (0 .. FM_AMT_MAX)
     // 11a: the high-pass, octaves over the note (HP_OFF or less: off), 12 or 24 dB per octave
     std::atomic<float> hpOct{(float)HP_OFF}, hpSlope{12};
@@ -403,7 +417,9 @@ public:
     ~Engine() {
         for (int t = 1; t < NCMD; t++) { const uintptr_t m = mail_[t].exchange(EMPTY); if (m != EMPTY && m) dispose(t, (void*)m); }
         collect();
-        delete line_; delete preview_; delete play_; delete mline_; delete mpreview_; delete eq_; delete aline_; delete apreview_; }
+        delete line_; delete preview_; delete play_; delete mline_; delete mpreview_; delete eq_; delete aline_; delete apreview_;
+        delete shape_; delete spreview_;   // (15d leak check: the SHAPE lines (12h) were never freed when a device closed)
+    }
 
     void prepare(double sr) {
         sr_ = sr > 0 ? sr : 48000;
@@ -616,6 +632,7 @@ private:
     float moveAmt_ = 1;                                        // the global movement amount this block
     float widthS_ = 0;                                         // (11a) WIDTH this block (glided)
     float spd_ = 1;                                            // SPEED this block: the rate scale (GLUE_TURN / speedS)
+    float rate_ = 1, rvCurveS_ = 0;                            // (15d) RATE and REVOICE CURVE this block
     static constexpr int TONE_NSIG = 34;
     float toneSig_[TONE_NSIG] = {};                                 // the tone settings last block (a change: toneVersion_++)
     unsigned toneVersion_ = 1;
@@ -682,7 +699,7 @@ private:
         v->amp.on(); v->filt.on();
         for (Env& e : v->lenv) e.on();
         v->lastPlan = nullptr; v->wobbled = true; v->dtAcc = 0; v->ctlOdd = false; v->ctlN = 1; v->ctlJump = true;   // (work its targets out again)
-        v->held = true; v->sounding = true; v->note = note; v->vel = vel / 127.f; v->age = ++ages_; v->start = clock_;
+        v->held = true; v->sounding = true; v->note = note; v->vel = vel / 127.f; v->age = ++ages_; v->start = clock_; v->lt = 0;
         v->dseed = (uint32_t)(v->age * 2246822519u) ^ 0x5BD1E995u;   // (11a: a new note, a new DRIFT)
         const PlayData* pd = play_;
         // one new note (not the same chord) steps every line that is in Seq (agreed 12-04: Seq steps both)
@@ -732,7 +749,7 @@ private:
         const Lane& ln = v.lane[l];
         if (ln.src == ROADM) {
             if (ln.npath == 1) return ln.path[0];
-            double e = (double)(clock_ - v.start);
+            double e = v.lt;
             for (int i = 0; i + 1 < ln.npath; i++) {
                 const double leg = beatsToSamples(ln.beats[i]);
                 if (e < leg) return ln.path[i] + (ln.path[i + 1] - ln.path[i]) * (float)(e / leg);
@@ -743,7 +760,7 @@ private:
         if (ln.src == SEQ) {
             if (ln.stepB < 0) return ln.stepA;
             const double leg = beatsToSamples(ln.stepBeats);
-            const double f = std::min(1.0, (double)(clock_ - v.start) / leg);
+            const double f = std::min(1.0, v.lt / leg);
             return ln.stepA + (ln.stepB - ln.stepA) * (float)f;
         }
         return curS_[l];
@@ -758,6 +775,9 @@ private:
             // from the old place would sweep through the line in 5 ms: a click)
             curS_[l] += (cur[l]->load() - curS_[l]) * kSmooth_;   // the dragged cursor glides
         }
+        rate_ = std::max((float)RATE_LO, std::min((float)RATE_HI, laneRate.load()));
+        {   const float c = std::max(-1.f, std::min(1.f, rvCurve.load()));
+            if (c != rvCurveS_) { rvCurveS_ = c; shapeVersion_++; } }
         const double dt = BLOCK / sr_;
         moveAmt_ = std::max(0.f, std::min(2.f, moveAmount.load()));
         {   // 12h: PITCH glides like the levels and lands exactly
@@ -832,6 +852,7 @@ private:
             const ShapePreview* sp = spreview_;
             const bool shaping = pv || mv || av || sp;
             for (int l = 0; l < NLANES; l++) v.pos[l] = shaping ? curS_[l] : positionOf(v, l);
+            v.lt += BLOCK * rate_;   // (15d: RATE moves the lanes' clock; changing it mid-note keeps the place)
             shapeVoice(v, sp);
             const Plan* plan = nullptr;
             float t = 0;
@@ -873,7 +894,7 @@ private:
                 const int n = (int)S->line[l].size();
                 p = std::max(0.f, std::min(p, (float)(n - 1)));
                 const int a = std::min(n - 1, (int)p), b = std::min(n - 1, a + 1);
-                v.shp[l] = S->line[l][a]; v.rvB = S->line[l][b]; v.rvT = p - a;
+                v.shp[l] = S->line[l][a]; v.rvB = S->line[l][b]; v.rvT = curveT(p - a, rvCurveS_);   // (15d: CURVE)
             } else shapeAt(S->line[l], p, v.shp[l]);
             v.shpAny[l] = !zeroTable(v.shp[l]) || (l == REVOICE && !zeroTable(v.rvB));
         }

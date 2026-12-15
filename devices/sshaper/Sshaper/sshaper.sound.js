@@ -6,7 +6,7 @@
 //   INHARMONIC  NOISE        SPEED    WIDTH
 //   NOISE       NOTE [A2 v]  SYNC     SHIMMER   GAIN
 // Five columns of 38 (SX0 + SCW * i), three rows of 45.67 (SY0 + SCH * r), each knob centred in its cell; the titles
-// centred on their column's knobs (user 12-15 14:30), the accent bars on the dividers; OUT's two knobs on rows 0 and 2.
+// centred on their column's knobs (user 12-15 14:30), the accent bars on the dividers; OUT TRANSPOSE, RATE (15d), GAIN.
 // The output meter (L | R) after OUT, at the knob-to-divider gap; its clip mark between the titles and the columns.
 // Every knob is the RULEBOOK knob standard: Live's Vertical dial (ring r 12.2, 0.75 under its 30 x 36 box's top, the
 // number 17.3 under the centre), a see-through live.dial over each (tools/build_device.py places them from KN, KX, KY);
@@ -15,7 +15,7 @@
 // opens sshaper.anchor.js's menu.
 //
 // in:  harm, inh, noise <dB>, finh, fnoise <%>, anchor <midi>, mamt <%>, rate <x>, sync <%>, drift <ct>, width <%>,
-//      shim <ct>, pitch <st>, gain <dB>
+//      shim <ct>, pitch <st>, gain <dB>, lrate <x> (15d)
 // out: none (the Live controls send their own values)
 // Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
@@ -40,11 +40,11 @@ var P2_X = 8, P2_W = 210, P_Y = 4, P_H = 161;                     // the right p
 var SX0 = 13, SCW = 38, SY0 = 23, SCH = 137 / 3;                  // the grid (device x 661 + 38 i)
 var TITLES = ["TONE", "FOLLOW", "MOTION", "VOICE", "OUT"];
 var TITLE_Y = 18, BAR_Y = 9.5, BAR_H = 10, DIV_Y1 = 158;
-// the knobs: parameter, column, row (OUT: rows 0 and 2)
-var KN = ["harm", "inh", "noise", "finh", "fnoise", "mamt", "rate", "sync", "drift", "width", "shim", "pitch", "gain"];
-var KT = ["HARMONIC", "INHARMONIC", "NOISE", "INHARMONIC", "NOISE", "DEPTH", "SPEED", "SYNC", "DRIFT", "WIDTH", "SHIMMER", "TRANSPOSE", "GAIN"];
-var KC = [0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4];
-var KR = [0, 1, 2, 0, 1, 0, 1, 2, 0, 1, 2, 0, 2];
+// the knobs: parameter, column, row (15d, mockup v5: OUT TRANSPOSE, RATE, GAIN, one a row)
+var KN = ["harm", "inh", "noise", "finh", "fnoise", "mamt", "rate", "sync", "drift", "width", "shim", "pitch", "lrate", "gain"];
+var KT = ["HARMONIC", "INHARMONIC", "NOISE", "INHARMONIC", "NOISE", "DEPTH", "SPEED", "SYNC", "DRIFT", "WIDTH", "SHIMMER", "TRANSPOSE", "RATE", "GAIN"];
+var KC = [0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4];
+var KR = [0, 1, 2, 0, 1, 0, 1, 2, 0, 1, 2, 0, 1, 2];
 // Live's Vertical dial (RULEBOOK): the ring's centre 21 under the cell's top, r 12.2, 0.75 under the box's top
 var RING_R = 12.2, RING_DY = 21, LABEL_DY = 6, VALUE_DY = 39.3;
 var DIAL_W = 30, DIAL_H = 36, DIAL_TOP = 0.75;
@@ -59,11 +59,12 @@ var MET_X = 202.6, MET_W = 4, MET_GAP = 1, MET_TOP = 9.5, MET_Y0 = 22, MET_Y1 = 
 // each one's range, its normal value (the arc runs from there) and its taper (Live's: value = lo + (hi - lo) * place ^ EXP)
 var RANGE = { harm: [-24, 12, 0], inh: [-24, 12, 0], noise: [-24, 12, 0], finh: [5, 100, 5], fnoise: [5, 100, 5],
               mamt: [0, 200, 0], rate: [0.35, 2.8, 0.35], sync: [0, 100, 0], drift: [0, 50, 0], width: [0, 100, 0],
-              shim: [0, 50, 0], pitch: [-48, 48, 0], gain: [-70, 18, 0] };
-var GAIN_LO = -70, GAIN_EXP = 0.5656, RATE_EXP = 1.914, DRIFT_EXP = 1.7565, SHIM_EXP = 2.3219;   // (tools/build_device.py)
-var TAPER = { rate: RATE_EXP, gain: GAIN_EXP, drift: DRIFT_EXP, shim: SHIM_EXP };
+              shim: [0, 50, 0], pitch: [-48, 48, 0], gain: [-70, 18, 0], lrate: [0.25, 4, 1] };
+var GAIN_LO = -70, GAIN_EXP = 0.5656, RATE_EXP = 1.914, DRIFT_EXP = 1.7565, SHIM_EXP = 2.3219;
+var LRATE_EXP = 2.3219;   // (15d) RATE 0.25 .. 4 x, 1.00x at the middle: (1 - 0.25) / (4 - 0.25) = 0.5 ^ LRATE_EXP   // (tools/build_device.py)
+var TAPER = { rate: RATE_EXP, gain: GAIN_EXP, drift: DRIFT_EXP, shim: SHIM_EXP, lrate: LRATE_EXP };
 
-var P = { harm: 0, inh: 0, noise: 0, finh: 100, fnoise: 100, anchor: 45, mamt: 100, rate: 1, sync: 0, drift: 0, width: 0, shim: 0, pitch: 0, gain: 0 };
+var P = { harm: 0, inh: 0, noise: 0, finh: 100, fnoise: 100, anchor: 45, mamt: 100, rate: 1, sync: 0, drift: 0, width: 0, shim: 0, pitch: 0, gain: 0, lrate: 1 };
 var NOTE_N = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
 function cx(c) { return SX0 + SCW * (c + 0.5); }
@@ -89,7 +90,7 @@ function place(k, v) {
 function fmt(k, v) {
     if (k === "harm" || k === "inh" || k === "noise") return v.toFixed(1) + " dB";
     if (k === "gain") return v <= GAIN_LO ? "-inf dB" : v.toFixed(1) + " dB";
-    if (k === "rate") return v.toFixed(2) + " x";
+    if (k === "rate" || k === "lrate") return v.toFixed(2) + " x";
     if (k === "drift" || k === "shim") return v.toFixed(1) + " ct";
     if (k === "pitch") return v.toFixed(1) + " st";
     return Math.round(v) + " %";

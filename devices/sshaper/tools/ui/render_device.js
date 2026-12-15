@@ -17,7 +17,12 @@ const byVar = {};
 for (const b of boxes) if (b.varname) byVar[b.varname] = b;
 const hidden = {};
 for (const b of boxes) if (b.presentation_rect) hidden[b.varname || b.id] = !!b.hidden;
-function script(words) { if (words[0] === "script" && (words[1] === "show" || words[1] === "hide")) hidden[words[2]] = words[1] === "hide"; }
+const rectOf = {};   // (15d) a box's size set by its page ("script sendbox <v> presentation_rect x y w h")
+for (const b of boxes) if (b.presentation_rect) rectOf[b.varname || b.id] = b.presentation_rect;
+function script(words) {
+    if (words[0] === "script" && (words[1] === "show" || words[1] === "hide")) hidden[words[2]] = words[1] === "hide";
+    if (words[0] === "script" && words[1] === "sendbox" && words[3] === "presentation_rect") rectOf[words[2]] = words.slice(4, 8).map(Number);
+}
 // the page's own message ("script show a, script hide b, ...")
 const pageMsg = boxes.filter(b => b.maxclass === "message" && /^script show /.test(b.text || "")).find(b => {
     const shows = b.text.split(", ").filter(t => t.startsWith("script show ")).map(t => t.slice(12));
@@ -76,7 +81,7 @@ const DISPLAY = { "sshaper.show": () => "display_spectrum.svg", "sshaper.line": 
     "sshaper.eq": b => ["display_eq.svg", "display_fenv.svg", "display_amp.svg"][b.kind] };
 // the jsuis first (their scripts show the list's controls), then everything in the patcher's order
 const parts = {};
-for (const b of boxes) if (b.maxclass === "jsui" && b.presentation_rect) parts[b.id] = paintJs(b.filename, b.presentation_rect.slice(2));
+for (const b of boxes) if (b.maxclass === "jsui" && b.presentation_rect) parts[b.id] = paintJs(b.filename, rectOf[b.varname || b.id].slice(2));
 let out = "";
 const fmt = (v, b) => {
     const a = b.saved_attribute_attributes.valueof;
@@ -87,13 +92,14 @@ const fmt = (v, b) => {
 for (const b of boxes) {
     const r = b.presentation_rect;
     if (!r || hidden[b.varname || b.id]) continue;
-    const [x, y, w, h] = r;
+    const [x, y, w, h] = rectOf[b.varname || b.id];
     if (parts[b.id] !== undefined) { out += `<svg x="${x}" y="${y}" width="${w}" height="${h}" overflow="hidden">${parts[b.id]}</svg>\n`; continue; }
     if (DISPLAY[b.maxclass]) { out += `<svg x="${x}" y="${y}" width="${w}" height="${h}" overflow="hidden">${displaySvg(DISPLAY[b.maxclass](b))}</svg>\n`; continue; }
     if (b.maxclass === "live.meter~") { out += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#100f11"/><rect x="${x}" y="${y + h * 0.45}" width="${w}" height="${h * 0.55}" fill="#469bc5"/>\n`; continue; }
     const name = Object.keys(initial).find(k => initial[k].box === b);
     if (b.maxclass === "live.menu" && name) {
-        out += `<text x="${x + 2}" y="${y + h / 2 + 2.2}" font-family="DejaVu Sans Mono" font-size="6" fill="#efeeef">${fmt(initial[name].v, b)}</text>`;
+        const mf = /Menlo/.test(b.fontname || "") ? "DejaVu Sans Mono" : "Inter", mz = b.fontsize || 6;
+        out += `<text x="${x + 2}" y="${y + h / 2 + mz * 0.36}" font-family="${mf}" font-weight="500" font-size="${mz}" fill="#efeeef">${fmt(initial[name].v, b)}</text>`;
         out += `<path d="M${x + w - 7},${y + h / 2 - 1} h4 l-2,2.5Z" fill="#8a8b8c"/>\n`;
     }
     if (b.maxclass === "live.numbox" && name) out += `<text x="${x + w - 2}" y="${y + h / 2 + 2.2}" text-anchor="end" font-family="DejaVu Sans Mono" font-size="6" fill="#efeeef">${fmt(initial[name].v, b)}</text>\n`;
