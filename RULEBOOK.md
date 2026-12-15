@@ -389,6 +389,14 @@ restored on reopen, per device, no crosstalk. For a generated device:
   the control below it): keep every jsui at least 8 px each way.
 - A `live.dial` draws a fixed ring whatever the box size (Vertical ~25.6 px, Large ~36 px; see "Knobs" above): size the
   drawn knob to the dial's ring, never the dial to the drawing.
+- **A sideways drag that "fights back" near the bottom of the screen is the macOS Dock, not the device** (Sshaper slider
+  probes, user 2026-12-14): with the Dock at the bottom (not hidden), Live's and Max's own sliders, which take over the
+  cursor while dragged, pulled back against a drag to the right once low enough in the window; with the device moved up
+  mid-screen they dragged normally. Don't change a layout for it: move the Dock to a side or hide it.
+- **A `live.slider` takes a typed number + Enter, and offers right-click "Show Automation", only with `shownumber` 1**
+  (the same probe for typing; Sshaper 13c for the menu: its TONE sliders had `shownumber` 0 and no Show Automation, and
+  the next build, whose only change to them was `shownumber` 1, had it). The number may be see-through (every text
+  colour alpha 0) and both still work. Every `live.slider` gets `shownumber` 1.
 - Keep Live sliders that share a row at least 9 px apart (Sshaper 11a: at 3 px, clicks on the second column moved the
   first; the exact cause in Live is unverified, so one slider a row is safest).
 

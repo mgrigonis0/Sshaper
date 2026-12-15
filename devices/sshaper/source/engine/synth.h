@@ -44,7 +44,7 @@ constexpr int VOICES = 8;          // HAND-PICKED: chords of up to 8 notes
 constexpr int MAXS = MAX_SINES;    // sines a voice plays at most (plan.h keepLoudest: the quietest beyond are not played)
 constexpr int MAXN = MAX_BANDS;    // noise bands a voice plays at most
 constexpr int MAXE = 1024;         // HAND-PICKED: plan entries a voice remembers its oscillator for (a hint, not a cap)
-constexpr int BLOCK = 32;          // control block, samples
+constexpr int BLOCK = 64;          // control block, samples (13d, user 12-14 13:13: from 32, for CPU; moving voices every other: 128)
 constexpr double SMOOTH_S = 0.005;  // levels and cents glide over ~5 ms (RULEBOOK: fades >= 3 ms)
 // 12a: what counts as a jump between two worked-out blocks (0.7 ms apart), so the step is not carried on: HAND-PICKED.
 // A road's quickest leg (1/32 at 200 bpm, 75 ms) moves its place 0.009 a block; a POS dial dragged or automated moves it
@@ -1090,6 +1090,8 @@ private:
         for (int i = 0; i < v.nn; i++) v.nseen[i] = false;
         float fundAmp = 0;
         double h234 = 0;
+        double vowW = 0, vowN = 0;   // 13d: the tones' power with VOWEL and without it (its make-up gain)
+        float fundOwn = 0;           // 13d: the fundamental without VOWEL (the dominance cap's measure)
         const float slope = filterSlope.load() > 18 ? 24.f : 12.f;
         const float fq = filterQ(fRes, slope), iq2 = 1 / (fq * fq);
         const bool two = slope > 18;
@@ -1202,10 +1204,13 @@ private:
                 db += eq->db[i0] + (eq->db[i0 + 1] - eq->db[i0]) * f;
             }
             const double hz = base[en.layer] * std::exp2((double)lr + cents / 1200.0);
-            if (v.shpAny[VOWEL]) db += vowelDb(v.shp[VOWEL], hz);   // 12h: VOWEL, in fixed Hz over every tone
+            const float vdb = v.shpAny[VOWEL] ? vowelDb(v.shp[VOWEL], hz) : 0.f;
+            db += vdb;   // 12h: VOWEL, in fixed Hz over every tone
             const float amp = gain * std::exp2(db * 0.16609640f) * (filterOn ? filterGain(o - fc, iq2, two) : 1.f) *
                               (hpOn ? hpGain(o - hpO, hp2) : 1.f);   // (10^(dB/20); 11a: the high-pass)
             const bool audible = hz < 0.45 * sr_ && hz > 10;
+            if (audible && vdb < 0) { const double a2 = (double)amp * amp; vowW += a2; vowN += a2 * std::exp2(-vdb * 0.33219281f); }
+            else if (audible) { const double a2 = (double)amp * amp; vowW += a2; vowN += a2; }
             // the layer's cuts (08c): applied with the layer envelope, after the dominance cap and the level keeper, so a
             // cut fundamental does not pull the harmonics down with it and the keeper does not turn a cut back up
             (isN ? v.ncut : v.scut)[s] = cutGain(hz / cutF, cLo[en.layer], cLoS[en.layer], cHi[en.layer], cHiS[en.layer]) *
@@ -1218,12 +1223,23 @@ private:
                 v.sseen[s] = true; v.sratio[s] = (float)(hz / refHz_);
                 v.sampT[s] = audible ? amp : 0;
                 v.scents[s] = 0;
-                if (en.key == 1) fundAmp = v.sampT[s];
+                if (en.key == 1) { fundAmp = v.sampT[s]; fundOwn = fundAmp * std::exp2(-vdb * 0.16609640f); }
                 else if (en.layer == HARM && en.ratio > 1.5f && en.ratio < 4.5f) h234 += (double)v.sampT[s] * v.sampT[s];
             }
         }
+        // 13d (user 12-15 04:25: "make-up gain for vowel"): VOWEL only cuts (its peaks 0 dB, the rest down to -VOW_DB),
+        // so the note is turned back up to the power it had without it: VOWEL changes colour, not loudness (as the level
+        // keeper does for adds). At most VOW_MAKEUP_DB
+        if (v.shpAny[VOWEL] && vowW > 1e-12 && vowN > vowW) {
+            const float mk = (float)std::min(std::sqrt(vowN / vowW), std::pow(10.0, VOW_MAKEUP_DB / 20));
+            for (int i = 0; i < v.ns; i++) if (v.sseen[i]) v.sampT[i] *= mk;
+            for (int i = 0; i < v.nn; i++) if (v.nseen[i]) v.nampT[i] *= mk;
+            fundAmp *= mk; fundOwn *= mk; h234 *= (double)mk * mk;
+        }
         // agreed hard line: no other sine reaches the fundamental's level (after the movement too)
-        const float cap = fundAmp * (float)std::pow(10.0, -DOMINANCE_DB / 20);
+        // (13d: measured against the fundamental as the timbre has it, before VOWEL: a vowel valley on the fundamental
+        // had pulled every harmonic down with it, the most of VOWEL's level drop)
+        const float cap = (v.shpAny[VOWEL] ? fundOwn : fundAmp) * (float)std::pow(10.0, -DOMINANCE_DB / 20);
         for (int i = 0; i < v.ns; i++) {
             if (!v.sseen[i]) v.sampT[i] = 0;
             else if (v.skey[i] != 1 && v.sampT[i] > cap) v.sampT[i] = cap;

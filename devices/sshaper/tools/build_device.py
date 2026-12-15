@@ -292,6 +292,7 @@ for l in range(6):
     wire(pb, 0, pm, 0); wire(pm, 0, lanes, 0)
 hroute = obj("route p", (1050, 260, 60, 22), ins=2, outs=2)
 wire(hdr, 0, hroute, 0); wire(hroute, 1, eng, 0)
+wire(hroute, 1, rnd, 0)   # (13d, user 12-14 16:04: Reset turns RANDOM's lane toggles back on, and shows it)
 froute = obj("route p", (500, 860, 60, 22), ins=2, outs=2)
 wire(fol, 0, froute, 0)
 eroutes = []
@@ -504,7 +505,9 @@ CONTROLS = {}   # name -> (maxclass, presentation rect, attributes, page, host r
 TONE_SLIDERS = re.findall(r'"(\w+)"', re.search(r"var SLN = \[(.*?)\];", TONE_JS).group(1))   # (11a: each its own place)
 SLX, SLY, SLW, SH = (jsconst(TONE_JS, k) for k in ("SLX", "SLY", "SLW", "SH"))
 for i, n in enumerate(TONE_SLIDERS):
-    CONTROLS[n] = ("live.slider", (TONE_R[0] + SLX[i], TONE_R[1] + SLY[i], SLW[i], SH), dict(orientation=1, **SLIDER), TONE_PAGES, TONE_R)
+    # 13d (user 12-14 08:48: typing a number and Enter did nothing on these): Live's number on (see-through, as the knob
+    # standard's dials, whose typed numbers work), so the slider takes typed values
+    CONTROLS[n] = ("live.slider", (TONE_R[0] + SLX[i], TONE_R[1] + SLY[i], SLW[i], SH), dict(SLIDER, orientation=1, shownumber=1), TONE_PAGES, TONE_R)
 CONTROLS["eqfol"] = ("live.slider", tuple(FOLLOW_R[k] + jsconst(FOLLOW_JS, n) for k, n in ((0, "SX"), (1, "SY"))) +
                      (jsconst(FOLLOW_JS, "SW"), jsconst(FOLLOW_JS, "SH")), dict(orientation=1, **SLIDER), FILTER, FOLLOW_R)
 # the A / D / S / R boxes (sshaper.adsr.js): two rows of two in each envelope's well

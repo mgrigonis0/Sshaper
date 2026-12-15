@@ -33,6 +33,7 @@ constexpr double VOW_LO = 50;                // the VOWEL table's first bin, Hz
 constexpr double VOW_PER_OCT = 16;           // its bins per octave (128 bins: 50 Hz .. 12.8 kHz)
 constexpr double VOW_PEAK_LO = 200, VOW_PEAK_HI = 5000;   // HAND-PICKED (lab): where vowel peaks sit, Hz
 constexpr double VOW_DB = 30;                // HAND-PICKED (lab: floor 0.02 .. 0.14): a full-strength vowel's valleys
+constexpr double VOW_MAKEUP_DB = 30;         // 13d: VOWEL's make-up gain at most (its valleys' depth: a full cut comes back)
 constexpr double SIEVE_DB = 48;              // HAND-PICKED: a full-depth hole (as good as gone)
 constexpr int REV_ST_MAX = 12;               // agreed (13:53, "near .. octave"): REVOICE's along, 1 .. 12 semitones
 constexpr int REV_PICK_MAX = 8;              // HAND-PICKED (lab: 1 .. 8 tones): a full REVOICE pull moves this many

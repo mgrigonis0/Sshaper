@@ -458,7 +458,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "patch 2026-12-13c"
+					"text": "patch 2026-12-15a"
 				}
 			},
 			{
@@ -3019,9 +3019,8 @@
 						64.5,
 						14.0
 					],
-					"orientation": 1,
 					"showname": 0,
-					"shownumber": 0,
+					"shownumber": 1,
 					"relative": 0,
 					"slidercolor": [
 						0.0,
@@ -3064,7 +3063,8 @@
 						0.0,
 						0.0,
 						0
-					]
+					],
+					"orientation": 1
 				}
 			},
 			{
@@ -3124,9 +3124,8 @@
 						64.5,
 						14.0
 					],
-					"orientation": 1,
 					"showname": 0,
-					"shownumber": 0,
+					"shownumber": 1,
 					"relative": 0,
 					"slidercolor": [
 						0.0,
@@ -3169,7 +3168,8 @@
 						0.0,
 						0.0,
 						0
-					]
+					],
+					"orientation": 1
 				}
 			},
 			{
@@ -3419,9 +3419,8 @@
 						64.5,
 						14.0
 					],
-					"orientation": 1,
 					"showname": 0,
-					"shownumber": 0,
+					"shownumber": 1,
 					"relative": 0,
 					"slidercolor": [
 						0.0,
@@ -3464,7 +3463,8 @@
 						0.0,
 						0.0,
 						0
-					]
+					],
+					"orientation": 1
 				}
 			},
 			{
@@ -3524,9 +3524,8 @@
 						64.5,
 						14.0
 					],
-					"orientation": 1,
 					"showname": 0,
-					"shownumber": 0,
+					"shownumber": 1,
 					"relative": 0,
 					"slidercolor": [
 						0.0,
@@ -3569,7 +3568,8 @@
 						0.0,
 						0.0,
 						0
-					]
+					],
+					"orientation": 1
 				}
 			},
 			{
@@ -5345,9 +5345,8 @@
 						64.5,
 						14.0
 					],
-					"orientation": 1,
 					"showname": 0,
-					"shownumber": 0,
+					"shownumber": 1,
 					"relative": 0,
 					"slidercolor": [
 						0.0,
@@ -5390,7 +5389,8 @@
 						0.0,
 						0.0,
 						0
-					]
+					],
+					"orientation": 1
 				}
 			},
 			{
@@ -6496,9 +6496,8 @@
 						64.5,
 						14.0
 					],
-					"orientation": 1,
 					"showname": 0,
-					"shownumber": 0,
+					"shownumber": 1,
 					"relative": 0,
 					"slidercolor": [
 						0.0,
@@ -6541,7 +6540,8 @@
 						0.0,
 						0.0,
 						0
-					]
+					],
+					"orientation": 1
 				}
 			},
 			{
@@ -6706,9 +6706,8 @@
 						64.5,
 						14.0
 					],
-					"orientation": 1,
 					"showname": 0,
-					"shownumber": 0,
+					"shownumber": 1,
 					"relative": 0,
 					"slidercolor": [
 						0.0,
@@ -6751,7 +6750,8 @@
 						0.0,
 						0.0,
 						0
-					]
+					],
+					"orientation": 1
 				}
 			},
 			{
@@ -9828,9 +9828,8 @@
 						64.5,
 						14.0
 					],
-					"orientation": 1,
 					"showname": 0,
-					"shownumber": 0,
+					"shownumber": 1,
 					"relative": 0,
 					"slidercolor": [
 						0.0,
@@ -9873,7 +9872,8 @@
 						0.0,
 						0.0,
 						0
-					]
+					],
+					"orientation": 1
 				}
 			},
 			{
@@ -11147,9 +11147,8 @@
 						64.5,
 						14.0
 					],
-					"orientation": 1,
 					"showname": 0,
-					"shownumber": 0,
+					"shownumber": 1,
 					"relative": 0,
 					"slidercolor": [
 						0.0,
@@ -11192,7 +11191,8 @@
 						0.0,
 						0.0,
 						0
-					]
+					],
+					"orientation": 1
 				}
 			},
 			{
@@ -11254,9 +11254,8 @@
 						64.5,
 						14.0
 					],
-					"orientation": 1,
 					"showname": 0,
-					"shownumber": 0,
+					"shownumber": 1,
 					"relative": 0,
 					"slidercolor": [
 						0.0,
@@ -11299,7 +11298,8 @@
 						0.0,
 						0.0,
 						0
-					]
+					],
+					"orientation": 1
 				}
 			},
 			{
@@ -11359,9 +11359,8 @@
 						64.5,
 						14.0
 					],
-					"orientation": 1,
 					"showname": 0,
-					"shownumber": 0,
+					"shownumber": 1,
 					"relative": 0,
 					"slidercolor": [
 						0.0,
@@ -11404,7 +11403,8 @@
 						0.0,
 						0.0,
 						0
-					]
+					],
+					"orientation": 1
 				}
 			},
 			{
@@ -11982,9 +11982,8 @@
 						64.5,
 						14.0
 					],
-					"orientation": 1,
 					"showname": 0,
-					"shownumber": 0,
+					"shownumber": 1,
 					"relative": 0,
 					"slidercolor": [
 						0.0,
@@ -12027,7 +12026,8 @@
 						0.0,
 						0.0,
 						0
-					]
+					],
+					"orientation": 1
 				}
 			},
 			{
@@ -13496,9 +13496,8 @@
 						64.5,
 						14.0
 					],
-					"orientation": 1,
 					"showname": 0,
-					"shownumber": 0,
+					"shownumber": 1,
 					"relative": 0,
 					"slidercolor": [
 						0.0,
@@ -13541,7 +13540,8 @@
 						0.0,
 						0.0,
 						0
-					]
+					],
+					"orientation": 1
 				}
 			},
 			{
@@ -14512,6 +14512,18 @@
 					],
 					"destination": [
 						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-51",
+						1
+					],
+					"destination": [
+						"obj-24",
 						0
 					]
 				}

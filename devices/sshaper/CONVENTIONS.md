@@ -42,6 +42,22 @@ pick one silently). `HANDOFF.md` holds the state; this file holds how to work.
 - Sliders sharing a row at least 9 px apart (11a's 3 px gap let one column steal the other's clicks).
 - Old code paths kept but switched off by a `constexpr bool` (SOUND_WHEEL, REDEAL_ARROW, POS_KNOB), still tested.
 
+## Sshaper-specific: lanes that act on tones follow the TIMBRE stand-in rule
+This rule is Sshaper's own (not a RULEBOOK rule). Check every change to a lane against it.
+- **Every commit that acts on particular tones must keep working when TIMBRE changes under it** (user 2026-12-09 for
+  PITCH MOD / AMP, build 10a, `source/engine/pulls.h`: "keep their count of tones, and if the information is missing,
+  apply its strength to the closest contender"; user 2026-12-15 04:57: REVOICE too, "If timbre got pruned along the
+  commits, revoice would cease to do anything").
+- So a commit is saved as a pull: its place (the band), what it does, and the tones it picked. On every TIMBRE point
+  it moves **the same number of tones in its place**: its own tones where they are there, otherwise the nearest ones
+  (in pitch and level) inside its place, one to one (two missing tones never share a stand-in; a tone the pull already
+  moves is not a stand-in); sines for sines, noise for noise; the fundamental only where the place covers it and the
+  lane allows it. Between two TIMBRE points the result glides.
+- Lanes this covers: PITCH MOD and AMP (done, 10a); **REVOICE (not yet: as of 13c it stores moves by harmonic number,
+  so a TIMBRE point without that harmonic plays nothing of it)**. VOWEL is exempt (fixed Hz over whatever tones are
+  there). SIEVE is by harmonic number by design; whether it should follow this rule is to be decided with the user. Any
+  new tone-picking lane (e.g. a selective FM) follows this rule from its first build.
+
 ## Gotchas met here
 - A see-through `live.dial` still draws its knob in Live (12b): use a see-through `live.slider` (relative for a knob).
 - To look at the SEQUENCE page before a push: `tools/ui/render_view.js <view.js> out.svg "focus 0" ...` renders a jsui;

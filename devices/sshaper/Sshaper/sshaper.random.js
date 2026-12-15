@@ -11,7 +11,8 @@
 // User 12-13 14:12: the toggles start all on, are not saved with the set and are no Live parameters; the Rolls are not
 // automated. So this view takes its own clicks: no Live control lies over it.
 //
-// in:  none (Max calls a function named like an incoming message: none here is named like one)
+// in:  reset (13d, user 12-14 16:04: the header's Reset turns every toggle back on and redraws; the header's other
+//      messages come too and are ignored)
 // out: rcommit <bits>, raction <bits>, p <mode name> <1|2> (13b)
 
 inlets = 1;
@@ -120,5 +121,7 @@ function onclick(x, y) {
     }
 }
 onclick.local = 1;
+
+function reset() { on = [[1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1]]; mgraphics.redraw(); }
 
 function anything() { }

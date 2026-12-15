@@ -7,10 +7,17 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-13c`, `sshaper.circle: 2026-12-13c`, `sshaper.line: 2026-12-13c`,
-`sshaper.eq: 2026-12-13c`, `sshaper.show: 2026-12-13c` and `patch 2026-12-13c`.
+The Max window should print `sshaper~ 2026-12-15a`, `sshaper.circle: 2026-12-15a`, `sshaper.line: 2026-12-15a`,
+`sshaper.eq: 2026-12-15a`, `sshaper.show: 2026-12-15a` and `patch 2026-12-15a`.
 
-## This build (2026-12-13c): what to check
+## This build (2026-12-15a): what to check
+1. TONE: each slider shows its number; click it, type a value, Enter. Right-click > Show Automation works.
+2. CPU: a heavy chord peaks lower than in 13c (control block now 64 samples). Sound unchanged otherwise.
+3. Reset: RANDOM's six lane switches come back on.
+4. VOWEL: a strong vowel no longer drops the note's loudness (make-up gain).
+Then 13c's list.
+
+## 2026-12-13c: what to check
 1. SHAPE, REVOICE open: the KEY and SCALE boxes show under POS (POS only on a Drag lane) and open on a click.
 2. POS / FADE still drag like knobs and double-click resets.
 Then 13b's list.

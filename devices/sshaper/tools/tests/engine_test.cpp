@@ -1420,7 +1420,11 @@ static void testHalveControl() {
         // though nothing new is heard). Judged there by how far apart the wobbles are in time: under 4 blocks (2.7 ms, about
         // 5 % of the quickest turn, 50 ms; HAND-PICKED; measured 3.0 at 12a), and the sound's level; scene 3 (the same road,
         // no movement) block by block like the others
-        const bool ok = scene == 2 ? slip < 4 : errC < 1 && errD < 0.4;
+        // 13d (user 12-14 13:13: the control block 32 -> 64 samples, so a moving voice works out every 128): a block's
+        // step is twice as long, so the halved run sits up to about twice as far from the every-block run (measured 1.35
+        // cents, 0.68 dB at its worst block; under the 5 ms glides, the sound's level and spectrum as before):
+        // HAND-PICKED 2 cents, 1 dB (were 1 and 0.4)
+        const bool ok = scene == 2 ? slip < 4 : errC < 2 && errD < 1;
         CHECK(n > 10000 && ok && std::fabs(lvl) < 0.05, "every other block: the tones' pitch and level as before (scene %d)", scene);
         CHECK(finite(r[1].out), "finite");
     }
@@ -2246,6 +2250,28 @@ static void test12h() {
     CHECK(finite(run.out), "SHAPE: the output stays finite");
 }
 
+// 13d (user 12-15 04:24: "vowel really quiets down the overall level"; 04:25: make-up gain): a full VOWEL changes the
+// colour, not the loudness: the note's level within 1.5 dB of the same note without it (it was many dB down)
+static void test13dVowel() {
+    // (a full-strength vowel of 2 and of 10 peaks, its main peak low, middle and high; two notes)
+    double worst = 0;
+    for (int note : {33, 57}) {
+        double lv0 = 0;
+        for (int k = 0; k < 7; k++) {
+            Run r(77);
+            Controller& c = r.c;
+            richSound(c, false);
+            if (k) { const double f = 0.1 + 0.4 * ((k - 1) % 3); c.shapePull(0, VOWEL, k <= 3 ? 0 : 1, f, f + 0.1, 1); c.shapeRelease(); }
+            c.engine.noteOn(note, 100); r.play(0.5);
+            r.out.clear(); r.play(1.0);
+            const double lv = 20 * std::log10(rmsOf(r.out));
+            if (!k) lv0 = lv; else worst = std::max(worst, std::fabs(lv - lv0));
+        }
+    }
+    std::printf("  13d VOWEL: a full vowel moves the note's level by at most %.1f dB\n", worst);
+    CHECK(worst < 1.5, "VOWEL keeps the note's loudness (make-up gain)");
+}
+
 int main(int argc, char** argv) {
     testModel();
     testPlans();
@@ -2281,6 +2307,7 @@ int main(int argc, char** argv) {
     test11b();
     test08b();
     test12h();
+    test13dVowel();
     if (argc > 1) render(argv[1]);
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails ? 1 : 0;

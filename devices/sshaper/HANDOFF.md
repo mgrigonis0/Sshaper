@@ -1,12 +1,12 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-13 (build 2026-12-13c: KEY / SCALE visible again)_
+_Last updated: 2026-12-15 (build 2026-12-15a: TONE numbers, BLOCK 64, RANDOM reset, VOWEL make-up)_
 
 ## Start here (a fresh chat)
 1. Read the repo's `RULEBOOK.md` first, then `CONVENTIONS.md` (this device's own working rules), then this file. The design's agreed decisions are in the project files
    `shaper/timbre-test/RULES.md`; the latest mockups in `design/` (v23 is current).
 2. Code lives on `main`; `claude/amp-rhythms` is the working branch and is level with main after every release
-   (2026-12-13: both at 13c). Work on it, push it, then push the same commit to `main`. Earlier thread branches are
+   (2026-12-15: both at 15a). Work on it, push it, then push the same commit to `main`. Earlier thread branches are
    merged in; `claude/sound-wheel-archive` keeps the last commit with SOUND's WHEEL in the UI.
 3. Build and release: every push to `main` or `claude/project-thread-n4v31z` that touches `devices/sshaper/**` runs
    `.github/workflows/sshaper.yml`: the offline gate (engine_test, display_test, build_device.py, check_view.js on every
@@ -22,6 +22,38 @@ _Last updated: 2026-12-13 (build 2026-12-13c: KEY / SCALE visible again)_
    `node tools/ui/check_view.js Sshaper/sshaper.<view>.js` (header, tone, follow, adsr, anchor, lanes, rcol, random).
 
 ## Agreed and not yet built
+- **Built as 2026-12-15a (user 12-15 10:41 local: "build"):** TONE sliders show Live's (see-through)
+  number, so typing + Enter and right-click Show Automation work; control block 64 samples (CPU); Reset turns RANDOM's
+  lane toggles back on; VOWEL keeps the note's loudness (make-up gain, dominance cap measured before VOWEL). SHIMMER
+  stays as copies (the delay version was auditioned and turned down: "it's got more quality to it").
+- **Selective FM (idea, user 12-15, not a build yet; a mockup first):** a SHAPE line in SIEVE's place (user 05:31:
+  "FM replaces sieve"; the controls not yet agreed). Agreed so far: cross-FM, the modulator one of the note's own harmonics
+  (harmonics only, so it stays in tune and in the HARMONIC layer); uncapped sidebands (05:19); "true" sidebands, each
+  its own sine at its real moving pitch, following PITCH MOD (the modulator's wobble times the sideband's order) and
+  AMP (the depth follows the modulator's level) (05:31: "true only, cheap sounds cheap"). Must follow CONVENTIONS'
+  stand-in rule (carrier and modulator). Auditions: `tools/tests/fm_audition.py`. Mockup (interactive, `/mnt/project-files/sshaper/mockups/fm_wheel_13d/`):
+  the FM arc's along picks the modulator, h1 (near) .. h32 (user 05:50: "64 too much, 32 is good"); a full pull
+  depth 12 on up to 8 carriers (05:41: the first try was too conservative); the take-away arc must prune FM down (05:50: WARM and FILL "arent ways to prune down the fm"); LESS (how many
+  FM'd carriers / how much depth goes) in the mockup. Stacking (12-15 08:19 local, "go with 2"): at most 2 modulators
+  per carrier; a pull with the same modulator adds depth (up to 12), a different one stacks, over 2 the weaker drops
+  (a 3rd costs ~61x per carrier and mostly adds density: two harmonic modulators already fill the harmonic grid ~60% of
+  the time, three ~83%). Open: the take-away arc (LESS proposed), then the device mockup and audition.
+- **Picker: three stacked lines instead of arcs** (user 12-15 08:35 local: "yes, note it down, but we'll need to mock it
+  up first"). On the wheels the press place along a slice means "more" in a different direction per slice. Instead:
+  one horizontal line per action (e.g. ADD, BLEND, PRUNE), left = less, right = more, same on every line. On TIMBRE
+  ADD and PRUNE gain an amount by the press place (thickness: how many of the area's tones come in / go; BLEND keeps
+  its complexity). After the press the sweep stays as it is (aim, strength, swing to widen). Comparison mockup:
+  `/mnt/project-files/sshaper/mockups/picker_compare/` (B). Next: a full device mockup. Not built.
+- **Redesign (12-15, mockup `/mnt/project-files/sshaper/mockups/redesign_v3/`, agreed so far, not built):** tool +
+  spectrum after-press (pick a tool line at an amount, then aim/spread on the spectrum; a fixed "re-roll / cancel"
+  strip on the spectrum's bottom quarter); lane list with a small "POS" (50 %) before each POS dial; the same tool
+  area on every lane (an empty slot where a lane has no settings: PITCH MOD, AMP this build); INHARMONIC FADE
+  (was FADE); STRENGTH on FM (0..200 %, a test) and VOWEL (bipolar -200..200 %, make-up gain covers it); sound
+  column as knobs in one grid, titles TONE / FOLLOW / MOTION (was MOVEMENT) / VOICE / OUT, accent bars on the
+  dividers; L|R level meter after OUT, full height, clip mark between titles and columns. The lanes tab is named
+  SOUND. Later, not this build: REVOICE STRENGTH (scales each
+  partial's move in cents, snapped to SCALE); FILTER / AMP page redesign.
+- **REVOICE must follow the stand-in rule** (user 12-15 04:57, CONVENTIONS): not built.
 - Everything below agreed up to 12-13 15:38 is built in 13a (the SHAPE page, RANDOM, PITCH, tabs, longer lanes, the
   undo cut, SHIMMER / DRIFT). User 15:35: the SCALE names short (off, maj, min, dor, mixo, pent+, pent-, chrom) to fit
   the box; the lane squeezes its points while a wheel is held so the ghost point fits at its end ("isnt that how we've
@@ -491,6 +523,10 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   back in the background layer (13b's front layer covered the live.menus in Live; RULEBOOK note added). POS shows only
   on a Drag lane, as since 12b (the user's lanes were in Seq).
 
+- Build **2026-12-15a** (user 12-15 10:41 local: "build"): the 13d contents (TONE sliders show Live's number; control
+  block 64; Reset turns RANDOM's lane switches on; VOWEL make-up gain). Next in the same "build": FM, then the
+  redesign (mockup `redesign_v3`).
+
 ## Structure
 - `source/engine/`: `model.h` (blocks, wobbles, rolls with tension), `plan.h` (the way between two timbres or two
   movement states; `materialise` = a commit), `brain.h` (the two memory lines, cursors, deals, pull, release, undo),
@@ -582,6 +618,6 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   (mousemove / mouseleave on sshaper.circle); the Max wrappers were only syntax-checked here (CI builds them).
 
 ## Next step
-The user's Live test of 2026-12-13c / 13b (INSTALL.md), then 2026-12-13a (`INSTALL.md`'s list: the SHAPE page and its wheels, KEY / SCALE menus in Live,
+The user's Live test of 2026-12-15a (INSTALL.md), then 2026-12-13c / 13b (INSTALL.md), then 2026-12-13a (`INSTALL.md`'s list: the SHAPE page and its wheels, KEY / SCALE menus in Live,
 RANDOM, PITCH, the undo cut, SHIMMER / DRIFT), then of 2026-12-12g (BLEND's hover guide), 2026-12-12f (the tidied TONE panel), 2026-12-12e (HARMONIC on overtones only), 2026-12-12d (SHIMMER; the new header and TONE layout; POS and FADE knobs) and of 2026-12-12c (per-note movement, SYNC to 100 %, layer cuts following the note) and 12b: POS by FADE (invisible slider, whole knob takes the drag, automatable), FADE automatable, the CPU meter on their heavy chords (was peaking at 70 %), then `INSTALL.md`'s
 lists for 11c, 11b, 11a, 10b, 10a, 09e, 09d, 09c and 09a. If peaks stay high: the chord-change work under Agreed.
