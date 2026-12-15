@@ -2424,8 +2424,56 @@ static void test15d() {
     CHECK(c.brain.countOf(TIMBRE) == n0[TIMBRE] + 1, "a single roll is an ordinary Undo step");
 }
 
+// 15e (mockup v6, user 12-15: "1. yes. 2. yes"): a point deleted on POINTS, on every lane; a lane's last point stays;
+// the cursor keeps its point; Undo puts it back; the markers / steps on it go, the others stay on their points
+static void test15e() {
+    Controller c(9);
+    richSound(c, false);
+    c.randomCommits(63, 3);
+    for (int l = 0; l < NLANES; l++) {
+        const int n = c.brain.countOf(l);
+        CHECK(n >= 3, "lane %d has points to delete (%d)", l, n);
+        if (n < 3) continue;
+        const auto hist0 = c.brain.history();
+        const double cur0 = c.brain.cursorOf(l);
+        const bool ok = c.deletePoint(l, 1);
+        CHECK(ok && c.brain.countOf(l) == n - 1, "lane %d: point 1 deleted", l);
+        CHECK(c.brain.lastDeletedLane() == l, "lane %d: the delete is remembered", l);
+        if (cur0 > 1.5) CHECK(std::fabs(c.brain.cursorOf(l) - (cur0 - 1)) < 1e-9, "lane %d: the cursor keeps its point", l);
+        c.undo();
+        CHECK(c.brain.countOf(l) == n && c.brain.history() == hist0, "lane %d: Undo puts the point back", l);
+        CHECK(std::fabs(c.brain.cursorOf(l) - cur0) < 1e-9, "lane %d: Undo puts the cursor back", l);
+    }
+    {   // the point comes back in its place (TIMBRE: the same blocks)
+        const Timbre t1 = c.brain.commit(1);
+        c.deletePoint(TIMBRE, 1); c.undo();
+        const Timbre& u = c.brain.commit(1);
+        bool same = u.blocks.size() == t1.blocks.size();
+        for (size_t i = 0; same && i < u.blocks.size(); i++) same = u.blocks[i].id == t1.blocks[i].id;
+        CHECK(same, "Undo puts the same commit back in its place");
+    }
+    Controller d(3);   // a lane's last point stays
+    CHECK(d.brain.countOf(TIMBRE) == 1 && !d.deletePoint(TIMBRE, 0) && d.brain.countOf(TIMBRE) == 1, "a lane's last point can't be deleted");
+    CHECK(!c.deletePoint(TIMBRE, 99) && !c.deletePoint(9, 0), "a point that isn't there: nothing");
+    // the lane's road and steps
+    LaneMarks L; L.marks = {0, 2, 4}; L.legs = {4, 6}; L.steps = {1, 3, 2, 2, -1, 4, 3, -1, 5};
+    LaneMarks o = laneWithout(L, 2);
+    CHECK((o.marks == std::vector<int>{0, 3} && o.legs == std::vector<int>{4}), "a road's marker goes, its legs become one (the first's time)");
+    CHECK((o.steps == std::vector<int>{1, 2, 2, 2, -1, 5}), "steps on the point go, the others move down with their points");
+    o = laneWithout(L, 4);
+    CHECK((o.marks == std::vector<int>{0, 2} && o.legs == std::vector<int>{4}), "the last marker goes with the last leg");
+    o = laneWithout(L, 1);
+    CHECK((o.marks == std::vector<int>{0, 1, 3} && o.legs == std::vector<int>{4, 6}), "a marker past the point moves down");
+    L.marks = {1, 2, 1}; L.legs = {4, 6};
+    o = laneWithout(L, 2);
+    CHECK(o.marks.empty() && o.legs.empty(), "a road left on one point is cleared");
+    L.marks = {0, 3}; L.legs = {4};
+    o = laneWithout(L, 0);
+    CHECK(o.marks.empty() && o.legs.empty(), "a road left with one marker is cleared");
+}
+
 int main(int argc, char** argv) {
-    if (argc > 1 && std::string(argv[1]) == "fm") { test15bFm(); test15c(); test15d(); std::printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails ? 1 : 0; }   // (one test: engine_test fm)
+    if (argc > 1 && std::string(argv[1]) == "fm") { test15bFm(); test15c(); test15d(); test15e(); std::printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails ? 1 : 0; }   // (one test: engine_test fm)
     testModel();
     testPlans();
     testCircles();
@@ -2464,6 +2512,7 @@ int main(int argc, char** argv) {
     test15bFm();
     test15c();
     test15d();
+    test15e();
     if (argc > 1) render(argv[1]);
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails ? 1 : 0;

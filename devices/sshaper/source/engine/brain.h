@@ -79,7 +79,8 @@ constexpr int NLINES = 3;       // the memory lines (08a: timbre, movement, AMP)
 constexpr int HIST_CLEAR = 3;   // in the undo order: a lane's road or steps cleared by a double-click (the wrapper keeps them)
 constexpr int HIST_CALM = 4;    // in the undo order (08a): a CALM, one point on the movement and one on the AMP line
 constexpr int UNDO_RESET = 5;   // undoWhat(): an Undo would bring back the lines a Reset replaced
-constexpr int HIST_GROUP = 6, HIST_GROUP_END = 7;   // 15d (user 12-15: "yes, all at once"): RANDOM's xN commits, one Undo takes the batch
+constexpr int HIST_GROUP = 6, HIST_GROUP_END = 7;
+constexpr int HIST_DEL = 8;   // 15e (user 12-15 23:31, mockup v6): a point deleted on POINTS; Undo puts it back (dels_)   // 15d (user 12-15: "yes, all at once"): RANDOM's xN commits, one Undo takes the batch
 constexpr int HIST_SHAPE = 10;  // 12h: in the undo order and lastLine(): a commit on SHAPE line l is HIST_SHAPE + l
 constexpr int NLANES = 6;       // 12h: the lanes (TIMBRE, PITCH MOD, AMP on BODY; REVOICE, VOWEL, SIEVE on SHAPE)
 
@@ -652,6 +653,18 @@ public:
             return true;
         }
         if (hist_.empty()) return false;
+        if (hist_.back() == HIST_DEL) {   // 15e: a deleted point back in its place, its cursor as it was
+            hist_.pop_back();
+            if (dels_.empty()) { lastLine_ = -1; return true; }
+            const Deleted d = dels_.back(); dels_.pop_back();
+            if (d.line == TIMBRE) { commits_.insert(commits_.begin() + std::min(d.k, count()), d.t); cursorT_ = std::min(d.cur, (double)count() - 1); }
+            else if (d.line == MOTION) { moves_.insert(moves_.begin() + std::min(d.k, mcount()), d.m); cursorM_ = std::min(d.cur, (double)mcount() - 1); }
+            else if (d.line == AMPL) { amps_.insert(amps_.begin() + std::min(d.k, acount()), d.m); cursorA_ = std::min(d.cur, (double)acount() - 1); }
+            else { const int s = d.line - 3; shapes_[s].insert(shapes_[s].begin() + std::min(d.k, scount(s)), d.s); cursorS_[s] = std::min(d.cur, (double)scount(s) - 1); }
+            lastLine_ = d.line < 3 ? d.line : HIST_SHAPE + d.line - 3;
+            deal();
+            return true;
+        }
         if (hist_.back() == HIST_GROUP_END) {   // 15d: a batch (RANDOM xN): every commit back to its start, as one Undo
             hist_.pop_back();
             while (!hist_.empty() && hist_.back() != HIST_GROUP) undoOne();
@@ -693,6 +706,26 @@ public:
     // a lane's road or steps cleared by a double-click (build 05a, user 12-05: Undo brings them back; the wrapper keeps
     // what was cleared, this keeps its place in the undo order)
     void markClear() { hist_.push_back(HIST_CLEAR); }
+    // 15e (mockup v6): point k of lane l deleted (0 TIMBRE, 1 MOTION, 2 AMPL, 3 .. 5 the SHAPE lines); a lane's last
+    // point stays. Its Drag cursor keeps its point (one lower past k). Undo puts it back in its place
+    bool deletePoint(int l, int k) {
+        Deleted d; d.line = l; d.k = k;
+        if (l == TIMBRE) { if (count() < 2 || k < 0 || k >= count()) return false; d.t = commits_[k]; d.cur = cursorT_; commits_.erase(commits_.begin() + k); cursorT_ = shiftCur(cursorT_, k, count()); }
+        else if (l == MOTION) { if (mcount() < 2 || k < 0 || k >= mcount()) return false; d.m = moves_[k]; d.cur = cursorM_; moves_.erase(moves_.begin() + k); cursorM_ = shiftCur(cursorM_, k, mcount()); }
+        else if (l == AMPL) { if (acount() < 2 || k < 0 || k >= acount()) return false; d.m = amps_[k]; d.cur = cursorA_; amps_.erase(amps_.begin() + k); cursorA_ = shiftCur(cursorA_, k, acount()); }
+        else if (l >= 3 && l < 3 + NSHAPE) {
+            const int s = l - 3;
+            if (scount(s) < 2 || k < 0 || k >= scount(s)) return false;
+            d.s = shapes_[s][k]; d.cur = cursorS_[s]; shapes_[s].erase(shapes_[s].begin() + k); cursorS_[s] = shiftCur(cursorS_[s], k, scount(s));
+        } else return false;
+        dels_.push_back(d);
+        hist_.push_back(HIST_DEL);
+        lastLine_ = l < 3 ? l : HIST_SHAPE + l - 3;
+        before_.reset();
+        deal();
+        return true;
+    }
+    int lastDeletedLane() const { return dels_.empty() ? -1 : dels_.back().line; }
     // the Reset button (Reroll until 05a; user, 12-03 and 12-05): a new seed, no commit. Both lines start over from it;
     // an Undo straight after brings the lines from before back (the wrapper also puts the parameters back)
     void reroll() {
@@ -947,6 +980,9 @@ public:
     }
 
 private:
+    struct Deleted { int line = 0, k = 0; Timbre t; MovePoint m; ShapeTable s; double cur = 0; };
+    std::vector<Deleted> dels_;   // (15e) the deleted points, for Undo (not saved: as the lanes' clears)
+    static double shiftCur(double c, int k, int n) { return std::max(0.0, std::min(c > k ? c - 1 : c, (double)n - 1)); }
     struct Before { std::vector<Timbre> commits; std::vector<MovePoint> moves, amps; std::vector<int> hist; double cT, cM, cA;
                     std::vector<ShapeTable> shapes[NSHAPE]; double cS[NSHAPE] = {0, 0, 0}; };
     // 12h: the SHAPE lines, their cursors, and a held SHAPE pull

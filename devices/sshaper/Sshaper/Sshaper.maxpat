@@ -427,7 +427,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "patch 2026-12-15d"
+					"text": "patch 2026-12-15e"
 				}
 			},
 			{
@@ -13517,14 +13517,14 @@
 							"parameter_longname": "Lane Rate",
 							"parameter_shortname": "Lane Rate",
 							"parameter_type": 0,
-							"parameter_mmin": 0.25,
-							"parameter_mmax": 4,
+							"parameter_mmin": 0.0625,
+							"parameter_mmax": 16,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 1,
 							"parameter_initial": [
 								1
 							],
-							"parameter_exponent": 2.3219
+							"parameter_exponent": 4.0875
 						}
 					},
 					"presentation": 1,

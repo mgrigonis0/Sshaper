@@ -32,6 +32,7 @@
 #include "limiter.h"
 #include "plan.h"
 #include "ring.h"
+#include "fpmode.h"
 
 #include <atomic>
 #include <cmath>
@@ -45,7 +46,7 @@ constexpr int MAXS = MAX_SINES;    // sines a voice plays at most (plan.h keepLo
 constexpr int MAXN = MAX_BANDS;    // noise bands a voice plays at most
 constexpr int MAXE = 1024;         // HAND-PICKED: plan entries a voice remembers its oscillator for (a hint, not a cap)
 constexpr double VOW_AMT_MAX = 2;   // agreed (user 12-15 10:25: "vowel bipolar and -200% to 200%"): VOWEL STRENGTH
-constexpr double RATE_LO = 0.25, RATE_HI = 4;   // 15d (mockup v5, user 12-15: "a global speed knob for scaling the road/seq intervals")
+constexpr double RATE_LO = 1.0 / 16, RATE_HI = 16;   // (user 12-15 20:29: "x16 both ways"; was 0.25 .. 4) 15d (mockup v5, user 12-15: "a global speed knob for scaling the road/seq intervals")
 constexpr int RANDOM_TRIES = 10, RANDOM_N_MAX = 64;   // 15d: RANDOM COMMIT's retries for a stroke that changes nothing; the most of xN
 constexpr double FM_AMT_MAX = 2;   // agreed (user 12-15 10:35: "to 200% as a test"): FM STRENGTH's top
 constexpr int BLOCK = 64;          // control block, samples (13d, user 12-14 13:13: from 32, for CPU; moving voices every other: 128)
@@ -455,6 +456,7 @@ public:
 
     // ---- audio thread
     void process(float* outL, float* outR, int n) {
+        const NoDenormals ftz;   // (15f: flush-to-zero while rendering; the host's setting comes back after)
         for (int type = 1; type < NCMD; type++) {
             const uintptr_t got = mail_[type].exchange(EMPTY);
             if (got == EMPTY) continue;
@@ -1532,96 +1534,181 @@ private:
         for (int i = 0; i < v.nfc; i++) v.fmo[i] = v.fmc[i];
         return n;
     }
+    // (15f, DSP_OPTIMISATION.md 7) sin and cos of a share t of a turn: t brought to within a quarter of a half-turn, then
+    // degree-7 / degree-8 polynomials (Reynolds' coefficients, within 5e-9; the table they replace: 3e-7). No table look-up,
+    // so eight carriers run side by side in the CPU's wide registers.
+    static inline void sinCosTurn(float t, float& s, float& c) {
+        const float a = t * 2, r = std::floor(a + a + 0.5f), x = r * -0.5f + a, x2 = x * x;
+        const int q = (int)r;
+        float sp = -0x1.2f5992p-1f; sp = sp * x2 + 0x1.466b2p1f; sp = sp * x2 + -0x1.4abbecp2f; sp = sp * x2 + 0x1.921fb6p1f; sp *= x;
+        float cp = 0x1.d684aap-3f; cp = cp * x2 + -0x1.55b7cep0f; cp = cp * x2 + 0x1.03c1b8p2f; cp = cp * x2 + -0x1.3bd3ccp2f; cp = cp * x2 + 1.f;
+        const float s0 = (q & 1) ? cp : sp, c0 = (q & 1) ? sp : cp;
+        s = (q & 2) ? -s0 : s0; c = ((q + 1) & 2) ? -c0 : c0;
+    }
+    // 15b FM, the carriers (15f: eight at a time, one per lane; a carrier with fewer modulators than its group's most
+    // has silent ones, depth 0). Output differs from one carrier at a time by float rounding (null_test scenes 7, 8).
     void fmRender(Voice& v, FmR* fr, int nfr, float* out, float* outR, int m, const float* eb, bool cp, bool st) const {
-        constexpr float IT = 0.15915494f;   // 1 / (2 pi): radians to turns (kCosT)
-        for (int i = 0; i < nfr; i++) {
-            FmR& f = fr[i];
-            const float to = f.da;
-            f.da = (to - f.am) / m;
-            for (int q = 0; q < f.np; q++) f.dI[q] = (f.dI[q] - f.I[q]) / m;
-            for (int j = 0; j < m; j++) {
-                const float r = f.r * f.cc - f.y * f.sn, y = f.r * f.sn + f.y * f.cc;
-                f.r = r; f.y = y;
-                float u = 0;
-                for (int q = 0; q < f.np; q++) {
-                    const float a = f.mr[q] * f.mc[q] - f.my[q] * f.ms[q], b = f.mr[q] * f.ms[q] + f.my[q] * f.mc[q];
-                    f.mr[q] = a; f.my[q] = b;
-                    u += f.I[q] * b;
-                    f.I[q] += f.dI[q];
+        constexpr float IT = 0.15915494f;   // 1 / (2 pi): radians to turns
+        constexpr int N = 8;
+        for (int g = 0; g < nfr; g += N) {
+            const int nc = std::min(N, nfr - g);
+            int np = 0;
+            for (int i = 0; i < nc; i++) np = std::max(np, fr[g + i].np);
+            alignas(32) float r[N], y[N], c[N], sn[N], r2[N], y2[N], c2[N], sn2[N], am[N], da[N], gl[N], gr[N], gl2[N], gr2[N];
+            alignas(32) float mr[FMP][N], my[FMP][N], mc[FMP][N], ms[FMP][N], I[FMP][N], dI[FMP][N];
+            for (int q = 0; q < N; q++) {
+                if (q < nc) {
+                    const FmR& f = fr[g + q];
+                    r[q] = f.r; y[q] = f.y; c[q] = f.cc; sn[q] = f.sn; r2[q] = f.r2; y2[q] = f.y2; c2[q] = f.cc2; sn2[q] = f.sn2;
+                    am[q] = f.am; da[q] = (f.da - f.am) / m; gl[q] = f.gl; gr[q] = f.gr; gl2[q] = f.gl2; gr2[q] = f.gr2;
+                    for (int p = 0; p < np; p++) {
+                        if (p < f.np) { mr[p][q] = f.mr[p]; my[p][q] = f.my[p]; mc[p][q] = f.mc[p]; ms[p][q] = f.ms[p]; I[p][q] = f.I[p]; dI[p][q] = (f.dI[p] - f.I[p]) / m; }
+                        else { mr[p][q] = 1; my[p][q] = 0; mc[p][q] = 1; ms[p][q] = 0; I[p][q] = 0; dI[p][q] = 0; }
+                    }
+                } else {   // (an empty lane: silent)
+                    r[q] = 1; y[q] = 0; c[q] = 1; sn[q] = 0; r2[q] = 1; y2[q] = 0; c2[q] = 1; sn2[q] = 0; am[q] = da[q] = 0;
+                    gl[q] = gr[q] = gl2[q] = gr2[q] = 0;
+                    for (int p = 0; p < np; p++) { mr[p][q] = 1; my[p][q] = 0; mc[p][q] = 1; ms[p][q] = 0; I[p][q] = 0; dI[p][q] = 0; }
                 }
-                const float tu = u * IT, cu = kCosT(tu), su = kCosT(tu - 0.25);
-                const float o = f.am * (y * cu + r * su);
-                if (!st) out[j] += o * eb[j];
-                else {
+            }
+            for (int j = 0; j < m; j++) {
+                alignas(32) float u[N], oL[N], oR[N];
+                for (int q = 0; q < N; q++) {   // (each loop over the lanes runs as one wide step)
+                    const float rr = r[q] * c[q] - y[q] * sn[q], yy = r[q] * sn[q] + y[q] * c[q];
+                    r[q] = rr; y[q] = yy; u[q] = 0;
+                }
+                for (int p = 0; p < np; p++)
+                    for (int q = 0; q < N; q++) {
+                        const float a = mr[p][q] * mc[p][q] - my[p][q] * ms[p][q], b = mr[p][q] * ms[p][q] + my[p][q] * mc[p][q];
+                        mr[p][q] = a; my[p][q] = b;
+                        u[q] += I[p][q] * b;
+                        I[p][q] += dI[p][q];
+                    }
+                for (int q = 0; q < N; q++) {
+                    float su, cu;
+                    sinCosTurn(u[q] * IT, su, cu);
+                    const float o = am[q] * (y[q] * cu + r[q] * su);
                     float o2 = 0;
                     if (cp) {
-                        const float r2 = f.r2 * f.cc2 - f.y2 * f.sn2, y2 = f.r2 * f.sn2 + f.y2 * f.cc2;
-                        f.r2 = r2; f.y2 = y2;
-                        o2 = f.am * (y2 * cu + r2 * su);
+                        const float q2 = r2[q] * c2[q] - y2[q] * sn2[q], w2 = r2[q] * sn2[q] + y2[q] * c2[q];
+                        r2[q] = q2; y2[q] = w2;
+                        o2 = am[q] * (w2 * cu + q2 * su);
                     }
-                    out[j] += (o * f.gl + o2 * f.gl2) * eb[j]; outR[j] += (o * f.gr + o2 * f.gr2) * eb[j];
+                    oL[q] = st ? o * gl[q] + o2 * gl2[q] : o; oR[q] = o * gr[q] + o2 * gr2[q];
+                    am[q] += da[q];
                 }
-                f.am += f.da;
+                float sl = 0, sr = 0;
+                for (int q = 0; q < N; q++) { sl += oL[q]; sr += oR[q]; }
+                out[j] += sl * eb[j];
+                if (st) outR[j] += sr * eb[j];
             }
-            v.sre[f.cs] = f.r; v.sim[f.cs] = f.y; v.samp[f.cs] = to;
-            if (cp) { v.sre2[f.cs] = f.r2; v.sim2[f.cs] = f.y2; }
+            for (int q = 0; q < nc; q++) {
+                const FmR& f = fr[g + q];
+                v.sre[f.cs] = r[q]; v.sim[f.cs] = y[q]; v.samp[f.cs] = f.da;   // (f.da: the level the stretch ends on)
+                if (cp) { v.sre2[f.cs] = r2[q]; v.sim2[f.cs] = y2[q]; }
+            }
         }
     }
-    void renderStereo(Voice& v, float* __restrict out, float* __restrict outR, int m, int ps8, int pn8, float* __restrict re,
-                      float* __restrict im, const float* __restrict cc, const float* __restrict sn, float* __restrict am,
-                      const float* __restrict da, const float* __restrict gl, const float* __restrict gr, float* __restrict b1,
-                      float* __restrict b2, float* __restrict b3, float* __restrict b4, const float* __restrict a1,
-                      const float* __restrict a2, const float* __restrict a3, const float* __restrict kk, const float* __restrict ga,
-                      float* __restrict na, const float* __restrict dn, const float* __restrict ngl, const float* __restrict ngr, const EnvP& ap, float level, float dl, float* __restrict eb, int pnA8 = -1, float nc = 1, float ns = 0) {
-        constexpr int LANES = 8;
+    // CPU (15f, DSP_OPTIMISATION.md 3): the per-sample loops run tone-group outer, sample inner: a group's state stays in
+    // registers for the whole stretch instead of going through memory every sample. Each sample keeps 16 per-lane sums
+    // (acc[j][q]: 16 tones side by side, so the CPU has two independent chains in flight). The sums are added in another
+    // order than the sample-outer loops did, so the output differs by float rounding only (null_test: > 120 dB under).
+    static constexpr int ACCW = 16;
+    using Acc = float (*__restrict)[ACCW];
+    template <int G> static void kSines(int m, float* __restrict re, float* __restrict im, const float* __restrict cc,
+                                        const float* __restrict sn, float* __restrict am, const float* __restrict da, Acc acc) {
+        constexpr int W = 8 * G;
+        float r_[W], i_[W], c_[W], s_[W], a_[W], d_[W];
+        for (int q = 0; q < W; q++) { r_[q] = re[q]; i_[q] = im[q]; c_[q] = cc[q]; s_[q] = sn[q]; a_[q] = am[q]; d_[q] = da[q]; }
+        for (int j = 0; j < m; j++)
+            for (int q = 0; q < W; q++) {
+                const float r = r_[q] * c_[q] - i_[q] * s_[q];
+                const float y = r_[q] * s_[q] + i_[q] * c_[q];
+                r_[q] = r; i_[q] = y;
+                acc[j][q] += y * a_[q];
+                a_[q] += d_[q];
+            }
+        for (int q = 0; q < W; q++) { re[q] = r_[q]; im[q] = i_[q]; am[q] = a_[q]; }
+    }
+    template <int G> static void kSinesPan(int m, float* __restrict re, float* __restrict im, const float* __restrict cc,
+                                           const float* __restrict sn, float* __restrict am, const float* __restrict da,
+                                           const float* __restrict gl, const float* __restrict gr, Acc aL, Acc aR) {
+        constexpr int W = 8 * G;
+        float r_[W], i_[W], c_[W], s_[W], a_[W], d_[W], l_[W], g_[W];
+        for (int q = 0; q < W; q++) { r_[q] = re[q]; i_[q] = im[q]; c_[q] = cc[q]; s_[q] = sn[q]; a_[q] = am[q]; d_[q] = da[q]; l_[q] = gl[q]; g_[q] = gr[q]; }
+        for (int j = 0; j < m; j++)
+            for (int q = 0; q < W; q++) {
+                const float r = r_[q] * c_[q] - i_[q] * s_[q];
+                const float y = r_[q] * s_[q] + i_[q] * c_[q];
+                r_[q] = r; i_[q] = y;
+                const float o = y * a_[q];
+                aL[j][q] += o * l_[q]; aR[j][q] += o * g_[q];
+                a_[q] += d_[q];
+            }
+        for (int q = 0; q < W; q++) { re[q] = r_[q]; im[q] = i_[q]; am[q] = a_[q]; }
+    }
+    // (12h) SHIMMER at WIDTH 0: the two copies of a group side by side (the same levels), each into its own sums
+    template <int G> static void kSinesShim(int m, float* __restrict re, float* __restrict im, const float* __restrict cc,
+                                            const float* __restrict sn, float* __restrict re2, float* __restrict im2,
+                                            const float* __restrict cc2, const float* __restrict sn2, float* __restrict am,
+                                            const float* __restrict da, Acc aA, Acc aB) {
+        constexpr int W = 8 * G;
+        float r_[W], i_[W], c_[W], s_[W], r2_[W], i2_[W], c2_[W], s2_[W], a_[W], d_[W];
+        for (int q = 0; q < W; q++) { r_[q] = re[q]; i_[q] = im[q]; c_[q] = cc[q]; s_[q] = sn[q]; r2_[q] = re2[q]; i2_[q] = im2[q]; c2_[q] = cc2[q]; s2_[q] = sn2[q]; a_[q] = am[q]; d_[q] = da[q]; }
+        for (int j = 0; j < m; j++)
+            for (int q = 0; q < W; q++) {
+                const float r = r_[q] * c_[q] - i_[q] * s_[q], y = r_[q] * s_[q] + i_[q] * c_[q];
+                const float r2 = r2_[q] * c2_[q] - i2_[q] * s2_[q], y2 = r2_[q] * s2_[q] + i2_[q] * c2_[q];
+                r_[q] = r; i_[q] = y; r2_[q] = r2; i2_[q] = y2;
+                aA[j][q] += y * a_[q]; aB[j][q] += y2 * a_[q];
+                a_[q] += d_[q];
+            }
+        for (int q = 0; q < W; q++) { re[q] = r_[q]; im[q] = i_[q]; re2[q] = r2_[q]; im2[q] = i2_[q]; am[q] = a_[q]; }
+    }
+    // a group of 8 noise bands (two Simper SVF band-passes each, normalised: k * band) on the noise w[j]; PAN false:
+    // mono into aL, else panned into aL and aR
+    template <bool PAN> static void kBands(int m, const float* __restrict w, float* __restrict b1, float* __restrict b2, float* __restrict b3,
+                       float* __restrict b4, const float* __restrict a1, const float* __restrict a2, const float* __restrict a3,
+                       const float* __restrict kk, const float* __restrict ga, float* __restrict na, const float* __restrict dn,
+                       const float* __restrict gl, const float* __restrict gr, Acc aL, Acc aR) {
+        float B1[8], B2[8], B3[8], B4[8], A1[8], A2[8], A3[8], K[8], GA[8], NA[8], DN[8], GL[8], GR[8];
+        for (int q = 0; q < 8; q++) { B1[q] = b1[q]; B2[q] = b2[q]; B3[q] = b3[q]; B4[q] = b4[q]; A1[q] = a1[q]; A2[q] = a2[q]; A3[q] = a3[q];
+                                      K[q] = kk[q]; GA[q] = ga[q]; NA[q] = na[q]; DN[q] = dn[q]; GL[q] = PAN ? gl[q] : 0; GR[q] = PAN ? gr[q] : 0; }
+        for (int j = 0; j < m; j++)
+            for (int q = 0; q < 8; q++) {
+                float v3 = w[j] - B2[q];
+                float v1 = A1[q] * B1[q] + A2[q] * v3;
+                float v2 = B2[q] + A2[q] * B1[q] + A3[q] * v3;
+                B1[q] = 2 * v1 - B1[q]; B2[q] = 2 * v2 - B2[q];
+                const float x1 = K[q] * v1;
+                v3 = x1 - B4[q];
+                v1 = A1[q] * B3[q] + A2[q] * v3;
+                v2 = B4[q] + A2[q] * B3[q] + A3[q] * v3;
+                B3[q] = 2 * v1 - B3[q]; B4[q] = 2 * v2 - B4[q];
+                if (!PAN) aL[j][q] += K[q] * v1 * GA[q] * NA[q];
+                else { const float o = K[q] * v1 * GA[q] * NA[q]; aL[j][q] += o * GL[q]; aR[j][q] += o * GR[q]; }
+                NA[q] += DN[q];
+            }
+        for (int q = 0; q < 8; q++) { b1[q] = B1[q]; b2[q] = B2[q]; b3[q] = B3[q]; b4[q] = B4[q]; na[q] = NA[q]; }
+    }
+    // runs a kernel over n tones (a multiple of 8): 16 at a time (more independent work in flight), the last 8 alone
+    template <class F2, class F1> static void groups(int n, F2 two, F1 one) {
+        int i = 0;
+        for (; i + 16 <= n; i += 16) two(i);
+        if (i < n) one(i);
+    }
+    // the voice's noise this stretch, sample by sample (the same draws as before; w2: SHIMMER's second copy's noise)
+    static void noiseRun(Voice& v, int m, bool two, float nc, float ns, float* w1, float* w2) {
         for (int j = 0; j < m; j++) {
-            float accL[LANES] = {0, 0, 0, 0, 0, 0, 0, 0}, accR[LANES] = {0, 0, 0, 0, 0, 0, 0, 0};
-            for (int i = 0; i < ps8; i += LANES)
-                for (int q = 0; q < LANES; q++) {
-                    const int x = i + q;
-                    const float r = re[x] * cc[x] - im[x] * sn[x];
-                    const float y = re[x] * sn[x] + im[x] * cc[x];
-                    re[x] = r; im[x] = y;
-                    const float o = y * am[x];
-                    accL[q] += o * gl[x]; accR[q] += o * gr[x];
-                    am[x] += da[x];
-                }
-            if (v.nn) {
-                v.noise ^= v.noise << 13; v.noise ^= v.noise >> 17; v.noise ^= v.noise << 5;
-                const float w1 = (float)((int32_t)v.noise) * (1.0f / 2147483648.0f);
-                float w2 = 0;
-                if (pnA8 >= 0) {   // (12h: SHIMMER's second copy of the bands, from pnA8 on: its own noise, turned in from the
-                                   // first's as the knob opens: nc, ns a quarter turn's cos, sin; equal power all the way)
-                    v.noise2 ^= v.noise2 << 13; v.noise2 ^= v.noise2 >> 17; v.noise2 ^= v.noise2 << 5;
-                    w2 = w1 * nc + (float)((int32_t)v.noise2) * (1.0f / 2147483648.0f) * ns;
-                }
-                for (int i = 0; i < pn8; i += LANES) {
-                    const float w = pnA8 >= 0 && i >= pnA8 ? w2 : w1;
-                    for (int q = 0; q < LANES; q++) {
-                        const int x = i + q;
-                        float v3 = w - b2[x];
-                        float v1 = a1[x] * b1[x] + a2[x] * v3;
-                        float v2 = b2[x] + a2[x] * b1[x] + a3[x] * v3;
-                        b1[x] = 2 * v1 - b1[x]; b2[x] = 2 * v2 - b2[x];
-                        const float x1 = kk[x] * v1;
-                        v3 = x1 - b4[x];
-                        v1 = a1[x] * b3[x] + a2[x] * v3;
-                        v2 = b4[x] + a2[x] * b3[x] + a3[x] * v3;
-                        b3[x] = 2 * v1 - b3[x]; b4[x] = 2 * v2 - b4[x];
-                        const float o = kk[x] * v1 * ga[x] * na[x];
-                        accL[q] += o * ngl[x]; accR[q] += o * ngr[x];
-                        na[x] += dn[x];
-                    }
-                }
+            v.noise ^= v.noise << 13; v.noise ^= v.noise >> 17; v.noise ^= v.noise << 5;
+            w1[j] = (float)((int32_t)v.noise) * (1.0f / 2147483648.0f);
+            if (two) {
+                v.noise2 ^= v.noise2 << 13; v.noise2 ^= v.noise2 >> 17; v.noise2 ^= v.noise2 << 5;
+                w2[j] = w1[j] * nc + (float)((int32_t)v.noise2) * (1.0f / 2147483648.0f) * ns;
             }
-            float sl = 0, sr = 0;
-            for (int q = 0; q < LANES; q++) { sl += accL[q]; sr += accR[q]; }
-            const float e = v.amp.step(1, ap, kHold1_);
-            eb[j] = e * level;
-            out[j] += sl * e * level; outR[j] += sr * e * level;
-            level += dl;
         }
     }
+
 
     // CPU (build 04f): the tones far too quiet to hear (QUIET_DB under the voice's loudest, now and at the end of this
     // stretch) only turn their phase once for the stretch; the rest are packed together and worked LANES at a time
@@ -1757,92 +1844,67 @@ private:
         const float level0 = (float)VOICE_LEVEL * v.vel * v.normPrev, level1 = (float)VOICE_LEVEL * v.vel * v.norm;
         const float dl = (level1 - level0) / m;
         float level = level0;
+        // (15f) the sums sample by sample and lane by lane, filled group by group (see kSines); then the envelope per sample
+        alignas(32) float aA[BLOCK][ACCW], aB[BLOCK][ACCW];
+        float w1[BLOCK], w2[BLOCK];
+        std::memset(aA, 0, sizeof(float) * ACCW * (size_t)m);
+        if (cp || st) std::memset(aB, 0, sizeof(float) * ACCW * (size_t)m);
         if (cp && widthS_ <= 0) {   // (12h, CPU) WIDTH 0: every tone of a copy sits at the copy's one place, so each copy is
                                     // one mono sum, placed once a sample (the per-tone gains cost twice the time)
             float gAl, gAr, gBl, gBr;
             panGains((float)-SHIM_PAN, 1, gAl, gAr); panGains((float)SHIM_PAN, 1, gBl, gBr);
             gAl *= sg; gAr *= sg; gBl *= sg; gBr *= sg;
+            for (int i = 0; i < ps8; i += LANES)   // (8 at a time: two copies already give two chains)
+                kSinesShim<1>(m, re + i, im + i, cc + i, sn + i, re + ps8 + i, im + ps8 + i, cc + ps8 + i, sn + ps8 + i, am + i, da + i, aA, aB);
+            if (v.nn) {
+                noiseRun(v, m, true, ncs, nsn, w1, w2);
+                for (int i = 0; i < pnT; i += LANES)
+                    kBands<false>(m, i >= pn8 ? w2 : w1, b1 + i, b2 + i, b3 + i, b4 + i, a1 + i, a2 + i, a3 + i, kk + i, ga + i, na + i, dn + i, nullptr, nullptr, i >= pn8 ? aB : aA, nullptr);
+            }
             for (int j = 0; j < m; j++) {
-                float acA[LANES] = {0, 0, 0, 0, 0, 0, 0, 0}, acB[LANES] = {0, 0, 0, 0, 0, 0, 0, 0};
-                for (int i = 0; i < ps8; i += LANES)
-                    for (int q = 0; q < LANES; q++) {
-                        const int x = i + q, x2 = ps8 + i + q;
-                        const float r = re[x] * cc[x] - im[x] * sn[x], y = re[x] * sn[x] + im[x] * cc[x];
-                        const float r2 = re[x2] * cc[x2] - im[x2] * sn[x2], y2 = re[x2] * sn[x2] + im[x2] * cc[x2];
-                        re[x] = r; im[x] = y; re[x2] = r2; im[x2] = y2;
-                        acA[q] += y * am[x]; acB[q] += y2 * am[x];
-                        am[x] += da[x];
-                    }
-                if (v.nn) {
-                    v.noise ^= v.noise << 13; v.noise ^= v.noise >> 17; v.noise ^= v.noise << 5;
-                    const float w1 = (float)((int32_t)v.noise) * (1.0f / 2147483648.0f);
-                    v.noise2 ^= v.noise2 << 13; v.noise2 ^= v.noise2 >> 17; v.noise2 ^= v.noise2 << 5;
-                    const float w2 = w1 * ncs + (float)((int32_t)v.noise2) * (1.0f / 2147483648.0f) * nsn;
-                    for (int i = 0; i < pnT; i += LANES) {
-                        const float w = i >= pn8 ? w2 : w1;
-                        float* acc = i >= pn8 ? acB : acA;
-                        for (int q = 0; q < LANES; q++) {
-                            const int x = i + q;
-                            float v3 = w - b2[x];
-                            float v1 = a1[x] * b1[x] + a2[x] * v3;
-                            float v2 = b2[x] + a2[x] * b1[x] + a3[x] * v3;
-                            b1[x] = 2 * v1 - b1[x]; b2[x] = 2 * v2 - b2[x];
-                            const float x1 = kk[x] * v1;
-                            v3 = x1 - b4[x];
-                            v1 = a1[x] * b3[x] + a2[x] * v3;
-                            v2 = b4[x] + a2[x] * b3[x] + a3[x] * v3;
-                            b3[x] = 2 * v1 - b3[x]; b4[x] = 2 * v2 - b4[x];
-                            acc[q] += kk[x] * v1 * ga[x] * na[x];
-                            na[x] += dn[x];
-                        }
-                    }
-                }
                 float sA = 0, sB = 0;
-                for (int q = 0; q < LANES; q++) { sA += acA[q]; sB += acB[q]; }
+                for (int q = 0; q < ACCW; q++) { sA += aA[j][q]; sB += aB[j][q]; }
                 const float e = v.amp.step(1, ap, kHold1_) * level;
                 eb[j] = e;
                 out[j] += (sA * gAl + sB * gBl) * e; outR[j] += (sA * gAr + sB * gBr) * e;
                 level += dl;
             }
         }
-        else if (st) { renderStereo(v, out, outR, m, psT, pnT, re, im, cc, sn, am, da, sgl, sgr, b1, b2, b3, b4, a1, a2, a3, kk, ga, na, dn, ngl, ngr, ap, level, dl, eb, cp ? pn8 : -1, ncs, nsn); }
-        else for (int j = 0; j < m; j++) {
-            float acc[LANES] = {0, 0, 0, 0, 0, 0, 0, 0};
-            for (int i = 0; i < ps8; i += LANES)
-                for (int q = 0; q < LANES; q++) {
-                    const int x = i + q;
-                    const float r = re[x] * cc[x] - im[x] * sn[x];
-                    const float y = re[x] * sn[x] + im[x] * cc[x];
-                    re[x] = r; im[x] = y;
-                    acc[q] += y * am[x];
-                    am[x] += da[x];
-                }
-            if (v.nn) {   // (the noise runs on even while every band rests: the same noise as before)
-                v.noise ^= v.noise << 13; v.noise ^= v.noise >> 17; v.noise ^= v.noise << 5;
-                const float w = (float)((int32_t)v.noise) * (1.0f / 2147483648.0f);
-                for (int i = 0; i < pn8; i += LANES)
-                    for (int q = 0; q < LANES; q++) {   // two Simper SVF band-passes (normalised: k * band)
-                        const int x = i + q;
-                        float v3 = w - b2[x];
-                        float v1 = a1[x] * b1[x] + a2[x] * v3;
-                        float v2 = b2[x] + a2[x] * b1[x] + a3[x] * v3;
-                        b1[x] = 2 * v1 - b1[x]; b2[x] = 2 * v2 - b2[x];
-                        const float x1 = kk[x] * v1;
-                        v3 = x1 - b4[x];
-                        v1 = a1[x] * b3[x] + a2[x] * v3;
-                        v2 = b4[x] + a2[x] * b3[x] + a3[x] * v3;
-                        b3[x] = 2 * v1 - b3[x]; b4[x] = 2 * v2 - b4[x];
-                        acc[q] += kk[x] * v1 * ga[x] * na[x];
-                        na[x] += dn[x];
-                    }
+        else if (st) {   // (11a) WIDTH above 0 (or the copies at any WIDTH): each tone by its own two gains
+            groups(psT, [&](int i) { kSinesPan<2>(m, re + i, im + i, cc + i, sn + i, am + i, da + i, sgl + i, sgr + i, aA, aB); },
+                        [&](int i) { kSinesPan<1>(m, re + i, im + i, cc + i, sn + i, am + i, da + i, sgl + i, sgr + i, aA, aB); });
+            if (v.nn) {
+                const int pnA8 = cp ? pn8 : -1;   // (12h: SHIMMER's second copy of the bands, from pn8 on: its own noise)
+                noiseRun(v, m, pnA8 >= 0, ncs, nsn, w1, w2);
+                for (int i = 0; i < pnT; i += LANES)
+                    kBands<true>(m, pnA8 >= 0 && i >= pnA8 ? w2 : w1, b1 + i, b2 + i, b3 + i, b4 + i, a1 + i, a2 + i, a3 + i, kk + i, ga + i, na + i, dn + i, ngl + i, ngr + i, aA, aB);
             }
-            float s = 0;
-            for (int q = 0; q < LANES; q++) s += acc[q];
-            // the volume envelope (AMP)
-            const float e = v.amp.step(1, ap, kHold1_);
-            eb[j] = e * level;
-            out[j] += s * e * level;
-            level += dl;
+            for (int j = 0; j < m; j++) {
+                float sl = 0, sr = 0;
+                for (int q = 0; q < ACCW; q++) { sl += aA[j][q]; sr += aB[j][q]; }
+                const float e = v.amp.step(1, ap, kHold1_);
+                eb[j] = e * level;
+                out[j] += sl * e * level; outR[j] += sr * e * level;
+                level += dl;
+            }
+        }
+        else {
+            groups(ps8, [&](int i) { kSines<2>(m, re + i, im + i, cc + i, sn + i, am + i, da + i, aA); },
+                        [&](int i) { kSines<1>(m, re + i, im + i, cc + i, sn + i, am + i, da + i, aA); });
+            if (v.nn) {   // (the noise runs on even while every band rests: the same noise as before)
+                noiseRun(v, m, false, 1, 0, w1, w2);
+                for (int i = 0; i < pn8; i += LANES)
+                    kBands<false>(m, w1, b1 + i, b2 + i, b3 + i, b4 + i, a1 + i, a2 + i, a3 + i, kk + i, ga + i, na + i, dn + i, nullptr, nullptr, aA, nullptr);
+            }
+            for (int j = 0; j < m; j++) {
+                float s = 0;
+                for (int q = 0; q < ACCW; q++) s += aA[j][q];
+                // the volume envelope (AMP)
+                const float e = v.amp.step(1, ap, kHold1_);
+                eb[j] = e * level;
+                out[j] += s * e * level;
+                level += dl;
+            }
         }
         if (nfr) fmRender(v, fr, nfr, out, outR, m, eb, cp, st);
         for (int p = 0; p < ps; p++) { const int i = idxS[p]; v.sre[i] = re[p]; v.sim[i] = im[p]; v.samp[i] = am[p]; }   // (both paths)

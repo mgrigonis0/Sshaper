@@ -204,7 +204,7 @@ function slot(word, v, lo, hi, z, SY) {
     var f = function (u) { return IN_X + 1 + (IN_W - 2) * (clamp(u, lo, hi) - lo) / (hi - lo); };
     var a = f(Math.min(v, z)), b = f(Math.max(v, z));
     rect(IN_X, SY, IN_W, SLOT_H, C.well);
-    if (b - a > 0.3) { rect(a, SY + 1, b - a, SLOT_H - 2, C.accent, 0.25); rect(a, SY + SLOT_H - 3, b - a, 2, C.accent, 0.8); }
+    if (b - a > 0.3) rect(a, SY + 1, b - a, SLOT_H - 2, C.accent, 0.25);   // (user 12-15 20:15: no blue line along the bottom)
     rect(clamp(f(v) - 0.7, IN_X, IN_X + IN_W - 1.4), SY + SLOT_H - 3, 1.4, 2, C.text);
     frame(IN_X, SY, IN_W, SLOT_H, C.track, 0.8);
     text(word, IN_X + 4, SY + 9.5, 6.2, C.label, SANS, 0);
@@ -291,9 +291,9 @@ function anything() {
 
 function onclick(x, y) {
     var r = rowAt(x, y);
-    if (r >= 0) {   // (15d, mockup v5: a lane's click on FILTER / AMP goes straight to its tools; RANDOM keeps its page)
-        if (page === FILTER || page === AMP) { pick(ROW_LANE[r]); outlet(3, "p", "page", SOUND); }
-        else if (page === SOUND) pick(ROW_LANE[r]);
+    if (r >= 0) {   // (15d, mockup v5: a lane's click on another page goes straight to its tools; user 12-15 20:12: from RANDOM too)
+        pick(ROW_LANE[r]);
+        if (page !== SOUND) outlet(3, "p", "page", SOUND);
         return;
     }
     if (page === SOUND) {

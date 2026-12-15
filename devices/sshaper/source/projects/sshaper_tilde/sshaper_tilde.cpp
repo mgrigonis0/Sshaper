@@ -501,7 +501,13 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     if (is(n, "undo")) {
         const int what = c.brain.undoWhat();
         if (!c.undo()) return;
-        if (c.brain.lastLine() == CLEARED) {   // a lane cleared by a double-click: its road or steps come back
+        if (what == HIST_DEL) {                // 15e: a deleted point back, and its lane's road and steps as they were
+            if (!x->clears->empty()) {
+                putLane(x, x->clears->back().first, x->clears->back().second);
+                x->clears->pop_back();
+                sendPlay(x);
+            }
+        } else if (c.brain.lastLine() == CLEARED) {   // a lane cleared by a double-click: its road or steps come back
             if (!x->clears->empty()) {
                 putLane(x, x->clears->back().first, x->clears->back().second);
                 x->clears->pop_back();
@@ -526,9 +532,23 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         markDirty(x);
         return;
     }
-    if (is(n, "cleared")) {   // (the line published what was there just before: that is what Undo brings back)
+    if (is(n, "delpoint")) {   // 15e (mockup v6): a point's x on POINTS: lane 0 .. 5, point k; Undo brings it back
+        const int l = std::max(0, std::min(NLANES - 1, (int)f(0))), k = (int)f(1);
+        const LaneMarks before = x->lanes[l];
+        if (!c.deletePoint(l, k)) return;
+        x->clears->push_back({l, before});   // (in the clears' order, as HIST_DEL is in the undo order)
+        putLane(x, l, laneWithout(before, k));   // (before the new count reaches the line: nothing for it to trim)
+        sendPlay(x); sendInfo(x); markDirty(x);
+        return;
+    }
+    if (is(n, "cleared")) {   // (the line published what was there just before: that is what Undo brings back; 15d: any
+        // road / step edit by the mouse, once a press, not only a double-click's clear)
         const int l = std::max(0, std::min(NLANES - 1, (int)f(0)));
-        x->clears->push_back({l, x->lanes[l]});
+        const LaneMarks& now = x->lanes[l];
+        if (!x->clears->empty() && !c.brain.history().empty() && c.brain.history().back() == HIST_CLEAR && x->clears->back().first == l
+            && x->clears->back().second.marks == now.marks && x->clears->back().second.legs == now.legs && x->clears->back().second.steps == now.steps)
+            return;   // (a double-click: its first press already kept this, one Undo brings it back)
+        x->clears->push_back({l, now});
         c.brain.markClear();
         sendCanUndo(x);
         return;

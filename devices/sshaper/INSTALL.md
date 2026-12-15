@@ -7,10 +7,21 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-15d`, `sshaper.line: 2026-12-15d`, `sshaper.eq: 2026-12-15d`,
-`sshaper.show: 2026-12-15d` and `patch 2026-12-15d`.
+The Max window should print `sshaper~ 2026-12-15e`, `sshaper.line: 2026-12-15e`, `sshaper.eq: 2026-12-15e`,
+`sshaper.show: 2026-12-15e` and `patch 2026-12-15e`.
 
-## This build (2026-12-15d): what to check
+## This build (2026-12-15e): what to check
+Use a fresh copy of Sshaper.amxd.
+1. CPU (Live's meter, 4-note chords, the same set as before): SHIMMER on should cost far less than in 15d (offline:
+   about half); plain, WIDTH and FM a little less (offline: 10-20 %). The sound should not change: tell me if
+   anything sounds different, even slightly.
+2. POINTS: delete a point with its x in the row; Undo brings it back with its markers and steps.
+3. Every mouse edit on a Road or Seq is one Undo step.
+4. OUT RATE now 1/16x .. 16x; the stretch reading (1.00x) sits in the bar's middle.
+5. RANDOM: clicking a lane goes to its tools.
+6. The slot sliders have no blue bottom line.
+
+## 2026-12-15d: what to check
 Mockup redesign_v5. Use a fresh copy of Sshaper.amxd.
 1. No SOUND tab: the LANES list stays on every page. On FILTER or AMP, click a lane: you land on its tools.
 2. OUT, middle knob RATE: at 2.00x a Road / Seq plays twice as fast, at 0.50x half as fast; 1.00x as drawn.

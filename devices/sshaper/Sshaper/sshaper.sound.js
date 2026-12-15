@@ -59,9 +59,9 @@ var MET_X = 202.6, MET_W = 4, MET_GAP = 1, MET_TOP = 9.5, MET_Y0 = 22, MET_Y1 = 
 // each one's range, its normal value (the arc runs from there) and its taper (Live's: value = lo + (hi - lo) * place ^ EXP)
 var RANGE = { harm: [-24, 12, 0], inh: [-24, 12, 0], noise: [-24, 12, 0], finh: [5, 100, 5], fnoise: [5, 100, 5],
               mamt: [0, 200, 0], rate: [0.35, 2.8, 0.35], sync: [0, 100, 0], drift: [0, 50, 0], width: [0, 100, 0],
-              shim: [0, 50, 0], pitch: [-48, 48, 0], gain: [-70, 18, 0], lrate: [0.25, 4, 1] };
+              shim: [0, 50, 0], pitch: [-48, 48, 0], gain: [-70, 18, 0], lrate: [0.0625, 16, 1] };
 var GAIN_LO = -70, GAIN_EXP = 0.5656, RATE_EXP = 1.914, DRIFT_EXP = 1.7565, SHIM_EXP = 2.3219;
-var LRATE_EXP = 2.3219;   // (15d) RATE 0.25 .. 4 x, 1.00x at the middle: (1 - 0.25) / (4 - 0.25) = 0.5 ^ LRATE_EXP   // (tools/build_device.py)
+var LRATE_EXP = 4.0875;   // (15d) RATE 1/16 .. 16 x (user 12-15 20:29), 1.00x at the middle: (1 - 1/16) / (16 - 1/16) = 0.5 ^ LRATE_EXP   // (tools/build_device.py)
 var TAPER = { rate: RATE_EXP, gain: GAIN_EXP, drift: DRIFT_EXP, shim: SHIM_EXP, lrate: LRATE_EXP };
 
 var P = { harm: 0, inh: 0, noise: 0, finh: 100, fnoise: 100, anchor: 45, mamt: 100, rate: 1, sync: 0, drift: 0, width: 0, shim: 0, pitch: 0, gain: 0, lrate: 1 };

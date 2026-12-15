@@ -214,13 +214,13 @@ if (kind === "list") {
     expect(ctx.curveT(0.5, 0) === 0.5 && ctx.curveT(0.01, -1) === 1 && ctx.curveT(0.99, 1) === 0 && ctx.curveT(0.5, -0.5) > 0.5 && ctx.curveT(0.5, 0.5) < 0.5,
         "CURVE's picture: 0 even, -100 a step at the start, +100 at the end (as synth.h curveT)");
     // 15d: the list on every page; on FILTER / AMP a lane's click goes to its tools (the page back to 0)
-    for (const pg of [1, 2]) {
+    for (const pg of [1, 2]) {   // (and 3 below)
         send("page", pg); sent.length = 0; row(4);
         expect(sent.indexOf("p page 0") >= 0 && sent.indexOf("focus 4") >= 0 && ctx.lane === 4, `page ${pg}: a lane's click picks it and opens its tools (${sent.join(", ")})`);
         send("page", 0); row(0);
     }
-    send("page", 3); sent.length = 0; row(4);
-    expect(sent.length === 0, "RANDOM: a lane's click does nothing (the switches are the page's)");
+    send("page", 3); sent.length = 0; row(1);
+    expect(sent.indexOf("p page 0") >= 0 && sent.indexOf("focus 1") >= 0, "RANDOM: a lane's click goes back to its tools too (user 12-15 20:12)");
     expect(ctx.NARROW_W === ctx.TOOL_X0, "the narrow box is the list alone");
     expect(typeof ctx.line !== "function" && typeof ctx.reset !== "function", "no function named like a message");
     process.exit(failures ? 1 : 0);

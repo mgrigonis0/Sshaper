@@ -100,6 +100,13 @@ public:
     void setKey(int k) { engine.keyRoot = ((k % 12) + 12) % 12; }
     void setScale(int s) { engine.scaleIdx = std::max(0, std::min(NSCALES - 1, s)); }
     void setPitch(double st) { engine.pitchSt = (float)std::max(-PITCH_MAX, std::min(PITCH_MAX, st)); }
+    // 15e (mockup v6): a point deleted on POINTS (lane 0 .. 5), undoable
+    bool deletePoint(int l, int k) {
+        if (!brain.deletePoint(l, k)) return false;
+        sendLines(brain.lastLine());
+        dropPreviews();
+        return true;
+    }
     bool undo() {
         if (!brain.undo()) return false;
         if (brain.lastLine() != CLEARED) sendLines(brain.lastLine());   // (a lane's clear: the wrapper puts it back)
@@ -133,7 +140,7 @@ public:
     void setDrift(double ct) { engine.driftCt = (float)std::max(0.0, std::min(DRIFT_MAX, ct)); }
     // 12h: SHIMMER, cents (0 .. SHIMMER_MAX): the two copies' wander
     void setShimmer(double ct) { engine.shimmerCt = (float)std::max(0.0, std::min(SHIMMER_MAX, ct)); }
-    // 15d: RATE, every Road and Seq interval scaled (0.25x .. 4x, 1 = as drawn); REVOICE CURVE (-1 .. 1, 0 even)
+    // 15d: RATE, every Road and Seq interval scaled (1/16x .. 16x, 1 = as drawn); REVOICE CURVE (-1 .. 1, 0 even)
     void setRate(double r) { engine.laneRate = (float)std::max(RATE_LO, std::min(RATE_HI, r)); }
     void setRvCurve(double c) { engine.rvCurve = (float)std::max(-1.0, std::min(1.0, c)); }
     void setFmAmt(double a) { engine.fmAmt = (float)std::max(0.0, std::min(FM_AMT_MAX, a)); }   // (15b) FM STRENGTH, 0 .. 2

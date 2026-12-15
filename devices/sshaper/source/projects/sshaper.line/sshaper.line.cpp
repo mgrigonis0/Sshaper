@@ -4,6 +4,7 @@
 //        fade <0..100>, tpos / mpos / apos <0..100> (11a), pulling <lane mask>, heads <t m a  t m a ...>, setroad <lane> <i t ... i>, setseq <lane> <a b t ...>
 //   out: cursor <lane> <p>, road <lane> <i t i t ... i>, seq <lane> <a b t ...>  (to sshaper~; b = -1 for a point),
 //        cleared <lane> (05a: a double-click is about to clear the lane; sshaper~ keeps it for Undo),
+//        delpoint <lane> <k> (15e: a point's x clicked; sshaper~ takes the point out, keeping the lane for Undo),
 //        p mode|mmode|amode <m>, p order|morder|aorder <o>, p fade <v>, p tpos|mpos|apos <v> (11a) (to the hidden parameters), hdr tcount|mcount|acount <n>
 // The back (panel, wells, dots, markers, the lanes' controls) is a stored box layer, rebuilt only when it changes; each
 // paint draws the cursors and the notes' playheads live (they move at most 25 times a second, only while notes sound).
@@ -50,6 +51,7 @@ struct OutSink : shd::LineSink {
         outlet_anything(out, gensym("p"), 2, a);
     }
     void cleared(int lane) override { t_atom a; atom_setlong(&a, lane); outlet_anything(out, gensym("cleared"), 1, &a); }
+    void delPoint(int lane, int k) override { t_atom a[2]; atom_setlong(a, lane); atom_setlong(a + 1, k); outlet_anything(out, gensym("delpoint"), 2, a); }   // (15e)
     void fade(double v) override { t_atom a[2]; atom_setsym(a, gensym("fade")); atom_setfloat(a + 1, v); outlet_anything(out, gensym("p"), 2, a); }
     void pos(int lane, double v) override {   // 11a: a POSITION knob -> its hidden Live parameter
         static const char* N[6] = {"tpos", "mpos", "apos", "rvpos", "vwpos", "svpos"};
@@ -96,7 +98,7 @@ static void shl_paint(t_shline* x, t_object* pv) {
 static void redraw(t_shline* x, bool yes) { if (yes) jbox_redraw(&x->box); }
 static void shl_mousedown(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDown(pt.x + X0, pt.y)); }
 static void shl_mousedrag(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDrag(pt.x + X0, pt.y)); }
-static void shl_mouseup(t_shline* x, t_object*, t_pt, long) { redraw(x, x->view->mouseUp()); }
+static void shl_mouseup(t_shline* x, t_object*, t_pt, long) { const bool r = x->view->mouseUp(); x->view->endGesture(); redraw(x, r); }   // (15d: a press, one Undo step)
 static void shl_mousedoubleclick(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->doubleClick(pt.x + X0, pt.y)); }
 // 08b: the leg under the mouse lights up, and the open list of times follows it (only the live layer is drawn again)
 static void shl_mousemove(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseMove(pt.x + X0, pt.y)); }

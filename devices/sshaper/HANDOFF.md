@@ -1,6 +1,29 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-15 (build 2026-12-15d: mockup v5: the lane list on every page, RATE, REVOICE CURVE, RANDOM xN)_
+_Last updated: 2026-12-16 00:45 local (released: 2026-12-15e)_
+
+## Current state (2026-12-16 00:45 local, read this first in a new chat)
+- **Released:** 2026-12-15e on `main` and `claude/amp-rhythms`, release `sshaper-latest`: the 8 local commits held
+  after 15d (point delete on POINTS with Undo, Road/Seq edits undoable, RATE 1/16x..16x, the stretch reading in the
+  bar's middle, RANDOM lane click to its tools, slot sliders without the bottom line) plus the CPU work from the
+  optimisation thread (user 12-15: "One release from the CPU thread", then "build"). The local-commit bundle in the
+  project files (`/mnt/project-files/sshaper/handoff/`) is superseded by this release.
+- **CPU (15e, `DSP_OPTIMISATION.md` at the repo root, section 1):** SHIMMER's sine loop vectorised (bit-identical);
+  the sine and band loops run group outer, sample inner with 16 tones side by side; FM carriers eight at a time with a
+  polynomial sin / cos; flush-to-zero while rendering (`fpmode.h`). Null test (now 9 scenes, SHIMMER / WIDTH / FM
+  included, and it says when a scene is bit-identical): 132-137 dB under the sound. CPU bench (container, -O3 -mavx,
+  mean % of a 128-sample buffer, 15d -> 15e): moving chords 13.0 -> 11.4, road 12.8 -> 11.6, still 7.0 -> 5.5;
+  WIDTH 1: 14.9 -> 12.6; SHIMMER 30: 32.9 / 30.5 / 27.0 -> 15.5 / 14.9 / 10.0; FM: 15.5 -> 12.9.
+  Tried and dropped (no gain in the engine): the Reinsch one-multiply sine (no faster at 16 wide, and only 68-100 dB
+  under); inline exp2 / pow (libm's are as fast).
+- **CPU, next if wanted:** the per-block work is now ~70 % of a moving sound (callgrind: `control()` 8.5 G of 12.1 G
+  instructions; `targets`, `wobbleBoth`, `driftBoth`, `findE`). It is spread thin, so the gain needs a restructure:
+  the per-tone maths as arrays, eight tones at a time (DSP_OPTIMISATION.md 9.1). Not agreed yet.
+- **Open questions:** none. The Max wrappers' new code (sshaper.line `delpoint`, sshaper~ `delpoint` and its Undo) is
+  only checked by CI's mac build: read the build log.
+- **User working rules (this chat):** no build/push before the literal "build"; no own calls without the user agreeing;
+  every change gets a mockup first, made on the real render for a C++ display; short answers; no probes; "mental
+  notes" go in this file.
 
 ## Start here (a fresh chat)
 1. Read the repo's `RULEBOOK.md` first, then `CONVENTIONS.md` (this device's own working rules), then this file. The design's agreed decisions are in the project files
@@ -23,6 +46,24 @@ _Last updated: 2026-12-15 (build 2026-12-15d: mockup v5: the lane list on every 
    a page as Live shows it: `node tools/ui/render_device.js Sshaper/Sshaper.maxpat <display_test out dir> out.svg <page 0..3>`.
 
 ## Agreed and not yet built
+- **Done locally, not built (user 12-15 20:12 local):** a lane's click on RANDOM also goes back to its tools (was: only
+  from FILTER / AMP); the slot sliders lose their blue bottom line (user 20:15: "redundant"); every Road / Seq edit by the mouse is an
+  Undo step, once a press (user 20:28: "at least the last 5 actions"; line.h beginGesture / publish -> "cleared", the
+  wrapper keeps the lane before; a double-click's clear keeps one step); RATE 1/16x .. 16x (user 20:29: "x16 both
+  ways"; LRATE_EXP 4.0875, 1x at the middle). Wait for "build".
+- **Done locally, not built (user 12-15 23:15 local: "middle is best"):** the stretch reading (1.00x) in the bar's
+  middle, an arrow each side (it ran under the right handle).
+- **Done locally, not built (mockup v6, user 12-15 23:31 local: "yeah, points are good", "1. yes. 2. yes"):** a small
+  x per point in a row between the points and the stretch bar deletes that point (solo POINTS only, a lane with more
+  than one point; hover lights it red). The line sits at 48 (LYF h-32), the bar 17 under it. The markers / steps on the
+  point go with it, the others stay on their points (state.h laneWithout); a lane's last point can't go. Undo brings
+  the point back with its markers / steps (brain HIST_DEL + dels_, the wrapper's clears stack). Path: line.h
+  delAt / LineSink::delPoint -> sshaper.line "delpoint l k" -> sshaper~ -> Controller::deletePoint. Tests: engine
+  test15e, display_test's 15e block. Mockup: `/mnt/project-files/sshaper/mockups/redesign_v6/points.html`. Mockups of
+  a C++ display: build them on its real render (user 23:09).
+- **Note for later (user 12-15 20:10 local: "make a mental note for when I ask for mental notes"; not to build now):**
+  CALM puts one point on both PITCH MOD and AMP, so RANDOM COMMIT xN gives those two lanes more than N points. Option:
+  CALM only on its own lane.
 - **Built as 2026-12-15d (user 12-15 18:42 local: "please check if any memory leakages appear, build"), mockup v5
   (user 12-15 17:07 .. 18:42 local, `/mnt/project-files/sshaper/mockups/redesign_v5/`):** no SOUND tab (a LANES title over the list; the list on every page, a lane's click goes to its tools;
   FILTER / AMP start at the tool column); OUT's middle cell RATE (every Road / Seq interval, 0.25x .. 4x); two slot
@@ -553,6 +594,8 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   modulators' rotations, so every sideband is true and follows PITCH MOD; the depth follows the modulator's movement
   level; save format 7). Stand-ins at play time by harmonic number (CONVENTIONS). FM STRENGTH is in the engine
   (`fmAmt`, 0 .. 2) but gets its control with the redesign. Not heard by the user yet.
+- Build **2026-12-15e** (user 12-15 / 16: "build"): the held local work after 15d and the CPU work (see "Current state"
+  at the top). Sound unchanged by design (null test 132-137 dB under).
 
 ## Structure
 - `source/engine/`: `model.h` (blocks, wobbles, rolls with tension), `plan.h` (the way between two timbres or two
@@ -646,7 +689,8 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   (mousemove / mouseleave on sshaper.circle); the Max wrappers were only syntax-checked here (CI builds them).
 
 ## Next step
-The user's Live test of 2026-12-15c (the redesign, INSTALL.md). To confirm in Live (not measurable here): the list's POS
+The user's Live test of 2026-12-15e (INSTALL.md: Live's CPU meter with SHIMMER on, and the 15e UI items). Then the
+user's Live test of 2026-12-15c (the redesign, INSTALL.md). To confirm in Live (not measurable here): the list's POS
 knobs as Live's Tiny dial (15 x 15, no number); the live.meter~ colours and orientation; the tool column's hover marker
 (jsui onidle); the NOTE menu over the sound column (the dials under it are hidden while it is open); KEY / SCALE
 live.menus inside their slot boxes; the SPECTRUM always showing the sound at the cursor. Then the earlier lists:

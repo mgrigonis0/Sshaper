@@ -38,6 +38,32 @@ constexpr int STORES = 8;          // pattrs in the device
 constexpr int STORE_MAX = 29000;   // numbers each (RULEBOOK: under 30000)
 
 struct LaneMarks { std::vector<int> marks, legs; std::vector<int> steps; };   // steps: a, b, t triples (b = -1: a point)
+// 15e (user 12-15 23:31, mockup v6): a lane's road and steps after its point k was deleted: the markers and steps on it
+// go (a road's two legs around a marker become one, the first's time kept), the ones past it move one point down; a
+// road left with one marker, or two the same in a row, is tidied
+inline LaneMarks laneWithout(const LaneMarks& L, int k) {
+    LaneMarks o;
+    o.marks = L.marks; o.legs = L.legs;
+    o.legs.resize(o.marks.size() > 1 ? o.marks.size() - 1 : 0);
+    for (size_t i = o.marks.size(); i-- > 0;) {
+        if (o.marks[i] != k) continue;
+        if (!o.legs.empty()) o.legs.erase(o.legs.begin() + (long)(i + 1 == o.marks.size() ? i - 1 : i));
+        o.marks.erase(o.marks.begin() + (long)i);
+    }
+    for (int& m : o.marks) if (m > k) m--;
+    for (size_t i = 1; i < o.marks.size();) {
+        if (o.marks[i] == o.marks[i - 1]) { o.marks.erase(o.marks.begin() + (long)i); o.legs.erase(o.legs.begin() + (long)(i - 1)); } else i++;
+    }
+    if (o.marks.size() < 2) { o.marks.clear(); o.legs.clear(); }
+    for (size_t i = 0; i + 2 < L.steps.size(); i += 3) {
+        int a = L.steps[i], b = L.steps[i + 1];
+        if (a == k || b == k) continue;
+        if (a > k) a--;
+        if (b > k) b--;
+        o.steps.insert(o.steps.end(), {a, b, L.steps[i + 2]});
+    }
+    return o;
+}
 
 inline void putId(std::vector<double>& v, uint32_t x) { v.push_back((double)(x >> 12)); v.push_back((double)(x & 4095)); }
 inline void put32(std::vector<double>& v, uint32_t x) { v.push_back((double)(x >> 16)); v.push_back((double)(x & 65535)); }

@@ -71,9 +71,13 @@ struct LineSink {
     virtual void pos(int, double) {}          // 11a: a POSITION knob turned: its Live parameter, 0 .. 100 (it echoes back)
     virtual void count(int lane, int n) = 0;  // markers (Road) / steps (Seq) on a lane, for the header's status
     virtual void focused(int) {}              // 11b: a strip clicked into focus (the lanes' column, sshaper.lanes.js, follows; 12h: 0 .. 5)
-    // a lane's road or steps about to be cleared by a double-click (05a: the wrapper keeps them for Undo); what was
-    // published just before is what was there
+    // a lane's road or steps about to change by the mouse (05a: a double-click's clear; 15d, user 12-15 20:28: "I'd like
+    // at least the last 5 actions to be undoable": every edit, once per press): the wrapper keeps what was published
+    // just before for Undo
     virtual void cleared(int) {}
+    // 15e (mockup v6, user 12-15: "yeah, points are good"): a point's x clicked: the point goes (its markers / steps
+    // with it, sshaper~ keeps the lane for Undo); the lane is 0 .. 5
+    virtual void delPoint(int, int) {}
 };
 
 class LineView {
@@ -95,7 +99,7 @@ public:
     static constexpr double BAND_TOP = 16;                                 // where the legs' rows end (mockup v22)
     static constexpr double TAB_DY = 14.3, TAB_H = 13;
     static constexpr double ORD_Y = 57, ORD_H = 13;                        // ORDER's control
-    static constexpr double BAR_DY = 9, BAR_H = 5, HANDLE_W = 7, HANDLE_H = 10;   // the shift bar under the line
+    double BAR_DY = 9; static constexpr double BAR_H = 5, HANDLE_W = 7, HANDLE_H = 10;   // the shift bar under the line (BAR_DY: a member for mockups)
     // FADE (mockup v22): 11 px wide, 3 px from the well's right wall, from 19 to 82 px; its word and value above
     static constexpr double FADE_W = 11, FADE_Y0 = 19, FADE_Y1 = 82;
     double FADE_X = 42 + 346 - FADE_W - 3;
@@ -149,7 +153,8 @@ public:
     void setSolo(double w, double h) {
         solo = true; W = w; H = h; PANEL_H = h; WX = 0; WW = w; RX = w; X0 = 44; X1 = w - 14; FOCUS_H = h;   // (X0: after the POINTS word, clear of the cursor)
        
-        LYF = h - 16; TOPF = 14; FADE_X = w; POS_X = w; backVersion++;
+        // 15e (mockup v6): the line 16 px higher, the bar 8 px further under it, the points' x row between the two
+        LYF = h - 32; BAR_DY = 17; TOPF = 14; FADE_X = w; POS_X = w; backVersion++;
     }
 
     // ---- where the lanes are: always in their own order, the one in focus tall (08b)
@@ -165,6 +170,16 @@ public:
     int nShown(int l) const { return lane[l].n + (pulling >> (l + off()) & 1); }
     double xOf(int l, double p) const { const int n = nShown(l); return n <= 1 ? (x0(l) + x1(l)) / 2 : x0(l) + (x1(l) - x0(l)) * p / (n - 1); }
     double pOf(int l, double x) const { const int n = nShown(l); return n <= 1 ? 0 : std::max(0.0, std::min((double)lane[l].n - 1, (x - x0(l)) / (x1(l) - x0(l)) * (n - 1))); }
+    // 15e: the delete row (solo only, a lane with more than one point): a 6 x 6 x under each point
+    static constexpr double DEL_DY = 7, DEL_S = 6;
+    bool delRow() const { return solo && lane[focus].n > 1; }
+    int delAt(double x, double y) const {
+        if (!delRow()) return -1;
+        const double yt = LY(focus) + DEL_DY;
+        if (y < yt - 1 || y > yt + DEL_S + 1) return -1;
+        for (int i = 0; i < lane[focus].n; i++) if (std::fabs(x - xOf(focus, i)) <= 3.5) return i;
+        return -1;
+    }
     double step(int l) const { const int n = nShown(l); return n <= 1 ? 30 : (x1(l) - x0(l)) / (n - 1); }
     double rightWall(int l) const { return FADE_HERE && l == 0 ? FADE_X : RX; }   // what the focused lane's things stay left of
     // the ghost point: one step past the line's last point (at most 30 px, before FADE / the well's wall)
@@ -346,7 +361,11 @@ public:
     double fadeYOf(double v) const { return fy() + FADE_Y1 - (FADE_Y1 - FADE_Y0) * std::max(0.0, std::min(100.0, v)) / 100; }
 
     // ---- the mouse (true: repaint)
+    // 15d: a press is one Undo step per lane it changes (publish() tells the sink before the first change)
+    void beginGesture() { gesture_ = true; marked_ = 0; }
+    void endGesture() { gesture_ = false; }
     bool mouseDown(double x, double y) {
+        beginGesture();
         delPrev_ = delNow_; delNow_ = false;
         if (pop_ >= 0) {   // the list of times is open: a click on a time picks it, anywhere else closes it
             const int k = popRow(x, y), i = pop_, l = popLane_;
@@ -376,6 +395,10 @@ public:
         }
         if (POS_KNOB && std::hypot(x - POS_X, y - (y0 + POS_Y)) <= POS_R + 3) {   // (11a) the POSITION knob
             grab_ = POS; grabX_ = y; grabV_ = posV[l]; grabLane_ = l; backVersion++; return true;
+        }
+        {
+            const int k = delAt(x, y);   // (15e) a point's x: before the bar's handles under it
+            if (k >= 0) { delHov_ = -1; if (sink_) sink_->delPoint(l + off(), k); return true; }
         }
         double xa, xb, by;
         if (bar(xa, xb, by)) {
@@ -453,10 +476,13 @@ public:
             const int t = tagAt(g, x, y);
             if (t >= 0) { h = t; onTag = true; } else h = legAt(g, x, y);
         }
-        if (h != hov_ || onTag != hovTag_) { hov_ = h; hovTag_ = onTag; return true; }
+        const int dh = delAt(x, y);
+        if (dh >= 0) { h = -1; onTag = false; }
+        if (h != hov_ || onTag != hovTag_ || dh != delHov_) { hov_ = h; hovTag_ = onTag; delHov_ = dh; return true; }
         return false;
     }
-    bool mouseLeave() { const bool was = hov_ >= 0 || popSel_ >= 0; hov_ = -1; popSel_ = -1; return was; }
+    bool mouseLeave() { const bool was = hov_ >= 0 || popSel_ >= 0 || delHov_ >= 0; hov_ = -1; popSel_ = -1; delHov_ = -1; return was; }
+    int delHovered() const { return delHov_; }   // (the tests) the x lit up, or -1
     bool mouseDrag(double x, double y) {
         if (grab_ == STRETCH) {   // the handle follows the mouse: the far end lands on the nearest commit
             Lane& L = lane[grabLane_];
@@ -514,10 +540,12 @@ public:
         return true;
     }
     bool doubleClick(double x, double y) {
+        beginGesture();
         const int l = focus;
         Lane& L = lane[l];
         if (y < fy() || y > fy() + FOCUS_H) return false;
         if (delNow_ || delPrev_) return false;   // (two quick clicks taking out legs are not a clear)
+        if (delAt(x, y) >= 0) return false;      // (15e) two quick clicks on the x row: two points out, not a clear
         double xa, xb, by;
         if (bar(xa, xb, by) && y >= by - 4 && y <= by + BAR_H + 4 && (std::fabs(x - (xb + 2.5)) <= 5 || std::fabs(x - (xa - 2.5)) <= 5)) {
             if (L.stretch != 4) { L.stretch = 4; publish(l); }
@@ -528,9 +556,8 @@ public:
         if (L.mode == 1 && dotAt(l, x) >= 0) return false;   // (Seq: anywhere in the lane; the first click's step goes too)
         if ((L.mode == 1 && !L.marks.empty()) || (L.mode == 2 && !L.steps.empty())) {
             // Undo brings back what was there before the double-click's first press (its step or marker aside)
-            if (prePrev_.l == l) { L.marks = prePrev_.marks; L.legs = prePrev_.legs; L.steps = prePrev_.steps; L.stretch = prePrev_.stretch; L.fromRight = prePrev_.fromRight; publish(l); }
-            pre_.l = prePrev_.l = -1;
-            if (sink_ && (L.mode == 1 ? !L.marks.empty() : !L.steps.empty())) sink_->cleared(l + off());
+            if (prePrev_.l == l) { L.marks = prePrev_.marks; L.legs = prePrev_.legs; L.steps = prePrev_.steps; L.stretch = prePrev_.stretch; L.fromRight = prePrev_.fromRight; noMark_ = true; publish(l); noMark_ = false; }
+            pre_.l = prePrev_.l = -1;   // (the clear's publish below marks the Undo step: what was there before the first press)
             if (L.mode == 1) { L.marks.clear(); L.legs.clear(); } else L.steps.clear();
             L.stretch = 4; L.fromRight = false; publish(l);
             press_ = hover_ = act_ = -1;   // (a second press before the double-click must not add a step on release)
@@ -568,8 +595,10 @@ private:
     Draw d_;
     bool dragging_ = false;
     int press_ = -1, hover_ = -1, act_ = -1;
-    int hov_ = -1; bool hovTag_ = false;      // the leg under the mouse (its place in legs()), on its tag
-    bool delNow_ = false, delPrev_ = false;   // this press / the one before took out a leg
+    int hov_ = -1; bool hovTag_ = false;
+    int delHov_ = -1;                         // (15e) the point whose x is under the mouse      // the leg under the mouse (its place in legs()), on its tag
+    bool delNow_ = false, delPrev_ = false;
+    bool gesture_ = false, noMark_ = false; unsigned marked_ = 0;   // (15d) a press's Undo steps: the lanes it marked   // this press / the one before took out a leg
     struct Snap { int l = -1; std::vector<int> marks, legs; std::vector<Step> steps; int stretch = 4; bool fromRight = false; };
     Snap pre_, prePrev_;   // the lane as it was at the last two presses (a double-click clear keeps the first)
     Snap shift0_;          // the lane as the shift bar was grabbed
@@ -595,6 +624,7 @@ private:
     // what is played goes out; the lane's back is drawn again
     void publish(int l) {
         backVersion++; hov_ = -1;
+        if (sink_ && gesture_ && !noMark_ && !(marked_ >> (l + off()) & 1)) { marked_ |= 1u << (l + off()); sink_->cleared(l + off()); }
         if (sink_) {
             sink_->road(l + off(), marksOut(l), lane[l].legs);
             sink_->seq(l + off(), stepsOut(l));
@@ -803,23 +833,28 @@ private:
             if (st.empty()) d_.text("click a commit for a step, drag for a short road", hintX, y0 + 9, 6.5, C::dim, MONOF, 0);
         }
         ghost(l);
+        if (delRow()) for (int i = 0; i < L.n; i++) delMark(xOf(l, i), ly + DEL_DY, false);
         double xa, xb, by;
         if (bar(xa, xb, by)) {   // the shift bar, its two stretch handles, the stretch
             const bool st = L.stretch != 4;
             d_.box(xa, by, xb - xa, BAR_H, 0, C::accent, 0.25);
             const double m = (xa + xb) / 2;
-            if (xb - xa > 24) {
-                d_.line(m - 6, by + 2.5, m + 6, by + 2.5, C::text, 0.8);
-                d_.col(C::text); d_.P->newPath(); d_.P->moveTo(m - 8, by + 2.5); d_.P->lineTo(m - 6, by + 0.9); d_.P->lineTo(m - 6, by + 4.1); d_.P->closePath(); d_.P->fill();
-                d_.P->newPath(); d_.P->moveTo(m + 8, by + 2.5); d_.P->lineTo(m + 6, by + 0.9); d_.P->lineTo(m + 6, by + 4.1); d_.P->closePath(); d_.P->fill();
+            // the stretch in the bar's middle, an arrow each side (user 12-15 23:15: "middle is best"; it ran under the
+            // right handle at the wall); a short bar: the number alone
+            char sb[16]; std::snprintf(sb, sizeof sb, "%.2f\xC3\x97", factor(l));
+            const double tw = 5 * 6.5 * 0.6;
+            d_.text(sb, m, by + 4.6, 6.5, st ? C::text : C::label, MONOF, 1);
+            if (xb - xa > tw + 40) {
+                for (int sd : {-1, 1}) {
+                    const double a0 = m + sd * (tw / 2 + 4), a1 = a0 + sd * 8;
+                    d_.line(a0, by + 2.5, a1, by + 2.5, C::text, 0.8);
+                    d_.col(C::text); d_.P->newPath(); d_.P->moveTo(a1 + sd * 2, by + 2.5); d_.P->lineTo(a1, by + 0.9); d_.P->lineTo(a1, by + 4.1); d_.P->closePath(); d_.P->fill();
+                }
             }
             for (double hx : {xb - 1, xa - HANDLE_W + 1}) {
                 d_.box(hx, by - 2.5, HANDLE_W, HANDLE_H, 0, C::text);
                 d_.line(hx + 2.5, by, hx + 2.5, by + 5, C::bg, 0.6); d_.line(hx + 4.5, by, hx + 4.5, by + 5, C::bg, 0.6);
             }
-            char sb[16]; std::snprintf(sb, sizeof sb, "%.2f\xC3\x97", factor(l));
-            const double tx = std::min(xb + 9, rightWall(l) - 24);
-            d_.text(sb, tx, by + 5, 6.5, st ? C::text : C::label, MONOF, 0);
         }
     }
 
@@ -842,6 +877,11 @@ private:
             }
         }
         hoverLeg();
+        if (delHov_ >= 0 && delRow() && delHov_ < lane[focus].n && pop_ < 0 && grab_ == NONE && act_ < 0) {   // (15e) the x lit red, its point ringed
+            const double x = xOf(focus, delHov_), ly = LY(focus);
+            delMark(x, ly + DEL_DY, true);
+            d_.ring(x, ly, 4.2, hex(0xe0524a), 1);
+        }
         if (pop_ >= 0) {   // the list of times, over everything (mockup v22)
             const double ph = NT * POP_ROW + 4, iw = POP_W - 4;
             d_.box(popX_ + 1, popY_ + 1.5, POP_W, ph, 2, Col{0, 0, 0}, 0.45);
@@ -859,6 +899,15 @@ private:
     // the leg under the mouse (08b, mockup v22): its row tinted, the leg in white, a red x on its tag (a click takes it
     // out); the other legs of its group: their rows outlined, so the shares show; on its tag: the tag lit (a click
     // opens the list)
+    // 15e (mockup v6): a point's x; lit: red
+    void delMark(double cx, double y, bool lit) {
+        const double h = DEL_S / 2;
+        d_.box(cx - h, y, DEL_S, DEL_S, 0, lit ? hex(0x3a1d1d) : hex(0x100f11));
+        d_.frame(cx - h, y, DEL_S, DEL_S, 0, lit ? hex(0xe0524a) : hex(0x4b4c4e), 1, 0.6);
+        const Col c = lit ? hex(0xe0524a) : hex(0x6a6b6d);
+        d_.line(cx - 1.5, y + 1.5, cx + 1.5, y + 4.5, c, 0.7);
+        d_.line(cx + 1.5, y + 1.5, cx - 1.5, y + 4.5, c, 0.7);
+    }
     void hoverLeg() {
         if (hov_ < 0 || pop_ >= 0 || grab_ != NONE || act_ >= 0) return;
         const int l = focus;

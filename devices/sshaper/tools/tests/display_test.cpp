@@ -422,11 +422,24 @@ int main(int argc, char** argv) {
         CHECK(ls.steps[1].size() == before + 2 && ls.steps[1].back().a == 3, "Seq: and at its top edge");
         const std::vector<Step> had = ls.steps[1];
         const double dx = l.xOf(1, 6), dy = l.fy() + 50;   // Max: down, up, down, double-click, up
-        l.mouseDown(dx, dy); l.mouseUp(); l.mouseDown(dx, dy); l.doubleClick(dx, dy); l.mouseUp();
+        ls.clears = 0;
+        l.mouseDown(dx, dy); l.mouseUp(); l.endGesture(); l.mouseDown(dx, dy); l.doubleClick(dx, dy); l.mouseUp(); l.endGesture();
         CHECK(ls.steps[1].empty(), "a double-click in the lane clears every step, the clicks' own too (%d left)", (int)ls.steps[1].size());
-        bool kept = ls.clears == 1 && ls.clearLane == 1 && ls.clearedSteps.size() == had.size();
+        // (15d: every press that edits is an Undo step: the first click's, then the clear's, both keeping what was there
+        // before the first click; the wrapper keeps that once)
+        bool kept = ls.clears == 2 && ls.clearLane == 1 && ls.clearedSteps.size() == had.size();
         for (size_t i = 0; kept && i < had.size(); i++) kept = ls.clearedSteps[i].a == had[i].a && ls.clearedSteps[i].b == had[i].b;
         CHECK(kept, "05a: the clear tells the wrapper first, with the steps from before the double-click (%d, %d of %d)", ls.clears, (int)ls.clearedSteps.size(), (int)had.size());
+    }
+    // 15d (user 12-15 20:28: "at least the last 5 actions undoable"): each press that edits a lane tells the wrapper
+    // once, before its first change; a press that changes nothing, and a change from outside, tell it nothing
+    {
+        const int c0 = ls.clears;
+        l.mouseDown(l.xOf(1, 2) + 5, l.fy() + 30); l.mouseUp(); l.endGesture();
+        CHECK(ls.clears == c0 + 1 && ls.clearedSteps.empty(), "a new step: one Undo step, with the lane from before (%d)", ls.clears - c0);
+        l.setSeq(1, {{1, -1, 2}, {2, 5, 4}});
+        l.randomAction(1 << 1);
+        CHECK(ls.clears == c0 + 1, "set from outside or by RANDOM ACTION: no Undo step of its own");
     }
     // a saved set put back
     {
@@ -761,7 +774,8 @@ int main(int argc, char** argv) {
         CHECK(c.kind == 0, "and back on BODY");
     }
     {   // 15c: the redesign's one lane alone (setSolo): the lane the list picks, Road marks by a click, the cursor by Drag
-        struct LS : LineSink { int cur = 0; void cursor(int, double) override { cur++; } void road(int, const std::vector<int>&, const std::vector<int>&) override {}
+        struct LS : LineSink { int cur = 0, delL = -1, delK = -1, dels = 0; void delPoint(int l, int k) override { dels++; delL = l; delK = k; }
+            void cursor(int, double) override { cur++; } void road(int, const std::vector<int>&, const std::vector<int>&) override {}
             void seq(int, const std::vector<Step>&) override {} void mode(int, int) override {} void fade(double) override {} void count(int, int) override {} } ls;
         LineView q(&ls);
         q.setSolo(LineView::SOLO_W, LineView::SOLO_H);
@@ -772,6 +786,32 @@ int main(int argc, char** argv) {
         CHECK(ls.cur > 0, "a drag on the line moves the cursor");
         q.setMode(4, 1); q.mouseDown(q.xOf(1, 1), q.LY(1)); q.mouseUp(); q.mouseDown(q.xOf(1, 3), q.LY(1)); q.mouseUp();
         CHECK(q.lane[1].marks.size() == 2, "Road: two clicks, two marks (%d)", (int)q.lane[1].marks.size());
+        q.mouseDown(q.xOf(1, 0), q.LY(1)); q.mouseUp(); q.mouseDown(q.xOf(1, 4), q.LY(1)); q.mouseUp();
+        { SvgPainter pp; q.paint(pp); save(dir + "/display_solo_road.svg", "<g>" + pp.o.str() + "</g>", LineView::SOLO_W, LineView::SOLO_BOX_H); }   // (a Road, its stretch bar: for mockups)
+        {   // 15e (mockup v6): a point's x row between the points and the stretch bar; a click on one: delPoint
+            CHECK(q.LYF == 48 && q.BAR_DY == 17, "solo: the line at 48, the bar 17 under it (%.0f, %.0f)", q.LYF, q.BAR_DY);
+            double xa, xb, by; const bool hb = q.bar(xa, xb, by);
+            const double yx = q.LY(1) + LineView::DEL_DY;
+            CHECK(hb && yx + LineView::DEL_S < by - LineView::HANDLE_H / 4, "the x row ends above the handles' top (%.1f .. %.1f)", yx + LineView::DEL_S, by - 2.5);
+            CHECK(yx > q.LY(1) + 4.5, "the x row starts below the markers (%.1f)", yx);
+            CHECK(q.mouseMove(q.xOf(1, 2), yx + 3) && q.delHovered() == 2, "hover over point 2's x: it lights (%d)", q.delHovered());
+            { SvgPainter pp; q.paint(pp); save(dir + "/display_solo_road_del.svg", "<g>" + pp.o.str() + "</g>", LineView::SOLO_W, LineView::SOLO_BOX_H); }
+            const size_t mk = q.lane[1].marks.size(); const int st = q.lane[1].stretch;
+            q.mouseDown(q.xOf(1, 2), yx + 3); q.mouseUp(); q.endGesture();
+            CHECK(ls.dels == 1 && ls.delL == 4 && ls.delK == 2, "a click on point 2's x of VOWEL: delPoint 4 2 (%d: %d %d)", ls.dels, ls.delL, ls.delK);
+            CHECK(q.lane[1].marks.size() == mk && q.lane[1].stretch == st, "the view leaves the lane to the wrapper's answer");
+            CHECK(!q.doubleClick(q.xOf(1, 2), yx + 3) && q.lane[1].marks.size() == mk, "a double-click on the x row is not a clear");
+            q.mouseDown(xb + 2.5, by + 2); q.mouseUp(); q.endGesture();
+            q.mouseDown(xa - 2.5, by + 2); q.mouseUp(); q.endGesture();
+            CHECK(ls.dels == 1, "the stretch handles: no delete");
+            q.mouseDown(q.xOf(1, 2) + 8, yx + 3); q.mouseUp(); q.endGesture();
+            CHECK(ls.dels == 1, "between two x: no delete");
+            q.mouseMove(q.xOf(1, 1), yx + 3);
+            CHECK(q.delHovered() == 1 && q.mouseLeave() && q.delHovered() == -1, "the mouse out: nothing lit");
+            LineView r(&ls); r.setSolo(LineView::SOLO_W, LineView::SOLO_H); r.setLine(0, 1, 0);
+            r.mouseDown(r.xOf(0, 0), r.LY(0) + LineView::DEL_DY + 3); r.mouseUp(); r.endGesture();
+            CHECK(ls.dels == 1 && !r.delRow(), "one point: no x row");
+        }
         q.setFocusG(0);
         CHECK(q.set == 0 && q.focus == 0, "TIMBRE picked: back on its set");
         { SvgPainter pp; q.paint(pp); save(dir + "/display_solo.svg", "<g>" + pp.o.str() + "</g>", LineView::SOLO_W, LineView::SOLO_BOX_H); }

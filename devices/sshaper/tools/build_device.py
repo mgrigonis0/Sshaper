@@ -466,8 +466,8 @@ PARAMS += [("fmamt", "FM Strength", "FM Str", 0, 0, 200, 100, 5, 1.0, None),
 # 15d (user 12-15, mockup redesign_v5): RATE, every Road / Seq interval 0.25 .. 4 x (1.00x at the knob's middle:
 # LRATE_EXP); REVOICE's CURVE -100 .. 100 % (-100 a step at the start, +100 a step at the end, 0 even, as before);
 # 1x and 0 in old sets: an old set plays as before
-LRATE_EXP = 2.3219   # (1 - 0.25) / (4 - 0.25) = 0.5 ^ LRATE_EXP; sshaper.sound.js draws the same
-PARAMS += [("lrate", "Lane Rate", "Lane Rate", 0, 0.25, 4, 1, 1, LRATE_EXP, None),
+LRATE_EXP = 4.0875   # (1 - 1/16) / (16 - 1/16) = 0.5 ^ LRATE_EXP; sshaper.sound.js draws the same (user 12-15 20:29: "x16 both ways"; was 0.25 .. 4)
+PARAMS += [("lrate", "Lane Rate", "Lane Rate", 0, 0.0625, 16, 1, 1, LRATE_EXP, None),
            ("rvcurve", "Revoice Curve", "Rv Curve", 0, -100, 100, 0, 5, 1.0, None)]
 NAMES = [p[0] for p in PARAMS]
 proute = obj("route " + " ".join(NAMES), (40, 760, 1400, 22), ins=2, outs=len(NAMES) + 1)
@@ -794,7 +794,7 @@ def check():
     for k, n in (("GAIN_EXP", "gain"), ("RATE_EXP", "rate"), ("DRIFT_EXP", "drift"), ("SHIM_EXP", "shim"), ("LRATE_EXP", "lrate")):
         assert jsconst(SOUND_JS, k) == PARAMS[NAMES.index(n)][8], f"sshaper.sound.js's {k} differs"
     assert jsconst(SOUND_JS, "GAIN_LO") == PARAMS[NAMES.index("gain")][4]
-    assert abs(0.25 + 3.75 * 0.5 ** LRATE_EXP - 1) < 0.001, "15d: RATE 1.00x at the knob's middle"
+    assert abs(0.0625 + 15.9375 * 0.5 ** LRATE_EXP - 1) < 0.001, "15d: RATE 1.00x at the knob's middle"
     assert abs(50 * 0.4 ** DRIFT_EXP - 10) < 0.01 and abs(50 * 0.5 ** SHIM_EXP - 10) < 0.01, "12h: 10 ct at 40 % (DRIFT) and at the middle (SHIMMER)"
     assert (DIAL_W, DIAL_H, RING_R, DIAL_TOP) == (30, 36, 12.2, 0.75), "the RULEBOOK's Vertical dial"
     for envs, var in ((FILTER_ADSR, "FILTER_ENV"), (AMP_ADSR, "AMP_ENV")):
