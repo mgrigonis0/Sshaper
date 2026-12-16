@@ -422,6 +422,10 @@ restored on reopen, per device, no crosstalk. For a generated device:
   | MultiFX | | not recorded yet |
 
   `THEME.md` in Rshaper lists fewer devices: this table is the current list.
+- **No hint text for plain controls** (user 2026-12-16: "these instructions that are self explanatory ... dont need
+  directions - theyre just clutter"). A hint line is only for an action the device invented (a gesture or a click that
+  does something unusual, e.g. "alt-drag a bump = Q"); never for buttons, sliders, drag fields or switches that act
+  as they look.
 
 ### Shaping a device's UI (series uniformity)
 Every device in the series is shaped the same way, so they read as one family. These rules were learned on

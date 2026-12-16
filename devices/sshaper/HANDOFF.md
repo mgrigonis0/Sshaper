@@ -46,6 +46,26 @@ _Last updated: 2026-12-16 00:45 local (released: 2026-12-15e)_
    a page as Live shows it: `node tools/ui/render_device.js Sshaper/Sshaper.maxpat <display_test out dir> out.svg <page 0..3>`.
 
 ## Agreed and not yet built
+- **EDIT page redesign (user 12-16 09:00 .. 15:00 local; mockups `/mnt/project-files/sshaper/mockups/edit_v1..v3/`,
+  v3 is current, its jsui mock files there too; not built, wait for "build"):**
+  - Header: title SOUND (was LANES) over the list; an EDIT tab right of it ending on the list's right edge (92); a gap,
+    then FILTER | AMP. EDIT replaces the RANDOM page.
+  - EDIT: one row per lane, level with the narrow list: CURVE (per lane, like REVOICE's; dim in Drag), RATE (per lane,
+    times the global; dim in Drag), OFFSET (Seq start step, rotates; dim when not Seq), the lane's own slot (INHARMONIC
+    FADE / KEY + SCALE / STRENGTH; moved out of the tool column), RANDOM commit / action switches. Right column: RANDOM
+    COMMIT and RANDOM ACTION Rolls with a count set by dragging (x1..x64, a fill), then GLOBAL: Drag / Path / Seq and
+    up / down / random setting every lane (none lit when lanes differ). No hint texts (RULEBOOK).
+  - Master section: FOLLOW column becomes LANES: RATE (moved from OUT), CURVE AMT (a scaler -100..100 % on every lane's
+    CURVE), OFFSET (added to every Seq lane's offset). OUT keeps TRANSPOSE and GAIN.
+  - LANES list: an M (mute) on every lane but TIMBRE (user: "dont give timbre a mute button"); muted = bypassed.
+  - Road is renamed Path everywhere.
+  - The random ORDER icon: two crossing arrows, heads on the right (a shuffle), not a plain X.
+  - Seq: pressing play in Live sends every Seq lane to its start step (+ offset) (a bug: today only a lane change does).
+  - Seq draw indicator: at the top of the lane, above the legs, never hidden.
+  - AMP page: dragging an envelope point follows the mouse exactly (no curve); the numboxes keep their curved feel.
+  - OPEN (decision card 12-16 14:28): where the layer FOLLOWs (INHARMONIC, NOISE, NOTE) and the layers' LO / HI go
+    (options: TONE column per layer; AMP page becomes LAYERS (recommended); leave). The user doesn't want them on FILTER.
+  - Not doing: an LFO / mod matrix (user: "we dont do lfos now"; external Live modulation covers it).
 - **Done locally, not built (user 12-15 20:12 local):** a lane's click on RANDOM also goes back to its tools (was: only
   from FILTER / AMP); the slot sliders lose their blue bottom line (user 20:15: "redundant"); every Road / Seq edit by the mouse is an
   Undo step, once a press (user 20:28: "at least the last 5 actions"; line.h beginGesture / publish -> "cleared", the
