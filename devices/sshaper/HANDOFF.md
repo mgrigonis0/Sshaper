@@ -65,6 +65,17 @@ _Last updated: 2026-12-16 00:45 local (released: 2026-12-15e)_
   - AMP page: dragging an envelope point follows the mouse exactly (no curve); the numboxes keep their curved feel.
   - OPEN (decision card 12-16 14:28): where the layer FOLLOWs (INHARMONIC, NOISE, NOTE) and the layers' LO / HI go
     (options: TONE column per layer; AMP page becomes LAYERS (recommended); leave). The user doesn't want them on FILTER.
+  - FILTER page (mockups edit_v4..v8): KEY FOLLOW holds EQ, INHARMONIC and NOISE follow and ANCHOR (NOTE renamed;
+    the header reads "anchor A2"), then the LP / HP slopes; the EQ well spans its box (eq.h GW 311). FILTER envelope
+    AMOUNT in % (-100..100 % = the old -6..+6 oct), chosen option B (user 12-16 15:25 local): no control of its own;
+    the envelope is drawn bipolar from a middle line, its height and sign are AMOUNT, dragging the curve up / down
+    sets it; "AMOUNT +50 %" readout in the title row. (Rejected: a small knob, a vertical slider, a top slider, a
+    strip number box.)
+  - TONE (master): each layer's HI (top) and LO (bottom) cut beside its level dial: short boxes (24 px, number close to
+    its word) and a 12 | 24 slope; the TONE column 38 px wider, the device 908 wide (870 before); TONE's title centred
+    on the dials. The AMP page loses its cut row: every A / D / S / R pair, master too, sits on FILTER's bottom line,
+    the four envelopes grow evenly (AMP display 108 high, strip 34).
+  - Mute M: drawn as a shape so it sits centred. Labels and numbers in a box share one baseline (check in Live).
   - Not doing: an LFO / mod matrix (user: "we dont do lfos now"; external Live modulation covers it).
 - **Done locally, not built (user 12-15 20:12 local):** a lane's click on RANDOM also goes back to its tools (was: only
   from FILTER / AMP); the slot sliders lose their blue bottom line (user 20:15: "redundant"); every Road / Seq edit by the mouse is an
