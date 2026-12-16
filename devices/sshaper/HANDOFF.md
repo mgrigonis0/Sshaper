@@ -72,7 +72,7 @@ _Last updated: 2026-12-16 00:45 local (released: 2026-12-15e)_
     sets it; "AMOUNT +50 %" readout in the title row. (Rejected: a small knob, a vertical slider, a top slider, a
     strip number box.)
   - TONE (master): each layer's HI (top) and LO (bottom) cut beside its level dial: short boxes (24 px, number close to
-    its word) and a 12 | 24 slope; the TONE column 38 px wider, the device 908 wide (870 before); TONE's title centred
+    its word) and a 12 | 24 slope; the TONE column 38 px wider, the device 908 wide (870 before; user 12-16 15:28: keep the pages as wide, the lanes must not be squeezed); TONE's title centred
     on the dials. The AMP page loses its cut row: every A / D / S / R pair, master too, sits on FILTER's bottom line,
     the four envelopes grow evenly (AMP display 108 high, strip 34).
   - Mute M: drawn as a shape so it sits centred. Labels and numbers in a box share one baseline (check in Live).
