@@ -76,7 +76,7 @@ _Last updated: 2026-12-16 00:45 local (released: 2026-12-15e)_
     on the dials. The AMP page loses its cut row: every A / D / S / R pair, master too, sits on FILTER's bottom line,
     the four envelopes grow evenly (AMP display 108 high, strip 34).
   - Mute M: drawn as a shape so it sits centred. Labels and numbers in a box share one baseline (check in Live).
-  - (user 12-16 15:31..15:33 local) RATE (global and per lane) stays continuous, as today (user 15:35: "keep it as is"). OFFSET is a share of the lane (user 15:38:
+  - (user 12-16 15:31..15:33 local) RATE (global and per lane) stays continuous, as today (user 15:35: "keep it as is"). Lane RATE x global RATE is not capped (user 15:44: 1/256x .. 256x, "might produce some interesting results"). OFFSET is a share of the lane (user 15:38:
     "that way is clean"): the dial's whole travel is one lap of that lane, snapped to whole steps (8 steps: each 1/8 of
     the travel is a step); the per-lane box shows the step it lands on ("+3"); the global OFFSET works the same on every
     lane at once and reads in % (the lanes differ in length). Mute:
