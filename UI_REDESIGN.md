@@ -1,7 +1,8 @@
 # UI redesign workflow (from Wanderer's redesign v2)
 
 How Wanderer's UI was redesigned, written so another device (Sshaper first) can follow the same way of working. The
-rules in `RULEBOOK.md` ("UI building") still apply; this file is the workflow and the reasoning behind them.
+rules drawn from it are in `RULEBOOK.md`, under "UI building" → "Shaping a device's UI (series uniformity)". This file is the
+workflow and the reasoning behind them.
 
 Source: `mgrigonis0/wanderer-synth`, `devices/wanderer/`. Builds 12-12a, 12-12b and 12-12c (redesign v2), refined in
 13a (knobs) and 14j (one grid). Approved mockups are in `design/ui-redesign-v2.png`, `ui-redesign-v2-guides.png` and

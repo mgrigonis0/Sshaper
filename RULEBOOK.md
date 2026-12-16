@@ -423,10 +423,50 @@ restored on reopen, per device, no crosstalk. For a generated device:
 
   `THEME.md` in Rshaper lists fewer devices: this table is the current list.
 
+### Shaping a device's UI (series uniformity)
+Every device in the series is shaped the same way, so they read as one family. These rules come from Wanderer's
+redesign v2 (12-12c, refined 13a-14j, approved by the user). `UI_REDESIGN.md` has the full workflow and its history.
+`THEME.md`'s "Layout rules" (one grid, centred blocks, no empty pockets, buttons in pairs) and "Alignment across
+panels" under Process below apply as well.
+- **Sections by meaning.** Group the controls the way the user thinks about the sound, not the way the engine is
+  built. Wanderer's global panel is RHYTHM | SOUND | VARIATION. Use short plain titles that say what the section
+  does; the user found RHYTHM clearer than TIME.
+- **One lead control per section.** Each section opens with its main control as a Large knob (r 17.25): Density,
+  Pitch, Macro. Fine-tuning controls are Vertical knobs (r 12.2) in even rows below, under a thin divider.
+- **Random per section.** A section the user may want to vary gets its own Random button and depth bar, at the bottom
+  of the section. One master Random (Random all) sits in the last section with its own depth. Every section Random is
+  the same size; only the master may be wider, and then by whole cells.
+- **Grid first, in the generator.** Choose a few constants before anything is drawn:
+  - a big column, a small column and a gap (Wanderer: 41.5, 30 and 7);
+  - one cell unit for repeated boxes (Wanderer: `U` 38.25);
+  - one gap between sibling boxes (2 px).
+
+  Derive every width and position from these constants. There are no hand-placed numbers, so changing one constant
+  moves everything together.
+- **One cell for every repeated element.** Section Randoms, depth bars, toggles, small menus and buttons like Undo or
+  Hold are all one cell wide. A section built from cells has a whole number of them, and its knobs are centred over
+  their cells.
+- **Dividers never squeeze.** A divider between two columns gets a full gap on each side (Wanderer `G_LINE`), so the
+  pair next to it is spaced like every other pair.
+- **When a section won't sit evenly, restructure it.** Change how the section is built rather than nudging pixels.
+  Wanderer's SOUND only became uniform as three equal cells, each one a column (Attack over Pitch; Release, Hold,
+  P.Env and Random; Filter, Key, Scale and depth). Squeezing it onto another section's columns or leaving a hole
+  both failed.
+- **Detail folds away.** Per-item settings (Wanderer's per-file page) and secondary panels (RND slots) sit behind fold
+  tabs and are folded by default. The main panel shows what the user plays live.
+- **Mockups come from the real generator.** Render the generated patch, with every view running its real code and
+  Live controls at their measured geometry. Do this rather than drawing a separate mockup, so the mockup is the
+  device.
+- **A layout pass changes only the layout.** Working behaviour (meters, glows, displays) and the theme stay as they
+  are. Carbon v2 is the look; the 2026-12-14 and 12-15 alternatives were all rejected (see `UI_REDESIGN.md`).
+
 ### Process
 - The UI comes first: a mockup approved by the user before any final build.
-- A redesign follows `UI_REDESIGN.md` (the workflow behind Wanderer's redesign v2: grid first, mockup rendered from
-  the generated patch, guide lines, measured, rejected layouts recorded).
+- A new device or a redesign is shaped by "Shaping a device's UI" above and follows `UI_REDESIGN.md` step by step:
+  - grid first;
+  - mockup rendered from the generated patch;
+  - guide lines drawn and measured;
+  - rejected layouts recorded.
 - A mockup uses its whole box: no empty band left over (rows, gaps and controls grow to fill it), and every edge,
   row and baseline lines up with the neighbouring UI (measured, e.g. a group's top and bottom against the meter or the
   panel beside it), at the device's real size next to what surrounds it (user 12-10: "there's unused space here").
