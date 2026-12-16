@@ -80,7 +80,7 @@ _Last updated: 2026-12-16 00:45 local (released: 2026-12-15e)_
     "that way is clean"): the dial's whole travel is one lap of that lane, snapped to whole steps (8 steps: each 1/8 of
     the travel is a step); the per-lane box shows the step it lands on ("+3"); the global OFFSET works the same on every
     lane at once and reads in % (the lanes differ in length). Mute:
-    only the sound is bypassed; the lane is still edited, rolled, undone, saved, and its Seq keeps stepping (test the
+    a Live parameter (user 15:43: yes); only the sound is bypassed; the lane is still edited, rolled, undone, saved, and its Seq keeps stepping (test the
     chain). Seq draw indicator: an arrow along the lane's top over every leg, dotted drops to its two points (mockup
     edit_v9). POINTS solo: the line at LYF h-28 (52) so the bar sits ~3 px over the well's foot (was h-32).
   - Not doing: an LFO / mod matrix (user: "we dont do lfos now"; external Live modulation covers it).
