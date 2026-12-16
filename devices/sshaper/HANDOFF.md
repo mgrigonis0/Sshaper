@@ -76,6 +76,12 @@ _Last updated: 2026-12-16 00:45 local (released: 2026-12-15e)_
     on the dials. The AMP page loses its cut row: every A / D / S / R pair, master too, sits on FILTER's bottom line,
     the four envelopes grow evenly (AMP display 108 high, strip 34).
   - Mute M: drawn as a shape so it sits centred. Labels and numbers in a box share one baseline (check in Live).
+  - (user 12-16 15:31..15:33 local) RATE (global and per lane) in fixed steps: 1/16, 1/8, 1/4, 1/3, 1/2, 2/3, 3/4, 1,
+    1.25, 1.5, 2, 3, 4, 8, 16 (proposed, "yes, good"; confirm on the first build). OFFSET 0..63 steps, each lane wraps it on
+    its own length, the box shows the real step ("+3 of 8"); the global adds to each and wraps the same way. Mute:
+    only the sound is bypassed; the lane is still edited, rolled, undone, saved, and its Seq keeps stepping (test the
+    chain). Seq draw indicator: an arrow along the lane's top over every leg, dotted drops to its two points (mockup
+    edit_v9). POINTS solo: the line at LYF h-28 (52) so the bar sits ~3 px over the well's foot (was h-32).
   - Not doing: an LFO / mod matrix (user: "we dont do lfos now"; external Live modulation covers it).
 - **Done locally, not built (user 12-15 20:12 local):** a lane's click on RANDOM also goes back to its tools (was: only
   from FILTER / AMP); the slot sliders lose their blue bottom line (user 20:15: "redundant"); every Road / Seq edit by the mouse is an
