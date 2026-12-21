@@ -706,6 +706,12 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
 - Hand-picked numbers are marked HAND-PICKED in the code (deal sizes, 8 voices, caps, envelope, level keeper).
 
 ## Known issues
+- **21a in Live (user 12-21 17:46 local, screenshots; "note this down", not built):** (1) EDIT's KEY / SCALE: the
+  value Live's live.menu draws ("maj") isn't centred with its word in the box. Suggested: draw the value in
+  sshaper.edit.js (same font / baseline as the word) and make the menu's text see-through, as the cut boxes. (2) TONE
+  cut boxes: the value overlaps its HI / LO word ("15.6k" over "LO"). Suggested: no decimal from 10 kHz up ("16k",
+  "9.5k", "300": at most 4 characters), and if still tight 2 px wider boxes; mockup first. (3) The 12 | 24 slope box:
+  12 on the black well, 24 on the accent (blue) fill with light text, as the theme's lit switches.
 - **21a checked against every decision of 12-16 .. 12-21 (user 12-21 13:34 local: "re-check if you got everything
   wrong"):** everything matches but these: (1) the FILTER envelope AMOUNT, below (the real drift); (2) the exact-mouse
   point drag was asked for AMP only, 21a also gave it to the FILTER envelope's points: user 12-21 14:10 local "yes
