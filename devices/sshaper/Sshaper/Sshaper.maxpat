@@ -214,7 +214,7 @@
 					"patching_rect": [
 						1060.0,
 						820.0,
-						138.0,
+						143.0,
 						34.0
 					],
 					"outlettype": [
@@ -222,9 +222,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						510.0,
+						505.0,
 						135.0,
-						138.0,
+						143.0,
 						34.0
 					],
 					"varname": "sh_fstrip",
@@ -427,7 +427,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "patch 2026-12-21a"
+					"text": "patch 2026-12-22a"
 				}
 			},
 			{
@@ -693,7 +693,7 @@
 					"patching_rect": [
 						600.0,
 						700.0,
-						320.0,
+						315.0,
 						142.0
 					],
 					"outlettype": [
@@ -703,7 +703,7 @@
 					"presentation_rect": [
 						190.0,
 						27.0,
-						320.0,
+						315.0,
 						142.0
 					],
 					"varname": "sh_eq",
@@ -722,7 +722,7 @@
 					"patching_rect": [
 						1060.0,
 						700.0,
-						138.0,
+						143.0,
 						108.0
 					],
 					"outlettype": [
@@ -730,9 +730,9 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						510.0,
+						505.0,
 						27.0,
-						138.0,
+						143.0,
 						108.0
 					],
 					"varname": "sh_fenv",
@@ -1860,7 +1860,7 @@
 					"id": "obj-74",
 					"maxclass": "newobj",
 					"numinlets": 2,
-					"numoutlets": 151,
+					"numoutlets": 172,
 					"patching_rect": [
 						40.0,
 						760.0,
@@ -2018,9 +2018,30 @@
 						"",
 						"",
 						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
 						""
 					],
-					"text": "route mode order fade inh noise mmode page finh fnoise anchor eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eqfo eqfr fes fea fed feh fer aa ad as ar mamt fep fee fca fcd fcr ai ap ae aca acd acr eq3o eq3g eq1q eq2q eq3q eqfol fslope spread sync feamt adrift gain speed amode morder aorder hi ha hp hd hs hr he hca hcd hcr ji ja jp jd js jr je jca jcd jcr ni na np nd ns nr ne nca ncd ncr rate smode hlc hhc hlcs hhcs jlc jhc jlcs jhcs nlc nhc nlcs nhcs harm drift width hpo hps tpos mpos apos shim rvmode rvorder rvpos vwmode vworder vwpos svmode svorder svpos skey sscale pitch fmamt vowamt lrate rvcurve tcurve mcurve acurve vwcurve svcurve tlr mlr alr rvlr vwlr svlr toff moff aoff rvoff vwoff svoff mmute amute rvmute vwmute svmute gcurve goff"
+					"text": "route mode order fade inh noise mmode page finh fnoise anchor eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eqfo eqfr fes fea fed feh fer aa ad as ar mamt fep fee fca fcd fcr ai ap ae aca acd acr eq3o eq3g eq1q eq2q eq3q eqfol fslope spread sync feamt adrift gain speed amode morder aorder hi ha hp hd hs hr he hca hcd hcr ji ja jp jd js jr je jca jcd jcr ni na np nd ns nr ne nca ncd ncr rate smode hlc hhc hlcs hhcs jlc jhc jlcs jhcs nlc nhc nlcs nhcs harm drift width hpo hps tpos mpos apos shim rvmode rvorder rvpos vwmode vworder vwpos svmode svorder svpos skey sscale pitch fmamt vowamt lrate rvcurve tcurve mcurve acurve vwcurve svcurve tlr mlr alr rvlr vwlr svlr toff moff aoff rvoff vwoff svoff mmute amute rvmute vwmute svmute gcurve goff mrlo mrhi mrlos mrhis arlo arhi arlos arhis rvrlo rvrhi rvrlos rvrhis vwrlo vwrhi vwrlos vwrhis svrlo svrhi svrlos svrhis glide"
 				}
 			},
 			{
@@ -2038,7 +2059,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "defaults mode 0 order 0 fade 40 inh 0 noise 0 mmode 0 finh 100 fnoise 100 anchor 45 eqlo 0 eqlg 0 eq1o 2 eq1g 0 eq2o 4 eq2g 0 eqho 6 eqhg 0 eqfo 7.09 eqfr 0 fes 0 fea 5 fed 600 feh 0.85 fer 200 aa 1 ad 300 as 0 ar 80 mamt 100 fep 1 fee 0 fca 0 fcd 0 fcr 0 ai -60 ap 0 ae -60 aca 0 acd 0 acr 0 eq3o 5 eq3g 0 eq1q 0.83 eq2q 0.83 eq3q 0.83 eqfol 100 fslope 0 spread 1 sync 0 feamt 0 adrift 12 gain 0 speed 0.14 amode 0 morder 0 aorder 0 hi -60 ha 0 hp 0 hd 300 hs 0 hr 2000 he -60 hca 0 hcd 0 hcr 0 ji -60 ja 0 jp 0 jd 300 js 0 jr 2000 je -60 jca 0 jcd 0 jcr 0 ni -60 na 0 np 0 nd 300 ns 0 nr 2000 ne -60 nca 0 ncd 0 ncr 0 rate 1 hlc 20 hhc 20000 hlcs 0 hhcs 0 jlc 20 jhc 20000 jlcs 0 jhcs 0 nlc 20 nhc 20000 nlcs 0 nhcs 0 harm 0 drift 0 width 0 hpo -2 hps 0 tpos 0 mpos 0 apos 0 shim 0 rvmode 0 rvorder 0 rvpos 0 vwmode 0 vworder 0 vwpos 0 svmode 0 svorder 0 svpos 0 skey 0 sscale 0 pitch 0 fmamt 100 vowamt 100 lrate 1 rvcurve 0 tcurve 0 mcurve 0 acurve 0 vwcurve 0 svcurve 0 tlr 1 mlr 1 alr 1 rvlr 1 vwlr 1 svlr 1 toff 0 moff 0 aoff 0 rvoff 0 vwoff 0 svoff 0 mmute 0 amute 0 rvmute 0 vwmute 0 svmute 0 gcurve 100 goff 0"
+					"text": "defaults mode 0 order 0 fade 40 inh 0 noise 0 mmode 0 finh 100 fnoise 100 anchor 45 eqlo 0 eqlg 0 eq1o 2 eq1g 0 eq2o 4 eq2g 0 eqho 6 eqhg 0 eqfo 7.09 eqfr 0 fes 0 fea 5 fed 600 feh 0.85 fer 200 aa 1 ad 300 as 0 ar 80 mamt 100 fep 1 fee 0 fca 0 fcd 0 fcr 0 ai -60 ap 0 ae -60 aca 0 acd 0 acr 0 eq3o 5 eq3g 0 eq1q 0.83 eq2q 0.83 eq3q 0.83 eqfol 100 fslope 0 spread 1 sync 0 feamt 0 adrift 12 gain 0 speed 0.14 amode 0 morder 0 aorder 0 hi -60 ha 0 hp 0 hd 300 hs 0 hr 2000 he -60 hca 0 hcd 0 hcr 0 ji -60 ja 0 jp 0 jd 300 js 0 jr 2000 je -60 jca 0 jcd 0 jcr 0 ni -60 na 0 np 0 nd 300 ns 0 nr 2000 ne -60 nca 0 ncd 0 ncr 0 rate 1 hlc 20 hhc 20000 hlcs 0 hhcs 0 jlc 20 jhc 20000 jlcs 0 jhcs 0 nlc 20 nhc 20000 nlcs 0 nhcs 0 harm 0 drift 0 width 0 hpo -2 hps 0 tpos 0 mpos 0 apos 0 shim 0 rvmode 0 rvorder 0 rvpos 0 vwmode 0 vworder 0 vwpos 0 svmode 0 svorder 0 svpos 0 skey 0 sscale 0 pitch 0 fmamt 100 vowamt 100 lrate 1 rvcurve 0 tcurve 0 mcurve 0 acurve 0 vwcurve 0 svcurve 0 tlr 1 mlr 1 alr 1 rvlr 1 vwlr 1 svlr 1 toff 0 moff 0 aoff 0 rvoff 0 vwoff 0 svoff 0 mmute 0 amute 0 rvmute 0 vwmute 0 svmute 0 gcurve 100 goff 0 mrlo 20 mrhi 20000 mrlos 0 mrhis 0 arlo 20 arhi 20000 arlos 0 arhis 0 rvrlo 20 rvrhi 20000 rvrlos 0 rvrhis 0 vwrlo 20 vwrhi 20000 vwrlos 0 vwrhis 0 svrlo 20 svrhi 20000 svrlos 0 svrhis 0 glide 0"
 				}
 			},
 			{
@@ -2335,9 +2356,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						312.0,
+						364.0,
 						30.15,
-						132.0,
+						84.0,
 						14.0
 					],
 					"showname": 0,
@@ -3673,7 +3694,7 @@
 							"parameter_longname": "Fenv Initial",
 							"parameter_shortname": "FE Init",
 							"parameter_type": 0,
-							"parameter_mmin": 0,
+							"parameter_mmin": -1,
 							"parameter_mmax": 1,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 1,
@@ -3738,9 +3759,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						519.0,
+						514.0,
 						136.0,
-						56.5,
+						59.0,
 						8.0
 					],
 					"appearance": 0,
@@ -3876,9 +3897,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						580.5,
+						578.0,
 						136.0,
-						56.5,
+						59.0,
 						8.0
 					],
 					"appearance": 0,
@@ -4001,7 +4022,7 @@
 							"parameter_longname": "Fenv Sustain",
 							"parameter_shortname": "FE Sus",
 							"parameter_type": 0,
-							"parameter_mmin": 0,
+							"parameter_mmin": -1,
 							"parameter_mmax": 1,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 1,
@@ -4012,9 +4033,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						519.0,
+						514.0,
 						148.0,
-						56.5,
+						59.0,
 						8.0
 					],
 					"appearance": 0,
@@ -4150,9 +4171,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						580.5,
+						578.0,
 						148.0,
-						56.5,
+						59.0,
 						8.0
 					],
 					"appearance": 0,
@@ -4960,7 +4981,7 @@
 							"parameter_longname": "Fenv Peak",
 							"parameter_shortname": "FE Peak",
 							"parameter_type": 0,
-							"parameter_mmin": 0,
+							"parameter_mmin": -1,
 							"parameter_mmax": 1,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 1,
@@ -5012,7 +5033,7 @@
 							"parameter_longname": "Fenv End",
 							"parameter_shortname": "FE End",
 							"parameter_type": 0,
-							"parameter_mmin": 0,
+							"parameter_mmin": -1,
 							"parameter_mmax": 1,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 1,
@@ -5899,7 +5920,7 @@
 							"parameter_shortname": "Slope",
 							"parameter_type": 2,
 							"parameter_mmin": 0,
-							"parameter_mmax": 1,
+							"parameter_mmax": 2,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 0,
 							"parameter_initial": [
@@ -5907,7 +5928,8 @@
 							],
 							"parameter_enum": [
 								"12 dB",
-								"24 dB"
+								"24 dB",
+								"48 dB"
 							]
 						}
 					}
@@ -9614,9 +9636,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						697.0,
+						695.0,
 						45.5,
-						24.0,
+						28.0,
 						11.0
 					],
 					"appearance": 0,
@@ -9748,9 +9770,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						697.0,
+						695.0,
 						31.5,
-						24.0,
+						28.0,
 						11.0
 					],
 					"appearance": 0,
@@ -9870,7 +9892,7 @@
 							"parameter_shortname": "H Lo Slope",
 							"parameter_type": 2,
 							"parameter_mmin": 0,
-							"parameter_mmax": 1,
+							"parameter_mmax": 2,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 0,
 							"parameter_initial": [
@@ -9878,7 +9900,8 @@
 							],
 							"parameter_enum": [
 								"12 dB",
-								"24 dB"
+								"24 dB",
+								"48 dB"
 							]
 						}
 					}
@@ -9926,7 +9949,7 @@
 							"parameter_shortname": "H Hi Slope",
 							"parameter_type": 2,
 							"parameter_mmin": 0,
-							"parameter_mmax": 1,
+							"parameter_mmax": 2,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 0,
 							"parameter_initial": [
@@ -9934,7 +9957,8 @@
 							],
 							"parameter_enum": [
 								"12 dB",
-								"24 dB"
+								"24 dB",
+								"48 dB"
 							]
 						}
 					}
@@ -9994,9 +10018,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						697.0,
+						695.0,
 						91.16666666666666,
-						24.0,
+						28.0,
 						11.0
 					],
 					"appearance": 0,
@@ -10128,9 +10152,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						697.0,
+						695.0,
 						77.16666666666666,
-						24.0,
+						28.0,
 						11.0
 					],
 					"appearance": 0,
@@ -10250,7 +10274,7 @@
 							"parameter_shortname": "I Lo Slope",
 							"parameter_type": 2,
 							"parameter_mmin": 0,
-							"parameter_mmax": 1,
+							"parameter_mmax": 2,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 0,
 							"parameter_initial": [
@@ -10258,7 +10282,8 @@
 							],
 							"parameter_enum": [
 								"12 dB",
-								"24 dB"
+								"24 dB",
+								"48 dB"
 							]
 						}
 					}
@@ -10306,7 +10331,7 @@
 							"parameter_shortname": "I Hi Slope",
 							"parameter_type": 2,
 							"parameter_mmin": 0,
-							"parameter_mmax": 1,
+							"parameter_mmax": 2,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 0,
 							"parameter_initial": [
@@ -10314,7 +10339,8 @@
 							],
 							"parameter_enum": [
 								"12 dB",
-								"24 dB"
+								"24 dB",
+								"48 dB"
 							]
 						}
 					}
@@ -10374,9 +10400,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						697.0,
+						695.0,
 						136.83333333333331,
-						24.0,
+						28.0,
 						11.0
 					],
 					"appearance": 0,
@@ -10508,9 +10534,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						697.0,
+						695.0,
 						122.83333333333331,
-						24.0,
+						28.0,
 						11.0
 					],
 					"appearance": 0,
@@ -10630,7 +10656,7 @@
 							"parameter_shortname": "N Lo Slope",
 							"parameter_type": 2,
 							"parameter_mmin": 0,
-							"parameter_mmax": 1,
+							"parameter_mmax": 2,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 0,
 							"parameter_initial": [
@@ -10638,7 +10664,8 @@
 							],
 							"parameter_enum": [
 								"12 dB",
-								"24 dB"
+								"24 dB",
+								"48 dB"
 							]
 						}
 					}
@@ -10686,7 +10713,7 @@
 							"parameter_shortname": "N Hi Slope",
 							"parameter_type": 2,
 							"parameter_mmin": 0,
-							"parameter_mmax": 1,
+							"parameter_mmax": 2,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 0,
 							"parameter_initial": [
@@ -10694,7 +10721,8 @@
 							],
 							"parameter_enum": [
 								"12 dB",
-								"24 dB"
+								"24 dB",
+								"48 dB"
 							]
 						}
 					}
@@ -11201,7 +11229,7 @@
 							"parameter_shortname": "HP Slope",
 							"parameter_type": 2,
 							"parameter_mmin": 0,
-							"parameter_mmax": 1,
+							"parameter_mmax": 2,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 0,
 							"parameter_initial": [
@@ -11209,7 +11237,8 @@
 							],
 							"parameter_enum": [
 								"12 dB",
-								"24 dB"
+								"24 dB",
+								"48 dB"
 							]
 						}
 					}
@@ -13008,9 +13037,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						334.0,
+						380.0,
 						52.95,
-						42.0,
+						17.0,
 						12.0
 					],
 					"bgcolor": [
@@ -13038,16 +13067,16 @@
 						0
 					],
 					"textcolor": [
-						0.9372549019607843,
-						0.9333333333333333,
-						0.9372549019607843,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"tricolor": [
-						0.5411764705882353,
-						0.5450980392156862,
-						0.5490196078431373,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"fontname": "Ableton Sans Medium",
 					"fontsize": 7.0,
@@ -13117,9 +13146,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						401.0,
+						423.0,
 						52.95,
-						42.0,
+						24.0,
 						12.0
 					],
 					"bgcolor": [
@@ -13147,16 +13176,16 @@
 						0
 					],
 					"textcolor": [
-						0.9372549019607843,
-						0.9333333333333333,
-						0.9372549019607843,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"tricolor": [
-						0.5411764705882353,
-						0.5450980392156862,
-						0.5490196078431373,
-						1.0
+						0.0,
+						0.0,
+						0.0,
+						0
 					],
 					"fontname": "Ableton Sans Medium",
 					"fontsize": 7.0,
@@ -13352,9 +13381,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						312.0,
+						364.0,
 						95.55000000000001,
-						132.0,
+						84.0,
 						14.0
 					],
 					"showname": 0,
@@ -13458,9 +13487,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						312.0,
+						364.0,
 						73.75,
-						132.0,
+						84.0,
 						14.0
 					],
 					"showname": 0,
@@ -13702,7 +13731,7 @@
 					"presentation_rect": [
 						102.0,
 						51.95,
-						92.0,
+						62.0,
 						14.0
 					],
 					"showname": 0,
@@ -13808,7 +13837,7 @@
 					"presentation_rect": [
 						102.0,
 						30.15,
-						92.0,
+						62.0,
 						14.0
 					],
 					"showname": 0,
@@ -13914,7 +13943,7 @@
 					"presentation_rect": [
 						102.0,
 						120.85000000000001,
-						92.0,
+						62.0,
 						14.0
 					],
 					"showname": 0,
@@ -14020,7 +14049,7 @@
 					"presentation_rect": [
 						102.0,
 						142.65,
-						92.0,
+						62.0,
 						14.0
 					],
 					"showname": 0,
@@ -14126,7 +14155,7 @@
 					"presentation_rect": [
 						102.0,
 						73.75,
-						92.0,
+						62.0,
 						14.0
 					],
 					"showname": 0,
@@ -14232,7 +14261,7 @@
 					"presentation_rect": [
 						102.0,
 						95.55000000000001,
-						92.0,
+						62.0,
 						14.0
 					],
 					"showname": 0,
@@ -14337,9 +14366,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						200.0,
+						170.0,
 						30.15,
-						50.0,
+						46.0,
 						14.0
 					],
 					"appearance": 0,
@@ -14471,9 +14500,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						200.0,
+						170.0,
 						120.85000000000001,
-						50.0,
+						46.0,
 						14.0
 					],
 					"appearance": 0,
@@ -14605,9 +14634,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						200.0,
+						170.0,
 						142.65,
-						50.0,
+						46.0,
 						14.0
 					],
 					"appearance": 0,
@@ -14739,9 +14768,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						200.0,
+						170.0,
 						51.95,
-						50.0,
+						46.0,
 						14.0
 					],
 					"appearance": 0,
@@ -14873,9 +14902,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						200.0,
+						170.0,
 						73.75,
-						50.0,
+						46.0,
 						14.0
 					],
 					"appearance": 0,
@@ -15007,9 +15036,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						200.0,
+						170.0,
 						95.55000000000001,
-						50.0,
+						46.0,
 						14.0
 					],
 					"appearance": 0,
@@ -15140,9 +15169,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						256.0,
+						222.0,
 						30.15,
-						50.0,
+						46.0,
 						14.0
 					],
 					"appearance": 0,
@@ -15273,9 +15302,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						256.0,
+						222.0,
 						120.85000000000001,
-						50.0,
+						46.0,
 						14.0
 					],
 					"appearance": 0,
@@ -15406,9 +15435,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						256.0,
+						222.0,
 						142.65,
-						50.0,
+						46.0,
 						14.0
 					],
 					"appearance": 0,
@@ -15539,9 +15568,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						256.0,
+						222.0,
 						51.95,
-						50.0,
+						46.0,
 						14.0
 					],
 					"appearance": 0,
@@ -15672,9 +15701,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						256.0,
+						222.0,
 						73.75,
-						50.0,
+						46.0,
 						14.0
 					],
 					"appearance": 0,
@@ -15805,9 +15834,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						256.0,
+						222.0,
 						95.55000000000001,
-						50.0,
+						46.0,
 						14.0
 					],
 					"appearance": 0,
@@ -15907,7 +15936,7 @@
 			{
 				"box": {
 					"id": "obj-362",
-					"maxclass": "live.text",
+					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
@@ -15920,7 +15949,6 @@
 						"",
 						"float"
 					],
-					"text": "",
 					"varname": "sh_mmute",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
@@ -15940,78 +15968,7 @@
 								"On"
 							]
 						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						50.0,
-						120.85000000000001,
-						14.0,
-						14.0
-					],
-					"bgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bgoncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activebgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activebgoncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textoncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetextcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetextoncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"spacing_x": 0.0,
-					"spacing_y": 0.0,
-					"mode": 1,
-					"texton": ""
+					}
 				}
 			},
 			{
@@ -16035,7 +15992,7 @@
 			{
 				"box": {
 					"id": "obj-364",
-					"maxclass": "live.text",
+					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
@@ -16048,7 +16005,6 @@
 						"",
 						"float"
 					],
-					"text": "",
 					"varname": "sh_amute",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
@@ -16068,78 +16024,7 @@
 								"On"
 							]
 						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						50.0,
-						142.65,
-						14.0,
-						14.0
-					],
-					"bgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bgoncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activebgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activebgoncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textoncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetextcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetextoncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"spacing_x": 0.0,
-					"spacing_y": 0.0,
-					"mode": 1,
-					"texton": ""
+					}
 				}
 			},
 			{
@@ -16163,7 +16048,7 @@
 			{
 				"box": {
 					"id": "obj-366",
-					"maxclass": "live.text",
+					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
@@ -16176,7 +16061,6 @@
 						"",
 						"float"
 					],
-					"text": "",
 					"varname": "sh_rvmute",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
@@ -16196,78 +16080,7 @@
 								"On"
 							]
 						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						50.0,
-						51.95,
-						14.0,
-						14.0
-					],
-					"bgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bgoncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activebgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activebgoncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textoncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetextcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetextoncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"spacing_x": 0.0,
-					"spacing_y": 0.0,
-					"mode": 1,
-					"texton": ""
+					}
 				}
 			},
 			{
@@ -16291,7 +16104,7 @@
 			{
 				"box": {
 					"id": "obj-368",
-					"maxclass": "live.text",
+					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
@@ -16304,7 +16117,6 @@
 						"",
 						"float"
 					],
-					"text": "",
 					"varname": "sh_vwmute",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
@@ -16324,78 +16136,7 @@
 								"On"
 							]
 						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						50.0,
-						73.75,
-						14.0,
-						14.0
-					],
-					"bgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bgoncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activebgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activebgoncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textoncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetextcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetextoncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"spacing_x": 0.0,
-					"spacing_y": 0.0,
-					"mode": 1,
-					"texton": ""
+					}
 				}
 			},
 			{
@@ -16419,7 +16160,7 @@
 			{
 				"box": {
 					"id": "obj-370",
-					"maxclass": "live.text",
+					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
@@ -16432,7 +16173,6 @@
 						"",
 						"float"
 					],
-					"text": "",
 					"varname": "sh_svmute",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
@@ -16452,78 +16192,7 @@
 								"On"
 							]
 						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						50.0,
-						95.55000000000001,
-						14.0,
-						14.0
-					],
-					"bgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bgoncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activebgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activebgoncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textoncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetextcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetextoncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"spacing_x": 0.0,
-					"spacing_y": 0.0,
-					"mode": 1,
-					"texton": ""
+					}
 				}
 			},
 			{
@@ -16816,6 +16485,2034 @@
 			},
 			{
 				"box": {
+					"id": "obj-376",
+					"maxclass": "live.numbox",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						580.0,
+						2290.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_mrlo",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Pitch Mod Range Low",
+							"parameter_shortname": "M Rng Lo",
+							"parameter_type": 0,
+							"parameter_mmin": 20,
+							"parameter_mmax": 20000,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								20
+							],
+							"parameter_exponent": 3.0,
+							"parameter_units": "%.0f"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						274.0,
+						120.85000000000001,
+						30.0,
+						14.0
+					],
+					"appearance": 0,
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeslidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdbgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"inactivelcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-377",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						580.0,
+						2345.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend mrlo"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-378",
+					"maxclass": "live.numbox",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						670.0,
+						2290.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_mrhi",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Pitch Mod Range High",
+							"parameter_shortname": "M Rng Hi",
+							"parameter_type": 0,
+							"parameter_mmin": 20,
+							"parameter_mmax": 20000,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								20000
+							],
+							"parameter_exponent": 3.0,
+							"parameter_units": "%.0f"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						317.0,
+						120.85000000000001,
+						30.0,
+						14.0
+					],
+					"appearance": 0,
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeslidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdbgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"inactivelcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-379",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						670.0,
+						2345.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend mrhi"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-380",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						760.0,
+						2290.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_mrlos",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Pitch Mod Range Low Slope",
+							"parameter_shortname": "M Rng Lo Sl",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB",
+								"48 dB"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-381",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						760.0,
+						2345.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend mrlos"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-382",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						850.0,
+						2290.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_mrhis",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Pitch Mod Range High Slope",
+							"parameter_shortname": "M Rng Hi Sl",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB",
+								"48 dB"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-383",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						850.0,
+						2345.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend mrhis"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-384",
+					"maxclass": "live.numbox",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						940.0,
+						2290.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_arlo",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Amp Range Low",
+							"parameter_shortname": "A Rng Lo",
+							"parameter_type": 0,
+							"parameter_mmin": 20,
+							"parameter_mmax": 20000,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								20
+							],
+							"parameter_exponent": 3.0,
+							"parameter_units": "%.0f"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						274.0,
+						142.65,
+						30.0,
+						14.0
+					],
+					"appearance": 0,
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeslidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdbgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"inactivelcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-385",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						940.0,
+						2345.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend arlo"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-386",
+					"maxclass": "live.numbox",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1030.0,
+						2290.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_arhi",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Amp Range High",
+							"parameter_shortname": "A Rng Hi",
+							"parameter_type": 0,
+							"parameter_mmin": 20,
+							"parameter_mmax": 20000,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								20000
+							],
+							"parameter_exponent": 3.0,
+							"parameter_units": "%.0f"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						317.0,
+						142.65,
+						30.0,
+						14.0
+					],
+					"appearance": 0,
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeslidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdbgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"inactivelcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-387",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1030.0,
+						2345.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend arhi"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-388",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1120.0,
+						2290.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_arlos",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Amp Range Low Slope",
+							"parameter_shortname": "A Rng Lo Sl",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB",
+								"48 dB"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-389",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1120.0,
+						2345.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend arlos"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-390",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1210.0,
+						2290.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_arhis",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Amp Range High Slope",
+							"parameter_shortname": "A Rng Hi Sl",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB",
+								"48 dB"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-391",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1210.0,
+						2345.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend arhis"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-392",
+					"maxclass": "live.numbox",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1300.0,
+						2290.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_rvrlo",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Revoice Range Low",
+							"parameter_shortname": "RV Rng Lo",
+							"parameter_type": 0,
+							"parameter_mmin": 20,
+							"parameter_mmax": 20000,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								20
+							],
+							"parameter_exponent": 3.0,
+							"parameter_units": "%.0f"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						274.0,
+						51.95,
+						30.0,
+						14.0
+					],
+					"appearance": 0,
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeslidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdbgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"inactivelcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-393",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1300.0,
+						2345.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend rvrlo"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-394",
+					"maxclass": "live.numbox",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1390.0,
+						2290.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_rvrhi",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Revoice Range High",
+							"parameter_shortname": "RV Rng Hi",
+							"parameter_type": 0,
+							"parameter_mmin": 20,
+							"parameter_mmax": 20000,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								20000
+							],
+							"parameter_exponent": 3.0,
+							"parameter_units": "%.0f"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						317.0,
+						51.95,
+						30.0,
+						14.0
+					],
+					"appearance": 0,
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeslidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdbgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"inactivelcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-395",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1390.0,
+						2345.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend rvrhi"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-396",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						40.0,
+						2400.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_rvrlos",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Revoice Range Low Slope",
+							"parameter_shortname": "RV Rng Lo Sl",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB",
+								"48 dB"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-397",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						40.0,
+						2455.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend rvrlos"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-398",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						130.0,
+						2400.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_rvrhis",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Revoice Range High Slope",
+							"parameter_shortname": "RV Rng Hi Sl",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB",
+								"48 dB"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-399",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						130.0,
+						2455.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend rvrhis"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-400",
+					"maxclass": "live.numbox",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						220.0,
+						2400.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_vwrlo",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Vowel Range Low",
+							"parameter_shortname": "VW Rng Lo",
+							"parameter_type": 0,
+							"parameter_mmin": 20,
+							"parameter_mmax": 20000,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								20
+							],
+							"parameter_exponent": 3.0,
+							"parameter_units": "%.0f"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						274.0,
+						73.75,
+						30.0,
+						14.0
+					],
+					"appearance": 0,
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeslidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdbgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"inactivelcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-401",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						220.0,
+						2455.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend vwrlo"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-402",
+					"maxclass": "live.numbox",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						310.0,
+						2400.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_vwrhi",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Vowel Range High",
+							"parameter_shortname": "VW Rng Hi",
+							"parameter_type": 0,
+							"parameter_mmin": 20,
+							"parameter_mmax": 20000,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								20000
+							],
+							"parameter_exponent": 3.0,
+							"parameter_units": "%.0f"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						317.0,
+						73.75,
+						30.0,
+						14.0
+					],
+					"appearance": 0,
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeslidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdbgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"inactivelcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-403",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						310.0,
+						2455.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend vwrhi"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-404",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						400.0,
+						2400.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_vwrlos",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Vowel Range Low Slope",
+							"parameter_shortname": "VW Rng Lo Sl",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB",
+								"48 dB"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-405",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						400.0,
+						2455.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend vwrlos"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-406",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						490.0,
+						2400.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_vwrhis",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Vowel Range High Slope",
+							"parameter_shortname": "VW Rng Hi Sl",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB",
+								"48 dB"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-407",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						490.0,
+						2455.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend vwrhis"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-408",
+					"maxclass": "live.numbox",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						580.0,
+						2400.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_svrlo",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "FM Range Low",
+							"parameter_shortname": "SV Rng Lo",
+							"parameter_type": 0,
+							"parameter_mmin": 20,
+							"parameter_mmax": 20000,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								20
+							],
+							"parameter_exponent": 3.0,
+							"parameter_units": "%.0f"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						274.0,
+						95.55000000000001,
+						30.0,
+						14.0
+					],
+					"appearance": 0,
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeslidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdbgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"inactivelcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-409",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						580.0,
+						2455.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend svrlo"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-410",
+					"maxclass": "live.numbox",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						670.0,
+						2400.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_svrhi",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "FM Range High",
+							"parameter_shortname": "SV Rng Hi",
+							"parameter_type": 0,
+							"parameter_mmin": 20,
+							"parameter_mmax": 20000,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								20000
+							],
+							"parameter_exponent": 3.0,
+							"parameter_units": "%.0f"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						317.0,
+						95.55000000000001,
+						30.0,
+						14.0
+					],
+					"appearance": 0,
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeslidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdbgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"inactivelcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-411",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						670.0,
+						2455.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend svrhi"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-412",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						760.0,
+						2400.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_svrlos",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "FM Range Low Slope",
+							"parameter_shortname": "SV Rng Lo Sl",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB",
+								"48 dB"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-413",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						760.0,
+						2455.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend svrlos"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-414",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						850.0,
+						2400.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_svrhis",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "FM Range High Slope",
+							"parameter_shortname": "SV Rng Hi Sl",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB",
+								"48 dB"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-415",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						850.0,
+						2455.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend svrhis"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-416",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						940.0,
+						2400.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_glide",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Glide",
+							"parameter_shortname": "Glide",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2000,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								0
+							],
+							"parameter_exponent": 3.3219,
+							"parameter_units": "%.0f ms"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						364.0,
+						120.85000000000001,
+						84.0,
+						14.0
+					],
+					"showname": 0,
+					"shownumber": 1,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"orientation": 1,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-417",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						940.0,
+						2455.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend glide"
+				}
+			},
+			{
+				"box": {
 					"id": "obj-33",
 					"maxclass": "jsui",
 					"numinlets": 1,
@@ -16848,7 +18545,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-376",
+					"id": "obj-418",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 5,
@@ -16870,7 +18567,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-377",
+					"id": "obj-419",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -16889,7 +18586,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-378",
+					"id": "obj-420",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -16902,12 +18599,12 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_list, script show sh_show, script show sh_line, script show sh_mmute, script show sh_amute, script show sh_rvmute, script show sh_vwmute, script show sh_svmute, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide Inharm Fade, script hide sh_aa, script hide sh_acurve, script hide sh_ad, script hide sh_alr, script hide sh_amp, script hide sh_anchorbtn, script hide sh_aoff, script hide sh_ar, script hide sh_as, script hide sh_astrip, script hide sh_edit, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_finh, script hide sh_fmamt, script hide sh_fnoise, script hide sh_follow, script hide sh_fstrip, script hide sh_ha, script hide sh_hd, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jr, script hide sh_js, script hide sh_mcurve, script hide sh_mlr, script hide sh_moff, script hide sh_na, script hide sh_nd, script hide sh_nr, script hide sh_ns, script hide sh_rvcurve, script hide sh_rvlr, script hide sh_rvoff, script hide sh_skey, script hide sh_sscale, script hide sh_svcurve, script hide sh_svlr, script hide sh_svoff, script hide sh_tcurve, script hide sh_tlr, script hide sh_toff, script hide sh_vowamt, script hide sh_vwcurve, script hide sh_vwlr, script hide sh_vwoff, script sendbox sh_list presentation_rect 0 27 210 142"
+					"text": "script show sh_list, script show sh_show, script show sh_line, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide Inharm Fade, script hide sh_aa, script hide sh_acurve, script hide sh_ad, script hide sh_alr, script hide sh_amp, script hide sh_anchorbtn, script hide sh_aoff, script hide sh_ar, script hide sh_arhi, script hide sh_arlo, script hide sh_as, script hide sh_astrip, script hide sh_edit, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_finh, script hide sh_fmamt, script hide sh_fnoise, script hide sh_follow, script hide sh_fstrip, script hide sh_glide, script hide sh_ha, script hide sh_hd, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jr, script hide sh_js, script hide sh_mcurve, script hide sh_mlr, script hide sh_moff, script hide sh_mrhi, script hide sh_mrlo, script hide sh_na, script hide sh_nd, script hide sh_nr, script hide sh_ns, script hide sh_rvcurve, script hide sh_rvlr, script hide sh_rvoff, script hide sh_rvrhi, script hide sh_rvrlo, script hide sh_skey, script hide sh_sscale, script hide sh_svcurve, script hide sh_svlr, script hide sh_svoff, script hide sh_svrhi, script hide sh_svrlo, script hide sh_tcurve, script hide sh_tlr, script hide sh_toff, script hide sh_vowamt, script hide sh_vwcurve, script hide sh_vwlr, script hide sh_vwoff, script hide sh_vwrhi, script hide sh_vwrlo, script sendbox sh_list presentation_rect 0 27 210 142"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-379",
+					"id": "obj-421",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -16920,12 +18617,12 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_list, script show sh_follow, script show sh_eq, script show sh_fenv, script show sh_fstrip, script show sh_anchorbtn, script show sh_fea, script show sh_fed, script show sh_feh, script show sh_fer, script show sh_eqfol, script show sh_finh, script show sh_fnoise, script show sh_mmute, script show sh_amute, script show sh_rvmute, script show sh_vwmute, script show sh_svmute, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide Inharm Fade, script hide sh_aa, script hide sh_acurve, script hide sh_ad, script hide sh_alr, script hide sh_amp, script hide sh_aoff, script hide sh_ar, script hide sh_as, script hide sh_astrip, script hide sh_edit, script hide sh_fmamt, script hide sh_ha, script hide sh_hd, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jr, script hide sh_js, script hide sh_line, script hide sh_mcurve, script hide sh_mlr, script hide sh_moff, script hide sh_na, script hide sh_nd, script hide sh_nr, script hide sh_ns, script hide sh_rvcurve, script hide sh_rvlr, script hide sh_rvoff, script hide sh_show, script hide sh_skey, script hide sh_sscale, script hide sh_svcurve, script hide sh_svlr, script hide sh_svoff, script hide sh_tcurve, script hide sh_tlr, script hide sh_toff, script hide sh_vowamt, script hide sh_vwcurve, script hide sh_vwlr, script hide sh_vwoff, script sendbox sh_list presentation_rect 0 27 96 142"
+					"text": "script show sh_list, script show sh_follow, script show sh_eq, script show sh_fenv, script show sh_fstrip, script show sh_anchorbtn, script show sh_fea, script show sh_fed, script show sh_feh, script show sh_fer, script show sh_eqfol, script show sh_finh, script show sh_fnoise, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide Inharm Fade, script hide sh_aa, script hide sh_acurve, script hide sh_ad, script hide sh_alr, script hide sh_amp, script hide sh_aoff, script hide sh_ar, script hide sh_arhi, script hide sh_arlo, script hide sh_as, script hide sh_astrip, script hide sh_edit, script hide sh_fmamt, script hide sh_glide, script hide sh_ha, script hide sh_hd, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jr, script hide sh_js, script hide sh_line, script hide sh_mcurve, script hide sh_mlr, script hide sh_moff, script hide sh_mrhi, script hide sh_mrlo, script hide sh_na, script hide sh_nd, script hide sh_nr, script hide sh_ns, script hide sh_rvcurve, script hide sh_rvlr, script hide sh_rvoff, script hide sh_rvrhi, script hide sh_rvrlo, script hide sh_show, script hide sh_skey, script hide sh_sscale, script hide sh_svcurve, script hide sh_svlr, script hide sh_svoff, script hide sh_svrhi, script hide sh_svrlo, script hide sh_tcurve, script hide sh_tlr, script hide sh_toff, script hide sh_vowamt, script hide sh_vwcurve, script hide sh_vwlr, script hide sh_vwoff, script hide sh_vwrhi, script hide sh_vwrlo, script sendbox sh_list presentation_rect 0 27 96 142"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-380",
+					"id": "obj-422",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -16938,12 +18635,12 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_list, script show sh_amp, script show sh_astrip, script show sh_ha, script show sh_hd, script show sh_hs, script show sh_hr, script show sh_ja, script show sh_jd, script show sh_js, script show sh_jr, script show sh_na, script show sh_nd, script show sh_ns, script show sh_nr, script show sh_aa, script show sh_ad, script show sh_as, script show sh_ar, script show sh_mmute, script show sh_amute, script show sh_rvmute, script show sh_vwmute, script show sh_svmute, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide Inharm Fade, script hide sh_acurve, script hide sh_alr, script hide sh_anchorbtn, script hide sh_aoff, script hide sh_edit, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_finh, script hide sh_fmamt, script hide sh_fnoise, script hide sh_follow, script hide sh_fstrip, script hide sh_line, script hide sh_mcurve, script hide sh_mlr, script hide sh_moff, script hide sh_rvcurve, script hide sh_rvlr, script hide sh_rvoff, script hide sh_show, script hide sh_skey, script hide sh_sscale, script hide sh_svcurve, script hide sh_svlr, script hide sh_svoff, script hide sh_tcurve, script hide sh_tlr, script hide sh_toff, script hide sh_vowamt, script hide sh_vwcurve, script hide sh_vwlr, script hide sh_vwoff, script sendbox sh_list presentation_rect 0 27 96 142"
+					"text": "script show sh_list, script show sh_amp, script show sh_astrip, script show sh_ha, script show sh_hd, script show sh_hs, script show sh_hr, script show sh_ja, script show sh_jd, script show sh_js, script show sh_jr, script show sh_na, script show sh_nd, script show sh_ns, script show sh_nr, script show sh_aa, script show sh_ad, script show sh_as, script show sh_ar, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide Inharm Fade, script hide sh_acurve, script hide sh_alr, script hide sh_anchorbtn, script hide sh_aoff, script hide sh_arhi, script hide sh_arlo, script hide sh_edit, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_finh, script hide sh_fmamt, script hide sh_fnoise, script hide sh_follow, script hide sh_fstrip, script hide sh_glide, script hide sh_line, script hide sh_mcurve, script hide sh_mlr, script hide sh_moff, script hide sh_mrhi, script hide sh_mrlo, script hide sh_rvcurve, script hide sh_rvlr, script hide sh_rvoff, script hide sh_rvrhi, script hide sh_rvrlo, script hide sh_show, script hide sh_skey, script hide sh_sscale, script hide sh_svcurve, script hide sh_svlr, script hide sh_svoff, script hide sh_svrhi, script hide sh_svrlo, script hide sh_tcurve, script hide sh_tlr, script hide sh_toff, script hide sh_vowamt, script hide sh_vwcurve, script hide sh_vwlr, script hide sh_vwoff, script hide sh_vwrhi, script hide sh_vwrlo, script sendbox sh_list presentation_rect 0 27 96 142"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-381",
+					"id": "obj-423",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -16956,7 +18653,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_list, script show sh_edit, script show sh_mmute, script show sh_amute, script show sh_rvmute, script show sh_vwmute, script show sh_svmute, script show sh_tcurve, script show sh_tlr, script show sh_toff, script show Inharm Fade, script show sh_mcurve, script show sh_mlr, script show sh_moff, script show sh_acurve, script show sh_alr, script show sh_aoff, script show sh_rvcurve, script show sh_rvlr, script show sh_rvoff, script show sh_skey, script show sh_sscale, script show sh_vwcurve, script show sh_vwlr, script show sh_vwoff, script show sh_vowamt, script show sh_svcurve, script show sh_svlr, script show sh_svoff, script show sh_fmamt, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide sh_aa, script hide sh_ad, script hide sh_amp, script hide sh_anchorbtn, script hide sh_ar, script hide sh_as, script hide sh_astrip, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_finh, script hide sh_fnoise, script hide sh_follow, script hide sh_fstrip, script hide sh_ha, script hide sh_hd, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jr, script hide sh_js, script hide sh_line, script hide sh_na, script hide sh_nd, script hide sh_nr, script hide sh_ns, script hide sh_show, script sendbox sh_list presentation_rect 0 27 96 142"
+					"text": "script show sh_list, script show sh_edit, script show sh_tcurve, script show sh_tlr, script show sh_toff, script show Inharm Fade, script show sh_mcurve, script show sh_mlr, script show sh_moff, script show sh_glide, script show sh_mrlo, script show sh_mrhi, script show sh_acurve, script show sh_alr, script show sh_aoff, script show sh_arlo, script show sh_arhi, script show sh_rvcurve, script show sh_rvlr, script show sh_rvoff, script show sh_rvrlo, script show sh_rvrhi, script show sh_skey, script show sh_sscale, script show sh_vwcurve, script show sh_vwlr, script show sh_vwoff, script show sh_vowamt, script show sh_vwrlo, script show sh_vwrhi, script show sh_svcurve, script show sh_svlr, script show sh_svoff, script show sh_fmamt, script show sh_svrlo, script show sh_svrhi, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide sh_aa, script hide sh_ad, script hide sh_amp, script hide sh_anchorbtn, script hide sh_ar, script hide sh_as, script hide sh_astrip, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_finh, script hide sh_fnoise, script hide sh_follow, script hide sh_fstrip, script hide sh_ha, script hide sh_hd, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jr, script hide sh_js, script hide sh_line, script hide sh_na, script hide sh_nd, script hide sh_nr, script hide sh_ns, script hide sh_show, script sendbox sh_list presentation_rect 0 27 96 142"
 				}
 			}
 		],
@@ -24488,6 +26185,18 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-315",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-74",
 						120
 					],
@@ -24517,6 +26226,18 @@
 					],
 					"destination": [
 						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-317",
+						0
+					],
+					"destination": [
+						"obj-25",
 						0
 					]
 				}
@@ -25909,6 +27630,1014 @@
 					],
 					"destination": [
 						"obj-21",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						150
+					],
+					"destination": [
+						"obj-376",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-376",
+						0
+					],
+					"destination": [
+						"obj-377",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-377",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-377",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						151
+					],
+					"destination": [
+						"obj-378",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-378",
+						0
+					],
+					"destination": [
+						"obj-379",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-379",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-379",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						152
+					],
+					"destination": [
+						"obj-380",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-380",
+						0
+					],
+					"destination": [
+						"obj-381",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-381",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-381",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						153
+					],
+					"destination": [
+						"obj-382",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-382",
+						0
+					],
+					"destination": [
+						"obj-383",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-383",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-383",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						154
+					],
+					"destination": [
+						"obj-384",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-384",
+						0
+					],
+					"destination": [
+						"obj-385",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-385",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-385",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						155
+					],
+					"destination": [
+						"obj-386",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-386",
+						0
+					],
+					"destination": [
+						"obj-387",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-387",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-387",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						156
+					],
+					"destination": [
+						"obj-388",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-388",
+						0
+					],
+					"destination": [
+						"obj-389",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-389",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-389",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						157
+					],
+					"destination": [
+						"obj-390",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-390",
+						0
+					],
+					"destination": [
+						"obj-391",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-391",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-391",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						158
+					],
+					"destination": [
+						"obj-392",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-392",
+						0
+					],
+					"destination": [
+						"obj-393",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-393",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-393",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						159
+					],
+					"destination": [
+						"obj-394",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-394",
+						0
+					],
+					"destination": [
+						"obj-395",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-395",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-395",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						160
+					],
+					"destination": [
+						"obj-396",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-396",
+						0
+					],
+					"destination": [
+						"obj-397",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-397",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-397",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						161
+					],
+					"destination": [
+						"obj-398",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-398",
+						0
+					],
+					"destination": [
+						"obj-399",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-399",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-399",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						162
+					],
+					"destination": [
+						"obj-400",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-400",
+						0
+					],
+					"destination": [
+						"obj-401",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-401",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-401",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						163
+					],
+					"destination": [
+						"obj-402",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-402",
+						0
+					],
+					"destination": [
+						"obj-403",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-403",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-403",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						164
+					],
+					"destination": [
+						"obj-404",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-404",
+						0
+					],
+					"destination": [
+						"obj-405",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-405",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-405",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						165
+					],
+					"destination": [
+						"obj-406",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-406",
+						0
+					],
+					"destination": [
+						"obj-407",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-407",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-407",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						166
+					],
+					"destination": [
+						"obj-408",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-408",
+						0
+					],
+					"destination": [
+						"obj-409",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-409",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-409",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						167
+					],
+					"destination": [
+						"obj-410",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-410",
+						0
+					],
+					"destination": [
+						"obj-411",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-411",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-411",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						168
+					],
+					"destination": [
+						"obj-412",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-412",
+						0
+					],
+					"destination": [
+						"obj-413",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-413",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-413",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						169
+					],
+					"destination": [
+						"obj-414",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-414",
+						0
+					],
+					"destination": [
+						"obj-415",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-415",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-415",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						170
+					],
+					"destination": [
+						"obj-416",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-416",
+						0
+					],
+					"destination": [
+						"obj-417",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-417",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-417",
+						0
+					],
+					"destination": [
+						"obj-25",
 						0
 					]
 				}
@@ -27716,11 +30445,263 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-376",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-378",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-380",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-382",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-384",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-386",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-388",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-390",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-392",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-394",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-396",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-398",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-400",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-402",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-404",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-406",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-408",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-410",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-412",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-414",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-416",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-88",
 						0
 					],
 					"destination": [
-						"obj-376",
+						"obj-418",
 						0
 					]
 				}
@@ -27728,11 +30709,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-376",
+						"obj-418",
 						0
 					],
 					"destination": [
-						"obj-378",
+						"obj-420",
 						0
 					]
 				}
@@ -27740,11 +30721,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-378",
+						"obj-420",
 						0
 					],
 					"destination": [
-						"obj-377",
+						"obj-419",
 						0
 					]
 				}
@@ -27752,11 +30733,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-376",
+						"obj-418",
 						1
 					],
 					"destination": [
-						"obj-379",
+						"obj-421",
 						0
 					]
 				}
@@ -27764,11 +30745,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-379",
+						"obj-421",
 						0
 					],
 					"destination": [
-						"obj-377",
+						"obj-419",
 						0
 					]
 				}
@@ -27776,11 +30757,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-376",
+						"obj-418",
 						2
 					],
 					"destination": [
-						"obj-380",
+						"obj-422",
 						0
 					]
 				}
@@ -27788,11 +30769,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-380",
+						"obj-422",
 						0
 					],
 					"destination": [
-						"obj-377",
+						"obj-419",
 						0
 					]
 				}
@@ -27800,11 +30781,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-376",
+						"obj-418",
 						3
 					],
 					"destination": [
-						"obj-381",
+						"obj-423",
 						0
 					]
 				}
@@ -27812,11 +30793,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-381",
+						"obj-423",
 						0
 					],
 					"destination": [
-						"obj-377",
+						"obj-419",
 						0
 					]
 				}
@@ -27828,7 +30809,7 @@
 						1
 					],
 					"destination": [
-						"obj-377",
+						"obj-419",
 						0
 					]
 				}
@@ -27840,7 +30821,7 @@
 						0
 					],
 					"destination": [
-						"obj-377",
+						"obj-419",
 						0
 					]
 				}

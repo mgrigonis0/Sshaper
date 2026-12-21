@@ -97,7 +97,7 @@ for (const b of boxes) {
     if (DISPLAY[b.maxclass]) { out += `<svg x="${x}" y="${y}" width="${w}" height="${h}" overflow="hidden">${displaySvg(DISPLAY[b.maxclass](b))}</svg>\n`; continue; }
     if (b.maxclass === "live.meter~") { out += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#100f11"/><rect x="${x}" y="${y + h * 0.45}" width="${w}" height="${h * 0.55}" fill="#469bc5"/>\n`; continue; }
     const name = Object.keys(initial).find(k => initial[k].box === b);
-    if (b.maxclass === "live.menu" && name) {
+    if (b.maxclass === "live.menu" && name && !(b.textcolor && b.textcolor[3] === 0)) {   // (22a: a see-through menu: the view draws the value)
         const mf = /Menlo/.test(b.fontname || "") ? "DejaVu Sans Mono" : "Inter", mz = b.fontsize || 6;
         out += `<text x="${x + 2}" y="${y + h / 2 + mz * 0.36}" font-family="${mf}" font-weight="500" font-size="${mz}" fill="#efeeef">${fmt(initial[name].v, b)}</text>`;
         out += `<path d="M${x + w - 7},${y + h / 2 - 1} h4 l-2,2.5Z" fill="#8a8b8c"/>\n`;

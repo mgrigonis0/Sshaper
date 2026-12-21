@@ -618,7 +618,7 @@ int main(int argc, char** argv) {
             q.set("eqfol", 100); q.setNote(45); double a0, b0; q.handle(1, a0, b0); q.setNote(69); double a1, b1; q.handle(1, a1, b1);
             CHECK(a0 == a1, "EQ FOLLOW 100: the handles stay too (the picture follows the note)");
         }
-        CHECK(f.W() == 138 && f.H() == 108 && a.W() == 552 && a.H() == 108 && EqView::EQ_W == 320 && f.envs() == 1 && a.envs() == 4, "the boxes' sizes");
+        CHECK(f.W() == 143 && f.H() == 108 && a.W() == 552 && a.H() == 108 && EqView::EQ_W == 315 && f.envs() == 1 && a.envs() == 4, "the boxes' sizes");
         for (int i = 0; i < 4; i++) CHECK(a.env(i).x >= 4 && a.env(i).x + a.env(i).w <= a.W() - 1 && (i == 0 || a.env(i).x > a.env(i - 1).x + a.env(i - 1).w), "AMP well %d inside, apart", i);
         CHECK(a.env(3).master && !a.env(2).master && a.env(3).x - (a.env(2).x + a.env(2).w) > 15, "the master set apart");
         // the master's release dragged right gets longer; its sustain down; its initial up; its decay bend
@@ -677,25 +677,23 @@ int main(int argc, char** argv) {
         a.mouseDown(px, py); a.mouseDrag(px, py + 12); a.mouseUp();
         { const double as = a.v[EqView::AS]; (void)as; }
         CHECK(a.v[EqView::LAY0 + 10 + 4] < 0 && ea.last == "js", "INHARMONIC's sustain down, its own (%.1f dB)", a.v[EqView::LAY0 + 14]);
-        // the FILTER envelope (21a, mockup edit_v8 B): drawn from the middle line, its height the AMOUNT; the curve
-        // dragged up / down is the AMOUNT; its nodes under the mouse
-        CHECK(f.v[EqView::FEAMT] == 0 && f.v[EqView::FED] == 600 && f.v[EqView::FEH] == 0.85, "the FILTER envelope starts as the user's picture, AMOUNT 0");
-        {   double y0n, x0n; f.point(0, 1, x0n, y0n);
-            CHECK(std::fabs(y0n - f.yBase(0)) < 1e-9, "AMOUNT 0: the whole curve on the middle line"); }
-        const double fx = f.env(0).x + f.env(0).w - 6, fy = f.yTop(0) + 4, half = (f.yBot(0) - f.yTop(0)) / 2;
-        f.mouseDown(fx, fy); f.mouseDrag(fx, fy - half / 2); f.mouseUp();
-        CHECK(std::fabs(f.v[EqView::FEAMT] - 50) < 1 && ef.last == "feamt", "the curve dragged half the box's half up: AMOUNT +50 %% (%.0f)", f.v[EqView::FEAMT]);
+        // the FILTER envelope (22a, user 12-21: no AMOUNT): drawn from the middle line, each node's level (-1 .. 1) its own
+        // height (the box's half = 100 %); the nodes under the mouse, up and down
+        CHECK(f.v[EqView::FED] == 600 && f.v[EqView::FEH] == 0.85, "the FILTER envelope starts as the user's picture");
+        const double half = (f.yBot(0) - f.yTop(0)) / 2;
         {   double x1n, y1n; f.point(0, 1, x1n, y1n);
-            CHECK(std::fabs((f.yBase(0) - y1n) - f.v[EqView::FEP] * 0.5 * half) < 1e-6, "the peak's height: its level times the AMOUNT"); }
-        f.mouseDown(fx, fy); f.mouseDrag(fx, fy + 3 * half); f.mouseUp();
-        {   double x1n, y1n; f.point(0, 1, x1n, y1n);
-            CHECK(f.v[EqView::FEAMT] < 0 && y1n > f.yBase(0), "a - AMOUNT: the curve goes down (%.0f)", f.v[EqView::FEAMT]); }
-        f.doubleClick(fx, fy);
-        CHECK(f.v[EqView::FEAMT] == 0, "double-click the well: AMOUNT 0");
-        f.set("feamt", 100);
-        f.point(0, 0, px, py);   // (06b: levels 0 .. 1 of the AMOUNT; the start sits at 0)
+            CHECK(std::fabs((f.yBase(0) - y1n) - f.v[EqView::FEP] * half) < 1e-6, "the peak's height: its level (no AMOUNT)"); }
+        {   const double fx = f.env(0).x + f.env(0).w - 6, fy = f.yTop(0) + 4;
+            const std::string was = ef.last;
+            f.mouseDown(fx, fy); f.mouseDrag(fx, fy + 10); f.mouseUp();
+            CHECK(ef.last == was && f.v[EqView::FEAMT] == 0, "an empty spot of the well: nothing (no AMOUNT drag)"); }
+        f.point(0, 0, px, py);   // (the start sits at 0)
         f.mouseDown(px, py); f.mouseDrag(px, py - 21); f.mouseUp();
         CHECK(std::fabs(f.v[EqView::FES] - 21 / half) < 0.002 && ef.last == "fes", "the filter's start: under the mouse (%.3f)", f.v[EqView::FES]);
+        f.point(0, 0, px, py);
+        f.mouseDown(px, py); f.mouseDrag(px, f.yBase(0) + half / 2); f.mouseUp();
+        {   double x0n, y0n; f.point(0, 0, x0n, y0n);
+            CHECK(std::fabs(f.v[EqView::FES] + 0.5) < 0.01 && y0n > f.yBase(0), "a node dragged under the middle line: a move down (%.3f)", f.v[EqView::FES]); }
         f.set("fep", 0.5); f.point(0, 1, px, py);
         f.mouseDown(px, py); f.mouseDrag(px, py - 10); f.mouseUp();
         { double nx, ny; f.point(0, 1, nx, ny); CHECK(std::fabs(ny - (py - 10)) < 0.1, "FILTER peak up 10 px: under the mouse (%.2f)", f.v[EqView::FEP]); }
@@ -708,7 +706,7 @@ int main(int argc, char** argv) {
         CHECK(worst < 1e-5, "envShape: the display's equals the engine's (worst %.2g)", worst);
         // the drawings (the mockup v21's values)
         f.set("fes", 0); f.set("fea", 5); f.set("fep", 1); f.set("fed", 300); f.set("feh", 0.4); f.set("fer", 200); f.set("fee", 0);
-        f.set("fca", 0.6); f.set("feamt", 50);
+        f.set("fca", 0.6); f.set("fee", -0.3);
         a.set("as", -6); a.set("acr", -0.5);
         a.set("hd", 600); a.set("hs", -4); a.set("ja", 40); a.set("jp", -3); a.set("jd", 120); a.set("js", -60); a.set("na", 1); a.set("nd", 60); a.set("ns", -60);
         SvgPainter pf, pa; f.paint(pf); a.paint(pa);

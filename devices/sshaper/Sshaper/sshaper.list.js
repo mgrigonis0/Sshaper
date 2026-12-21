@@ -19,7 +19,7 @@
 //      header's Reset: the tool disarmed)
 // out 0: script show / hide <varname> (to [thispatcher]); out 1: focus <lane> (the line view); out 2: tool <lane>
 //        <action> <amount> (the SPECTRUM strip; lane -1: none armed); out 3: p page 0 (15d: a lane's click on another
-//        page)
+//        page), p <x>mute <0|1> (22a: an M clicked)
 // Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
 inlets = 1;
@@ -225,7 +225,18 @@ function anything() {
     if (name !== "" && (i = MUTE_M.indexOf(name)) > 0) { mute[i] = Math.round(a[0]) ? 1 : 0; mgraphics.redraw(); return; }
 }
 
+// 22a (user 12-21: every mute was on at load): the M is this view's (no Live toggle over it, whose load-time bang
+// flipped it): a click sends the hidden parameter its other state; it echoes back
+function muteAt(x, y) {
+    for (var r = 0; r < 6; r++) {
+        var l = ROW_LANE[r], my = rowY(r) + RH / 2 - MUTE_S / 2, mx = LIST_X1 - MUTE_DX;
+        if (l !== 0 && x >= mx - 3 && x <= mx + MUTE_S + 3 && y >= my - 3 && y <= my + MUTE_S + 3) return l;
+    }
+    return -1;
+}
 function onclick(x, y) {
+    var ml = muteAt(x, y);
+    if (ml > 0) { outlet(3, "p", MUTE_M[ml], mute[ml] ? 0 : 1); return; }
     var r = rowAt(x, y);
     if (r >= 0) {   // (15d, mockup v5: a lane's click on another page goes straight to its tools; user 12-15 20:12: from EDIT too)
         pick(ROW_LANE[r]);

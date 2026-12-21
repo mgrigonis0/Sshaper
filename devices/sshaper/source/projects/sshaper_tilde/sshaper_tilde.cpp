@@ -81,11 +81,12 @@ struct t_shaper {
     double eq[EQ_P];       // the EQ curve (controller.h setEq)
     double filt[2];        // cutoff oct, resonance
     double fenv[10];       // initial, A ms, peak, D ms, sustain, R ms, end, the three bends (-1 .. 1); 06b: the levels are
-                           // 0 .. 1 of the AMOUNT (Operator-style, agreed 12-06), feamt octaves
+                           // (22a: -1 .. 1, times FE_OCT octaves; feamt unused)
     double feamt;
     double amp[10];        // initial dB, A ms, peak dB, D ms, sustain dB, R ms, end dB, the three bends
     double lenv[3][10];    // the layer envelopes (08a), as amp
     double cut[3][4];      // the layer cuts (08c): low Hz, high Hz, low slope, high slope (0 = 12, 1 = 24 dB per octave)
+    double range[NLANES][4];   // (22a) each lane's RANGE, as the cuts
     // saving
     LaneMarks* lanes;      // [NLANES]: what the lines' markers and steps are (the line display tells us)
     Gather* gather;
@@ -127,13 +128,16 @@ static void outList(void* o, const char* sel, const std::vector<double>& v, long
 // cursor sits somewhere else than the knob says (a drag on the strip, a commit, an Undo, a saved set), the knob is moved
 // (its Live parameter echoes back here and changes nothing more)
 static const char* POSN[NLANES] = {"tpos", "mpos", "apos", "rvpos", "vwpos", "svpos"};   // (12h: the SHAPE lanes' too)
-static constexpr double FE_OCT = 6;   // 21a: FILTER AMOUNT 100 % (the parameter in %), octaves
+static constexpr double FE_OCT = 6;   // 22a: a FILTER envelope point at 100 % (level 1), octaves
+static double slopeDb(double idx) { return idx >= 1.5 ? 48 : (idx >= 0.5 ? 24 : 12); }   // a slope parameter: 0 / 1 / 2 = 12 / 24 / 48 dB (22a)
 static const char* MODEN[NLANES] = {"mode", "mmode", "amode", "rvmode", "vwmode", "svmode"};
 // 21a: the EDIT page's per-lane parameters (REVOICE's CURVE stays rvcurve, 15d)
 static const char* LANE_CURVE[NLANES] = {"tcurve", "mcurve", "acurve", "rvcurve", "vwcurve", "svcurve"};
 static const char* LANE_RATE[NLANES] = {"tlr", "mlr", "alr", "rvlr", "vwlr", "svlr"};
 static const char* LANE_OFF[NLANES] = {"toff", "moff", "aoff", "rvoff", "vwoff", "svoff"};
 static const char* LANE_MUTE[NLANES] = {"", "mmute", "amute", "rvmute", "vwmute", "svmute"};
+// 22a: each lane's RANGE (not TIMBRE): LO / HI Hz and their slopes (0 / 1 / 2 = 12 / 24 / 48 dB)
+static const char* LANE_PRE[NLANES] = {"", "m", "a", "rv", "vw", "sv"};
 static const char* ORDERN[NLANES] = {"order", "morder", "aorder", "rvorder", "vworder", "svorder"};
 static bool isPos(const std::string& n) { for (const char* p : POSN) if (n == p) return true; return false; }
 // 12h (user 12-13: "keep the knob as it is, just stop turning it"): the device no longer moves the knob (every move
@@ -442,7 +446,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     if (is(n, "width")) { c.setWidth(f(0) / 100); return; }    // (11a) WIDTH 0 .. 100 %
     if (is(n, "hpo") || is(n, "hps")) {                         // (11a) the high-pass: octaves over the note, 12 / 24 dB
         x->hp[is(n, "hpo") ? 0 : 1] = f(0);
-        c.setHighpass(x->hp[0], x->hp[1] >= 0.5 ? 24 : 12);
+        c.setHighpass(x->hp[0], slopeDb(x->hp[1]));
         return;
     }
     for (int lane = 0; lane < NLANES; lane++) if (is(n, POSN[lane])) {   // (11a) a lane's POSITION knob: its Drag cursor
@@ -467,12 +471,14 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     if (is(n, "spread")) { c.setSpread(f(0)); return; }   // SPREAD 0.3 .. 4 octaves (06a)
     if (is(n, "sync")) { c.setSync(f(0) / 100); return; }  // SYNC 0 .. 100 % (06b; 12c: was 70)
     if (is(n, "adrift")) return;   // (07a's AMP DRIFT: kept for old sets, unused since 08a: the AMP line)
-    if (is(n, "fslope")) { c.setSlope(f(0) >= 0.5 ? 24 : 12); return; }   // the Slope parameter: 0 = 12 dB, 1 = 24 dB
-    if (is(n, "feamt")) x->feamt = f(0) * FE_OCT / 100;   // (21a: the parameter in %, -100 .. 100 = -6 .. +6 octaves)
-    for (int i = 0; i < 10; i++) if (is(n, FEN[i]) || (i == 0 && is(n, "feamt"))) {
+    if (is(n, "fslope")) { c.setSlope(slopeDb(f(0))); return; }   // the Slope parameter: 0 = 12, 1 = 24, 2 = 48 dB (22a)
+    if (is(n, "feamt")) return;   // (22a, user 12-21: no AMOUNT; kept so old sets open, unused)
+    for (int i = 0; i < 10; i++) if (is(n, FEN[i])) {
+        // 22a (user 12-21: "amount is how I shape the filter envelope"): each point's level, -1 .. 1, is the move itself:
+        // full = FE_OCT octaves up (or down) from the cutoff
         const double* e = x->fenv;
-        const double m = x->feamt;
-        if (is(n, FEN[i])) x->fenv[i] = f(0);
+        const double m = FE_OCT;
+        x->fenv[i] = f(0);
         c.setFilterEnv(e[0] * m, e[1] / 1000, e[2] * m, e[3] / 1000, e[4] * m, e[5] / 1000, e[6] * m, e[7], e[8], e[9]);
         return;
     }
@@ -488,12 +494,12 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         c.setLayerEnv(l, e[0], e[1] / 1000, e[2], e[3] / 1000, e[4], e[5] / 1000, e[6], e[7], e[8], e[9]);
         return;
     }
-    {   // the layer cuts (08c): hlc / hhc (Hz) and hlcs / hhcs (0 = 12 dB, 1 = 24 dB per octave); j inharmonic, n noise
+    {   // the layer cuts (08c): hlc / hhc (Hz) and hlcs / hhcs (0 = 12, 1 = 24, 2 = 48 dB per octave); j inharmonic, n noise
         static const char* CUT[3][4] = {{"hlc", "hhc", "hlcs", "hhcs"}, {"jlc", "jhc", "jlcs", "jhcs"}, {"nlc", "nhc", "nlcs", "nhcs"}};
         for (int l = 0; l < 3; l++) for (int i = 0; i < 4; i++) if (is(n, CUT[l][i])) {
             x->cut[l][i] = f(0);
-            c.setCut(l, false, x->cut[l][0], x->cut[l][2] >= 0.5 ? 24 : 12);
-            c.setCut(l, true, x->cut[l][1], x->cut[l][3] >= 0.5 ? 24 : 12);
+            c.setCut(l, false, x->cut[l][0], slopeDb(x->cut[l][2]));
+            c.setCut(l, true, x->cut[l][1], slopeDb(x->cut[l][3]));
             return;
         }
     }
@@ -575,8 +581,18 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         if (is(n, LANE_RATE[l])) { c.setLaneRate(l, f(0)); return; }
         if (is(n, LANE_OFF[l])) { c.setLaneOffset(l, f(0) / 100); return; }
         if (l > 0 && is(n, LANE_MUTE[l])) { c.setMute(l, f(0) > 0.5); return; }
+        if (l > 0 && !std::strncmp(n, LANE_PRE[l], std::strlen(LANE_PRE[l]))) {
+            const char* r = n + std::strlen(LANE_PRE[l]);
+            const int k = is(r, "rlo") ? 0 : is(r, "rhi") ? 1 : is(r, "rlos") ? 2 : is(r, "rhis") ? 3 : -1;
+            if (k >= 0) {
+                x->range[l][k] = f(0);
+                c.setRange(l, x->range[l][0], x->range[l][1], slopeDb(x->range[l][2]), slopeDb(x->range[l][3]));
+                return;
+            }
+        }
     }
     if (is(n, "gcurve")) { c.setCurveAmt(f(0) / 100); return; }
+    if (is(n, "glide")) { c.setGlide(f(0) / 1000); return; }   // 22a: GLIDE, ms (legato; chords note to note)
     if (is(n, "goff")) { c.setOffsetAll(f(0) / 100); return; }
     if (is(n, "restart")) { if (f(0) > 0.5) c.restart(); return; }
     if (is(n, "vowamt")) { c.setVowAmt(f(0) / 100); return; }  // 15c: VOWEL STRENGTH -200 .. 200 %
@@ -723,6 +739,7 @@ static void* sh_new(t_symbol*, long argc, t_atom* argv) {
     const double fe0[10] = {0, 5, 1, 600, 0.85, 200, 0, 0, 0, 0}, am0[10] = {-60, 5, 0, 300, 0, 80, -60, 0, 0, 0};   // (08b)
     const double le0[10] = {-60, 0, 0, 300, 0, 2000, -60, 0, 0, 0};   // (08b: 0 ms up, full, 2 s down: the sound as before)
     for (int i = 0; i < 10; i++) { x->fenv[i] = fe0[i]; x->amp[i] = am0[i]; for (int l = 0; l < 3; l++) x->lenv[l][i] = le0[i]; }
+    for (int l = 0; l < NLANES; l++) { x->range[l][0] = sh::CUT_LO_OFF; x->range[l][1] = sh::CUT_HI_OFF; x->range[l][2] = x->range[l][3] = 0; }
     for (int l = 0; l < 3; l++) { x->cut[l][0] = sh::CUT_LO_OFF; x->cut[l][1] = sh::CUT_HI_OFF; x->cut[l][2] = 0; x->cut[l][3] = 0; }
     x->feamt = 0;   // (08b: AMOUNT starts at 0)
     x->lanes = new LaneMarks[NLANES];

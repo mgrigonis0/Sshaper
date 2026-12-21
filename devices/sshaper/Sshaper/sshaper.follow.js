@@ -14,8 +14,8 @@
 //   [ 12 dB ][ 24 dB ]     (11a, user 12-10) the high-pass's (the HP dot in the EQ; hidden parameter hps)
 // It repaints only when a value changes.
 //
-// in:  eqfol <0..100>, fslope <0|1>, hps <0|1>, finh, fnoise <5..100>, anchor <midi>
-// out: "p fslope <0|1>", "p hps <0|1>" (to the hidden parameters, which echo back)
+// in:  eqfol <0..100>, fslope <0|1|2>, hps <0|1|2> (12 / 24 / 48 dB), finh, fnoise <5..100>, anchor <midi>
+// out: "p fslope <0|1|2>", "p hps <0|1|2>" (to the hidden parameters, which echo back)
 // Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
 inlets = 1;
@@ -57,11 +57,11 @@ function text(s, x, y, size, c, face, align, sp) {
     for (var i = 0; i < s.length; i++) { var ch = s.charAt(i); mgraphics.move_to(xx, y); mgraphics.show_text(ch); xx += mgraphics.text_measure(ch)[0] + sp; }
 }
 
-function segRect(k) { var w = (SEG_W - 1) / 2; return [SEG_X + k * (w + 1), w]; }
+function segRect(k) { var w = (SEG_W - 2) / 3; return [SEG_X + k * (w + 1), w]; }   // (22a: 12 | 24 | 48)
 function measure(s, size, face) { mgraphics.select_font_face(face); mgraphics.set_font_size(size); return mgraphics.text_measure("" + s)[0]; }
 function paint() {
     rect(0, 0, W, H, C.bg);
-    rect(0, 0, W, PANEL_H, C.panel);
+    rect(0, 0, W, PANEL_H, C.panel); rect(0, 0, W, PANEL_H - 5, C.well);   // 22a (tabs v4): one dark page
     rect(LX, TITLE_Y - 7.5, 2, 10, C.accent);
     text("KEY FOLLOW", LX + 6, TITLE_Y + 1, 7.5, C.text, BOLD, 0, 0.6);
     slider("EQ", Math.max(0, Math.min(100, P.eqfol)), 0, SY, 1);
@@ -71,11 +71,11 @@ function paint() {
     text(noteName(P.anchor), AX + AW - 12, AY + 9.7, 6.5, C.text, MONO, 2);
     col(C.label); mgraphics.new_path(); mgraphics.move_to(AX + AW - 9, AY + 6); mgraphics.line_to(AX + AW - 4, AY + 6);
     mgraphics.line_to(AX + AW - 6.5, AY + 9); mgraphics.close_path(); mgraphics.fill();
-    var T = ["12 dB", "24 dB"];
+    var T = ["12 dB", "24 dB", "48 dB"];
     for (var r = 0; r < 2; r++) {
-        var on = Math.round(P[SLOPE_P[r]]) === 1 ? 1 : 0, y = SEG_Y[r];
+        var on = Math.max(0, Math.min(2, Math.round(P[SLOPE_P[r]]))), y = SEG_Y[r];
         text(SLOPE_T[r], SEG_X, SEG_LY[r], 5.5, C.label, SANS, 0);
-        for (var k = 0; k < 2; k++) {
+        for (var k = 0; k < 3; k++) {
             var q = segRect(k);
             if (k === on) rect(q[0], y, q[1], SEG_H, C.accent); else { rect(q[0], y, q[1], SEG_H, C.well); frame(q[0], y, q[1], SEG_H, C.track, 0.8); }
             text(T[k], q[0] + q[1] / 2, y + SEG_H / 2 + 2.1, 5.8, k === on ? C.text : C.label, FONT, 1);
@@ -102,7 +102,7 @@ function anything() {
 }
 
 function onclick(x, y, but, cmd, shift, capslock, option, ctrl) {
-    for (var r = 0; r < 2; r++) for (var k = 0; k < 2; k++)
+    for (var r = 0; r < 2; r++) for (var k = 0; k < 3; k++)
         if (x >= segRect(k)[0] && x < segRect(k)[0] + segRect(k)[1] && y >= SEG_Y[r] - 2 && y < SEG_Y[r] + SEG_H + 2) {
             if (Math.round(P[SLOPE_P[r]]) !== k) outlet(0, "p", SLOPE_P[r], k);
             return;

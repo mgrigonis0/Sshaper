@@ -2,7 +2,21 @@
 
 _Last updated: 2026-12-21 local (released: 2026-12-21a)_
 
-## Current state (2026-12-21, read this first in a new chat)
+## Current state (2026-12-22, read this first in a new chat)
+- **Released:** 2026-12-22a (user 12-21 22:40 local: "build"): everything agreed 12-21 after 21a (Known issues, the
+  12-21 entries). Engine `synth.h`: `slopeOf / slopeStages` (12 / 24 / 48 = 1 / 2 / 4 stages; cutPow, filterQ
+  2^(0.5 + 2 / stages) per stage, stagesGain); lane RANGE `rangeLo / rangeHi / rangeLoS / rangeHiS[NLANES]`,
+  `rangeW(l, hz)` = cutGain at the tone's pitch before the lane moves it (PITCH MOD cents + its dB, AMP's drift dB,
+  REVOICE cents, VOWEL dB, FM depth at the carrier; TIMBRE none: user 22:46 "timbre doesnt need an extra cutoff");
+  GLIDE `glideS`, `startNote` -> legato chord logic (`assignChord`, `takeOver` rescales the oscillators' ratios to the
+  new key, `closeChord` after STEP_CHORD_S lets the unmatched old voices go), `startVoice` (the old startNote),
+  `Voice::gst/gFrom/gLeft/gLen` (noteHz times 2^(gst/12)); `voiceControl(vi, dt, stepN)` (control()'s per-voice body)
+  also runs at once for a note that starts inside a block (stepN 0). Wrapper: `slopeDb`, FILTER envelope levels times
+  FE_OCT (feamt ignored), `<pre>rlo/rhi/rlos/rhis`, `glide` (ms). Views: edit.js RANGE + slope boxes + GLIDE + KEY /
+  SCALE values (MENU_W / MENU_LW), list.js M click (the mutes are hidden params now: the load bang flipped the
+  live.text toggles), sound.js slopeBox, follow.js 3 segments, header tabs, adsr / eq.h dark pages. Tests:
+  engine `test22a`, display FILTER envelope rewritten, check_view list / edit / sound / header.
+- **Before that:** 2026-12-21a (below).
 - **Released:** 2026-12-21a (user 12-21 10:50 local: "good, build"): the whole EDIT redesign (the section "Built as
   2026-12-21a" under "Agreed and not yet built" lists it). How it is built: engine `synth.h` per-lane clocks
   `Voice::lt[NLANES]`, atomics `laneCurve / laneRateL / laneOff / curveAmt / offAll / muteBits / restarts`, `curved()`
@@ -706,6 +720,8 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
 - Hand-picked numbers are marked HAND-PICKED in the code (deal sizes, 8 voices, caps, envelope, level keeper).
 
 ## Known issues
+- **Built in 2026-12-22a:** every 12-21 entry below (tabs v2..v4, 48 dB, the Live notes, the FILTER envelope, the mute
+  bug, RANGE, GLIDE, instant start). Kept for the reasons.
 - **Tabs v3 (user 12-21 21:26 local, "thats pretty good"; mockup `/mnt/project-files/sshaper/mockups/tabs_v3/`, not
   built):** the three AMP layer envelopes get thin dividers between them (as the master's); the EDIT tab's left edge on
   the page's left edge (tabs at 96, 152, 208, 52 wide). 12 / 24 / 48 dB slopes wanted everywhere: FILTER's LP and HP
@@ -815,7 +831,7 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   crossing so it can't click. AMP rhythms and PITCH MOD seconds: closed, no change.
 
 ## Next step
-The user's Live test of 2026-12-21a (INSTALL.md "This build"). Then the user's Live test of 2026-12-15e (INSTALL.md: Live's CPU meter with SHIMMER on, and the 15e UI items). Then the
+The user's Live test of 2026-12-22a (INSTALL.md "This build"). Then what is left of 2026-12-21a's. Then the user's Live test of 2026-12-15e (INSTALL.md: Live's CPU meter with SHIMMER on, and the 15e UI items). Then the
 user's Live test of 2026-12-15c (the redesign, INSTALL.md). To confirm in Live (not measurable here): the list's POS
 knobs as Live's Tiny dial (15 x 15, no number); the live.meter~ colours and orientation; the tool column's hover marker
 (jsui onidle); the NOTE menu over the sound column (the dials under it are hidden while it is open); KEY / SCALE

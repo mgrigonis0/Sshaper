@@ -4,7 +4,7 @@
 //   kind 0  the EQ well (FILTER page, 355 x 142 at the device's (222, 27)): the curve over frequency, the filter as one
 //           more handle. The cutoff is drawn as the real low-pass it is (Engine::filterDb: 12 or 24 dB per octave above
 //           it, a resonant bump at it; user 12-07), with a faint tint under the curve.
-//   kind 1  the FILTER envelope (FILTER page, 138 x 108 at (527, 27)), full height beside the EQ, its AMOUNT knob.
+//   kind 1  the FILTER envelope (FILTER page, 143 x 108 at (505, 27); 22a: its divider on the master AMP's), beside the EQ.
 //   kind 2  the AMP page (560 x 108 at (155, 27)): HARMONIC, INHARMONIC and NOISE (each layer's own level envelope;
 //           08b: they start as an amp shape that changes nothing: 0 ms up, full, a 2 s release) and, set a little apart, the master AMP envelope (an accent tick, "master").
 //
@@ -16,7 +16,8 @@
 //   segment before it, 0 ms .. 10 s; 08b: 3 ms .. 10 s over 250 px, Shift 10x finer) and a level (up / down; 08b: 0.5 dB
 //   a pixel, FILTER 0.5 % a pixel); 08b: each envelope is drawn to fill 85 % of its well; a diamond in each segment's middle bends it (up / down;
 //   double-click: even), drawn as the engine shapes it; a faint tint under the curve (user 12-07). FILTER levels are
-//   0 .. 1 of its AMOUNT (the knob, -6 .. +6 octaves; drag up / down, double-click: 0); the others in dB.
+//   -1 .. 1 (22a, user 12-21: no AMOUNT; each point's height is the move, up opens, down closes, 100 % = 6 octaves,
+//   drawn from the middle line); the others in dB.
 //
 // in:  set <name> <value> (each parameter's value, echoed by Live; also eqfol, anchor, fslope), note <midi>,
 //      partials <o dB  o dB ...>
@@ -57,22 +58,25 @@ inline double envShape(double u, double c) {
 }
 // the low-pass at x octaves over its cutoff (08a: as Engine::filterDb): one (12 dB/oct) or two (24) two-pole stages,
 // each 1 / sqrt((1 - r^2)^2 + (r / q)^2), r = 2^x; the resonance raises q (HAND-PICKED: about +12 dB at full)
-inline double filterQ(double res, double slope) { return 0.70710678 * std::exp2(std::max(0.0, std::min(1.0, res)) * (slope > 18 ? 1.5 : 2.5)); }
+inline int slopeDb(double idx) { return idx > 1.5 ? 48 : (idx > 0.5 ? 24 : 12); }   // a slope parameter (0 / 1 / 2) in dB per octave
+inline int stagesOf(double slope) { return slope > 36 ? 4 : (slope > 18 ? 2 : 1); }   // (22a: 12 / 24 / 48 dB, as synth.h)
+inline double filterQ(double res, double slope) { return 0.70710678 * std::exp2(std::max(0.0, std::min(1.0, res)) * (0.5 + 2.0 / stagesOf(slope))); }
 // 11a: the high-pass at x octaves over its cutoff (as Engine::hpDb): Butterworth, one or two stages, no resonance
-inline double hpCurve(double x, double slope = 12) { return -10 * std::log10(1 + std::exp2(-4 * std::max(-14.0, x))) * (slope > 18 ? 2 : 1); }
+inline double hpCurve(double x, double slope = 12) { return -10 * std::log10(1 + std::exp2(-4 * std::max(-14.0, x))) * stagesOf(slope); }
 inline double filterCurve(double x, double res, double slope = 12) {
     const double q = filterQ(res, slope), r2 = std::exp2(2 * std::min(x, 14.0));
     const double m = (1 - r2) * (1 - r2) + r2 / (q * q);
-    return -10 * std::log10(m) * (slope > 18 ? 2 : 1);
+    return -10 * std::log10(m) * stagesOf(slope);
 }
 
 class EqView {
 public:
     // the boxes (build_device.py checks): kind 0 the EQ, 1 the FILTER envelope, 2 the AMP page
-    static constexpr double EQ_W = 320, EQ_H = 142, FENV_W = 138, ENV_H = 108, AMP_W = 552;   // (15c: the pages fill the 648 px left panel; 15d, mockup v5: they start at the tool column, x 96: EQ 190 .. 510, AMP 96 .. 648)
+    static constexpr double EQ_W = 315, EQ_H = 142, FENV_W = 143, ENV_H = 108, AMP_W = 552;   // (22a: FILTER's divider on the master AMP's, 505)
+      // (15c: the pages fill the 648 px left panel; 15d, mockup v5: they start at the tool column, x 96: EQ 190 .. 510, AMP 96 .. 648)
     static constexpr double PANEL_H = 138;
     static constexpr double AMP_H = 108;                                 // (08c: the strip under it a row taller, the layers' cuts)
-    static constexpr double GX = 4, GY = 0, GW = 311, GH = 134;         // the EQ well (kind 0; 08b: 5 px margins, mockup v22; 15d: 59 px to its right as before)
+    static constexpr double GX = 4, GY = 0, GW = 306, GH = 134;         // the EQ well (kind 0; 08b: 5 px margins, mockup v22; 15d: 59 px to its right as before)
     static constexpr double DBR = 24, FOFF = 10, FDEF = 7.09;           // the curve's dB range; the filter's "open"; its
                                                                         // default (agreed 12-05: 15 kHz at A2)
     static constexpr double Q0 = 0.5 / 0.6, Q_LO = 0.3, Q_HI = 6;       // a bump's Q: default (the old 0.6-octave width);
@@ -85,7 +89,7 @@ public:
     static constexpr double ENV_WH = 134;                               // an envelope's well, all the way down (its last
                                                                         // 26 px drawn by the A / D / S / R strip)
     // the envelope wells: kind 1 one, kind 2 four (mockup v21: (560 - 16 - 3 * 6 - 14 + 6) / 4 wide, the master 14 apart)
-    static constexpr double FENV_X = 5, FENV_WW = 128;
+    static constexpr double FENV_X = 5, FENV_WW = 133;
     static constexpr double AMP_GW = (AMP_W - 10 - 18 - 14) / 4.0;   // (08b: 5 px from both walls, 6 apart, the master 14 more)
     static double ampX(int i) { return 5 + i * (AMP_GW + 6) + (i == 3 ? 14 : 0); }
     // the parameters, by name (message names; Live parameter units: octaves from the note, dB, 0..1, ms)
@@ -93,7 +97,7 @@ public:
              FEP, FEE, FCA, FCD, FCR, AI, AP, AE, ACA, ACD, ACR,   // (04f: the Operator-style envelopes' peak, end, bends)
              B3O, B3G, Q1, Q2, Q3, EQFOL, ANCHOR, FSLOPE,   // (05a: bump 3, the bumps' Q, EQ FOLLOW, the anchor, slope)
              FEAMT,                                        // (06b: the FILTER envelope's AMOUNT)
-             HPO, HPS,                                     // (11a: the high-pass, octaves; its slope 0 / 1 = 12 / 24 dB)
+             HPO, HPS,                                     // (11a: the high-pass, octaves; its slope 0 / 1 / 2 = 12 / 24 / 48 dB)
              LAY0, NP = LAY0 + 30 };                       // (08a: the layer envelopes, 10 each: i a p d s r e ca cd cr)
     static const char* name(int i) {
         static const char* N[NP] = {"eqlo", "eqlg", "eq1o", "eq1g", "eq2o", "eq2g", "eqho", "eqhg", "eqfo", "eqfr",
@@ -162,8 +166,8 @@ public:
         double p[13]; eqp(p);
         const double s = shift();
         double d = eqCurve(o + s, p);
-        if (v[FO] < FOFF - 1e-3) d += filterCurve(o + s - v[FO], v[FR], v[FSLOPE] > 0.5 ? 24 : 12);
-        if (v[HPO] > HOFF + 1e-3) d += hpCurve(o + s - v[HPO], v[HPS] > 0.5 ? 24 : 12);
+        if (v[FO] < FOFF - 1e-3) d += filterCurve(o + s - v[FO], v[FR], slopeDb(v[FSLOPE]));
+        if (v[HPO] > HOFF + 1e-3) d += hpCurve(o + s - v[HPO], slopeDb(v[HPS]));
         return d;
     }
     static int hO(int h) { static const int O[NH] = {LO, B1O, B2O, B3O, HO, FO, HPO}; return O[h]; }
@@ -178,20 +182,20 @@ public:
     // ---- the envelopes
     double yTop(int e) const { return 18; }
     // 21a (user 12-16, mockup edit_v8 B): the FILTER envelope is drawn as it moves the filter: from a middle line (where
-    // the filter sits in the EQ), up for a + AMOUNT, down for a -, its height the AMOUNT (the box's half: 100 %)
-    double amtF() const { return std::max(-1.0, std::min(1.0, v[FEAMT] / AMT_HI)); }
+    // the filter sits in the EQ), up opens, down closes; 22a (user 12-21: no AMOUNT): a point's level -1 .. 1 is its
+    // height, the box's half = 100 %
     double yBase(int e) const { return env(e).amount ? (yTop(e) + yBot(e)) / 2 : yBot(e); }
     double yBot(int e) const { return kind == 2 ? AMP_H - 6 : ENV_WH - (env(e).w < 180 ? 32 : 20); }   // (the same 6 px over the strip)
     static double gainOf(double db) { return db <= -60 ? 0 : std::pow(10.0, db / 20); }
-    double level(int e, int i) const { return env(e).db ? gainOf(v[i]) : std::max(0.0, std::min(1.0, v[i])); }
+    double level(int e, int i) const { return env(e).db ? gainOf(v[i]) : std::max(env(e).amount ? -1.0 : 0.0, std::min(1.0, v[i])); }
     double yOfLevel(int e, double l) const {
-        if (env(e).amount) return yBase(e) - l * amtF() * (yBot(e) - yTop(e)) / 2;
+        if (env(e).amount) return yBase(e) - l * (yBot(e) - yTop(e)) / 2;
         return yBot(e) - l * (yBot(e) - yTop(e));
     }
     // 21a (user 12-16: "my action to follow my exact mouse position"): a node's level and its segment's time from where
     // the mouse is (the drawing's own scales; Shift still drags finely by steps)
     double levelAtY(int e, double y) const {
-        if (env(e).amount) { const double f = amtF(), s = (f < 0 ? -1 : 1) * std::max(0.15, std::fabs(f)); return (yBase(e) - y) / (s * (yBot(e) - yTop(e)) / 2); }
+        if (env(e).amount) return (yBase(e) - y) / ((yBot(e) - yTop(e)) / 2);
         return (yBot(e) - y) / (yBot(e) - yTop(e));
     }
     double msAtW(int e, double w) const {   // a segment drawn w px wide: its time (the inverse of seg())
@@ -234,11 +238,6 @@ public:
         double ax, ay, bx, by; point(e, K[sg][0], ax, ay); point(e, K[sg][1], bx, by);
         x = (ax + bx) / 2; y = ay + (by - ay) * envShape(0.5, v[bendParam(e, sg)]);
     }
-    // the AMOUNT knob (kind 1)
-    static constexpr double KR = 6.2;
-    static double KX() { return FENV_X + FENV_WW - 10; }
-    static double KY() { return 12; }
-
     // ---- the mouse (true: repaint)
     bool mouseDown(double x, double y, bool alt = false) {
         grab_ = -1;
@@ -255,10 +254,6 @@ public:
                 const double d = std::hypot(x - px, y - py);
                 if (d < best) { best = d; grab_ = NODE + e * 20 + 10 + sg; }
             }
-        }
-        if (grab_ < 0 && kind == 1) {   // 21a: anywhere else in the FILTER well: the curve up / down is its AMOUNT
-            const EnvDef d = env(0);
-            if (x >= d.x && x <= d.x + d.w && y >= yTop(0) - 6 && y <= yBot(0) + 6) grab_ = KNOB;
         }
         if (grab_ < 0) return false;
         qGrab_ = alt && grab_ < NH && hQ(grab_) >= 0;   // alt on a bump: its Q (05a)
@@ -281,11 +276,6 @@ public:
             val = std::max(lo, std::min(hi, val));
             if (std::fabs(val - v[i]) > 1e-9) { v[i] = val; backVersion++; if (sink_) sink_->param(name(i), val); }
         };
-        if (grab_ == KNOB) {   // 21a: the curve dragged: AMOUNT, the box's half height = 100 % (up = more); Shift: finely
-            const double pct = 100 / ((yBot(0) - yTop(0)) / 2) * (fine ? FINE : 1);
-            put(FEAMT, std::round(g0_[FEAMT] - dy * pct), AMT_LO, AMT_HI);
-            return true;
-        }
         if (grab_ < NH) {
             if (qGrab_) {   // HAND-PICKED: 30 px up doubles the Q (0.3 .. 6 in about 130 px)
                 const int q = hQ(grab_);
@@ -324,9 +314,9 @@ public:
                 gT_ = tPos(v[TI[k]]);
             }
             if (i >= 0) {
-                const double l = std::max(0.0, std::min(1.0, levelAtY(e, y)));
+                const double l = std::max(d.amount ? -1.0 : 0.0, std::min(1.0, levelAtY(e, y)));
                 if (d.db) { const double db = l <= 0.001 ? -60 : std::max(-60.0, 20 * std::log10(l)); put(i, db <= -60 ? -60 : std::round(db * 10) / 10, -60, 0); }
-                else put(i, std::round(l * 1000) / 1000, 0, 1);
+                else put(i, std::round(l * 1000) / 1000, d.amount ? -1 : 0, 1);
                 gL_ = v[i];
             }
             return true;
@@ -337,7 +327,7 @@ public:
         }
         if (i >= 0) {
             if (d.db) { gL_ = std::max(-60.0, std::min(0.0, gL_ - sy * DB_PX)); put(i, gL_ <= -60 ? -60 : std::round(gL_ * 10) / 10, -60, 0); }
-            else { gL_ = std::max(0.0, std::min(1.0, gL_ - sy * LV_PX * (amtF() < 0 ? -1 : 1))); put(i, std::round(gL_ * 1000) / 1000, 0, 1); }
+            else { const double lo = d.amount ? -1.0 : 0.0; gL_ = std::max(lo, std::min(1.0, gL_ - sy * LV_PX)); put(i, std::round(gL_ * 1000) / 1000, lo, 1); }
         }
         return true;
     }
@@ -365,10 +355,6 @@ public:
             put(bendParam(e, sg), 0);
             backVersion++;
             return true;
-        }
-        if (kind == 1) {   // 21a: elsewhere in the FILTER well: AMOUNT back to 0
-            const EnvDef d = env(0);
-            if (x >= d.x && x <= d.x + d.w && y >= yTop(0) - 6 && y <= yBot(0) + 6) { put(FEAMT, AMT_DEF); backVersion++; return true; }
         }
         return false;
     }
@@ -406,7 +392,8 @@ private:
         if (part & 1) {
         d_.box(0, 0, w, h, 0, C::bg);
         d_.box(0, 0, w, PANEL_H, 0, C::panel);
-        d_.line(0.4, 0, 0.4, PANEL_H - 5, C::divider, 0.8);   // after the left column
+        d_.box(0, 0, w, 133, 0, C::well);   // 22a (user 12-21, tabs v4): one dark page, as EDIT
+        d_.line(0.4, 3, 0.4, 130, C::divider, 0.8);   // after the left column
         d_.box(GX, GY, GW, GH, 1, C::well);
         for (double f : {20.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0, 20000.0})
             if (xOfHz(f) > xl && xOfHz(f) < xr) d_.line(xOfHz(f), GY + 4, xOfHz(f), GY + GH - 14, C::grid, 0.6);
@@ -463,8 +450,8 @@ private:
         if (grab_ >= 0 && grab_ < NH) {
             char b[80];
             const double at = noteHz() * std::pow(2.0, v[hO(grab_)] - shift());
-            if (grab_ == 6) std::snprintf(b, sizeof b, "HP %s \xC2\xB7 %d dB/oct", v[HPO] <= HOFF + 1e-3 ? "off" : hz(at).c_str(), v[HPS] > 0.5 ? 24 : 12);
-            else if (grab_ == 5) std::snprintf(b, sizeof b, "F %s \xC2\xB7 res %d %% \xC2\xB7 %d dB/oct", v[FO] >= FOFF - 1e-3 ? "open" : hz(at).c_str(), (int)std::lround(v[FR] * 100), v[FSLOPE] > 0.5 ? 24 : 12);
+            if (grab_ == 6) std::snprintf(b, sizeof b, "HP %s \xC2\xB7 %d dB/oct", v[HPO] <= HOFF + 1e-3 ? "off" : hz(at).c_str(), slopeDb(v[HPS]));
+            else if (grab_ == 5) std::snprintf(b, sizeof b, "F %s \xC2\xB7 res %d %% \xC2\xB7 %d dB/oct", v[FO] >= FOFF - 1e-3 ? "open" : hz(at).c_str(), (int)std::lround(v[FR] * 100), slopeDb(v[FSLOPE]));
             else if (hQ(grab_) >= 0) std::snprintf(b, sizeof b, "%s \xC2\xB7 %s \xC2\xB7 %+.1f dB \xC2\xB7 Q %.1f", HL[grab_], hz(at).c_str(), v[hG(grab_)], v[hQ(grab_)]);
             else std::snprintf(b, sizeof b, "%s \xC2\xB7 %s \xC2\xB7 %+.1f dB", HL[grab_], hz(at).c_str(), v[hG(grab_)]);
             info = b;
@@ -475,9 +462,10 @@ private:
 
     void drawEnvs() {
         const double w = W(), h = H();
-        d_.box(0, 0, w, h, 0, C::panel);
-        if (kind == 1) d_.line(0.4, 0, 0.4, h, C::divider, 0.8);   // after the EQ
+        d_.box(0, 0, w, h, 0, C::well);   // 22a (user 12-21, tabs v4): one dark page, the sections apart by dividers only
+        if (kind == 1) d_.line(0.4, 3, 0.4, h, C::divider, 0.8);   // after the EQ
         if (kind == 2) d_.line(ampX(3) - 10, 4, ampX(3) - 10, h, C::divider, 0.8);   // the master, set apart
+        if (kind == 2) for (int i = 1; i < 3; i++) d_.line(ampX(i) - 3, 4, ampX(i) - 3, h, C::divider, 0.8);   // (22a: the layers apart)
         static const char* KN[5] = {"initial", "peak", "sustain", "", "end"};
         static const char* SN[3] = {"attack bend", "decay bend", "release bend"};
         for (int e = 0; e < envs(); e++) {
@@ -495,20 +483,14 @@ private:
                 else {
                     const int LV[5] = {d.I, d.Pk, d.S, -1, d.E};
                     const int i = LV[k];
-                    if (!d.db) std::snprintf(b, sizeof b, "%s %d %%", KN[k], (int)std::lround(v[i] * 100));
+                    if (!d.db) std::snprintf(b, sizeof b, d.amount ? "%s %+d %%" : "%s %d %%", KN[k], (int)std::lround(v[i] * 100));
                     else if (v[i] <= -60) std::snprintf(b, sizeof b, "%s -inf dB", KN[k]);
                     else std::snprintf(b, sizeof b, "%s %+.1f dB", KN[k], v[i]);
                 }
                 r = b; hot = true;
             }
-            if (d.amount) {   // 21a: AMOUNT's readout right of the title (the curve is the control), or the grabbed value
-                char a[24]; std::snprintf(a, sizeof a, "%+d %%", (int)std::lround(v[FEAMT]));
-                const double ax = d.x + d.w - 5;
-                if (hot) d_.text(r, ax, 10, 6, C::text, MONOF, 2);
-                else {
-                    d_.text(a, ax, 10, 6.5, grab_ == KNOB ? C::accent : C::text, MONOF, 2);
-                    d_.text("AMOUNT", ax - 6.5 * 0.6 * std::strlen(a) - 4, 10, 6.8, C::label, SANS, 2, 1, 0.25);
-                }
+            if (d.amount) {   // (22a: no AMOUNT readout; the grabbed point's value right of the title)
+                if (hot) d_.text(r, d.x + d.w - 5, 10, 6, C::text, MONOF, 2);
             } else if (!r.empty()) {   // (a grabbed value one row under the name: the narrow wells)
                 d_.text(r, d.x + d.w - 5, hot ? 19 : 10, 6, hot ? C::text : C::label, hot ? MONOF : SANS, 2);
             }

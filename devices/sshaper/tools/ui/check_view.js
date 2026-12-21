@@ -170,6 +170,14 @@ if (kind === "edit") {
     expect(rows && ctx.CX + ctx.CW < ctx.RX && ctx.RX + ctx.RW < ctx.OX && ctx.OX + ctx.OW < ctx.LX && ctx.LX + ctx.LW < ctx.DIV1 && ctx.DIV1 < ctx.SX
         && ctx.SX + 2 * ctx.SW + ctx.SGAP < ctx.DIV2 && ctx.DIV2 < ctx.GX && ctx.GX + ctx.GW <= ctx.W - 4, "the cells on the list's rows, apart, inside");
     expect(ctx.W === 552 && ctx.H === 142, "552 x 142");
+    // 22a: RANGE's slope boxes step 12 | 24 | 48 (not on TIMBRE's row); GLIDE reads its time
+    sent.length = 0;
+    const qs = ctx.slopeRect(1, ctx.ROW_LANE.indexOf(2));
+    ctx.onclick(qs[0] + 3, qs[1] + 4); send("arhis", 2); ctx.onclick(qs[0] + 3, qs[1] + 4);
+    const q0 = ctx.slopeRect(0, ctx.ROW_LANE.indexOf(0)); ctx.onclick(q0[0] + 3, q0[1] + 4);
+    expect(sent.join(", ") === "p arhis 1, p arhis 0", "22a: a RANGE slope steps 12 | 24 | 48; TIMBRE has none (" + sent.join(", ") + ")");
+    send("glide", 120); send("mrlo", 2500);
+    expect(texts().some(x => x[0] === "120 ms") && texts().some(x => x[0] === "2.5k"), "22a: GLIDE and RANGE read 120 ms, 2.5k");
     process.exit(failures ? 1 : 0);
 }
 if (kind === "list") {
@@ -209,6 +217,11 @@ if (kind === "list") {
     expect(a0 === 0 && a1 === 1, "VOWEL muted: its M lit (" + a0 + " -> " + a1 + ")");
     const mx = ctx.LIST_X1 - ctx.MUTE_DX;
     expect(mx + ctx.MUTE_S < ctx.LIST_X1 - 21.5 - 8 && mx > ctx.LIST_X0 + 40, "the M left of POS, right of the names");
+    // 22a (user 12-21: every mute on at load): the M is the list's own click, to the hidden parameter
+    sent.length = 0;
+    const my4 = ctx.rowY(ctx.ROW_LANE.indexOf(4)) + ctx.RH / 2;
+    ctx.onclick(mx + ctx.MUTE_S / 2, my4); send("vwmute", 1); ctx.onclick(mx + ctx.MUTE_S / 2, my4); send("vwmute", 0);
+    expect(sent.join(", ") === "p vwmute 1, p vwmute 0", "22a: a click on the M flips its mute (" + sent.join(", ") + ")");
     // 15d: the list on every page; on another page a lane's click goes to its tools (the page back to 0)
     for (const pg of [1, 2, 3]) {
         send("page", pg); sent.length = 0; row(4);
@@ -225,7 +238,8 @@ if (kind === "sound") {
     for (const v of [-24, 0, 12]) { for (const k of ["harm", "inh", "noise", "pitch", "gain"]) send(k, v); send("rate", 2); send("drift", 30); if (paints() > 25) painted++; }
     expect(painted === 3, "paints every state");
     // 21a (mockup edit_v5): each layer's HI over LO beside its dial, clear of the dial and of the LANES divider
-    let cuts = ctx.CUT_X === ctx.cx(0) + 17 && ctx.CUT_X > ctx.cx(0) + ctx.RING_R + 2 && ctx.CUT_X + ctx.CUT_W + ctx.SLOPE_GAP + ctx.SLOPE_W < ctx.dx(1) - 2;
+    let cuts = ctx.CUT_X === ctx.cx(0) + 15 && ctx.CUT_W === 28 &&   // (22a: 4 px wider)
+         ctx.CUT_X > ctx.cx(0) + ctx.RING_R + 2 && ctx.CUT_X + ctx.CUT_W + ctx.SLOPE_GAP + ctx.SLOPE_W < ctx.dx(1) - 2;
     for (let r = 0; r < 3; r++) cuts = cuts && ctx.cutY(r, 1) === ctx.cutY(r, 0) + ctx.CUT_DY && ctx.cutY(r, 1) + ctx.CUT_H < ctx.cy(r) + ctx.SCH;
     expect(cuts, "TONE: each layer's HI over LO, right of its dial, inside the column");
     expect(Math.abs(ctx.MET_X - (ctx.cx(4) + ctx.RING_R + 1.4 + 5)) < 1e-9 && ctx.MET_TOP === ctx.BAR_Y && ctx.MET_Y0 === ctx.SY0 - 1 && ctx.MET_Y1 === ctx.DIV_Y1,
@@ -245,9 +259,9 @@ if (kind === "sound") {
     send("jhc", 2500); send("nlc", 300); expect(texts().some(x => x[0] === "2.5k") && texts().some(x => x[0] === "300") && texts().some(x => x[0] === "20k"), "the cuts read 20k, 2.5k, 300");
     sent.length = 0;
     const sx = ctx.CUT_X + ctx.CUT_W + ctx.SLOPE_GAP + 3;
-    ctx.onclick(sx, ctx.cutY(0, 0) + 4); send("hhcs", 1); ctx.onclick(sx, ctx.cutY(0, 0) + 4); ctx.onclick(sx, ctx.cutY(2, 1) + 4);
+    ctx.onclick(sx, ctx.cutY(0, 0) + 4); send("hhcs", 1); ctx.onclick(sx, ctx.cutY(0, 0) + 4); send("hhcs", 2); ctx.onclick(sx, ctx.cutY(0, 0) + 4); ctx.onclick(sx, ctx.cutY(2, 1) + 4);
     ctx.onclick(ctx.CUT_X + 5, ctx.cutY(1, 0) + 4); ctx.onclick(ctx.cx(2), ctx.cy(1) + 20);
-    expect(sent.join(", ") === "p hhcs 1, p hhcs 0, p nlcs 1", "a slope box flips 12 | 24; the cut boxes and knobs: the Live controls' (" + sent.join(", ") + ")");
+    expect(sent.join(", ") === "p hhcs 1, p hhcs 2, p hhcs 0, p nlcs 1", "a slope box steps 12 | 24 | 48 (22a); the cut boxes and knobs: the Live controls' (" + sent.join(", ") + ")");
     expect(ctx.W === 260 && ctx.KN.indexOf("finh") < 0 && ctx.KN.indexOf("gcurve") >= 0, "21a: 260 wide; FOLLOW gone, LANES there");
     process.exit(failures ? 1 : 0);
 }
@@ -273,13 +287,14 @@ ctx.onclick(ctx.UNDO_X + 26, 14);        // Undo
 ctx.onclick(300, 5); ctx.onclick(400, 15);   // nothing
 expect(armed, "a first click on Reset shows Again");
 expect(sent.join(", ") === "p page 1, p page 2, p page 3, reset, undo", "clicks: FILTER, AMP, RANDOM, (LANES nothing), Reset (twice, inside the window), Undo, elsewhere nothing (" + sent.join(", ") + ")");
-expect(ctx.TAB_X[2] + ctx.TAB_W[2] === 92 && ctx.TAB_X[0] > 96 && ctx.TAB_X[1] - ctx.TAB_X[0] - ctx.TAB_W[0] === 4 && ctx.TITLE_X === 8 && ctx.TITLE_Y === 18
+expect(ctx.TAB_X[2] === 96 && ctx.TAB_X[0] - ctx.TAB_X[2] - ctx.TAB_W[2] === 4 && ctx.TAB_X[1] - ctx.TAB_X[0] - ctx.TAB_W[0] === 4
+    && ctx.TAB_W.every(w => w === 52) && ctx.TITLE_X === 8 && ctx.TITLE_Y === 18
     && ctx.RESET_X + ctx.BTN_W === 648 && ctx.TAB_T.join() === "FILTER,AMP,EDIT",
-    "21a (mockup edit_v4): EDIT ending with the list (92), a gap, FILTER | AMP 4 apart, Reset ending at 648");
+    "22a (user 12-21, tabs v4): EDIT, FILTER, AMP one width (52), 4 apart, from the pages' left edge (96); Reset ending at 648");
 for (const pg of [1, 2, 3]) {   // (15d: the open page's tab filled, RANDOM too: 3 pages' tabs for pages 1 .. 3)
     send("page", pg); ops.length = 0; ctx.paint();
     const k = ctx.TAB_P.indexOf(pg);
-    expect(ops.some(o => o[0] === "rectangle" && o[1] === ctx.TAB_X[k] && o[3] === ctx.TAB_W[k] && o[4] === ctx.BTN_H), `page ${pg}: its tab is the filled one`);
+    expect(ops.some(o => o[0] === "rectangle" && o[1] === ctx.TAB_X[k] && o[3] === ctx.TAB_W[k] && o[4] === ctx.H - ctx.BTN_Y), `page ${pg}: its tab runs down into its page (22a)`);
 }
 expect(texts().map(x => x[0]).join("").indexOf("SOUND") >= 0 && !texts().some(x => x[0] === "LANES"), "21a: a SOUND title (no tab)");
 process.exit(failures ? 1 : 0);

@@ -28,8 +28,8 @@ var C = {
 // layout (1x, this box's own coordinates; tools/build_device.py checks these and places the Live number boxes from them)
 var H = 34, PANEL_H = 30, WELL_H = 26;               // FILTER: the middle section's panel ends at 30; the wells at 26 (eq.h ENV_WH)
 var AMP_H = 34, AMP_WELL_H = 26;                     // AMP (21a): as FILTER's (the cuts went to TONE)
-var FILTER_W = 138, AMP_W = 552;                     // the two boxes' widths
-var FILTER_WX = [5], FILTER_WW = 128;                // the wells: eq.h FENV_X, FENV_WW
+var FILTER_W = 143, AMP_W = 552;                     // the two boxes' widths
+var FILTER_WX = [5], FILTER_WW = 133;                // the wells: eq.h FENV_X, FENV_WW
 var AMP_WX = [5, 138.5, 272, 419.5], AMP_WW = 127.5;     // eq.h ampX(i), AMP_GW
 var BOX_Y = [1, 13], BOX_H = 9.5, BOX_IN = 4, BOX_GAP = 3;   // the number boxes: rows, height, inset, gap
 var AMP_BOX_Y = [1, 13], MASTER_BOX_Y = [1, 13];     // (21a, user 12-16: "uniformly") every pair on the same rows
@@ -63,9 +63,10 @@ function paint() {
     var e, k, bw = boxW(WW);
     HOLES = [];
     rect(0, 0, W, HH, C.bg);
-    rect(0, 0, W, PH, C.panel);
+    rect(0, 0, W, PH, C.panel); rect(0, 0, W, PH - 5, C.well);   // 22a (tabs v4): one dark page
     if (!a) { col(C.divider); mgraphics.set_line_width(0.8); mgraphics.move_to(0.4, 0); mgraphics.line_to(0.4, PH - 5); mgraphics.stroke(); }
-    else { col(C.divider); mgraphics.set_line_width(0.8); mgraphics.move_to(WX[3] - 10, 0); mgraphics.line_to(WX[3] - 10, PH - 5); mgraphics.stroke(); }
+    else { col(C.divider); mgraphics.set_line_width(0.8); mgraphics.move_to(WX[3] - 10, 0); mgraphics.line_to(WX[3] - 10, PH - 5); mgraphics.stroke();
+        for (var q = 1; q < 3; q++) { mgraphics.move_to(WX[q] - 3, 0); mgraphics.line_to(WX[q] - 3, PH - 5); mgraphics.stroke(); } }   // (22a: the layers apart)
     for (e = 0; e < E.length; e++) {
         var wx = WX[e], rows = !a ? BOX_Y : (e < 3 ? AMP_BOX_Y : MASTER_BOX_Y);
         rect(wx, 0, WW, WH, C.well);

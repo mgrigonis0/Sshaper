@@ -7,10 +7,28 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-21a`, `sshaper.line: 2026-12-21a`, `sshaper.eq: 2026-12-21a`,
-`sshaper.show: 2026-12-21a` and `patch 2026-12-21a`.
+The Max window should print `sshaper~ 2026-12-22a`, `sshaper.line: 2026-12-22a`, `sshaper.eq: 2026-12-22a`,
+`sshaper.show: 2026-12-22a` and `patch 2026-12-22a`.
 
-## This build (2026-12-21a): what to check
+## This build (2026-12-22a): what to check
+Your notes from testing 21a, plus RANGE and GLIDE. Use a fresh copy of Sshaper.amxd.
+1. Mutes: every M is off when the device loads (a fresh copy and a saved set). A click on the M flips it.
+2. FILTER envelope: no AMOUNT. Each point's height is the move (up opens, down closes, from the middle line; the top
+   = 6 octaves). An old set's points now move the filter by their own height (the old AMOUNT is ignored).
+3. Slopes: 12 / 24 / 48 everywhere. FILTER's LOW-PASS and HIGH-PASS rows have three buttons. TONE's and the lanes'
+   slope boxes step 12 -> 24 -> 48 on a click: 12 dark, 24 the dim blue, 48 blue.
+4. Tabs: EDIT, FILTER and AMP one width from the pages' left edge; the open one joins its page. FILTER and AMP are one
+   dark page like EDIT; AMP's layers have dividers; FILTER's divider lines up with the master AMP's.
+5. TONE cut boxes are 4 px wider: "15.6k" stays clear of HI / LO.
+6. EDIT: KEY / SCALE values are drawn by the device (check they sit level with their words and the menu still
+   opens on a click). CURVE, RATE, OFFSET are narrower.
+7. RANGE (EDIT, every lane but TIMBRE): LO and HI in Hz with their slopes. Only tones between them get the lane's
+   effect (PITCH MOD's wobble, AMP's movement, REVOICE, VOWEL, FM). 20 / 20k = all tones.
+8. GLIDE (EDIT, PITCH MOD's row): 0 = off. Play a note, keep it held, play another: it slides. Chords: hold one,
+   play the next; each note slides from its match, low to high. Let go before the next note: no slide.
+9. Attack 0: a note now starts on its exact sample (it could be up to 1.3 ms late before).
+
+## 2026-12-21a: what to check
 The EDIT redesign (mockups edit_v1..v9, queued_build). Use a fresh copy of Sshaper.amxd: the device is now 908 wide.
 Note: FILTER envelope AMOUNT is now % (-100..100 % = the old -6..+6 octaves). An old set's AMOUNT reads its old
 octave number as % (e.g. 3 oct becomes 3 %): set it again.

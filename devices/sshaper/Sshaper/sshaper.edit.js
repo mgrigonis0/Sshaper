@@ -6,8 +6,8 @@
 //                                                                                             | [Roll ][x16]
 //   CURVE (how a Path / Seq move goes from point to point, -100 .. 100 %; dim in Drag), RATE (its Path / Seq times,
 //   times the global RATE; dim in Drag), OFFSET (the Seq's start, a share of its steps: the box reads the step it lands
-//   on; dim unless Seq), the lane's slot (TIMBRE INHARMONIC FADE, REVOICE KEY / SCALE, VOWEL and FM STRENGTH; PITCH MOD
-//   and AMP none), and its RANDOM switches (commit: RANDOM COMMIT's Roll gives it a picker stroke; action: RANDOM
+//   on; dim unless Seq), 22a: its RANGE (LO and HI, fixed Hz, each with a 12 | 24 | 48 slope; not TIMBRE), the lane's
+//   slot (TIMBRE INHARMONIC FADE, REVOICE KEY / SCALE, VOWEL and FM STRENGTH, 22a: PITCH MOD GLIDE; AMP none), and its RANDOM switches (commit: RANDOM COMMIT's Roll gives it a picker stroke; action: RANDOM
 //   ACTION's a Path or Seq action). Every cell but the switches is a see-through Live control over this view
 //   (tools/build_device.py places them from these constants); this view draws the cell, its word and its value.
 // The right column: RANDOM COMMIT and RANDOM ACTION, each a Roll and its count (drag on it: x1 .. x64, a fill), then
@@ -17,10 +17,11 @@
 //
 // in:  mode, mmode, amode, rvmode, vwmode, svmode <0..2>, order, morder, aorder, rvorder, vworder, svorder <0..2>,
 //      tcurve, mcurve, acurve, rvcurve, vwcurve, svcurve <%>, tlr, mlr, alr, rvlr, vwlr, svlr <x>, toff, moff, aoff,
-//      rvoff, vwoff, svoff <%>, fade, vowamt, fmamt <%>, seq / setseq <lane> <a b t ...> (a lane's steps: their count),
+//      rvoff, vwoff, svoff <%>, fade, vowamt, fmamt <%>, (22a) glide <ms>, skey, sscale, mrlo .. svrhi <Hz>, mrlos .. svrhis
+//      <0..2>, seq / setseq <lane> <a b t ...> (a lane's steps: their count),
 //      reset (the header's Reset); anything else is ignored
 // out: rcommit <bits> <n>, raction <bits> <n> (bit l = lane l: 0 TIMBRE, 1 PITCH MOD, 2 AMP, 3 REVOICE, 4 VOWEL, 5 FM);
-//      p <mode | order name> <k> (GLOBAL: to the hidden parameters, which echo back)
+//      p <mode | order name> <k> (GLOBAL: to the hidden parameters, which echo back), p <x>rlos | <x>rhis <0..2> (22a)
 // Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
 inlets = 1;
@@ -42,12 +43,18 @@ var W = 552, H = 142, PANEL_H = 138, BOT = 133;
 var RH = 20.3, RG = 1.5, GG = 5;                                   // the list's rows (sshaper.list.js)
 var ROW_LANE = [0, 3, 4, 5, 1, 2];
 var CH = 14;                                                       // a cell's height, centred on its row
-var CX = 6, CW = 92, RX = 104, RW = 50, OX = 160, OW = 50, LX = 216, LW = 132;   // CURVE, RATE, OFFSET, the slot
+var CX = 6, CW = 62, RX = 74, RW = 46, OX = 126, OW = 46, LX = 268, LW = 84;   // CURVE, RATE, OFFSET, the slot (22a: narrower)
+// 22a (user 12-21, mockup tabs_v4): RANGE, a LO and a HI box (as TONE's cuts: the Live number box over each, this view
+// draws its value) each with its 12 | 24 | 48 slope box (a click: the next); TIMBRE has none
+var GRX = 178, GRW = 30, GSW = 10, GRG = 2;                        // the LO box at GRX, its slope, GRG, the HI box, its slope
 var DIV1 = 356, SX = 362, SW = 46, SGAP = 4, DIV2 = 466;           // the switches (commit, action)
 var GX = 472, GW = 74;                                             // the right column
 var ROLL_Y = [8.5, 40], ROLL_H = 16, CNT_W = 26;                   // each Roll's title line; the Roll and its count under it
 var GLOBAL_Y = 76, GSEG_Y = [80, 95], GSEG_H = 12;                 // GLOBAL: its word, the mode and ORDER rows
-var KEY_LW = 22;                                                   // KEY / SCALE: the word's room before the live.menu
+var KEY_LW = 22;                                                   // (21a; unused since 22a)
+// 22a: KEY and SCALE, each box MENU_W wide (2 apart), the word's room MENU_LW, then the value (drawn here) and the arrow;
+// the see-through live.menu over the rest takes the click (SCALE wider: "chrom")
+var MENU_W = [34, 48], MENU_LW = [16, 23];
 var CNT_PX = 80;                                                   // a count's drag: the whole x1 .. x64 in 80 px (HAND-PICKED)
 
 var NAME_CURVE = ["tcurve", "mcurve", "acurve", "rvcurve", "vwcurve", "svcurve"];
@@ -55,12 +62,18 @@ var NAME_RATE = ["tlr", "mlr", "alr", "rvlr", "vwlr", "svlr"];
 var NAME_OFF = ["toff", "moff", "aoff", "rvoff", "vwoff", "svoff"];
 var MODE_M = ["mode", "mmode", "amode", "rvmode", "vwmode", "svmode"];
 var ORDER_M = ["order", "morder", "aorder", "rvorder", "vworder", "svorder"];
+var RPRE = [null, "m", "a", "rv", "vw", "sv"];                     // (22a) RANGE's parameters: <pre>rlo, rhi, rlos, rhis
+var KEYS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+var SCALES = ["off", "maj", "min", "dor", "mixo", "pent+", "pent-", "chrom"];   // (build_device.py SCALES)
+var GLIDE_HI = 2000, GLIDE_EXP = 3.3219;                           // (22a) GLIDE 0 .. 2 s, 200 ms at the middle (build_device.py)
 var MODE_T = ["Drag", "Path", "Seq"];
 var MSG = ["rcommit", "raction"], RND_T = ["RANDOM COMMIT", "RANDOM ACTION"], SW_T = ["commit", "action"];
 
 var mode = [0, 0, 0, 0, 0, 0], order = [0, 0, 0, 0, 0, 0];
 var curve = [0, 0, 0, 0, 0, 0], rate = [1, 1, 1, 1, 1, 1], off = [0, 0, 0, 0, 0, 0], steps = [0, 0, 0, 0, 0, 0];
-var slotV = { fade: 40, vowamt: 100, fmamt: 100 };
+var slotV = { fade: 40, vowamt: 100, fmamt: 100, glide: 0, skey: 0, sscale: 0 };
+var R = {};                                                        // (22a) RANGE: rlo .. rhis by name
+for (var l0 = 1; l0 < 6; l0++) { R[RPRE[l0] + "rlo"] = 20; R[RPRE[l0] + "rhi"] = 20000; R[RPRE[l0] + "rlos"] = 0; R[RPRE[l0] + "rhis"] = 0; }
 var on = [[1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1]];
 var rollN = [16, 1];                                               // how many each Roll does (the mockup's start)
 var drag = null;                                                   // a count being dragged: {k, y, x, f}
@@ -124,10 +137,37 @@ function numbox(x, y, w, h, word, val, dimmed) {   // (the Live number box over 
     text(word, x + 4, y + h / 2 + 2.2, 5.6, dimmed ? C.dimmer : C.label, SANS, 0);
     text(val, x + w - 4, y + h / 2 + 2.4, 6.3, dimmed ? C.dimmer : C.text, MONO, 2);
 }
-function menuBox(x, y, w, h, word) {               // (the live.menu right of the word draws the value and arrow)
+// 22a (user 12-21: the KEY / SCALE value "isnt centered"): this view draws the value on the word's line and the arrow;
+// the see-through live.menu over it takes the click
+function menuBox(x, y, w, h, word, val, lw) {
     rect(x, y, w, h, C.well); frame(x, y, w, h, C.track, 0.8);
     text(word, x + 4, y + h / 2 + 2.2, 5.6, C.label, SANS, 0);
+    text(val, x + lw + 0.5, y + h / 2 + 2.3, 5.6, C.text, MONO, 0);
+    col(C.label); mgraphics.new_path(); mgraphics.move_to(x + w - 6, y + h / 2 - 1); mgraphics.line_to(x + w - 2.5, y + h / 2 - 1);
+    mgraphics.line_to(x + w - 4.25, y + h / 2 + 1.2); mgraphics.close_path(); mgraphics.fill();
 }
+// 22a: RANGE's boxes (k 0 LO, 1 HI) and their slope boxes
+function hz(v) { return v >= 1000 ? (Math.round(v / 100) / 10) + "k" : "" + Math.round(v); }
+function rboxX(k) { return GRX + k * (GRW + 1 + GSW + GRG); }
+function slopeRect(k, r) { return [rboxX(k) + GRW + 1, cellY(r), GSW, CH]; }
+function slopeBox(x, y, w, h, sl) {   // 12 dark, 24 the slider-fill blue, 48 blue (user 12-21)
+    sl = clamp(Math.round(sl), 0, 2);
+    if (sl === 2) rect(x, y, w, h, C.accent);
+    else if (sl === 1) { rect(x, y, w, h, C.well); rect(x, y, w, h, C.accent, 0.25); }
+    else { rect(x, y, w, h, C.well); frame(x, y, w, h, C.track, 0.8); }
+    text(["12", "24", "48"][sl], x + w / 2, y + h / 2 + 2.2, 4.6, sl ? C.text : C.label, MONO, 1);
+}
+function rbox(l, r) {
+    for (var k = 0; k < 2; k++) {
+        var x = rboxX(k), y = cellY(r), n = RPRE[l] + (k ? "rhi" : "rlo");
+        rect(x, y, GRW, CH, C.well); frame(x, y, GRW, CH, C.track, 0.8);
+        text(k ? "HI" : "LO", x + 2.5, y + CH / 2 + 2.2, 4.8, C.label, FONT, 0);
+        text(hz(R[n]), x + GRW - 2.5, y + CH / 2 + 2.4, 5.6, C.text, MONO, 2);
+        var q = slopeRect(k, r);
+        slopeBox(q[0], q[1], q[2], q[3], R[n + "s"]);
+    }
+}
+function glideT(v) { return v < 1 ? "off" : (v < 1000 ? Math.round(v) + " ms" : (v / 1000).toFixed(2) + " s"); }
 function chip(x, y, w, h, word, lit) {
     if (lit) rect(x, y, w, h, C.accent); else { rect(x, y, w, h, C.well); frame(x, y, w, h, C.track, 0.8); }
     text(word, x + w / 2, y + h / 2 + 2.2, 5.9, lit ? C.text : C.label, FONT, 1);
@@ -148,11 +188,13 @@ function paint() {
         var l = ROW_LANE[r], y = cellY(r), isDrag = mode[l] === 0, isSeq = mode[l] === 2;
         if (r) { var ly = rowY(r) - RG / 2 - (r === 4 ? GG / 2 - RG / 2 : 0); ln(4, ly, DIV2 - 4, ly, C.panel, r === 4 ? 1.5 : 0.8); }
         slider(CX, y, CW, CH, "CURVE", curve[l], -100, 100, 0, signed(curve[l]), isDrag);
-        curvePic(CX + 34, y + 3, 14, 8, curve[l] / 100, isDrag ? C.dimmer : C.accent);
+        curvePic(CX + 27, y + 3, 12, 8, curve[l] / 100, isDrag ? C.dimmer : C.accent);
         numbox(RX, y, RW, CH, "RATE", rateT(rate[l]), isDrag);
         numbox(OX, y, OW, CH, "OFFSET", offT(l), !isSeq);
+        if (l > 0) rbox(l, r);
         if (l === 0) slider(LX, y, LW, CH, "INHARMONIC FADE", slotV.fade, 0, 100, 0, slotV.fade.toFixed(1) + " %", false);
-        else if (l === 3) { menuBox(LX, y, LW / 2 - 1, CH, "KEY"); menuBox(LX + LW / 2 + 1, y, LW / 2 - 1, CH, "SCALE"); }
+        else if (l === 3) { menuBox(LX, y, MENU_W[0], CH, "KEY", KEYS[clamp(Math.round(slotV.skey), 0, 11)], MENU_LW[0]); menuBox(LX + MENU_W[0] + 2, y, MENU_W[1], CH, "SCALE", SCALES[clamp(Math.round(slotV.sscale), 0, 7)], MENU_LW[1]); }
+        else if (l === 1) slider(LX, y, LW, CH, "GLIDE", Math.pow(clamp(slotV.glide, 0, GLIDE_HI) / GLIDE_HI, 1 / GLIDE_EXP), 0, 1, 0, glideT(slotV.glide), false);   // (22a: legato; the fill by the knob's travel)
         else if (l === 4) slider(LX, y, LW, CH, "STRENGTH", slotV.vowamt, -200, 200, 0, Math.round(slotV.vowamt) + " %", false);
         else if (l === 5) slider(LX, y, LW, CH, "STRENGTH", slotV.fmamt, 0, 200, 0, Math.round(slotV.fmamt) + " %", false);
         for (var k = 0; k < 2; k++) { var q = swRect(k, r); chip(q[0], q[1], q[2], q[3], SW_T[k], on[k][l]); }
@@ -204,6 +246,11 @@ function onclick(x, y) {
     var k, r;
     drag = null;
     for (r = 0; r < 6; r++) for (k = 0; k < 2; k++) if (inR(x, y, swRect(k, r))) { var l = ROW_LANE[r]; on[k][l] = on[k][l] ? 0 : 1; mgraphics.redraw(); return; }
+    for (r = 0; r < 6; r++) for (k = 0; k < 2; k++) if (ROW_LANE[r] > 0 && inR(x, y, slopeRect(k, r))) {   // (22a) a RANGE slope: the next
+        var n = RPRE[ROW_LANE[r]] + (k ? "rhis" : "rlos");
+        outlet(0, "p", n, (clamp(Math.round(R[n]), 0, 2) + 1) % 3);
+        return;
+    }
     for (k = 0; k < 2; k++) {
         if (inR(x, y, rollRect(k))) { roll(k); return; }
         if (inR(x, y, cntRect(k))) { drag = { k: k, x: x, y: y, f: countF(rollN[k]) }; return; }
@@ -238,6 +285,7 @@ function anything() {
     else if ((i = NAME_RATE.indexOf(name)) >= 0) rate[i] = a[0];
     else if ((i = NAME_OFF.indexOf(name)) >= 0) off[i] = a[0];
     else if (slotV.hasOwnProperty(name)) slotV[name] = a[0];
+    else if (R.hasOwnProperty(name)) R[name] = a[0];
     else return;
     mgraphics.redraw();
 }

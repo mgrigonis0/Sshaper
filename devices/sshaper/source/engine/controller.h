@@ -148,6 +148,13 @@ public:
     void setLaneCurve(int l, double c) { if (l == 3) setRvCurve(c); else if (l >= 0 && l < NLANES) engine.laneCurve[l] = (float)std::max(-1.0, std::min(1.0, c)); }
     void setLaneRate(int l, double r) { if (l >= 0 && l < NLANES) engine.laneRateL[l] = (float)std::max(RATE_LO, std::min(RATE_HI, r)); }
     void setLaneOffset(int l, double o) { if (l >= 0 && l < NLANES) engine.laneOff[l] = (float)std::max(0.0, std::min(1.0, o)); }
+    // 22a: a lane's RANGE (not TIMBRE): LO / HI Hz (CUT_LO_OFF or less / CUT_HI_OFF or more: off), slopes 12 / 24 / 48
+    void setRange(int l, double lo, double hi, double loS, double hiS) {
+        if (l < 1 || l >= NLANES) return;
+        engine.rangeLo[l] = (float)std::max(CUT_LO_OFF, std::min(CUT_HI_OFF, lo)); engine.rangeHi[l] = (float)std::max(CUT_LO_OFF, std::min(CUT_HI_OFF, hi));
+        engine.rangeLoS[l] = (float)slopeOf(loS); engine.rangeHiS[l] = (float)slopeOf(hiS);
+    }
+    void setGlide(double s) { engine.glideS = (float)std::max(0.0, std::min(GLIDE_MAX_S, s)); }   // 22a: GLIDE, s
     void setMute(int l, bool on) { if (l < 1 || l >= NLANES) return; int m = engine.muteBits.load(); m = on ? (m | 1 << l) : (m & ~(1 << l)); engine.muteBits = m; }
     void setCurveAmt(double a) { engine.curveAmt = (float)std::max(-1.0, std::min(1.0, a)); }
     void setOffsetAll(double o) { engine.offAll = (float)std::max(0.0, std::min(1.0, o)); }
@@ -155,7 +162,7 @@ public:
     void setFmAmt(double a) { engine.fmAmt = (float)std::max(0.0, std::min(FM_AMT_MAX, a)); }   // (15b) FM STRENGTH, 0 .. 2
     void setWidth(double w) { engine.width = (float)std::max(0.0, std::min(1.0, w)); }
     // 11a (user 12-10): the high-pass, octaves over the note (HP_OFF or less: off), 12 or 24 dB per octave
-    void setHighpass(double oct, double slope) { engine.hpOct = (float)std::max(HP_OFF, oct); engine.hpSlope = (float)(slope > 18 ? 24 : 12); }
+    void setHighpass(double oct, double slope) { engine.hpOct = (float)std::max(HP_OFF, oct); engine.hpSlope = (float)slopeOf(slope); }
     // FOLLOW (agreed 12-04): 5 .. 100 %, toward the anchor note (MIDI)
     void setFollow(double inh, double noise, double anchorNote) {
         engine.followInh = (float)std::max(0.05, std::min(1.0, inh));
@@ -177,8 +184,8 @@ public:
         engine.send(SET_EQ, t);
     }
     void setFilter(double cutoffOct, double res) { engine.filterOct = (float)cutoffOct; engine.filterRes = (float)res; }
-    // 05a (agreed 12-05): the filter's slope (12 or 24 dB per octave), EQ FOLLOW (0 .. 1)
-    void setSlope(double dbPerOct) { engine.filterSlope = (float)(dbPerOct > 18 ? 24 : 12); }
+    // 05a (agreed 12-05): the filter's slope (12 or 24 dB per octave; 22a: or 48), EQ FOLLOW (0 .. 1)
+    void setSlope(double dbPerOct) { engine.filterSlope = (float)slopeOf(dbPerOct); }
     void setEqFollow(double f) { engine.eqFollow = (float)std::max(0.0, std::min(1.0, f)); }
     // the filter envelope (Operator-style, 04f): levels in octaves from the cutoff (initial, peak, sustain, end); times
     // in seconds; the segments' bends -1 .. 1
@@ -207,7 +214,7 @@ public:
     // a layer's cuts (08c, agreed 12-08): layer HARM / INH / NOISE; hz (CUT_LO_OFF or less / CUT_HI_OFF or more: off), slope 12 or 24
     void setCut(int layer, bool high, double hz, double slope) {
         if (layer < 0 || layer > 2) return;
-        const float s = slope > 18 ? 24.f : 12.f;
+        const float s = (float)slopeOf(slope);
         if (high) { engine.cutHi[layer] = (float)std::max(CUT_LO_OFF, std::min(CUT_HI_OFF, hz)); engine.cutHiS[layer] = s; }
         else { engine.cutLo[layer] = (float)std::max(CUT_LO_OFF, std::min(CUT_HI_OFF, hz)); engine.cutLoS[layer] = s; }
     }

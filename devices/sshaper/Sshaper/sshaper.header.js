@@ -9,7 +9,7 @@
 // Reset (05a) needs a double-click: a first click arms it ("Again") for RESET_MS; a second click inside that resets.
 // It repaints only when one of its values changes.
 //
-// in:  page <0..3> (SOUND, FILTER, AMP, RANDOM), canundo <0|1>, note <midi>, eqfo <oct> (10 = open), eqfr <0..1>, fslope <0|1>
+// in:  page <0..3> (SOUND, FILTER, AMP, RANDOM), canundo <0|1>, note <midi>, eqfo <oct> (10 = open), eqfr <0..1>, fslope <0|1|2>
 // out: "p page <i>" (to the hidden parameter), "undo", "reset"
 // Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
@@ -31,7 +31,7 @@ var W = 648, H = 27;
 // 15d (mockup v5): no SOUND tab (a lane's click in the list is the way back to its tools); a LANES title over the list
 // 21a (user 12-16, mockup edit_v4): the title reads SOUND; EDIT (the old RANDOM page) right of it, ending with the list
 // (92); a gap, then FILTER | AMP
-var NT = 3, TAB_X = [101, 155.5, 54], TAB_W = [50.5, 50.5, 38], TAB_P = [1, 2, 3];
+var NT = 3, TAB_X = [152, 208, 96], TAB_W = [52, 52, 52], TAB_P = [1, 2, 3];   // 22a (user 12-21, tabs v4): EDIT, FILTER, AMP from the page's left edge, one width
 var TAB_T = ["FILTER", "AMP", "EDIT"];
 var TITLE_X = 8, TITLE_Y = 18;
 var SOUND = 0, FILTER = 1, AMP = 2, RANDOM = 3;
@@ -65,7 +65,7 @@ function filterText() {
     if (P.eqfo >= 10 - 1e-3) return "filter open";
     var hz = 440 * Math.pow(2, (P.note - 69) / 12) * Math.pow(2, P.eqfo);
     var f = hz >= 1000 ? (Math.round(hz / 100) / 10).toFixed(1) + " kHz" : Math.round(hz) + " Hz";
-    return "F " + f + DOT + "res " + Math.round(P.eqfr * 100) + " %" + DOT + (P.fslope > 0.5 ? "24" : "12") + " dB";
+    return "F " + f + DOT + "res " + Math.round(P.eqfr * 100) + " %" + DOT + (P.fslope > 1.5 ? "48" : (P.fslope > 0.5 ? "24" : "12")) + " dB";
 }
 // a section's title (as the list's and the sound column's: a 2 x 10 accent bar, 7.5 bold)
 function title(s, x, y) { rect(x, y - 7.5, 2, 10, C.accent); text(s, x + 6, y + 1, 7.5, C.text, 1, 0, 0.6); }
@@ -75,12 +75,18 @@ function button(s, x, w, on, dim) {
     text(s, x + w / 2, BTN_Y + BTN_H / 2 + 2.4, 6.5, on ? C.text : (dim ? C.dim : C.label), 0, 1);
 }
 
+// 22a: a tab as the list's rows: a dark well; the open one runs down into its page (as a picked lane into its tools)
+function tab(s, x, w, on) {
+    if (on) { rect(x, BTN_Y, w, H - BTN_Y, C.well); rect(x, BTN_Y, w, 1.6, C.accent); }
+    else rect(x, BTN_Y, w, BTN_H, C.well);
+    text(s, x + w / 2, BTN_Y + BTN_H / 2 + 2.4, 6.5, on ? C.text : C.label, 1, 1);
+}
 function paint() {
     rect(0, 0, W, H, C.bg);
     rect(4, 4, W - 4, H - 4, C.panel);
     var page = Math.max(0, Math.min(3, Math.round(P.page)));   // (0 the lanes, no tab; 1 .. 3 TAB_P)
     title("SOUND", TITLE_X, TITLE_Y);
-    for (var k = 0; k < NT; k++) button(TAB_T[k], TAB_X[k], TAB_W[k], TAB_P[k] === page, false);
+    for (var k = 0; k < NT; k++) tab(TAB_T[k], TAB_X[k], TAB_W[k], TAB_P[k] === page);
     if (page === FILTER) text("anchor " + noteName(P.note) + DOT + filterText(), UNDO_X - 8, BTN_Y + BTN_H / 2 + 2.4, 6.5, C.label, 0, 2);
     button("Undo", UNDO_X, BTN_W, false, !(P.canundo > 0));
     button(armed ? "Again" : "Reset", RESET_X, BTN_W, armed, false);

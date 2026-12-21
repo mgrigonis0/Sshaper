@@ -19,8 +19,8 @@
 // The cut boxes: a see-through Live numbox over each (its value drawn here, "20k"); the slope boxes are this view's.
 //
 // in:  harm, inh, noise <dB>, mamt <%>, rate <x>, sync <%>, drift <ct>, width <%>, shim <ct>, pitch <st>, gain <dB>,
-//      lrate <x> (15d), gcurve, goff <%> (21a), the cuts hlc hhc jlc jhc nlc nhc <Hz> and their slopes *lcs *hcs <0|1>
-// out: "p <slope> <0|1>" (a slope box clicked: to the hidden parameter, which echoes back)
+//      lrate <x> (15d), gcurve, goff <%> (21a), the cuts hlc hhc jlc jhc nlc nhc <Hz> and their slopes *lcs *hcs <0|1|2> (22a: 12 / 24 / 48)
+// out: "p <slope> <0|1|2>" (a slope box clicked: to the hidden parameter, which echoes back)
 // Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
 inlets = 1;
@@ -57,7 +57,7 @@ var KX = [], KY = [];                                              // each dial'
 for (var i = 0; i < KN.length; i++) { KX.push(cx(KC[i]) - DIAL_W / 2); KY.push(cy(KR[i]) + RING_DY - RING_R - DIAL_TOP); }
 // (21a) each layer's cut boxes, right of its level dial: HI on top, LO under it (CUT_X, cutY(r, k)); the Live numbox
 // over each CUT_W x CUT_H box (build_device.py), the slope box beside it (SLOPE_W) this view's
-var CUT_X = 49, CUT_W = 24, CUT_H = 11, CUT_DY = 14, SLOPE_GAP = 1.5, SLOPE_W = 10;   // (cx(0) + 17)
+var CUT_X = 47, CUT_W = 28, CUT_H = 11, CUT_DY = 14, SLOPE_GAP = 1.5, SLOPE_W = 10;   // (22a, user 12-21: 4 px wider, "15.6k" clear of its word; from the dial's box end, 47)
 var CUT_P = [["hhc", "hlc"], ["jhc", "jlc"], ["nhc", "nlc"]], CUT_T = ["HI", "LO"];
 function cutY(r, k) { return cy(r) + RING_DY - 12.5 + k * CUT_DY; }
 // the meter: two bars 4 wide, 1 apart, after OUT's knobs at the knob-to-divider gap (5); full height, 0 dB at the gap
@@ -137,7 +137,7 @@ function paint() {
         if (c > 0) line(d - 0.5, SY0 + 2, d - 0.5, DIV_Y1, C.divider, 0.8);
     }
     for (var i = 0; i < KN.length; i++) knob(i);
-    // (21a) each layer's HI / LO cut: the frequency (the Live numbox over it) and its 12 | 24 dB slope (a click)
+    // (21a) each layer's HI / LO cut: the frequency (the Live numbox over it) and its 12 | 24 | 48 dB slope (a click; 22a)
     for (var r = 0; r < 3; r++) for (var k = 0; k < 2; k++) cut(r, k);
     // the meter's wells (the live.meter~s cover them from MET_Y0 down) and the clip mark
     for (var m = 0; m < 2; m++) rect(MET_X + m * (MET_W + MET_GAP), MET_TOP, MET_W, MET_Y1 - MET_TOP, C.well);
@@ -150,15 +150,22 @@ function cut(r, k) {
     rect(x, y, CUT_W, CUT_H, C.well); frame(x, y, CUT_W, CUT_H, C.track, 0.8);
     text(CUT_T[k], x + 2.5, y + 7.6, 4.6, C.label, FONT, 0);
     text(hz(P[n]), x + CUT_W - 2.5, y + 7.6, 5.4, C.text, MONO, 2);
-    rect(sx, y, SLOPE_W, CUT_H, C.well); frame(sx, y, SLOPE_W, CUT_H, C.track, 0.8);
-    text(Math.round(P[n + "s"]) === 1 ? "24" : "12", sx + SLOPE_W / 2, y + 7.6, 4.8, C.label, MONO, 1);
+    slopeBox(sx, y, SLOPE_W, CUT_H, Math.round(P[n + "s"]), 4.8, 7.6);
 }
-function onclick(x, y) {   // a slope box: 12 <-> 24 dB
+// 22a (user 12-21: "12 stays a black background, 24 becomes ... this color", 48 blue): a 12 / 24 / 48 slope box
+function slopeBox(x, y, w, h, sl, size, base) {
+    sl = Math.max(0, Math.min(2, sl));
+    if (sl === 2) rect(x, y, w, h, C.accent);
+    else if (sl === 1) { rect(x, y, w, h, C.well); rect(x, y, w, h, C.accent, 0.25); }
+    else { rect(x, y, w, h, C.well); frame(x, y, w, h, C.track, 0.8); }
+    text(["12", "24", "48"][sl], x + w / 2, y + base, size, sl ? C.text : C.label, MONO, 1);
+}
+function onclick(x, y) {   // a slope box: 12 -> 24 -> 48 -> 12 dB (22a)
     var sx = CUT_X + CUT_W + SLOPE_GAP;
     if (x < sx || x >= sx + SLOPE_W) return;
     for (var r = 0; r < 3; r++) for (var k = 0; k < 2; k++) {
         var y0 = cutY(r, k);
-        if (y >= y0 && y < y0 + CUT_H) { var n = CUT_P[r][k] + "s"; outlet(0, "p", n, Math.round(P[n]) === 1 ? 0 : 1); return; }
+        if (y >= y0 && y < y0 + CUT_H) { var n = CUT_P[r][k] + "s"; outlet(0, "p", n, (Math.round(P[n]) + 1) % 3); return; }
     }
 }
 

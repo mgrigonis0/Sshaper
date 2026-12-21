@@ -544,7 +544,7 @@ static void test05a() {
               std::fabs(Engine::filterDb(0, 0, 12) + 3.01) < 0.05 && std::fabs(Engine::filterDb(0, 0, 24) + 6.02) < 0.1,
               "12 / 24 dB per octave (%.2f, %.2f)", s12, s24);
     }
-    { Controller c(1); c.setSlope(48); CHECK(c.engine.filterSlope.load() == 24, "48 is not offered: 24"); }
+    { Controller c(1); c.setSlope(48); CHECK(c.engine.filterSlope.load() == 48, "22a: 48 is offered"); c.setSlope(30); CHECK(c.engine.filterSlope.load() == 24, "and 30 reads 24"); }
     CHECK(std::fabs(110 * std::exp2(FILTER_DEFAULT) - 15000) < 100, "the filter starts near 15 kHz at A2 (%.0f Hz)", 110 * std::exp2(FILTER_DEFAULT));
 
     // EQ FOLLOW: at 0 the filter stays where it sits for the anchor note (an octave up, it cuts one more octave)
@@ -2539,8 +2539,93 @@ static void test21a() {
     CHECK(d.engine.muteBits.load() == 0, "TIMBRE has no mute");
 }
 
+// 22a (user 12-21): 48 dB slopes everywhere; each lane's RANGE; GLIDE (legato, chords note to note); a note inside a
+// control block sounds from its first sample
+static void test22a() {
+    {   // slopes
+        const double s48 = Engine::filterDb(5, 0, 48) - Engine::filterDb(4, 0, 48), h48 = Engine::hpDb(-5, 48) - Engine::hpDb(-4, 48);
+        const double c48 = 20 * std::log10(cutGain(1000, 20, 12, 500, 48)), c24 = 20 * std::log10(cutGain(1000, 20, 12, 500, 24));
+        double pk = -99; for (double x = -1; x <= 1; x += 0.01) pk = std::max(pk, (double)Engine::filterDb((float)x, 1, 48));
+        std::printf("  22a 48 dB: filter %.1f, high-pass %.1f dB an octave; a cut an octave over HI %.1f (24: %.1f); full resonance %+.1f dB\n", s48, h48, c48, c24, pk);
+        CHECK(std::fabs(s48 + 48) < 0.5 && std::fabs(h48 + 48) < 0.5 && std::fabs(c48 + 48.2) < 0.3 && std::fabs(c24 + 24.1) < 0.3, "48 dB per octave: filter, high-pass, cuts");
+        CHECK(pk > 9 && pk < 15, "48 dB with full resonance: about +12 dB at the cutoff");
+    }
+    {   // RANGE: AMP's movement only within its band; out of it the sound is as muted
+        auto amp = [](bool mute, double lo, double hi) {
+            Run rd(9);
+            Controller& c = rd.c;
+            richSound(c, false);
+            c.randomCommits(63, 3);
+            PlayData pd; LanePlay& lp = pd.lane[AMPL];
+            lp.mode = ROADM; lp.nroad = 2; lp.road[0] = 0; lp.road[1] = 3; lp.roadBeats[0] = 4;
+            c.setPlay(pd); c.setMute(AMPL, mute); c.setRange(AMPL, lo, hi, 12, 12);
+            c.engine.noteOn(45, 100); rd.play(1.0);
+            return rd.out;
+        };
+        const auto muted = amp(true, 20, 20000), full = amp(false, 20, 20000), none = amp(false, 19000, 20000);
+        double dFull = 0, dNone = 0;
+        for (size_t i = 0; i < muted.size(); i++) { dFull = std::max(dFull, (double)std::fabs(full[i] - muted[i])); dNone = std::max(dNone, (double)std::fabs(none[i] - muted[i])); }
+        std::printf("  22a AMP RANGE: from muted by %.3f (full range), %.4f (19 .. 20 kHz)\n", dFull, dNone);
+        CHECK(dFull > 1e-2 && dNone < dFull * 0.1, "a lane's RANGE: tones outside it are not moved");
+        Controller d(1); d.setRange(TIMBRE, 500, 1000, 12, 12);
+        CHECK(d.engine.rangeLo[TIMBRE].load() == (float)CUT_LO_OFF, "TIMBRE has no RANGE");
+    }
+    {   // GLIDE: legato, one note: the voice takes the new note over and slides; let go first: no slide
+        Run rd(5);
+        Controller& c = rd.c;
+        c.pull(SOUND, ARC2, 1, 1); c.release();
+        c.setGlide(0.2);
+        c.engine.noteOn(45, 100); rd.play(0.1);
+        c.engine.noteOn(57, 100); rd.play(0.1);
+        int held = 0, vi = -1;
+        for (int i = 0; i < VOICES; i++) if (c.engine.voiceHeld(i)) { held++; vi = i; }
+        const float mid = vi >= 0 ? c.engine.voiceGlide(vi) : 99;
+        const int took = vi >= 0 ? c.engine.voiceNote(vi) : -1;
+        rd.play(0.15);
+        const float end = vi >= 0 ? c.engine.voiceGlide(vi) : 99;
+        c.engine.noteOff(57); c.engine.noteOff(45); rd.play(0.5);
+        c.engine.noteOn(50, 100); rd.play(0.05);
+        float fresh = 99; for (int i = 0; i < VOICES; i++) if (c.engine.voiceHeld(i)) fresh = c.engine.voiceGlide(i);
+        std::printf("  22a GLIDE 200 ms, A2 -> A3 held over: %d held (note %d), %.2f st halfway, %.2f at the end; a note alone: %.2f\n", held, took, mid, end, fresh);
+        CHECK(held == 1 && took == 57 && std::fabs(mid + 6) < 0.6 && end == 0, "GLIDE: the held voice slides to the new note, evenly");
+        CHECK(fresh == 0, "GLIDE is legato only");
+    }
+    {   // a chord to a chord, low to high; an extra new note from the nearest old one; an extra old one stops
+        Run rd(5);
+        Controller& c = rd.c;
+        c.pull(SOUND, ARC2, 1, 1); c.release();
+        c.setGlide(0.5);
+        c.engine.noteOn(48, 100); c.engine.noteOn(55, 100); rd.play(0.1);
+        c.engine.noteOn(62, 100); c.engine.noteOn(50, 100); c.engine.noteOn(53, 100); rd.play(0.05);   // (out of order)
+        float g[3] = {99, 99, 99}; int n = 0;
+        for (int i = 0; i < VOICES; i++) if (c.engine.voiceHeld(i)) {
+            const int k = c.engine.voiceNote(i) == 50 ? 0 : c.engine.voiceNote(i) == 53 ? 1 : c.engine.voiceNote(i) == 62 ? 2 : -1;
+            if (k >= 0) g[k] = c.engine.voiceGlide(i) / 0.95f;   // (a block or two into the slide)
+            n++;
+        }
+        std::printf("  22a chord 48 55 -> 50 53 62: %d held, slides %+.1f %+.1f %+.1f st\n", n, g[0], g[1], g[2]);
+        CHECK(n == 3 && std::fabs(g[0] + 2) < 0.3 && std::fabs(g[1] - 2) < 0.3 && std::fabs(g[2] + 7) < 0.6, "chords glide note to note, low to high; the extra from the nearest");
+        rd.play(0.05);
+        c.engine.noteOn(60, 100); rd.play(0.05);   // (one note over a held chord of three: the lowest takes it, the other two stop)
+        int h2 = 0; for (int i = 0; i < VOICES; i++) h2 += c.engine.voiceHeld(i);
+        CHECK(h2 == 1, "an old chord's extra notes stop (%d held)", h2);
+    }
+    {   // a note inside a control block sounds from the block's next sample
+        Controller c(5); c.engine.prepare(48000);
+        c.pull(SOUND, ARC2, 1, 1); c.release();
+        c.setAmpEnv(0, 0, 0, 0.3, 0, 0.08, -60, 0, 0, 0);
+        std::vector<float> L(4096), R(4096);
+        c.engine.process(L.data(), R.data(), 520);   // (8 samples into a block)
+        c.engine.noteOn(45, 127);
+        c.engine.process(L.data(), R.data(), 4096);
+        int first = -1; for (int i = 0; i < 4096; i++) if (std::fabs(L[i]) > 1e-4f) { first = i; break; }
+        std::printf("  22a a note 8 samples into a block: sound from sample %d (the limiter's look-ahead %d)\n", first, LIMIT_LATENCY);
+        CHECK(first >= 0 && first <= LIMIT_LATENCY + 2, "a true instant start");
+    }
+}
+
 int main(int argc, char** argv) {
-    if (argc > 1 && std::string(argv[1]) == "fm") { test15bFm(); test15c(); test15d(); test15e(); test21a(); std::printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails ? 1 : 0; }   // (one test: engine_test fm)
+    if (argc > 1 && std::string(argv[1]) == "fm") { test15bFm(); test15c(); test15d(); test15e(); test21a(); test22a(); std::printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails ? 1 : 0; }   // (one test: engine_test fm)
     testModel();
     testPlans();
     testCircles();
@@ -2581,6 +2666,7 @@ int main(int argc, char** argv) {
     test15d();
     test15e();
     test21a();
+    test22a();
     if (argc > 1) render(argv[1]);
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails ? 1 : 0;
