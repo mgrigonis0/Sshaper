@@ -800,6 +800,11 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   new voice starts at the last played note's pitch; a small Legato / Always box). The HI / LO overlap: the user keeps
   decimals ("no way to tell whether im dragging it up or down"); another fix is needed (proposed: wider box + L / H).
   The FILTER envelope note (points -100..+100 %, no AMOUNT) is enough, no mockup.
+- 19:55 proposals (mockups/glide_v1, not agreed): HI / LO overlap: L / H rejected ("bad practice"); proposed cut box
+  CUT_X 47 (the dial's Live box ends at 47), CUT_W 28 (from 49 / 24), labels and decimals kept. GLIDE: not in OUT
+  (user); proposed in EDIT's PITCH MOD row slot (empty 4th column), a slider 0 .. 2 s; legato only (user: "always
+  isnt needed"); chords glide voice to voice: old and new chords sorted by pitch, lowest to lowest; extra new notes
+  slide from the nearest old note, extra old notes just stop; a chord = notes within 15 ms (as Seq).
 
 ## Next step
 The user's Live test of 2026-12-21a (INSTALL.md "This build"). Then the user's Live test of 2026-12-15e (INSTALL.md: Live's CPU meter with SHIMMER on, and the 15e UI items). Then the
