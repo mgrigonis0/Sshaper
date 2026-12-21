@@ -795,6 +795,11 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   (12 dark; 24 = accent at 25 % over the well, the slider-fill blue #1F323D; 48 = full accent; the same for every
   12 / 24 / 48 slope box: EDIT RANGE, TONE cuts); EDIT columns narrowed (CURVE 62, RATE 46, OFFSET 46, RANGE 178..262, LX 268 LW 84).
   Not built; waiting on the user's verdict.
+- User 12-21 19:47: lane RANGE goes in the next build; GLIDE goes in the next build (design proposed, not agreed:
+  GLIDE knob in TONE's free slot column 4 row 1 above GAIN, 0 = off .. 2 s, constant time, linear in semitones; each
+  new voice starts at the last played note's pitch; a small Legato / Always box). The HI / LO overlap: the user keeps
+  decimals ("no way to tell whether im dragging it up or down"); another fix is needed (proposed: wider box + L / H).
+  The FILTER envelope note (points -100..+100 %, no AMOUNT) is enough, no mockup.
 
 ## Next step
 The user's Live test of 2026-12-21a (INSTALL.md "This build"). Then the user's Live test of 2026-12-15e (INSTALL.md: Live's CPU meter with SHIMMER on, and the 15e UI items). Then the
