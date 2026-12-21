@@ -706,6 +706,13 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
 - Hand-picked numbers are marked HAND-PICKED in the code (deal sizes, 8 voices, caps, envelope, level keeper).
 
 ## Known issues
+- **Ideas (user 12-21 18:02 local, not agreed for a build yet):** GLIDE (portamento) is wanted ("this is needed").
+  Per-note variation dropped ("too limited as a parameter"; randomisation, if ever, would be a bigger design).
+  Asked about: a frequency RANGE for PITCH MOD and AMP in their empty EDIT slots ("highpass 250: nothing under 250
+  gets modulated"). Feasible and cheap: synth.h targets() works out each tone's movement (wobble / drift -> cents, dB)
+  tone by tone at the tone's own pitch, so a weight from the tone's Hz (a soft edge, e.g. a third of an octave, so a
+  tone gliding across doesn't jump) can scale it; tones outside the range can skip the work (a little CPU saved).
+  Proposed look: a LO and a HI box in each slot, as TONE's cuts. Open: absolute Hz or following the note.
 - **21a in Live (user 12-21 17:46 local, screenshots; "note this down", not built):** (1) EDIT's KEY / SCALE: the
   value Live's live.menu draws ("maj") isn't centred with its word in the box. Suggested: draw the value in
   sshaper.edit.js (same font / baseline as the word) and make the menu's text see-through, as the cut boxes. (2) TONE
