@@ -706,6 +706,15 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
 - Hand-picked numbers are marked HAND-PICKED in the code (deal sizes, 8 voices, caps, envelope, level keeper).
 
 ## Known issues
+- **Asked 12-21 18:31 local (not built; mockups `/mnt/project-files/sshaper/mockups/range_v1/` and `tabs_v1/`):**
+  (1) EDIT / FILTER / AMP tabs all one width, starting at the pages' left edge (96), the open one running down into its
+  page as a picked lane runs into its tools (tabs_v1: dark tabs, the open one with an accent top line; KEY FOLLOW's
+  background dark like the tool column so FILTER's tab joins it). (2) "the cutoffs at the moment dont have a 12/24
+  flip": the click path is wired (sh_sound -> route p -> hlcs ..); only the digits change, the planned fix is 24 on the
+  accent fill (above); check with the user that the click registers at all. (3) A 48 dB slope (12 / 24 / 48) for the
+  cuts and filters: the user dropped 48 on 12-05 ("12 / 24, drop 48") for the filter; cheap here (the cuts and
+  filters are gains per tone, not real filters: one more power in cutGain / filterDb / hpDb); the slope parameters
+  become 3-item enums (old sets keep 12 / 24). A device-wide RANGE column (range_v1) is also mocked up.
 - **Ideas (user 12-21 18:02 local, not agreed for a build yet):** GLIDE (portamento) is wanted ("this is needed").
   Per-note variation dropped ("too limited as a parameter"; randomisation, if ever, would be a bigger design).
   Asked about: a frequency RANGE for PITCH MOD and AMP in their empty EDIT slots ("highpass 250: nothing under 250
