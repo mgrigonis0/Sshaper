@@ -706,6 +706,11 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
 - Hand-picked numbers are marked HAND-PICKED in the code (deal sizes, 8 voices, caps, envelope, level keeper).
 
 ## Known issues
+- **Tabs v2 (user 12-21 21:22 local: FILTER and AMP "not placed in one unified black background, like the edit is";
+  mockup `/mnt/project-files/sshaper/mockups/tabs_v2/unified_pages.png`, not built):** every page one dark field (the
+  well colour) to the columns' foot (device y 160), as EDIT; the sections apart by thin dividers only; the open tab
+  in the same dark colour, so it joins the page flush. How: eq.h drawEq / drawEnvs backgrounds well instead of panel,
+  sshaper.adsr.js and sshaper.follow.js the same (their panel below y 160 stays).
 - **Asked 12-21 18:31 local (not built; mockups `/mnt/project-files/sshaper/mockups/range_v1/` and `tabs_v1/`):**
   (1) EDIT / FILTER / AMP tabs all one width, starting at the pages' left edge (96), the open one running down into its
   page as a picked lane runs into its tools (tabs_v1: dark tabs, the open one with an accent top line; KEY FOLLOW's
