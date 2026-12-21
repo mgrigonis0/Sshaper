@@ -706,6 +706,17 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
 - Hand-picked numbers are marked HAND-PICKED in the code (deal sizes, 8 voices, caps, envelope, level keeper).
 
 ## Known issues
+- **FILTER envelope flat while a point is dragged (user 12-21 13:29 local, 21a: "it shows that im lifting it, but the
+  visual doesnt change"; 13:32: "we said there is no amount, amount is how I shape the filter envelope"):** the build
+  drifted from what the user agreed. The user's option B: no AMOUNT at all; each point's height IS how far the filter
+  moves there (up opens, down closes, from the middle line). What 21a built: the points are still 0..1 shares of a
+  hidden AMOUNT (feamt) that starts at 0 and is set by dragging an empty spot of the curve, so at AMOUNT 0 every point
+  is drawn on the middle line (eq.h yOfLevel: `yBase - level * amtF() * half`) and does nothing to the sound.
+  Fix for the next build (mockup first, not built): the points' levels bipolar, -100..+100 % each (fes, fep, feh, fee:
+  ranges 0..1 -> -1..1, so an old set's values stay as they were), drawn straight from the middle line, the drag sets
+  only the point; the engine's scale fixed at full (100 % = 6 octaves, FE_OCT); the empty-well AMOUNT drag, its
+  double-click and the "AMOUNT" readout go; feamt stays a parameter only so old sets open (unused, as adrift).
+
 - Saving in the set is new in 04d and not yet tried in Live (the pattern is Lifegiver 15e's, proven).
 - Page switching by [thispatcher] script show / hide is new here: to be confirmed in Live.
 - The quiet-tone skip (04f) is a switch on a threshold, which RULEBOOK discourages; it sits 100 dB under the voice
