@@ -63,8 +63,8 @@ _Last updated: 2026-12-16 00:45 local (released: 2026-12-15e)_
   - Seq: pressing play in Live sends every Seq lane to its start step (+ offset) (a bug: today only a lane change does).
   - Seq draw indicator: at the top of the lane, above the legs, never hidden.
   - AMP page: dragging an envelope point follows the mouse exactly (no curve); the numboxes keep their curved feel.
-  - OPEN (decision card 12-16 14:28): where the layer FOLLOWs (INHARMONIC, NOISE, NOTE) and the layers' LO / HI go
-    (options: TONE column per layer; AMP page becomes LAYERS (recommended); leave). The user doesn't want them on FILTER.
+  - (Resolved 12-16: the layer FOLLOWs and ANCHOR sit on FILTER's KEY FOLLOW; the LO / HI cuts in TONE, below.)
+  - The full current set rendered together: `/mnt/project-files/sshaper/mockups/queued_build/` (12-21).
   - FILTER page (mockups edit_v4..v8): KEY FOLLOW holds EQ, INHARMONIC and NOISE follow and ANCHOR (NOTE renamed;
     the header reads "anchor A2"), then the LP / HP slopes; the EQ well spans its box (eq.h GW 311). FILTER envelope
     AMOUNT in % (-100..100 % = the old -6..+6 oct), chosen option B (user 12-16 15:25 local): no control of its own;
