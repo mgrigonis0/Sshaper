@@ -807,6 +807,9 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   slide from the nearest old note, extra old notes just stop; a chord = notes within 15 ms (as Seq).
 - User 12-21 19:57: "yeah, these are great": the wider cut box (47 / 28) and GLIDE (PITCH MOD row slot, legato,
   chord voice-to-voice) are agreed for the next build, as is the tabs v4 mockup with the 24 dim blue.
+- User 12-21 20:07, agreed for the next build: KEY / SCALE value drawn centred by the view (Live's menu text hidden);
+  GLIDE slider with a time taper (more room for short times, as Live's time knobs); lane RANGE defaults LO 20 Hz /
+  HI 20 kHz, 12 dB. Instant attack, AMP rhythms smooth / gate and PITCH MOD speed in beats: being explained, open.
 
 ## Next step
 The user's Live test of 2026-12-21a (INSTALL.md "This build"). Then the user's Live test of 2026-12-15e (INSTALL.md: Live's CPU meter with SHIMMER on, and the 15e UI items). Then the
