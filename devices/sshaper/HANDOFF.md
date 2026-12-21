@@ -244,9 +244,9 @@ _Last updated: 2026-12-21 local (released: 2026-12-21a)_
 - Movement on TIMBRE points without the pull's tones: built in 10a (pulls, nearest stand-ins). To judge by ear: a
   stand-in that already moves plays both movements; level counts as much as pitch at 12 dB per octave
   (`STANDIN_DB_PER_OCT`, hand-picked); old sets get one pull per tone, an octave wide.
-- AMP rhythms: smooth pulses (tremolo) or choppier (gate)? 09a keeps them smooth.
+- AMP rhythms: smooth (closed 12-21 22:38: no gate, the CURVE shapes the changes; no change).
 - PITCH MOD's speed (WOBBLE until 10a) is in seconds (the engine's wobble turns every 0.05 .. 0.4 s, scaled by SPEED), not beats like AMP's:
-  tempo-based wobble would be a change to the engine's wobble. Asked of the user with 09a.
+  tempo-based wobble would be a change to the engine's wobble. Closed 12-21 22:38: seconds on purpose, no change.
 - MOVEMENT is sweep-only in 09a (the old movement wheel was "not handy"); SOUND too from 11a (the WHEEL code is kept).
 - DRIFT's top (10 ct; whole-note since 11c) and WIDTH's pitch curve (centred under 1 octave, full from 4) are hand-picked: to judge by ear.
 - The user's Live test of 09a (and what was left of 08d's).
@@ -810,6 +810,9 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
 - User 12-21 20:07, agreed for the next build: KEY / SCALE value drawn centred by the view (Live's menu text hidden);
   GLIDE slider with a time taper (more room for short times, as Live's time knobs); lane RANGE defaults LO 20 Hz /
   HI 20 kHz, 12 dB. Instant attack, AMP rhythms smooth / gate and PITCH MOD speed in beats: being explained, open.
+- User 12-21 22:38, for the next build: attack 0 = a true instant start ("I can always make attack a few ms"): a
+  fresh note's tones start at their level (no SMOOTH_S glide from 0), ENV_MIN_S to ~0, oscillators from a zero
+  crossing so it can't click. AMP rhythms and PITCH MOD seconds: closed, no change.
 
 ## Next step
 The user's Live test of 2026-12-21a (INSTALL.md "This build"). Then the user's Live test of 2026-12-15e (INSTALL.md: Live's CPU meter with SHIMMER on, and the 15e UI items). Then the
