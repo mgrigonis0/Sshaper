@@ -7,7 +7,8 @@
 // A click on the ANCHOR box again, or a page change, closes it without a change.
 // 15c (the redesign): it opens over the sound column's NOTE box (FOLLOW's third cell), centred on the column; the
 // see-through dials it covers (COVER, tools/build_device.py checks the list) are hidden while it is open, so its clicks
-// reach it.
+// reach it. 21a (user 12-16): ANCHOR is on the FILTER page's KEY FOLLOW; the menu opens under its box, over the slope
+// rows (no Live control there: COVER is empty).
 //
 // in:  bang (the ANCHOR box clicked: open, or close if open), anchor <midi> (its value), page <k> (close)
 // out: p anchor <midi> (to the hidden parameter), script show / hide sh_amenu (to [thispatcher])
@@ -30,7 +31,7 @@ var C = {
 var W = 94, H = 55;
 var CW = 15, CH = 10, OCT_Y = 10.5, NOTE_Y = 31;
 var OCT_LO = 1, OCT_HI = 5;
-var COVER = ["Inharmonic", "Noise", "sh_fnoise", "sh_rate", "sh_sync"];   // (the dials under the menu: build_device.py)
+var COVER = [];   // (the dials under the menu: build_device.py)
 var NOTE_N = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
 var anchor = 45, open = false, oct = 2, hover = -1;   // hover: 0..4 an octave, 10..21 a note

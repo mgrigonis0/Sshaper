@@ -7,10 +7,30 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-15e`, `sshaper.line: 2026-12-15e`, `sshaper.eq: 2026-12-15e`,
-`sshaper.show: 2026-12-15e` and `patch 2026-12-15e`.
+The Max window should print `sshaper~ 2026-12-21a`, `sshaper.line: 2026-12-21a`, `sshaper.eq: 2026-12-21a`,
+`sshaper.show: 2026-12-21a` and `patch 2026-12-21a`.
 
-## This build (2026-12-15e): what to check
+## This build (2026-12-21a): what to check
+The EDIT redesign (mockups edit_v1..v9, queued_build). Use a fresh copy of Sshaper.amxd: the device is now 908 wide.
+Note: FILTER envelope AMOUNT is now % (-100..100 % = the old -6..+6 octaves). An old set's AMOUNT reads its old
+octave number as % (e.g. 3 oct becomes 3 %): set it again.
+1. Header: SOUND title, EDIT tab, then FILTER | AMP. RANDOM's page is gone; it lives in EDIT.
+2. EDIT: per lane CURVE, RATE, OFFSET (Seq only: reads the step it starts on, "+2"), the lane's slot, the commit /
+   action switches. CURVE and RATE are dim in Drag, OFFSET dim unless Seq (they still work). The Roll counts: drag on
+   "x16" (right / up more). GLOBAL Drag / Path / Seq and up / down / shuffle set every lane; lit only when all agree.
+3. Seq: press Live's play: every Seq lane starts from its first step (plus OFFSET).
+4. M on each lane but TIMBRE: mutes its sound only; the lane still plays on, Undo, Roll and saving still work.
+5. Sound column: TONE has HI / LO cut boxes per layer (drag the number; click 12 / 24 for the slope), LANES has RATE,
+   CURVE AMT (scales every CURVE; 100 % = as set), OFFSET (added to every Seq lane).
+6. FILTER: KEY FOLLOW has EQ, INHARMONIC, NOISE and ANCHOR (its menu opens under it), then the slopes. The EQ fills
+   its box. The FILTER envelope: drag the curve (or a point) up / down for AMOUNT, double-click the empty well: 0.
+7. AMP: no cut row; all A / D / S / R boxes on the same two rows. A dragged point lands under the mouse; Shift drags
+   finely as before.
+8. Everywhere "Path" instead of "Road"; random ORDER is a shuffle icon; the Seq indicator is an arrow on the lane's
+   top.
+9. Check in Live: the numbers in the boxes sit level with their words (my renders can't show Live's fonts).
+
+## 2026-12-15e: what to check
 Use a fresh copy of Sshaper.amxd.
 1. CPU (Live's meter, 4-note chords, the same set as before): SHIMMER on should cost far less than in 15d (offline:
    about half); plain, WIDTH and FM a little less (offline: 10-20 %). The sound should not change: tell me if

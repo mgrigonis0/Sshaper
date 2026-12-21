@@ -26,7 +26,7 @@ function script(words) {
 // the page's own message ("script show a, script hide b, ...")
 const pageMsg = boxes.filter(b => b.maxclass === "message" && /^script show /.test(b.text || "")).find(b => {
     const shows = b.text.split(", ").filter(t => t.startsWith("script show ")).map(t => t.slice(12));
-    return shows.indexOf(["sh_show", "sh_follow", "sh_amp", "sh_random"][page]) >= 0;
+    return shows.indexOf(["sh_show", "sh_follow", "sh_amp", "sh_edit"][page]) >= 0;
 });
 for (const t of pageMsg.text.split(", ")) script(t.split(" "));
 const initial = {};   // each parameter's initial value, by its message name (the [prepend <name>] under it)
@@ -102,6 +102,7 @@ for (const b of boxes) {
         out += `<text x="${x + 2}" y="${y + h / 2 + mz * 0.36}" font-family="${mf}" font-weight="500" font-size="${mz}" fill="#efeeef">${fmt(initial[name].v, b)}</text>`;
         out += `<path d="M${x + w - 7},${y + h / 2 - 1} h4 l-2,2.5Z" fill="#8a8b8c"/>\n`;
     }
-    if (b.maxclass === "live.numbox" && name) out += `<text x="${x + w - 2}" y="${y + h / 2 + 2.2}" text-anchor="end" font-family="DejaVu Sans Mono" font-size="6" fill="#efeeef">${fmt(initial[name].v, b)}</text>\n`;
+    if (b.maxclass === "live.numbox" && name && !(b.textcolor && b.textcolor[3] === 0)) out += `<text x="${x + w - 2}" y="${y + h / 2 + 2.2}" text-anchor="end" font-family="DejaVu Sans Mono" font-size="6" fill="#efeeef">${fmt(initial[name].v, b)}</text>\n`;
 }
-fs.writeFileSync(outFile, `<svg xmlns="http://www.w3.org/2000/svg" width="870" height="169" viewBox="0 0 870 169">\n<rect width="870" height="169" fill="#19181a"/>\n${out}</svg>\n`);
+const W = pat.devicewidth;
+fs.writeFileSync(outFile, `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="169" viewBox="0 0 ${W} 169">\n<rect width="${W}" height="169" fill="#19181a"/>\n${out}</svg>\n`);

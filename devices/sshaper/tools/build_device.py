@@ -7,12 +7,13 @@ Same generator design as Tshaper's and Fshaper's tools/build_device.py (proven i
 Notes:    midiin -> midiparse -> [prepend note] -> sshaper~ (velocity 0 = off). Chords: 8 voices.
 Tempo:    live.path live_set -> live.observer tempo -> [prepend tempo] -> sshaper~ (roads are tempo-synced).
 Signal:   sshaper~ (outlets 0, 1) -> plugout~ (and the output meter)
-Layout:   15c (the redesign, user 12-15, mockup redesign_v4), 870 x 169: the left panel (the header; four pages) and the
+Layout:   15c (the redesign, user 12-15, mockup redesign_v4; 21a: 908 wide), 908 x 169: the left panel (the header; four pages) and the
           sound column on the right (every page). SOUND page: the lane list and the tool column (jsui sshaper.list.js),
           the SPECTRUM strip (sshaper.show: a press with the armed tool) over the chosen lane's POINTS (sshaper.line,
           solo). FILTER page: the FOLLOW column (jsui), the EQ (sshaper.eq kind 0), the FILTER envelope (kind 1) and its
           A / D / S / R strip (jsui sshaper.adsr.js). AMP page: the layers' and the master envelopes (kind 2) and their
-          strip. RANDOM page: the list, the Rolls in the tool column, the switches (jsui sshaper.random.js). The hidden
+          strip. EDIT page (21a, was RANDOM): the narrow list and every lane's CURVE, RATE, OFFSET, slot, RANDOM switches,
+          the Rolls and GLOBAL (jsui sshaper.edit.js). The hidden
           Page parameter shows one page: [thispatcher] script show / hide by varname. No two boxes of a page overlap,
           and with the header and the sound column each page tiles the device (checked below).
 Displays: sshaper.show, sshaper.line and sshaper.eq are C++ UI objects (source/display/); their messages go to
@@ -95,20 +96,20 @@ def c255(r, g, b, a=1.0):
 # 15c (the redesign, user 12-15, mockup redesign_v4): the left panel (x 4 .. 652) has the header and four pages, the
 # right panel (656 .. 866) the sound column on every page. Every page's boxes, with the header and the sound column,
 # tile the device exactly (checked below).
-DEVICE_W, DEV_H = 870, 169
-HEADER_R = (0, 0, 648, 27)          # the header jsui: LANES (a title), FILTER / AMP / RANDOM, Undo, Reset (15d: no SOUND tab)
-SOUNDCOL_R = (648, 0, 222, 169)     # the sound column jsui (every page): TONE, FOLLOW, MOTION, VOICE, OUT, the meter
-LIST_R = (0, 27, 210, 142)          # SOUND and RANDOM pages: the lane list and the tool column (sshaper.list.js)
-LISTN_R = (0, 27, 96, 142)          # 15d (mockup v5): FILTER and AMP pages: the same box, the list alone (the page sets its size)
+DEVICE_W, DEV_H = 908, 169          # 21a (user 12-16 15:28): 38 wider, TONE's cut boxes (the pages keep their width)
+HEADER_R = (0, 0, 648, 27)          # the header jsui: SOUND (a title), EDIT, FILTER / AMP, Undo, Reset (15d: no SOUND tab)
+SOUNDCOL_R = (648, 0, 260, 169)     # the sound column jsui (every page): TONE (21a: with the cuts), LANES, MOTION, VOICE, OUT, the meter
+LIST_R = (0, 27, 210, 142)          # SOUND page: the lane list and the tool column (sshaper.list.js)
+LISTN_R = (0, 27, 96, 142)          # 15d (mockup v5): FILTER, AMP (21a: and EDIT) pages: the same box, the list alone (the page sets its size)
 SPEC_R = (210, 27, 438, 53)         # SOUND page: the SPECTRUM strip (sshaper.show; show.h W x BOX_H)
 POINTS_R = (210, 80, 438, 89)       # SOUND page: the chosen lane's points (sshaper.line, solo; line.h SOLO_W x SOLO_BOX_H)
-RANDOM_R = (210, 27, 438, 142)      # RANDOM page: the switches (sshaper.random.js)
+EDIT_R = (96, 27, 552, 142)         # 21a: EDIT page: every lane's CURVE, RATE, OFFSET, slot, RANDOM switches; the Rolls, GLOBAL (sshaper.edit.js)
 FOLLOW_R = (96, 27, 94, 142)        # FILTER page: its left column jsui (15d, mockup v5: KEY FOLLOW, at the tool column)
 EQ_R = (190, 27, 320, 142)          # FILTER page: sshaper.eq kind 0 (15d: eq.h EQ_W)
 FENV_R = (510, 27, 138, 108)        # FILTER page: sshaper.eq kind 1 (the FILTER envelope)
 FSTRIP_R = (510, 135, 138, 34)      # FILTER page: its A / D / S / R strip (sshaper.adsr.js)
-AMP_R = (96, 27, 552, 96)           # AMP page: sshaper.eq kind 2 (15d: from the tool column, eq.h AMP_W)
-ASTRIP_R = (96, 123, 552, 46)       # AMP page: their A / D / S / R strip and the layers' LO / HI cuts (sshaper.adsr.js)
+AMP_R = (96, 27, 552, 108)          # AMP page: sshaper.eq kind 2 (15d: from the tool column, eq.h AMP_W; 21a: 108 high, as FILTER's)
+ASTRIP_R = (96, 135, 552, 34)       # AMP page: their A / D / S / R strip (sshaper.adsr.js; 21a: the cuts went to TONE)
 STORES = 8                          # source/engine/state.h STORES
 
 
@@ -125,8 +126,8 @@ ADSR_JS = (OUT / "sshaper.adsr.js").read_text()
 ANCHOR_JS = (OUT / "sshaper.anchor.js").read_text()
 LIST_JS = (OUT / "sshaper.list.js").read_text()
 SOUND_JS = (OUT / "sshaper.sound.js").read_text()
-RANDOM_JS = (OUT / "sshaper.random.js").read_text()
-JS_FILES = ("header", "sound", "list", "random", "follow", "adsr", "anchor")
+EDIT_JS = (OUT / "sshaper.edit.js").read_text()
+JS_FILES = ("header", "sound", "list", "edit", "follow", "adsr", "anchor")
 
 
 # --------------------------------------------------------------------------------------------- core
@@ -159,6 +160,12 @@ lobs = obj("live.observer", (380, 140, 90, 22), ins=2, outs=2)
 ptempo = obj("prepend tempo", (380, 170, 90, 22))
 wire(tinit, 3, tpath, 0); wire(tpath, 0, lpath, 0); wire(lpath, 0, lobs, 1)
 wire(tinit, 2, tprop, 0); wire(tprop, 0, lobs, 0); wire(lobs, 0, ptempo, 0); wire(ptempo, 0, eng, 0)
+# 21a (user 12-16: "restarting live transport doesnt restart the sequence"): Live's play pressed -> every Seq lane from
+# its start step (plus its OFFSET); sshaper~ "restart 1" (0, the stop, does nothing)
+pplay = msg("property is_playing", (620, 110, 120, 22))
+lobs2 = obj("live.observer", (620, 140, 90, 22), ins=2, outs=2)
+prest = obj("prepend restart", (620, 170, 100, 22))
+wire(lpath, 0, lobs2, 1); wire(tinit, 2, pplay, 0); wire(pplay, 0, lobs2, 0); wire(lobs2, 0, prest, 0); wire(prest, 0, eng, 0)
 
 # --------------------------------------------------------------------------------------------- the displays and views
 INFO = ("Sshaper: a sound built sine by sine. Hold a note or a chord. Pick a lane in the LANES list (TIMBRE, "
@@ -167,23 +174,27 @@ INFO = ("Sshaper: a sound built sine by sine. Hold a note or a chord. Pick a lan
         "Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; "
         "let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to "
         "drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. Each lane "
-        "has Drag, Road and Seq and its own ORDER, and a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: "
-        "automate it). TIMBRE's INHARMONIC FADE, REVOICE's KEY, SCALE and CURVE (how a move goes to the new pitch: -100 % "
-        "jumps at the start, +100 % at the end, 0 even), VOWEL's STRENGTH (-200 .. 200 %: below 0 the "
-        "curve turns over) and FM's STRENGTH (0 .. 200 %) sit under the tools. The sound column: TONE (each layer's "
-        "level), FOLLOW (how much the inharmonic and noise layers follow the note, toward NOTE), MOTION (DEPTH, SPEED, "
-        "SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, RATE: every Road / Seq interval 0.25x .. 4x, GAIN) and "
-        "the output meter. FILTER: the EQ curve (alt-drag "
-        "a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass, each with its own 12 / 24 dB "
-        "SLOPE; the FILTER envelope and its AMOUNT. AMP: each layer's level envelope and the master AMP envelope. RANDOM: "
-        "Roll gives each lane whose switch is on a random picker stroke (COMMIT) or a random Road or Seq action (ACTION); "
-        "the box beside each Roll sets how many (x1 .. x64; one Undo takes a whole COMMIT batch back). Road / Seq switch all six lanes. Every knob, slider and A / D / S / R box can be automated. Undo removes the last "
+        "has Drag, Path and Seq and its own ORDER, a POS knob in the list (where Drag plays, 0 .. 100 % of the lane: "
+        "automate it) and an M (mute: the lane's sound bypassed, the lane still plays on; not TIMBRE). EDIT: each lane's "
+        "CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), "
+        "RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), its own "
+        "slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %) "
+        "and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM "
+        "ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole "
+        "COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI "
+        "and LO cut and their 12 / 24 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to "
+        "every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the "
+        "output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward "
+        "ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: "
+        "resonance), HP the high-pass; the FILTER envelope: drag the curve up or down for its AMOUNT. AMP: each layer's "
+        "level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. Every knob, "
+        "slider and box can be automated. Undo removes the last "
         "point; Reset (click twice) starts everything over, and Undo right after brings it back.")
-# 15c: four pages (the Page parameter's order): SOUND, FILTER, AMP, RANDOM. The header and the sound column are on all.
-SOUND = 0; FILTER = 1; AMP = 2; RANDOM = 3
+# 15c: four pages (the Page parameter's order): SOUND, FILTER, AMP, RANDOM (21a: EDIT). The header and the sound column are on all.
+SOUND = 0; FILTER = 1; AMP = 2; EDIT = 3
 NPAGES = 4
-LIST_PAGES = (SOUND, FILTER, AMP, RANDOM)   # the lane list's (and its POS knobs'; 15d: every page)
-PAGE_RECT = {"sh_list": {FILTER: LISTN_R, AMP: LISTN_R}}   # (15d) a box's size on a page, when not its own
+LIST_PAGES = (SOUND, FILTER, AMP, EDIT)   # the lane list's (and its POS knobs' and M's; 15d: every page)
+PAGE_RECT = {"sh_list": {FILTER: LISTN_R, AMP: LISTN_R, EDIT: LISTN_R}}   # (15d) a box's size on a page, when not its own
 CLEAR = c255(0, 0, 0, 0)
 PAGES = [[] for _ in range(NPAGES)]     # each page's boxes, by varname (page 0 shown at first, the others hidden)
 
@@ -210,27 +221,28 @@ def view(cls, patch_rect, pres, varname, page, **extra):
 
 hdr = box("jsui", (500, 230, 648, 27), ins=1, outs=1, pres=HEADER_R, filename="sshaper.header.js", parameter_enable=0, varname="sh_hdr",
           border=0, annotation=INFO, annotation_name="Sshaper", background=1)
-sndc = box("jsui", (1200, 230, 222, 169), ins=1, outs=1, pres=SOUNDCOL_R, filename="sshaper.sound.js", parameter_enable=0,
+sndc = box("jsui", (1200, 230, 260, 169), ins=1, outs=1, pres=SOUNDCOL_R, filename="sshaper.sound.js", parameter_enable=0,
            varname="sh_sound", border=0, annotation=INFO, annotation_name="Sshaper", background=1)
 listv = view("jsui", (380, 520, 210, 142), LIST_R, "sh_list", LIST_PAGES, filename="sshaper.list.js", outs=4)
 show = view("sshaper.show", (620, 300, 438, 53), SPEC_R, "sh_show", SOUND)
 lin = view("sshaper.line", (620, 380, 438, 89), POINTS_R, "sh_line", SOUND, solo=1)
-rnd = view("jsui", (380, 900, 438, 142), RANDOM_R, "sh_random", RANDOM, filename="sshaper.random.js")
+edv = view("jsui", (380, 900, 552, 142), EDIT_R, "sh_edit", EDIT, filename="sshaper.edit.js")
 fol = view("jsui", (500, 700, 94, 142), FOLLOW_R, "sh_follow", FILTER, filename="sshaper.follow.js")
 eqv = view("sshaper.eq", (600, 700, 320, 142), EQ_R, "sh_eq", FILTER, kind=0)
 fenv = view("sshaper.eq", (1060, 700, 138, 108), FENV_R, "sh_fenv", FILTER, kind=1)
 fstrip = view("jsui", (1060, 820, 138, 34), FSTRIP_R, "sh_fstrip", FILTER, filename="sshaper.adsr.js")
-ampv = view("sshaper.eq", (1100, 900, 552, 96), AMP_R, "sh_amp", AMP, kind=2)
-astrip = view("jsui", (1100, 1010, 552, 46), ASTRIP_R, "sh_astrip", AMP, filename="sshaper.adsr.js")
+ampv = view("sshaper.eq", (1100, 900, 552, 108), AMP_R, "sh_amp", AMP, kind=2)
+astrip = view("jsui", (1100, 1010, 552, 34), ASTRIP_R, "sh_astrip", AMP, filename="sshaper.adsr.js")
 CPP = {show: SPEC_R, lin: POINTS_R, eqv: EQ_R, fenv: FENV_R, ampv: AMP_R}   # the C++ displays
-# NOTE (FOLLOW's anchor, 08b; 15c in the sound column's third FOLLOW cell): an invisible Live button over the box opens
-# the menu (a jsui in front, shown by [thispatcher] while open), centred over the column; the dials under it are hidden
-# while it is open (sshaper.anchor.js COVER)
-_ax, _ay, _aw, _ah = (jsconst(SOUND_JS, k) for k in ("ANCHOR_X", "ANCHOR_Y", "ANCHOR_W", "ANCHOR_H"))
-ANCHOR_BTN_R = (SOUNDCOL_R[0] + _ax, SOUNDCOL_R[1] + _ay - 1, _aw, _ah + 2)   # (14 high: RULEBOOK, a see-through control at least 14 px)
+# ANCHOR (08b; 21a, user 12-16: on the FILTER page's KEY FOLLOW, sshaper.follow.js AX .. AH): an invisible Live button
+# over the box opens the menu (a jsui in front, shown by [thispatcher] while open) under it, over the slope rows (no
+# Live control there: sshaper.anchor.js COVER is empty)
+_ax, _ay, _aw, _ah = (jsconst(FOLLOW_JS, k) for k in ("AX", "AY", "AW", "AH"))
+ANCHOR_BTN_R = (FOLLOW_R[0] + _ax, FOLLOW_R[1] + _ay, _aw, _ah)   # (14 high: RULEBOOK, a see-through control at least 14 px)
 AMENU_W, AMENU_H = jsconst(ANCHOR_JS, "W"), jsconst(ANCHOR_JS, "H")
-AMENU_R = (ANCHOR_BTN_R[0] + _aw / 2 - AMENU_W / 2, ANCHOR_BTN_R[1] - AMENU_H - 2, AMENU_W, AMENU_H)
-abtn = box("live.text", (1200, 420, 40, 15), ins=1, outs=2, pres=ANCHOR_BTN_R, varname="sh_anchorbtn", parameter_enable=0,
+AMENU_R = (FOLLOW_R[0], DEV_H - AMENU_H, AMENU_W, AMENU_H)
+add_page("sh_anchorbtn", FILTER)
+abtn = box("live.text", (1200, 420, 40, 15), ins=1, outs=2, pres=ANCHOR_BTN_R, varname="sh_anchorbtn", parameter_enable=0, hidden=1,
            mode=0, text="", texton="", bgcolor=CLEAR, bgoncolor=CLEAR, activebgcolor=CLEAR, activebgoncolor=CLEAR,
            bordercolor=CLEAR, focusbordercolor=CLEAR, textcolor=CLEAR, textoncolor=CLEAR, activetextcolor=CLEAR,
            activetextoncolor=CLEAR, annotation=INFO, annotation_name="Sshaper")
@@ -254,6 +266,7 @@ for m in range(2):
 # pulling, raction), 5 the header (canundo, note), 6 the EQ (note, partials)
 wire(eng, 2, show, 0); wire(eng, 3, show, 0)      # (the tones at the cursor, and a press's with its candidates)
 wire(eng, 4, lin, 0); wire(eng, 4, listv, 0)      # (each lane's count of points for the list)
+wire(eng, 4, edv, 0)                              # (21a: setseq, each lane's steps restored: EDIT's OFFSET reading)
 wire(eng, 5, hdr, 0)
 for e in (eqv, fenv, ampv):
     wire(eng, 6, e, 0)   # (the note and the partials: the EQ uses them, the envelopes ignore them)
@@ -261,14 +274,18 @@ wire(show, 0, eng, 0)                             # (the presses: sweep, msweep,
 # "p <name> <v>" from the displays -> the hidden parameters; the rest -> sshaper~
 lroute = obj("route p hdr focus", (620, 500, 100, 22), ins=2, outs=4)
 wire(lin, 0, lroute, 0); wire(lroute, 3, eng, 0)
+wire(lroute, 3, edv, 0)                           # (21a: seq, a lane's steps drawn: EDIT's OFFSET reading)
 wire(listv, 1, lin, 0)                            # (a lane picked: the points show it)
 wire(listv, 2, show, 0)                           # (a tool armed: the spectrum's presses use it)
-lsroute = obj("route p", (450, 680, 60, 22), ins=2, outs=2)   # (RANDOM: Road / Seq set the modes; roll to the switches)
-wire(listv, 3, lsroute, 0); wire(lsroute, 1, rnd, 0)
-wire(rnd, 0, eng, 0)                              # (rcommit / raction)
+lsroute = obj("route p", (450, 680, 60, 22), ins=2, outs=2)   # (15d: p page 0, a lane's click on another page)
+wire(listv, 3, lsroute, 0)
+edroute = obj("route p", (450, 1060, 60, 22), ins=2, outs=2)   # (21a, EDIT: GLOBAL's modes / ORDERs; rcommit / raction to sshaper~)
+wire(edv, 0, edroute, 0); wire(edroute, 1, eng, 0)
+scroute = obj("route p", (1200, 410, 60, 22), ins=2, outs=2)   # (21a: TONE's slope boxes)
+wire(sndc, 0, scroute, 0)
 hroute = obj("route p", (1050, 260, 60, 22), ins=2, outs=2)
 wire(hdr, 0, hroute, 0); wire(hroute, 1, eng, 0)
-wire(hroute, 1, rnd, 0)     # (13d, user 12-14 16:04: Reset turns RANDOM's switches back on, and shows it)
+wire(hroute, 1, edv, 0)     # (13d, user 12-14 16:04: Reset turns RANDOM's switches back on, and shows it)
 wire(hroute, 1, listv, 0)   # (15c: and the armed tool goes)
 froute = obj("route p", (500, 860, 60, 22), ins=2, outs=2)
 wire(fol, 0, froute, 0)
@@ -469,9 +486,30 @@ PARAMS += [("fmamt", "FM Strength", "FM Str", 0, 0, 200, 100, 5, 1.0, None),
 LRATE_EXP = 4.0875   # (1 - 1/16) / (16 - 1/16) = 0.5 ^ LRATE_EXP; sshaper.sound.js draws the same (user 12-15 20:29: "x16 both ways"; was 0.25 .. 4)
 PARAMS += [("lrate", "Lane Rate", "Lane Rate", 0, 0.0625, 16, 1, 1, LRATE_EXP, None),
            ("rvcurve", "Revoice Curve", "Rv Curve", 0, -100, 100, 0, 5, 1.0, None)]
+# 21a (the EDIT page, user 12-16 .. 12-21, mockups edit_v1 .. v9): each lane's CURVE (-100 .. 100 %; REVOICE's is
+# rvcurve, above), RATE (1/16 .. 16 x, times the global RATE, 1x at mid-travel), OFFSET (its Seq's start, a share of its
+# steps, 0 .. 100 %) and MUTE (not TIMBRE: its sound bypassed, the lane plays on); the master's LANES: CURVE AMT
+# (scales every lane's CURVE; 100 % = as set) and OFFSET (added to every lane's). 0 / 1x / off / 100 % in old sets: an
+# old set plays as before
+LANE_LONG = (("t", "Timbre"), ("m", "Pitch Mod"), ("a", "Amp"), ("rv", "Revoice"), ("vw", "Vowel"), ("sv", "FM"))
+for pre, longp in LANE_LONG:
+    if pre != "rv":
+        PARAMS.append((pre + "curve", f"{longp} Curve", f"{pre.upper()} Curve", 0, -100, 100, 0, 5, 1.0, None))
+for pre, longp in LANE_LONG:
+    PARAMS.append((pre + "lr", f"{longp} Rate", f"{pre.upper()} Rate", 0, 0.0625, 16, 1, 1, LRATE_EXP, None))
+for pre, longp in LANE_LONG:
+    PARAMS.append((pre + "off", f"{longp} Offset", f"{pre.upper()} Offset", 0, 0, 100, 0, 5, 1.0, None))
+for pre, longp in LANE_LONG[1:]:
+    PARAMS.append((pre + "mute", f"{longp} Mute", f"{pre.upper()} Mute", 2, 0, 1, 0, 0, 1.0, ["Off", "On"]))
+PARAMS += [("gcurve", "Curve Amount", "Curve Amt", 0, -100, 100, 100, 5, 1.0, None),
+           ("goff", "Offset", "Offset", 0, 0, 100, 0, 5, 1.0, None)]
+LANE_CURVE = ["tcurve", "mcurve", "acurve", "rvcurve", "vwcurve", "svcurve"]   # (lane order: the engine's)
+LANE_RATE = [p + "lr" for p, _ in LANE_LONG]
+LANE_OFF = [p + "off" for p, _ in LANE_LONG]
+LANE_MUTE = [None] + [p + "mute" for p, _ in LANE_LONG[1:]]
 NAMES = [p[0] for p in PARAMS]
 proute = obj("route " + " ".join(NAMES), (40, 760, 1400, 22), ins=2, outs=len(NAMES) + 1)
-for r in [lroute, hroute, froute, lsroute, aroute] + eroutes:
+for r in [lroute, hroute, froute, lsroute, aroute, edroute, scroute] + eroutes:
     wire(r, 0, proute, 0)
 wire(eng, 8, proute, 0)   # 05a: Reset and its Undo set the parameters ("<name> <value>")
 # 05a: every parameter's default, for Reset (sent at load, before the parameters' own values)
@@ -510,8 +548,10 @@ SX0, SCW, SY0 = (jsconst(SOUND_JS, k) for k in ("SX0", "SCW", "SY0"))
 assert re.search(r"SCH = 137 / 3;", SOUND_JS)
 SCH = 137 / 3
 RING_R, RING_DY, DIAL_TOP, DIAL_W, DIAL_H = (jsconst(SOUND_JS, k) for k in ("RING_R", "RING_DY", "DIAL_TOP", "DIAL_W", "DIAL_H"))
+LH_W = jsconst(SOUND_JS, "LH_W")
+def snd_cx(c): return SX0 + SCW * (c + 0.5) + (LH_W if c >= 1 else 0)   # (sshaper.sound.js cx: 21a, TONE LH_W wider)
 for n, c, r in zip(KN, KC, KR):
-    cx, cy = SX0 + SCW * (c + 0.5), SY0 + SCH * r + RING_DY
+    cx, cy = snd_cx(c), SY0 + SCH * r + RING_DY
     CONTROLS[n] = ("live.dial", (SOUNDCOL_R[0] + cx - DIAL_W / 2, SOUNDCOL_R[1] + cy - RING_R - DIAL_TOP, DIAL_W, DIAL_H), KNOB, ALWAYS, SOUNDCOL_R)
 # the A / D / S / R boxes (sshaper.adsr.js): two rows of two in each envelope's well
 FILTER_ADSR = [["fea", "fed", "feh", "fer"]]
@@ -526,46 +566,60 @@ for envs, wxs, ww, strip, page in ((FILTER_ADSR, jsconst(ADSR_JS, "FILTER_WX"), 
         for k, n in enumerate(names):
             CONTROLS[n] = ("live.numbox", (strip[0] + wx + BOX_IN + (k % 2) * (bw + BOX_GAP), strip[1] + rows[k // 2], bw - 2, BOX_H - NUM_LIFT),
                            ADSR_BOX, page, strip)
-# 08c: the layers' LO / HI cut boxes, on the A / D / S / R grid under S and R
-CUT_BW = jsconst(ADSR_JS, "CUT_BW")
-for l, wx in enumerate(jsconst(ADSR_JS, "AMP_WX")[:3]):
-    bw = (jsconst(ADSR_JS, "AMP_WW") - 2 * BOX_IN - BOX_GAP) / 2
-    for k, n in enumerate(CUT_NAMES[4 * l:4 * l + 2]):
-        CONTROLS[n] = ("live.numbox", (ASTRIP_R[0] + wx + BOX_IN + k * (bw + BOX_GAP), ASTRIP_R[1] + jsconst(ADSR_JS, "CUT_Y"), CUT_BW - 2, BOX_H - NUM_LIFT),
-                       ADSR_BOX, AMP, ASTRIP_R)
-CONTROLS["eqfol"] = ("live.slider", tuple(FOLLOW_R[k] + jsconst(FOLLOW_JS, n) for k, n in ((0, "SX"), (1, "SY"))) +
-                     (jsconst(FOLLOW_JS, "SW"), jsconst(FOLLOW_JS, "SH")), dict(SLIDER, orientation=1, shownumber=0), FILTER, FOLLOW_R)
+# 21a (user 12-16, mockup edit_v5): each layer's HI (top) and LO cut boxes beside its TONE dial (sshaper.sound.js
+# CUT_X, cutY): a see-through Live number box over each (the view draws its value, "20k"; the slope boxes are the view's)
+CUT_X, CUT_W, CUT_H, CUT_DY = (jsconst(SOUND_JS, k) for k in ("CUT_X", "CUT_W", "CUT_H", "CUT_DY"))
+assert re.search(r"function cutY\(r, k\) \{ return cy\(r\) \+ RING_DY - 12\.5 \+ k \* CUT_DY; \}", SOUND_JS)
+for r, pre in enumerate("hjn"):
+    for k, n in enumerate((pre + "hc", pre + "lc")):
+        CONTROLS[n] = ("live.numbox", (SOUNDCOL_R[0] + CUT_X, SOUNDCOL_R[1] + SY0 + SCH * r + RING_DY - 12.5 + k * CUT_DY, CUT_W, CUT_H), NUMBOX, ALWAYS, SOUNDCOL_R)
+# KEY FOLLOW (sshaper.follow.js): EQ, and (21a) the inharmonic and noise layers' follow, each a see-through slider
+_sx, _sw, _sh = (jsconst(FOLLOW_JS, k) for k in ("SX", "SW", "SH"))
+for n, y in zip(("eqfol", "finh", "fnoise"), [jsconst(FOLLOW_JS, "SY")] + jsconst(FOLLOW_JS, "FY")):
+    CONTROLS[n] = ("live.slider", (FOLLOW_R[0] + _sx, FOLLOW_R[1] + y, _sw, _sh), dict(SLIDER, orientation=1, shownumber=0), FILTER, FOLLOW_R)
 
 # varnames: the old parameters keep theirs (their long names); new ones get sh_<name> (the scripts use them)
 VARNAME = {p[0]: (p[1] if p[0] in ("mode", "order", "fade", "inh", "noise") else "sh_" + p[0]) for p in PARAMS}
 # 15c: the lane list and the tool column (sshaper.list.js): each lane's POS knob on its row (SOUND and RANDOM pages);
 # the picked lane's mode, ORDER and extra slot in the tool column, shown by the list (one lane's set at a time)
-L = {k: jsconst(LIST_JS, k) for k in ("LIST_X1", "POS_DX", "POS_W", "POS_H", "RH", "RG", "GG", "IN_X", "IN_W", "SLOT_Y", "SLOT2_Y",
-                                       "SLOT_H", "MODE_Y", "ORDER_Y", "SEG_H", "TOOL_X0", "TOOL_X1", "LIST_X0")}
+L = {k: jsconst(LIST_JS, k) for k in ("LIST_X1", "POS_DX", "POS_W", "POS_H", "RH", "RG", "GG", "IN_X", "IN_W", "MODE_Y", "ORDER_Y",
+                                       "SEG_H", "TOOL_X0", "TOOL_X1", "LIST_X0", "MUTE_DX", "MUTE_S")}
 ROW_LANE = [int(v) for v in jsconst(LIST_JS, "ROW_LANE")]
 def list_row_y(r): return r * (L["RH"] + L["RG"]) + (L["GG"] - L["RG"] if r >= 4 else 0)
 def at_list(r): return (LIST_R[0] + r[0], LIST_R[1] + r[1], r[2], r[3])
 LANE_P = (("mode", "order", "tpos"), ("mmode", "morder", "mpos"), ("amode", "aorder", "apos"),
           ("rvmode", "rvorder", "rvpos"), ("vwmode", "vworder", "vwpos"), ("svmode", "svorder", "svpos"))
-SLOT_P = {0: ["fade"], 3: ["skey", "sscale", "rvcurve"], 4: ["vowamt"], 5: ["fmamt"]}   # (15d: rvcurve on the second row)
 DYNAMIC = set()
 LANE_SET = {}   # a dynamic control -> its lane (only one lane's set shows at a time)
-KEYW = jsconst(LIST_JS, "KEY_LW")
+# 21a: the M (mute) on every lane but TIMBRE: a see-through Live toggle, 14 px (RULEBOOK), centred on the drawn M
+TOGGLE = dict(TAB, mode=1, text="", texton="")
+for l in range(1, 6):
+    r = ROW_LANE.index(l)
+    mx, my = L["LIST_X1"] - L["MUTE_DX"] + L["MUTE_S"] / 2, list_row_y(r) + L["RH"] / 2
+    CONTROLS[LANE_MUTE[l]] = ("live.text", at_list((mx - 7, my - 7, 14, 14)), TOGGLE, LIST_PAGES, LIST_R)
+# 21a: the EDIT page (sshaper.edit.js): each lane's row of cells, every one a see-through Live control
+E = {k: jsconst(EDIT_JS, k) for k in ("RH", "RG", "GG", "CH", "CX", "CW", "RX", "RW", "OX", "OW", "LX", "LW", "KEY_LW")}
+assert E["RH"] == L["RH"] and E["RG"] == L["RG"] and E["GG"] == L["GG"] and jsconst(EDIT_JS, "ROW_LANE") == jsconst(LIST_JS, "ROW_LANE")
+def at_edit(r): return (EDIT_R[0] + r[0], EDIT_R[1] + r[1], r[2], r[3])
+SLIDER_H = dict(SLIDER, orientation=1)
+for l in range(6):
+    cy = list_row_y(ROW_LANE.index(l)) + (E["RH"] - E["CH"]) / 2
+    CONTROLS[LANE_CURVE[l]] = ("live.slider", at_edit((E["CX"], cy, E["CW"], E["CH"])), SLIDER_H, EDIT, EDIT_R)
+    CONTROLS[LANE_RATE[l]] = ("live.numbox", at_edit((E["RX"], cy, E["RW"], E["CH"])), NUMBOX, EDIT, EDIT_R)
+    CONTROLS[LANE_OFF[l]] = ("live.numbox", at_edit((E["OX"], cy, E["OW"], E["CH"])), NUMBOX, EDIT, EDIT_R)
+    if l in (0, 4, 5):   # the slot's slider (the view draws its word, fill and value)
+        CONTROLS[{0: "fade", 4: "vowamt", 5: "fmamt"}[l]] = ("live.slider", at_edit((E["LX"], cy, E["LW"], E["CH"])), SLIDER_H, EDIT, EDIT_R)
+    if l == 3:           # KEY / SCALE: two menus, each right of its word (the view draws the boxes)
+        hw = E["LW"] / 2 - 1
+        for k, n in enumerate(("skey", "sscale")):
+            CONTROLS[n] = ("live.menu", at_edit((E["LX"] + k * (hw + 2) + E["KEY_LW"], cy + 1, hw - E["KEY_LW"] - 1, E["CH"] - 2)), MENU, EDIT, EDIT_R)
 for l, (mn, on, pn) in enumerate(LANE_P):
     r = ROW_LANE.index(l)
     cy = list_row_y(r) + L["RH"] / 2 + 0.5
     CONTROLS[pn] = ("live.dial", at_list((L["LIST_X1"] - L["POS_DX"] - L["POS_W"] / 2, cy - L["POS_H"] / 2, L["POS_W"], L["POS_H"])), TINY, LIST_PAGES, LIST_R)
     CONTROLS[mn] = ("live.tab", at_list((L["IN_X"], L["MODE_Y"], L["IN_W"], L["SEG_H"])), dict(multiline=0, num_lines_patching=1, num_lines_presentation=1, **TAB), SOUND, LIST_R)
     CONTROLS[on] = ("live.tab", at_list((L["IN_X"], L["ORDER_Y"], L["IN_W"], L["SEG_H"])), dict(multiline=0, num_lines_patching=1, num_lines_presentation=1, **TAB), SOUND, LIST_R)
-    for n in SLOT_P.get(l, []):
-        if n in ("skey", "sscale"):   # two menus side by side, each its word on the left (the list draws the boxes)
-            k = 0 if n == "skey" else 1
-            hw = L["IN_W"] / 2 - 1
-            CONTROLS[n] = ("live.menu", at_list((L["IN_X"] + k * (hw + 2) + KEYW, L["SLOT_Y"] + 1, hw - KEYW - 1, L["SLOT_H"] - 2)), MENU, SOUND, LIST_R)
-        else:         # a slider over the slot (the list draws its word, its fill and its value; 15d: CURVE on the second row)
-            sy = L["SLOT2_Y"] if n == "rvcurve" else L["SLOT_Y"]
-            CONTROLS[n] = ("live.slider", at_list((L["IN_X"], sy, L["IN_W"], L["SLOT_H"])), dict(SLIDER, orientation=1), SOUND, LIST_R)
-    for n in [mn, on] + SLOT_P.get(l, []):
+    for n in [mn, on]:
         DYNAMIC.add(n); LANE_SET[n] = l
 for n, c in CONTROLS.items():
     if n in DYNAMIC or c[3] is ALWAYS:
@@ -573,26 +627,32 @@ for n, c in CONTROLS.items():
     add_page(VARNAME[n], c[3])
 EQ_NAMES = [n for n in NAMES[NAMES.index("eqlo"):NAMES.index("gain")]
             if n not in ("mamt", "eqfol", "fslope", "spread", "sync", "adrift", "speed")]
-LANEV = [eng, lin, listv]
+LANEV = [eng, lin, listv, edv]   # (21a: EDIT dims a lane's cells by its mode; GLOBAL lights the common one)
 TARGETS = {"mode": LANEV, "mmode": LANEV, "amode": LANEV, "order": LANEV, "morder": LANEV, "aorder": LANEV,
            "fade": LANEV, "page": [hdr, amenu, listv],
            "inh": [eng, sndc], "noise": [eng, sndc], "harm": [eng, sndc], "mamt": [eng, sndc], "speed": [eng], "rate": [eng, sndc],
-           "sync": [eng, sndc], "gain": [eng, sndc], "finh": [eng, sndc], "fnoise": [eng, sndc], "anchor": [eng, sndc, eqv, amenu],
+           "sync": [eng, sndc], "gain": [eng, sndc], "finh": [eng, fol], "fnoise": [eng, fol], "anchor": [eng, fol, eqv, amenu],
            "eqfol": [eng, eqv, fol], "fslope": [eng, eqv, fol, hdr], "spread": [eng], "adrift": [eng], "smode": [],
            "drift": [eng, sndc], "width": [eng, sndc], "hpo": [eng, eqv], "hps": [eng, eqv, fol],
-           "tpos": LANEV, "mpos": LANEV, "apos": LANEV, "shim": [eng, sndc],
+           "tpos": [eng, lin, listv], "mpos": [eng, lin, listv], "apos": [eng, lin, listv], "shim": [eng, sndc],
            "rvmode": LANEV, "vwmode": LANEV, "svmode": LANEV, "rvorder": LANEV, "vworder": LANEV, "svorder": LANEV,
-           "rvpos": LANEV, "vwpos": LANEV, "svpos": LANEV,
+           "rvpos": [eng, lin, listv], "vwpos": [eng, lin, listv], "svpos": [eng, lin, listv],
            "skey": [eng], "sscale": [eng], "pitch": [eng, sndc],
-           "fmamt": [eng, listv], "vowamt": [eng, listv], "lrate": [eng, sndc], "rvcurve": [eng, listv]}
+           "fmamt": [eng, edv], "vowamt": [eng, edv], "lrate": [eng, sndc], "rvcurve": [eng, edv],
+           "gcurve": [eng, sndc], "goff": [eng, sndc]}
+TARGETS["fade"] = [eng, lin, edv]
+for n in LANE_CURVE + LANE_RATE + LANE_OFF:   # 21a
+    TARGETS.setdefault(n, [eng, edv])
+for n in LANE_MUTE[1:]:
+    TARGETS[n] = [eng, listv]
 for n in EQ_NAMES:   # the EQ's, the FILTER envelope's and the master AMP envelope's
     TARGETS[n] = [eng, eqv if n.startswith("eq") else (fenv if n.startswith("fe") or n[0] == "f" else ampv)]
     if n in ("eqfo", "eqfr"):
         TARGETS[n].append(hdr)
 for n in NAMES[NAMES.index("aorder") + 1:NAMES.index("rate")]:   # the layers' envelopes
     TARGETS[n] = [eng, ampv]
-for n in CUT_NAMES:   # 08c: the cuts (the strip lights a cut that is on and its slope)
-    TARGETS[n] = [eng, astrip]
+for n in CUT_NAMES:   # 08c: the cuts (21a: TONE draws their values and slopes)
+    TARGETS[n] = [eng, sndc]
 assert set(TARGETS) == set(NAMES), set(NAMES) ^ set(TARGETS)
 # 12h (user 12-13: "limit the undo to the absolute minimum"): the page is a Hidden parameter
 HIDDEN_PARAMS = ("page",)
@@ -743,14 +803,14 @@ def check():
                 if o == n or (n in LANE_SET and o in LANE_SET and LANE_SET[n] != LANE_SET[o]):
                     continue
                 assert not overlap(r, CONTROLS[o][1]), ("Live controls overlap", n, o)
-        for x in (abtn,) + tuple(meters):   # (NOTE's button and the meters: in the sound column, apart from the knobs)
+        for x, host in ([(abtn, FOLLOW_R)] if k == FILTER else []) + [(m, SOUNDCOL_R) for m in meters]:   # (ANCHOR's button, the meters: apart from the controls)
             r = byid[x]["presentation_rect"]
-            assert SOUNDCOL_R[0] <= r[0] and r[0] + r[2] <= SOUNDCOL_R[0] + SOUNDCOL_R[2] and r[1] >= 0 and r[1] + r[3] <= DEV_H
+            assert host[0] <= r[0] and r[0] + r[2] <= host[0] + host[2] and host[1] <= r[1] and r[1] + r[3] <= host[1] + host[3], byid[x]["varname"]
             for n in names:
-                assert not overlap(r, CONTROLS[n][1]), ("over a knob", byid[x]["varname"], n)
-    # the NOTE menu: inside the sound column's panel, and the dials it covers are the ones sshaper.anchor.js hides
-    assert SOUNDCOL_R[0] + 8 <= AMENU_R[0] and AMENU_R[0] + AMENU_R[2] <= SOUNDCOL_R[0] + 218 and AMENU_R[1] >= 4
-    cover = [VARNAME[n] for n in always if overlap(AMENU_R, CONTROLS[n][1])]
+                assert not overlap(r, CONTROLS[n][1]), ("over a control", byid[x]["varname"], n)
+    # the ANCHOR menu (21a): inside KEY FOLLOW, under its box; it covers no Live control of the FILTER page (COVER empty)
+    assert FOLLOW_R[0] <= AMENU_R[0] and AMENU_R[0] + AMENU_R[2] <= FOLLOW_R[0] + FOLLOW_R[2] and AMENU_R[1] >= ANCHOR_BTN_R[1] + ANCHOR_BTN_R[3]
+    cover = [VARNAME[n] for n, c in CONTROLS.items() if (c[3] is ALWAYS or FILTER in on_pages(c[3])) and overlap(AMENU_R, c[1])]
     assert sorted(cover) == sorted(re.findall(r'"([^"]+)"', re.search(r"var COVER = \[(.*?)\];", ANCHOR_JS).group(1))), ("sshaper.anchor.js COVER", cover)
     # the list's dynamic controls: unknown to no script, hidden at first
     for n in DYNAMIC:
@@ -763,7 +823,7 @@ def check():
                 or bb["varname"] in ("sh_anchorbtn", "sh_meter0", "sh_meter1"), bb["varname"]
     # the code agrees with the layout
     assert jsconst(LIST_JS, "NARROW_W") == LISTN_R[2] and LISTN_R[:2] == LIST_R[:2] and LISTN_R[2] == L["TOOL_X0"], "15d: the narrow list"
-    for f, rr in (("header", HEADER_R), ("sound", SOUNDCOL_R), ("list", LIST_R), ("random", RANDOM_R), ("follow", FOLLOW_R)):
+    for f, rr in (("header", HEADER_R), ("sound", SOUNDCOL_R), ("list", LIST_R), ("edit", EDIT_R), ("follow", FOLLOW_R)):
         js = (OUT / f"sshaper.{f}.js").read_text()
         assert (jsconst(js, "W"), jsconst(js, "H")) == (rr[2], rr[3]), f"sshaper.{f}.js's W, H differ"
     for f, rr in (("sound", SOUNDCOL_R), ("list", LIST_R)):
@@ -773,19 +833,20 @@ def check():
     assert (L["LIST_X0"], L["LIST_X1"], L["TOOL_X0"], L["TOOL_X1"]) == (8, 92, 96, 206) and SPEC_R[0] == 210 and SPEC_R[0] + SPEC_R[2] == 648
     HJ = (OUT / "sshaper.header.js").read_text()
     tx, tw = jsconst(HJ, "TAB_X"), jsconst(HJ, "TAB_W")
-    # 15d (mockup v5): no SOUND tab; FILTER | AMP split the tool column, RANDOM at the spectrum's left edge; the pages they open
-    assert tx[0] == 96 and tx[1] + tw[1] == 206 and tx[1] - tx[0] - tw[0] == 4 and tx[2] == 210 and jsconst(HJ, "TAB_P") == [FILTER, AMP, RANDOM]
+    # 21a (mockup edit_v4): EDIT ending with the list (92), a gap, FILTER | AMP over the tool column; the pages they open
+    assert tx[2] + tw[2] == L["LIST_X1"] and tx[0] > L["TOOL_X0"] and tx[1] - tx[0] - tw[0] == 4 and tx[1] + tw[1] <= L["TOOL_X1"] and jsconst(HJ, "TAB_P") == [FILTER, AMP, EDIT]
     assert FOLLOW_R[0] == L["TOOL_X0"] and AMP_R[0] == L["TOOL_X0"] and ASTRIP_R[0] == L["TOOL_X0"], "15d: FILTER / AMP start at the tool column"
     assert jsconst(HJ, "RESET_X") + jsconst(HJ, "BTN_W") == 648, "Reset ends on the spectrum's right edge (user 12-15 14:36)"
     # the meter's wells and the sound column's grid (the mockup's: 661 + 38 i, titles centred)
     assert SOUNDCOL_R[0] + SX0 == 661 and SCW == 38 and SY0 == 23
     assert (jsconst(ADSR_JS, "FILTER_W"), jsconst(ADSR_JS, "H")) == (FSTRIP_R[2], FSTRIP_R[3]), "sshaper.adsr.js's FILTER box differs"
     assert (jsconst(ADSR_JS, "AMP_W"), jsconst(ADSR_JS, "AMP_H")) == (ASTRIP_R[2], ASTRIP_R[3]), "sshaper.adsr.js's AMP box differs"
-    assert re.findall(r'"(\w+)"', re.search(r"var CUTS = \[(.*?)\];", ADSR_JS).group(1)) == CUT_NAMES, "sshaper.adsr.js's CUTS differ"
-    assert sorted(KN) == sorted(["harm", "inh", "noise", "finh", "fnoise", "mamt", "rate", "sync", "drift", "width", "shim", "gain", "pitch", "lrate"]), KN
+    assert sorted(KN) == sorted(["harm", "inh", "noise", "lrate", "gcurve", "goff", "mamt", "rate", "sync", "drift", "width", "shim", "gain", "pitch"]), KN
     assert re.findall(r'"([^"]+)"', re.search(r"N\[NSCALES\] = \{(.*?)\};", (ROOT / "source/engine/shape.h").read_text()).group(1)) == SCALES, "12h: SCALE's names differ from shape.h"
     tl = (ROOT / "source/projects/sshaper_tilde/sshaper_tilde.cpp").read_text()
-    assert all(n in tl for n in ("\"rvpos\"", "\"skey\"", "\"sscale\"", "\"pitch\"", "\"rcommit\"", "\"raction\"", "\"cancel\"", "\"fmamt\"", "\"vowamt\"", "\"lrate\"", "\"rvcurve\"")), "sshaper~ doesn't know a new message"
+    assert all(n in tl for n in ("\"rvpos\"", "\"skey\"", "\"sscale\"", "\"pitch\"", "\"rcommit\"", "\"raction\"", "\"cancel\"", "\"fmamt\"", "\"vowamt\"", "\"lrate\"", "\"rvcurve\"", "\"gcurve\"", "\"goff\"", "\"restart\"")), "sshaper~ doesn't know a new message"
+    for names in (LANE_CURVE, LANE_RATE, LANE_OFF, [""] + LANE_MUTE[1:]):   # 21a: the wrapper's tables, in the engine's lane order
+        assert "{" + ", ".join(f'"{n}"' for n in names) + "}" in tl, ("sshaper~'s lane table differs", names)
     assert "tilt" not in NAMES and VARNAME["mmode"] == "sh_mmode", "11a: Tilt is out; the others keep their varnames"
     for n in KN:   # (the sound column's ranges are the parameters')
         r = re.search(rf"\b{n}: \[(-?[\d.]+), (-?[\d.]+), ", SOUND_JS)
@@ -802,14 +863,14 @@ def check():
         assert re.findall(r'"(\w+)"', js) == sum(envs, []), f"sshaper.adsr.js's {var} differs"
     eh = (ROOT / "source/display/eq.h").read_text()
     assert re.search(r"EQ_W = 320, EQ_H = 142, FENV_W = 138, ENV_H = 108, AMP_W = 552;", eh), "eq.h's boxes differ"
-    assert (EQ_R[2:], FENV_R[2:], AMP_R[2:]) == ((320, 142), (138, 108), (552, 96))
+    assert (EQ_R[2:], FENV_R[2:], AMP_R[2:]) == ((320, 142), (138, 108), (552, 108))
     assert FOLLOW_R[0] + FOLLOW_R[2] == EQ_R[0] and EQ_R[0] + EQ_R[2] == FENV_R[0], "15d: KEY FOLLOW, EQ, FILTER envelope side by side"
-    assert re.search(r"AMP_H = 96;", eh) and AMP_R[1] + AMP_R[3] == ASTRIP_R[1] and ASTRIP_R[1] + ASTRIP_R[3] == DEV_H
+    assert re.search(r"AMP_H = 108;", eh) and AMP_R[1] + AMP_R[3] == ASTRIP_R[1] and ASTRIP_R[1] + ASTRIP_R[3] == DEV_H
     assert re.search(r"FENV_X = 5, FENV_WW = 128;", eh) and jsconst(ADSR_JS, "FILTER_WX") == [5] and jsconst(ADSR_JS, "FILTER_WW") == 128
     assert re.search(r"AMP_GW = \(AMP_W - 10 - 18 - 14\) / 4\.0;", eh) and re.search(r"5 \+ i \* \(AMP_GW \+ 6\) \+ \(i == 3 \? 14 : 0\)", eh)
     gw = (552 - 10 - 18 - 14) / 4
     assert jsconst(ADSR_JS, "AMP_WW") == gw and jsconst(ADSR_JS, "AMP_WX") == [5 + i * (gw + 6) + (14 if i == 3 else 0) for i in range(4)]
-    assert re.search(r"ENV_WH = 134;", eh) and 108 + jsconst(ADSR_JS, "WELL_H") == 134 and 96 + jsconst(ADSR_JS, "AMP_WELL_H") == 134
+    assert re.search(r"ENV_WH = 134;", eh) and 108 + jsconst(ADSR_JS, "WELL_H") == 134 and 108 + jsconst(ADSR_JS, "AMP_WELL_H") == 134
     sh = (ROOT / "source/display/show.h").read_text()
     assert re.search(r"W = 438, H = 50;", sh) and re.search(r"BOX_H = 53;", sh) and SPEC_R[2:] == (438, 53), "show.h's box differs"
     lh = (ROOT / "source/display/line.h").read_text()

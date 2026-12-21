@@ -1,8 +1,16 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-16 00:45 local (released: 2026-12-15e)_
+_Last updated: 2026-12-21 local (released: 2026-12-21a)_
 
-## Current state (2026-12-16 00:45 local, read this first in a new chat)
+## Current state (2026-12-21, read this first in a new chat)
+- **Released:** 2026-12-21a (user 12-21 10:50 local: "good, build"): the whole EDIT redesign (the section "Built as
+  2026-12-21a" under "Agreed and not yet built" lists it). How it is built: engine `synth.h` per-lane clocks
+  `Voice::lt[NLANES]`, atomics `laneCurve / laneRateL / laneOff / curveAmt / offAll / muteBits / restarts`, `curved()`
+  on Path / Seq positions, Seq start `si = (st + floor(frac(laneOff + offAll) * n)) % n`, mute = an empty MovePair /
+  ShapeTable (positions still advance); wrapper messages `tcurve.. / tlr.. / toff.. / mmute.. / gcurve / goff / restart`;
+  build_device.py: params at the end of PARAMS, the EDIT controls from `sshaper.edit.js` constants, Live's play via a
+  second `live.observer` (is_playing) -> "restart 1"; device 908 wide. Tests: engine `test21a`, check_view `edit`.
+  Not checkable here: the Max wrappers (CI's mac build), how Live draws the see-through controls (fonts, baselines).
 - **Released:** 2026-12-15e on `main` and `claude/amp-rhythms`, release `sshaper-latest`: the 8 local commits held
   after 15d (point delete on POINTS with Undo, Road/Seq edits undoable, RATE 1/16x..16x, the stretch reading in the
   bar's middle, RANDOM lane click to its tools, slot sliders without the bottom line) plus the CPU work from the
@@ -42,12 +50,13 @@ _Last updated: 2026-12-16 00:45 local (released: 2026-12-15e)_
    `tools/tests/null_test.cpp` and compare after.
 5. Local checks (from `devices/sshaper`): `g++ -std=c++17 -O2 -Wall -Wextra -o et tools/tests/engine_test.cpp && ./et`
    (about 30 s), `g++ -std=c++17 -O2 -o dt tools/tests/display_test.cpp && ./dt /tmp`, `python3 tools/build_device.py`,
-   `node tools/ui/check_view.js Sshaper/sshaper.<view>.js` (header, sound, list, random, follow, adsr, anchor). 15c: to look at
+   `node tools/ui/check_view.js Sshaper/sshaper.<view>.js` (header, sound, list, edit, follow, adsr, anchor). 15c: to look at
    a page as Live shows it: `node tools/ui/render_device.js Sshaper/Sshaper.maxpat <display_test out dir> out.svg <page 0..3>`.
 
 ## Agreed and not yet built
-- **EDIT page redesign (user 12-16 09:00 .. 15:00 local; mockups `/mnt/project-files/sshaper/mockups/edit_v1..v3/`,
-  v3 is current, its jsui mock files there too; not built, wait for "build"):**
+- **Built as 2026-12-21a: EDIT page redesign (user 12-16 09:00 .. 15:00 local; mockups `/mnt/project-files/sshaper/mockups/edit_v1..v9/`
+  and `queued_build/`; user 12-21: "good, build"). One difference from the queued_build SOUND render: the lanes'
+  slots are gone from the tool column (they live on EDIT, as agreed), so the tools run down to the mode row:**
   - Header: title SOUND (was LANES) over the list; an EDIT tab right of it ending on the list's right edge (92); a gap,
     then FILTER | AMP. EDIT replaces the RANDOM page.
   - EDIT: one row per lane, level with the narrow list: CURVE (per lane, like REVOICE's; dim in Drag), RATE (per lane,
@@ -727,7 +736,7 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   (mousemove / mouseleave on sshaper.circle); the Max wrappers were only syntax-checked here (CI builds them).
 
 ## Next step
-The user's Live test of 2026-12-15e (INSTALL.md: Live's CPU meter with SHIMMER on, and the 15e UI items). Then the
+The user's Live test of 2026-12-21a (INSTALL.md "This build"). Then the user's Live test of 2026-12-15e (INSTALL.md: Live's CPU meter with SHIMMER on, and the 15e UI items). Then the
 user's Live test of 2026-12-15c (the redesign, INSTALL.md). To confirm in Live (not measurable here): the list's POS
 knobs as Live's Tiny dial (15 x 15, no number); the live.meter~ colours and orientation; the tool column's hover marker
 (jsui onidle); the NOTE menu over the sound column (the dials under it are hidden while it is open); KEY / SCALE

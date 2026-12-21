@@ -4,13 +4,17 @@
 //   | KEY FOLLOW
 //   [EQ         100.0 %]   EQ FOLLOW (05a: how far the EQ curve and the filter slide with the note): a value slider; the
 //                          Live slider lies over it, see-through (a click selects it for automation; tools/build_device.py)
+//   [INHARMONIC   100 %]   21a (user 12-16: "eq/inharm/noise follows and anchor sit together"): the inharmonic and noise
+//   [NOISE        100 %]   layers' follow (5 .. 100 %, from the sound column), the same sliders
+//   [ANCHOR         A2 v]  the note they follow toward (renamed from NOTE): a see-through Live button over it opens
+//                          sshaper.anchor.js's menu, under the box
 //   LOW-PASS SLOPE
 //   [ 12 dB ][ 24 dB ]     the filter's 12 / 24 dB per octave (behind a hidden Live parameter)
 //   HIGH-PASS SLOPE
 //   [ 12 dB ][ 24 dB ]     (11a, user 12-10) the high-pass's (the HP dot in the EQ; hidden parameter hps)
 // It repaints only when a value changes.
 //
-// in:  eqfol <0..100>, fslope <0|1>, hps <0|1>
+// in:  eqfol <0..100>, fslope <0|1>, hps <0|1>, finh, fnoise <5..100>, anchor <midi>
 // out: "p fslope <0|1>", "p hps <0|1>" (to the hidden parameters, which echo back)
 // Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
@@ -31,10 +35,14 @@ var C = {
 var W = 94, H = 142, PANEL_H = 138;
 var LX = 2, TITLE_Y = 11;                                          // (device x 98, y 38: mockup v5)
 var SX = 2, SY = 19, SW = 86, SH = 14;                             // the EQ FOLLOW slider
-var SEG_X = 2, SEG_W = 86, SEG_H = 11, SEG_Y = [49, 77], SEG_LY = [45, 73];   // the 12 | 24 dB rows (LP, HP) and their words
+var FY = [36, 53], FP = ["finh", "fnoise"], FT = ["INHARMONIC", "NOISE"];   // (21a) the layers' follow sliders (SX, SW, SH)
+var AX = 2, AY = 70, AW = 86, AH = 14;                             // (21a) ANCHOR (the Live button over it: build_device.py)
+var SEG_X = 2, SEG_W = 86, SEG_H = 11, SEG_Y = [96, 121], SEG_LY = [92, 117];   // the 12 | 24 dB rows (LP, HP) and their words
 var SLOPE_P = ["fslope", "hps"], SLOPE_T = ["LOW-PASS SLOPE", "HIGH-PASS SLOPE"];
 
-var P = { eqfol: 100, fslope: 0, hps: 0 };
+var P = { eqfol: 100, fslope: 0, hps: 0, finh: 100, fnoise: 100, anchor: 45 };
+var NOTE_N = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+function noteName(n) { n = Math.round(n); return NOTE_N[((n % 12) + 12) % 12] + (Math.floor(n / 12) - 1); }
 
 function col(c, a) { mgraphics.set_source_rgba(c[0], c[1], c[2], a === undefined ? 1 : a); }
 function rect(x, y, w, h, c, a) { col(c, a); mgraphics.rectangle(x, y, w, h); mgraphics.fill(); }
@@ -56,14 +64,13 @@ function paint() {
     rect(0, 0, W, PANEL_H, C.panel);
     rect(LX, TITLE_Y - 7.5, 2, 10, C.accent);
     text("KEY FOLLOW", LX + 6, TITLE_Y + 1, 7.5, C.text, BOLD, 0, 0.6);
-    var v = Math.max(0, Math.min(100, P.eqfol)), e = SX + 1 + (SW - 3) * v / 100;
-    rect(SX, SY, SW, SH, C.well);
-    frame(SX, SY, SW, SH, C.track, 0.8);
-    rect(e, SY + 11, 1.4, 2.4, C.text);
-    text("EQ", SX + 4, SY + 9.5, 6.2, C.label, SANS, 0);
-    var uw = measure("%", 5, MONO);
-    text(v.toFixed(1), SX + SW - 4 - uw - 2, SY + 9.7, 6.5, C.text, MONO, 2);
-    text("%", SX + SW - 3, SY + 9.7, 5, C.dim, MONO, 2);
+    slider("EQ", Math.max(0, Math.min(100, P.eqfol)), 0, SY, 1);
+    for (var f = 0; f < 2; f++) slider(FT[f], Math.max(5, Math.min(100, P[FP[f]])), 5, FY[f], 0);
+    rect(AX, AY, AW, AH, C.well); frame(AX, AY, AW, AH, C.track, 0.8);
+    text("ANCHOR", AX + 4, AY + 9.5, 6.2, C.label, SANS, 0);
+    text(noteName(P.anchor), AX + AW - 12, AY + 9.7, 6.5, C.text, MONO, 2);
+    col(C.label); mgraphics.new_path(); mgraphics.move_to(AX + AW - 9, AY + 6); mgraphics.line_to(AX + AW - 4, AY + 6);
+    mgraphics.line_to(AX + AW - 6.5, AY + 9); mgraphics.close_path(); mgraphics.fill();
     var T = ["12 dB", "24 dB"];
     for (var r = 0; r < 2; r++) {
         var on = Math.round(P[SLOPE_P[r]]) === 1 ? 1 : 0, y = SEG_Y[r];
@@ -74,6 +81,16 @@ function paint() {
             text(T[k], q[0] + q[1] / 2, y + SEG_H / 2 + 2.1, 5.8, k === on ? C.text : C.label, FONT, 1);
         }
     }
+}
+
+function slider(word, v, lo, y, dec) {   // a value slider: its mark, its word, its value (the Live slider over it)
+    var e = SX + 1 + (SW - 3) * (v - lo) / (100 - lo), uw = measure("%", 5, MONO);
+    rect(SX, y, SW, SH, C.well);
+    frame(SX, y, SW, SH, C.track, 0.8);
+    rect(e, y + 11, 1.4, 2.4, C.text);
+    text(word, SX + 4, y + 9.5, 6.2, C.label, SANS, 0);
+    text(dec ? v.toFixed(1) : Math.round(v), SX + SW - 4 - uw - 2, y + 9.7, 6.5, C.text, MONO, 2);
+    text("%", SX + SW - 3, y + 9.7, 5, C.dim, MONO, 2);
 }
 
 function anything() {

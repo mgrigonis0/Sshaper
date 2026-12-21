@@ -29,8 +29,10 @@ var C = {
 // layout (1x, this box's own coordinates = the device's). tools/build_device.py checks W and H.
 var W = 648, H = 27;
 // 15d (mockup v5): no SOUND tab (a lane's click in the list is the way back to its tools); a LANES title over the list
-var NT = 3, TAB_X = [96, 153, 210], TAB_W = [53, 53, 52], TAB_P = [1, 2, 3];
-var TAB_T = ["FILTER", "AMP", "RANDOM"];
+// 21a (user 12-16, mockup edit_v4): the title reads SOUND; EDIT (the old RANDOM page) right of it, ending with the list
+// (92); a gap, then FILTER | AMP
+var NT = 3, TAB_X = [101, 155.5, 54], TAB_W = [50.5, 50.5, 38], TAB_P = [1, 2, 3];
+var TAB_T = ["FILTER", "AMP", "EDIT"];
 var TITLE_X = 8, TITLE_Y = 18;
 var SOUND = 0, FILTER = 1, AMP = 2, RANDOM = 3;
 var BTN_Y = 8, BTN_H = 14;
@@ -77,9 +79,9 @@ function paint() {
     rect(0, 0, W, H, C.bg);
     rect(4, 4, W - 4, H - 4, C.panel);
     var page = Math.max(0, Math.min(3, Math.round(P.page)));   // (0 the lanes, no tab; 1 .. 3 TAB_P)
-    title("LANES", TITLE_X, TITLE_Y);
+    title("SOUND", TITLE_X, TITLE_Y);
     for (var k = 0; k < NT; k++) button(TAB_T[k], TAB_X[k], TAB_W[k], TAB_P[k] === page, false);
-    if (page === FILTER) text("note " + noteName(P.note) + DOT + filterText(), UNDO_X - 8, BTN_Y + BTN_H / 2 + 2.4, 6.5, C.label, 0, 2);
+    if (page === FILTER) text("anchor " + noteName(P.note) + DOT + filterText(), UNDO_X - 8, BTN_Y + BTN_H / 2 + 2.4, 6.5, C.label, 0, 2);
     button("Undo", UNDO_X, BTN_W, false, !(P.canundo > 0));
     button(armed ? "Again" : "Reset", RESET_X, BTN_W, armed, false);
 }
