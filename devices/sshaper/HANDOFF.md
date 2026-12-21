@@ -706,6 +706,11 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
 - Hand-picked numbers are marked HAND-PICKED in the code (deal sizes, 8 voices, caps, envelope, level keeper).
 
 ## Known issues
+- **Tabs v3 (user 12-21 21:26 local, "thats pretty good"; mockup `/mnt/project-files/sshaper/mockups/tabs_v3/`, not
+  built):** the three AMP layer envelopes get thin dividers between them (as the master's); the EDIT tab's left edge on
+  the page's left edge (tabs at 96, 152, 208, 52 wide). 12 / 24 / 48 dB slopes wanted everywhere: FILTER's LP and HP
+  slope rows (three segments), TONE's HI / LO cuts, and the per-lane RANGE LO / HI if that is built ("same as on per
+  lane, same as ... harmonic/inharmonic/noise lo/hi"); the lit one blue.
 - **Tabs v2 (user 12-21 21:22 local: FILTER and AMP "not placed in one unified black background, like the edit is";
   mockup `/mnt/project-files/sshaper/mockups/tabs_v2/unified_pages.png`, not built):** every page one dark field (the
   well colour) to the columns' foot (device y 160), as EDIT; the sections apart by thin dividers only; the open tab
