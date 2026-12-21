@@ -127,7 +127,13 @@ static void outList(void* o, const char* sel, const std::vector<double>& v, long
 // cursor sits somewhere else than the knob says (a drag on the strip, a commit, an Undo, a saved set), the knob is moved
 // (its Live parameter echoes back here and changes nothing more)
 static const char* POSN[NLANES] = {"tpos", "mpos", "apos", "rvpos", "vwpos", "svpos"};   // (12h: the SHAPE lanes' too)
+static constexpr double FE_OCT = 6;   // 21a: FILTER AMOUNT 100 % (the parameter in %), octaves
 static const char* MODEN[NLANES] = {"mode", "mmode", "amode", "rvmode", "vwmode", "svmode"};
+// 21a: the EDIT page's per-lane parameters (REVOICE's CURVE stays rvcurve, 15d)
+static const char* LANE_CURVE[NLANES] = {"tcurve", "mcurve", "acurve", "rvcurve", "vwcurve", "svcurve"};
+static const char* LANE_RATE[NLANES] = {"tlr", "mlr", "alr", "rvlr", "vwlr", "svlr"};
+static const char* LANE_OFF[NLANES] = {"toff", "moff", "aoff", "rvoff", "vwoff", "svoff"};
+static const char* LANE_MUTE[NLANES] = {"", "mmute", "amute", "rvmute", "vwmute", "svmute"};
 static const char* ORDERN[NLANES] = {"order", "morder", "aorder", "rvorder", "vworder", "svorder"};
 static bool isPos(const std::string& n) { for (const char* p : POSN) if (n == p) return true; return false; }
 // 12h (user 12-13: "keep the knob as it is, just stop turning it"): the device no longer moves the knob (every move
@@ -462,7 +468,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     if (is(n, "sync")) { c.setSync(f(0) / 100); return; }  // SYNC 0 .. 100 % (06b; 12c: was 70)
     if (is(n, "adrift")) return;   // (07a's AMP DRIFT: kept for old sets, unused since 08a: the AMP line)
     if (is(n, "fslope")) { c.setSlope(f(0) >= 0.5 ? 24 : 12); return; }   // the Slope parameter: 0 = 12 dB, 1 = 24 dB
-    if (is(n, "feamt")) x->feamt = f(0);
+    if (is(n, "feamt")) x->feamt = f(0) * FE_OCT / 100;   // (21a: the parameter in %, -100 .. 100 = -6 .. +6 octaves)
     for (int i = 0; i < 10; i++) if (is(n, FEN[i]) || (i == 0 && is(n, "feamt"))) {
         const double* e = x->fenv;
         const double m = x->feamt;
@@ -562,6 +568,17 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     if (is(n, "fmamt")) { c.setFmAmt(f(0) / 100); return; }    // 15c: FM STRENGTH 0 .. 200 %
     if (is(n, "lrate")) { c.setRate(f(0)); return; }            // 15d: RATE, every Road / Seq interval 0.25 .. 4 x
     if (is(n, "rvcurve")) { c.setRvCurve(f(0) / 100); return; } // 15d: REVOICE CURVE -100 .. 100 %
+    // 21a (the EDIT page): each lane's CURVE (-100 .. 100 %), RATE (x), OFFSET (0 .. 100 % of its Seq), MUTE (0 / 1; not
+    // TIMBRE); CURVE AMT (-100 .. 100 %), OFFSET (0 .. 100 %); restart (Live's transport started: Seq from the start)
+    for (int l = 0; l < NLANES; l++) {
+        if (is(n, LANE_CURVE[l])) { c.setLaneCurve(l, f(0) / 100); return; }
+        if (is(n, LANE_RATE[l])) { c.setLaneRate(l, f(0)); return; }
+        if (is(n, LANE_OFF[l])) { c.setLaneOffset(l, f(0) / 100); return; }
+        if (l > 0 && is(n, LANE_MUTE[l])) { c.setMute(l, f(0) > 0.5); return; }
+    }
+    if (is(n, "gcurve")) { c.setCurveAmt(f(0) / 100); return; }
+    if (is(n, "goff")) { c.setOffsetAll(f(0) / 100); return; }
+    if (is(n, "restart")) { if (f(0) > 0.5) c.restart(); return; }
     if (is(n, "vowamt")) { c.setVowAmt(f(0) / 100); return; }  // 15c: VOWEL STRENGTH -200 .. 200 %
     if (is(n, "redeal")) {
         if (c.brain.shapeHolding()) { c.brain.shapeCancel(); return; }   // (12h: a SHAPE hold back in the middle: its next pull deals again)

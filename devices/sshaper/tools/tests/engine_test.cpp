@@ -2472,8 +2472,75 @@ static void test15e() {
     CHECK(o.marks.empty() && o.legs.empty(), "a road left with one marker is cleared");
 }
 
+// 21a (EDIT page, agreed 12-16 .. 12-21): each lane's CURVE (times the global CURVE AMT), RATE (times the global),
+// Seq OFFSET (a share of its steps, plus the global), MUTE (the sound only: the lane still moves), and play restarting Seq
+static void test21a() {
+    auto roadAt = [](double lrate, double grate, double curve, double amt) {
+        Run rd(41);
+        Controller& e = rd.c;
+        for (int i = 0; i < 4; i++) { e.pull(SOUND, ARC2, 1, 1); e.release(); }
+        PlayData pd; LanePlay& lp = pd.lane[TIMBRE];
+        lp.mode = ROADM; lp.nroad = 2; lp.road[0] = 0; lp.road[1] = 3; lp.roadBeats[0] = 8;   // 4 s at 120
+        e.setPlay(pd);
+        e.setRate(grate); e.setLaneRate(TIMBRE, lrate); e.setLaneCurve(TIMBRE, curve); e.setCurveAmt(amt);
+        e.engine.noteOn(45, 100);
+        rd.play(1.0);
+        return (double)e.engine.voicePos[0];
+    };
+    const double p1 = roadAt(1, 1, 0, 1), p2 = roadAt(2, 1, 0, 1), p3 = roadAt(0.5, 2, 0, 1);
+    std::printf("  21a lane RATE: after 1 s at %.2f (1x), %.2f (lane 2x), %.2f (lane 0.5x, global 2x)\n", p1, p2, p3);
+    CHECK(std::fabs(p1 - 0.75) < 0.05 && std::fabs(p2 - 1.5) < 0.05 && std::fabs(p3 - 0.75) < 0.05, "a lane's RATE times the global");
+    const double c1 = roadAt(1, 1, 0.5, 1), c0 = roadAt(1, 1, 0.5, 0), cm = roadAt(1, 1, 0.5, -1);
+    std::printf("  21a lane CURVE +50: %.3f (even 0.750); CURVE AMT 0: %.3f; -100: %.3f\n", c1, c0, cm);
+    CHECK(std::fabs(c1 - curveT(0.75f, 0.5f)) < 0.03 && c1 < 0.72, "a lane's CURVE eases its way between points");
+    CHECK(std::fabs(c0 - 0.75) < 0.03 && cm > 0.78, "CURVE AMT scales every curve (0: even; -100: turned over)");
+    // Seq: OFFSET and play restarting
+    auto seq = [](double off, double all, bool restart) {
+        Run rd(41);
+        Controller& e = rd.c;
+        for (int i = 0; i < 4; i++) { e.pull(SOUND, ARC2, 1, 1); e.release(); }
+        PlayData pd; LanePlay& lp = pd.lane[TIMBRE];
+        lp.mode = SEQ; lp.order = UP; lp.nsteps = 4;
+        for (int i = 0; i < 4; i++) lp.steps[i] = {(float)i, -1, 1};
+        e.setPlay(pd); e.setLaneOffset(TIMBRE, off); e.setOffsetAll(all);
+        std::vector<int> got;
+        for (int k = 0; k < 3; k++) {
+            if (k == 2 && restart) { e.restart(); rd.play(0.01); }
+            e.engine.noteOn(45, 100); rd.play(0.2); got.push_back((int)std::lround(e.engine.voicePos[0])); e.engine.noteOff(45); rd.play(0.2);
+        }
+        return got;
+    };
+    const auto s0 = seq(0, 0, false), s1 = seq(0.5, 0, false), s2 = seq(0.5, 0.75, false), s3 = seq(0, 0, true);
+    std::printf("  21a Seq steps: %d %d %d; OFFSET 50 %%: %d %d %d; and global 75 %%: %d %d %d; play again: %d %d %d\n",
+                s0[0], s0[1], s0[2], s1[0], s1[1], s1[2], s2[0], s2[1], s2[2], s3[0], s3[1], s3[2]);
+    CHECK((s0 == std::vector<int>{0, 1, 2} && s1 == std::vector<int>{2, 3, 0} && s2 == std::vector<int>{1, 2, 3}), "OFFSET: the Seq starts that share of its steps on (the lane's plus the global, around)");
+    CHECK((s3 == std::vector<int>{0, 1, 0}), "play restarts the Seq");
+    // MUTE: the AMP lane's movement is gone from the sound; its place still moves
+    auto amp = [](bool mute, float& pos) {
+        Run rd(9);
+        Controller& c = rd.c;
+        richSound(c, false);
+        c.randomCommits(63, 3);
+        PlayData pd; LanePlay& lp = pd.lane[AMPL];
+        lp.mode = ROADM; lp.nroad = 2; lp.road[0] = 0; lp.road[1] = 3; lp.roadBeats[0] = 4;
+        c.setPlay(pd); c.setMute(AMPL, mute);
+        c.engine.noteOn(45, 100); rd.play(1.0);
+        pos = c.engine.voiceAPos[0];
+        return rd.out;
+    };
+    float pa, pb;
+    const auto oa = amp(false, pa), ob = amp(true, pb);
+    double diff = 0; for (size_t i = 0; i < oa.size(); i++) diff = std::max(diff, (double)std::fabs(oa[i] - ob[i]));
+    std::printf("  21a MUTE AMP: the lane at %.2f (unmuted %.2f); the sound differs by up to %.3f\n", pb, pa, diff);
+    CHECK(std::fabs(pa - pb) < 1e-6 && pb > 0.5, "a muted lane still moves");
+    CHECK(diff > 1e-3, "a muted lane's movement is out of the sound");
+    Controller d(3);
+    d.setMute(TIMBRE, true);
+    CHECK(d.engine.muteBits.load() == 0, "TIMBRE has no mute");
+}
+
 int main(int argc, char** argv) {
-    if (argc > 1 && std::string(argv[1]) == "fm") { test15bFm(); test15c(); test15d(); test15e(); std::printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails ? 1 : 0; }   // (one test: engine_test fm)
+    if (argc > 1 && std::string(argv[1]) == "fm") { test15bFm(); test15c(); test15d(); test15e(); test21a(); std::printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails ? 1 : 0; }   // (one test: engine_test fm)
     testModel();
     testPlans();
     testCircles();
@@ -2513,6 +2580,7 @@ int main(int argc, char** argv) {
     test15c();
     test15d();
     test15e();
+    test21a();
     if (argc > 1) render(argv[1]);
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails ? 1 : 0;

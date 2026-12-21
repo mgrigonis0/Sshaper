@@ -154,7 +154,7 @@ public:
         solo = true; W = w; H = h; PANEL_H = h; WX = 0; WW = w; RX = w; X0 = 44; X1 = w - 14; FOCUS_H = h;   // (X0: after the POINTS word, clear of the cursor)
        
         // 15e (mockup v6): the line 16 px higher, the bar 8 px further under it, the points' x row between the two
-        LYF = h - 32; BAR_DY = 17; TOPF = 14; FADE_X = w; POS_X = w; backVersion++;
+        LYF = h - 28; BAR_DY = 17;   // (21a, user 12-16: the bar ~3 px over the well's foot) TOPF = 14; FADE_X = w; POS_X = w; backVersion++;
     }
 
     // ---- where the lanes are: always in their own order, the one in focus tall (08b)
@@ -739,7 +739,7 @@ private:
     void back() {
         d_.box(0, 0, W, H, 0, solo ? C::panel : C::bg);
         d_.box(0, 0, W, PANEL_H, 0, C::panel);   // (the panel continues from the header above and into TONE on the right)
-        static const char* TABS[3] = {"Drag", "Road", "Seq"};
+        static const char* TABS[3] = {"Drag", "Path", "Seq"};
         if (solo) {   // 15c: the one lane, its well the whole box, "POINTS" at its top left (mockup redesign_v3)
             const int l = focus;
             d_.box(0, H, W, 5, 0, C::panel); d_.box(0, H + 5, W, SOLO_BOX_H - H - 5, 0, C::bg);
@@ -826,11 +826,11 @@ private:
         if (L.mode == 1) {
             const std::vector<int> mk = marksOut(l);
             for (int m : mk) marker(xOf(l, m), ly, 4.5, 1.3);
-            if (mk.size() < 2) d_.text("click commits to make a road", hintX, y0 + 9, 6.5, C::dim, MONOF, 0);
+            if (mk.size() < 2) d_.text("click commits to make a path", hintX, y0 + 9, 6.5, C::dim, MONOF, 0);
         } else if (L.mode == 2) {
             const std::vector<Step> st = stepsOut(l);
             for (const Step& s : st) { marker(xOf(l, s.a), ly, 4.5, 1.3); if (s.b >= 0) marker(xOf(l, s.b), ly, 4.5, 1.3); }
-            if (st.empty()) d_.text("click a commit for a step, drag for a short road", hintX, y0 + 9, 6.5, C::dim, MONOF, 0);
+            if (st.empty()) d_.text("click a commit for a step, drag for a short path", hintX, y0 + 9, 6.5, C::dim, MONOF, 0);
         }
         ghost(l);
         if (delRow()) for (int i = 0; i < L.n; i++) delMark(xOf(l, i), ly + DEL_DY, false);
@@ -866,7 +866,14 @@ private:
             // the cursor: where this line's sound comes from in Drag, and what the circles shape
             const double cx = xOf(l, L.cur);
             d_.col(C::accent); d_.P->newPath(); d_.P->moveTo(cx - 3, y0 + 1.5); d_.P->lineTo(cx + 3, y0 + 1.5); d_.P->lineTo(cx, y0 + 5.5); d_.P->closePath(); d_.P->fill();
-            if (f && act_ == l && L.mode == 2 && press_ >= 0 && hover_ >= 0 && hover_ != press_) d_.line(xOf(l, press_), ly - 12, xOf(l, hover_), ly - 12, C::accent, 1.4, 0.6);
+            if (f && act_ == l && L.mode == 2 && press_ >= 0 && hover_ >= 0 && hover_ != press_) {
+                // 21a (user 12-16, mockup edit_v9): the short road being drawn, an arrow along the lane's top over every
+                // leg, dotted drops to its two points
+                const double xa = xOf(l, press_), xb = xOf(l, hover_), yy = y0 + 9.5, sd = xb > xa ? 1 : -1;
+                d_.P->dash(1.5, 1.5); d_.line(xa, yy, xa, ly - 4, C::accent, 0.8, 0.7); d_.line(xb, yy, xb, ly - 4, C::accent, 0.8, 0.7); d_.P->dash(0, 0);
+                d_.line(xa, yy, xb, yy, C::accent, 1.6, 1);
+                d_.col(C::accent); d_.P->newPath(); d_.P->moveTo(xb, yy); d_.P->lineTo(xb - sd * 3.5, yy - 2.5); d_.P->lineTo(xb - sd * 3.5, yy + 2.5); d_.P->closePath(); d_.P->fill();
+            }
             for (double hd : L.heads) {
                 const double x = xOf(l, hd);
                 if (f) {

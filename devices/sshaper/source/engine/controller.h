@@ -143,6 +143,15 @@ public:
     // 15d: RATE, every Road and Seq interval scaled (1/16x .. 16x, 1 = as drawn); REVOICE CURVE (-1 .. 1, 0 even)
     void setRate(double r) { engine.laneRate = (float)std::max(RATE_LO, std::min(RATE_HI, r)); }
     void setRvCurve(double c) { engine.rvCurve = (float)std::max(-1.0, std::min(1.0, c)); }
+    // 21a (the EDIT page): a lane's CURVE (-1 .. 1; REVOICE's: setRvCurve), RATE (x the global), OFFSET (0 .. 1 of its
+    // Seq), MUTE (not TIMBRE); the globals CURVE AMT (-1 .. 1) and OFFSET (0 .. 1); Live's transport started
+    void setLaneCurve(int l, double c) { if (l == 3) setRvCurve(c); else if (l >= 0 && l < NLANES) engine.laneCurve[l] = (float)std::max(-1.0, std::min(1.0, c)); }
+    void setLaneRate(int l, double r) { if (l >= 0 && l < NLANES) engine.laneRateL[l] = (float)std::max(RATE_LO, std::min(RATE_HI, r)); }
+    void setLaneOffset(int l, double o) { if (l >= 0 && l < NLANES) engine.laneOff[l] = (float)std::max(0.0, std::min(1.0, o)); }
+    void setMute(int l, bool on) { if (l < 1 || l >= NLANES) return; int m = engine.muteBits.load(); m = on ? (m | 1 << l) : (m & ~(1 << l)); engine.muteBits = m; }
+    void setCurveAmt(double a) { engine.curveAmt = (float)std::max(-1.0, std::min(1.0, a)); }
+    void setOffsetAll(double o) { engine.offAll = (float)std::max(0.0, std::min(1.0, o)); }
+    void restart() { engine.restarts.fetch_add(1); }
     void setFmAmt(double a) { engine.fmAmt = (float)std::max(0.0, std::min(FM_AMT_MAX, a)); }   // (15b) FM STRENGTH, 0 .. 2
     void setWidth(double w) { engine.width = (float)std::max(0.0, std::min(1.0, w)); }
     // 11a (user 12-10): the high-pass, octaves over the note (HP_OFF or less: off), 12 or 24 dB per octave

@@ -254,7 +254,7 @@ struct Voice {
     int note = 0;
     float vel = 0;
     uint64_t age = 0, start = 0;   // start: the sample the note began on
-    double lt = 0;                 // (15d) the lanes' time since the note began, samples times RATE (Road / Seq play by it)
+    double lt[NLANES] = {0, 0, 0, 0, 0, 0};   // (15d) each lane's time since the note began, samples times RATE (21a: x its own RATE)
     Env amp, filt;                 // the volume envelope (per sample) and the filter's (per control block)
     Env lenv[3];                   // the layer envelopes (08a; per control block): harmonic, inharmonic, noise
     float lg[3] = {1, 1, 1};       // their gains this block
@@ -366,6 +366,13 @@ public:
     std::atomic<float> shimmerCt{0};
     std::atomic<float> fmAmt{1};
     std::atomic<float> laneRate{1}, rvCurve{0};   // (15d) RATE: every Road / Seq interval 1 / this; REVOICE CURVE -1 .. 1
+    // 21a (the EDIT page, user 12-16): each lane's CURVE (-1 .. 1; REVOICE's is rvCurve), RATE (times the global, not
+    // capped) and OFFSET (a share of its Seq, 0 .. 1: the start step), the globals CURVE AMT (a scaler, -1 .. 1) and
+    // OFFSET (0 .. 1, added); MUTE (bit l: lane l's effect bypassed; TIMBRE has none); restart: Live's transport started
+    std::atomic<float> laneCurve[NLANES] = {{0}, {0}, {0}, {0}, {0}, {0}}, laneRateL[NLANES] = {{1}, {1}, {1}, {1}, {1}, {1}},
+                       laneOff[NLANES] = {{0}, {0}, {0}, {0}, {0}, {0}};
+    std::atomic<float> curveAmt{1}, offAll{0};
+    std::atomic<int> muteBits{0}, restarts{0};
     std::atomic<float> vowAmt{1};  // (15c) VOWEL STRENGTH: -VOW_AMT_MAX .. VOW_AMT_MAX   // (15b) FM STRENGTH: every FM depth times this (0 .. FM_AMT_MAX)
     // 11a: the high-pass, octaves over the note (HP_OFF or less: off), 12 or 24 dB per octave
     std::atomic<float> hpOct{(float)HP_OFF}, hpSlope{12};
@@ -635,6 +642,8 @@ private:
     float widthS_ = 0;                                         // (11a) WIDTH this block (glided)
     float spd_ = 1;                                            // SPEED this block: the rate scale (GLUE_TURN / speedS)
     float rate_ = 1, rvCurveS_ = 0;                            // (15d) RATE and REVOICE CURVE this block
+    float curveS_[NLANES] = {}, rateS_[NLANES] = {1, 1, 1, 1, 1, 1};   // (21a) each lane's CURVE (x CURVE AMT) and RATE (x RATE) this block
+    int muteS_ = 0, restartsSeen_ = 0;
     static constexpr int TONE_NSIG = 34;
     float toneSig_[TONE_NSIG] = {};                                 // the tone settings last block (a change: toneVersion_++)
     unsigned toneVersion_ = 1;
@@ -701,7 +710,7 @@ private:
         v->amp.on(); v->filt.on();
         for (Env& e : v->lenv) e.on();
         v->lastPlan = nullptr; v->wobbled = true; v->dtAcc = 0; v->ctlOdd = false; v->ctlN = 1; v->ctlJump = true;   // (work its targets out again)
-        v->held = true; v->sounding = true; v->note = note; v->vel = vel / 127.f; v->age = ++ages_; v->start = clock_; v->lt = 0;
+        v->held = true; v->sounding = true; v->note = note; v->vel = vel / 127.f; v->age = ++ages_; v->start = clock_; for (double& t : v->lt) t = 0;
         v->dseed = (uint32_t)(v->age * 2246822519u) ^ 0x5BD1E995u;   // (11a: a new note, a new DRIFT)
         const PlayData* pd = play_;
         // one new note (not the same chord) steps every line that is in Seq (agreed 12-04: Seq steps both)
@@ -739,7 +748,10 @@ private:
                     else { int s = (int)(rnd() % n); if (n > 1 && s == st) s = (s + 1) % n; st = s; }
                 }
                 ln.src = SEQ;
-                ln.stepA = lp.steps[st].a; ln.stepB = lp.steps[st].b; ln.stepBeats = lp.steps[st].beats;
+                // 21a: OFFSET (the lane's own plus the global, a share of its steps, around): the step it starts from
+                float sh = laneOff[l].load() + offAll.load(); sh -= std::floor(sh);
+                const int si = (st + std::min(n - 1, (int)std::floor(sh * n + 1e-4))) % n;
+                ln.stepA = lp.steps[si].a; ln.stepB = lp.steps[si].b; ln.stepBeats = lp.steps[si].beats;
             }
         }
     }
@@ -747,14 +759,23 @@ private:
         for (Voice& v : voices_) if (v.held && v.note == note) { v.held = false; v.amp.off(); v.filt.off(); for (Env& e : v.lenv) e.off(); }
     }
 
+    // 21a: a lane's CURVE on its way from one point to the next (Road / Seq only; Drag stays where it is put): the
+    // place p between two points k .. k + 1 eased by the curve, in the way's direction (going down: mirrored)
+    float curved(float p, int l, bool down) const {
+        const float c = curveS_[l];
+        if (c == 0) return p;
+        const float k = std::floor(p), t = p - k;
+        if (t <= 0) return p;
+        return k + (down ? 1.f - curveT(1.f - t, c) : curveT(t, c));
+    }
     float positionOf(const Voice& v, int l) const {
         const Lane& ln = v.lane[l];
         if (ln.src == ROADM) {
             if (ln.npath == 1) return ln.path[0];
-            double e = v.lt;
+            double e = v.lt[l];
             for (int i = 0; i + 1 < ln.npath; i++) {
                 const double leg = beatsToSamples(ln.beats[i]);
-                if (e < leg) return ln.path[i] + (ln.path[i + 1] - ln.path[i]) * (float)(e / leg);
+                if (e < leg) return curved(ln.path[i] + (ln.path[i + 1] - ln.path[i]) * (float)(e / leg), l, ln.path[i + 1] < ln.path[i]);
                 e -= leg;
             }
             return ln.path[ln.npath - 1];
@@ -762,8 +783,8 @@ private:
         if (ln.src == SEQ) {
             if (ln.stepB < 0) return ln.stepA;
             const double leg = beatsToSamples(ln.stepBeats);
-            const double f = std::min(1.0, v.lt / leg);
-            return ln.stepA + (ln.stepB - ln.stepA) * (float)f;
+            const double f = std::min(1.0, v.lt[l] / leg);
+            return curved(ln.stepA + (ln.stepB - ln.stepA) * (float)f, l, ln.stepB < ln.stepA);
         }
         return curS_[l];
     }
@@ -780,6 +801,18 @@ private:
         rate_ = std::max((float)RATE_LO, std::min((float)RATE_HI, laneRate.load()));
         {   const float c = std::max(-1.f, std::min(1.f, rvCurve.load()));
             if (c != rvCurveS_) { rvCurveS_ = c; shapeVersion_++; } }
+        {   // 21a: the lanes' CURVE (REVOICE's is rvCurve) times CURVE AMT, their RATE times RATE; MUTE; play pressed
+            const float amt = std::max(-1.f, std::min(1.f, curveAmt.load()));
+            for (int l = 0; l < NLANES; l++) {
+                const float c = l == REVOICE + 3 ? rvCurveS_ : std::max(-1.f, std::min(1.f, laneCurve[l].load()));
+                curveS_[l] = std::max(-1.f, std::min(1.f, c * amt));
+                rateS_[l] = rate_ * std::max((float)RATE_LO, std::min((float)RATE_HI, laneRateL[l].load()));
+            }
+            const int m = muteBits.load() & ~1;
+            if (m != muteS_) { muteS_ = m; shapeVersion_++; }
+            const int r = restarts.load();
+            if (r != restartsSeen_) { restartsSeen_ = r; for (int& x : seqStep_) x = -1; for (int& x : roadFrom_) x = -1; }
+        }
         const double dt = BLOCK / sr_;
         moveAmt_ = std::max(0.f, std::min(2.f, moveAmount.load()));
         {   // 12h: PITCH glides like the levels and lands exactly
@@ -854,7 +887,7 @@ private:
             const ShapePreview* sp = spreview_;
             const bool shaping = pv || mv || av || sp;
             for (int l = 0; l < NLANES; l++) v.pos[l] = shaping ? curS_[l] : positionOf(v, l);
-            v.lt += BLOCK * rate_;   // (15d: RATE moves the lanes' clock; changing it mid-note keeps the place)
+            for (int l = 0; l < NLANES; l++) v.lt[l] += BLOCK * rateS_[l];   // (15d: RATE moves the lanes' clocks; changing it mid-note keeps the place; 21a: each lane its own)
             shapeVoice(v, sp);
             const Plan* plan = nullptr;
             float t = 0;
@@ -873,8 +906,9 @@ private:
                 return r;
             };
             float mt = 0, at = 0;
-            const MovePair mplan = moveOf(mv, mline_, pv ? &pv->m : nullptr, v.pos[1], mt);
-            const MovePair aplan = moveOf(av, aline_, pv ? &pv->a : nullptr, v.pos[2], at);
+            // 21a: a muted PITCH MOD / AMP: no movement (its place still runs on)
+            const MovePair mplan = (muteS_ >> 1 & 1) ? MovePair() : moveOf(mv, mline_, pv ? &pv->m : nullptr, v.pos[1], mt);
+            const MovePair aplan = (muteS_ >> 2 & 1) ? MovePair() : moveOf(av, aline_, pv ? &pv->a : nullptr, v.pos[2], at);
             voicePos[vi] = v.pos[0]; voiceMPos[vi] = v.pos[1]; voiceAPos[vi] = v.pos[2];
             for (int l = 0; l < NSHAPE; l++) voiceSPos[l][vi] = v.pos[3 + l];
             if (plan) target(v, *plan, t, mplan, mt, aplan, at, dt);
@@ -891,12 +925,12 @@ private:
             float& p = v.pos[3 + l];
             v.shpPos[l] = p;
             if (sp && sp->line == l) { v.shp[l] = sp->t; if (l == REVOICE) { v.rvB = sp->t; v.rvT = 0; } }
-            else if (!S || S->line[l].empty()) { v.shp[l] = ShapeTable(); if (l == REVOICE) { v.rvB = v.shp[l]; v.rvT = 0; } }
+            else if (!S || S->line[l].empty() || (muteS_ >> (3 + l) & 1)) { v.shp[l] = ShapeTable(); if (l == REVOICE) { v.rvB = v.shp[l]; v.rvT = 0; } }   // (21a: muted: as no line)
             else if (l == REVOICE) {   // (its two points: each end snapped on its own)
                 const int n = (int)S->line[l].size();
                 p = std::max(0.f, std::min(p, (float)(n - 1)));
                 const int a = std::min(n - 1, (int)p), b = std::min(n - 1, a + 1);
-                v.shp[l] = S->line[l][a]; v.rvB = S->line[l][b]; v.rvT = curveT(p - a, rvCurveS_);   // (15d: CURVE)
+                v.shp[l] = S->line[l][a]; v.rvB = S->line[l][b]; v.rvT = p - a;   // (15d: CURVE; 21a: positionOf curves every lane's way)
             } else shapeAt(S->line[l], p, v.shp[l]);
             v.shpAny[l] = !zeroTable(v.shp[l]) || (l == REVOICE && !zeroTable(v.rvB));
         }

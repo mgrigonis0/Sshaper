@@ -71,13 +71,13 @@ public:
     // the boxes (build_device.py checks): kind 0 the EQ, 1 the FILTER envelope, 2 the AMP page
     static constexpr double EQ_W = 320, EQ_H = 142, FENV_W = 138, ENV_H = 108, AMP_W = 552;   // (15c: the pages fill the 648 px left panel; 15d, mockup v5: they start at the tool column, x 96: EQ 190 .. 510, AMP 96 .. 648)
     static constexpr double PANEL_H = 138;
-    static constexpr double AMP_H = 96;                                 // (08c: the strip under it a row taller, the layers' cuts)
-    static constexpr double GX = 4, GY = 0, GW = 261, GH = 134;         // the EQ well (kind 0; 08b: 5 px margins, mockup v22; 15d: 59 px to its right as before)
+    static constexpr double AMP_H = 108;                                 // (08c: the strip under it a row taller, the layers' cuts)
+    static constexpr double GX = 4, GY = 0, GW = 311, GH = 134;         // the EQ well (kind 0; 08b: 5 px margins, mockup v22; 15d: 59 px to its right as before)
     static constexpr double DBR = 24, FOFF = 10, FDEF = 7.09;           // the curve's dB range; the filter's "open"; its
                                                                         // default (agreed 12-05: 15 kHz at A2)
     static constexpr double Q0 = 0.5 / 0.6, Q_LO = 0.3, Q_HI = 6;       // a bump's Q: default (the old 0.6-octave width);
                                                                         // HAND-PICKED range
-    static constexpr double AMT_LO = -6, AMT_HI = 6, AMT_DEF = 0;      // the FILTER envelope's AMOUNT, octaves (build_device.py;
+    static constexpr double AMT_LO = -100, AMT_HI = 100, AMT_DEF = 0;      // the FILTER envelope's AMOUNT, octaves (build_device.py;
                                                                         // 08b, user 12-08: starts at 0)
     static constexpr int NH = 7;                                        // the handles: L, 1, 2, 3, H, F, HP (11a)
     static constexpr double HOFF = -2;                                  // (11a) the high-pass at the axis' left end: off (synth.h HP_OFF)
@@ -176,11 +176,30 @@ public:
     }
 
     // ---- the envelopes
-    double yTop(int e) const { return env(e).amount ? 24 : 18; }
+    double yTop(int e) const { return 18; }
+    // 21a (user 12-16, mockup edit_v8 B): the FILTER envelope is drawn as it moves the filter: from a middle line (where
+    // the filter sits in the EQ), up for a + AMOUNT, down for a -, its height the AMOUNT (the box's half: 100 %)
+    double amtF() const { return std::max(-1.0, std::min(1.0, v[FEAMT] / AMT_HI)); }
+    double yBase(int e) const { return env(e).amount ? (yTop(e) + yBot(e)) / 2 : yBot(e); }
     double yBot(int e) const { return kind == 2 ? AMP_H - 6 : ENV_WH - (env(e).w < 180 ? 32 : 20); }   // (the same 6 px over the strip)
     static double gainOf(double db) { return db <= -60 ? 0 : std::pow(10.0, db / 20); }
     double level(int e, int i) const { return env(e).db ? gainOf(v[i]) : std::max(0.0, std::min(1.0, v[i])); }
-    double yOfLevel(int e, double l) const { return yBot(e) - l * (yBot(e) - yTop(e)); }
+    double yOfLevel(int e, double l) const {
+        if (env(e).amount) return yBase(e) - l * amtF() * (yBot(e) - yTop(e)) / 2;
+        return yBot(e) - l * (yBot(e) - yTop(e));
+    }
+    // 21a (user 12-16: "my action to follow my exact mouse position"): a node's level and its segment's time from where
+    // the mouse is (the drawing's own scales; Shift still drags finely by steps)
+    double levelAtY(int e, double y) const {
+        if (env(e).amount) { const double f = amtF(), s = (f < 0 ? -1 : 1) * std::max(0.15, std::fabs(f)); return (yBase(e) - y) / (s * (yBot(e) - yTop(e)) / 2); }
+        return (yBot(e) - y) / (yBot(e) - yTop(e));
+    }
+    double msAtW(int e, double w) const {   // a segment drawn w px wide: its time (the inverse of seg())
+        const double u = w / pxU(e), u3 = 4.0 / 36;
+        if (u <= u3) return std::max(0.0, std::round(3 * u / u3 * 10) / 10);
+        const double ms = 3 * std::exp((u * 36 - 4) / 32 * std::log(10000.0 / 3));
+        return ms < 10 ? std::round(ms * 10) / 10 : (ms < 1000 ? std::round(ms) : std::round(ms / 10) * 10);
+    }
     // time, drawn: each segment's width grows with the log of its time (3 ms .. 10 s, as 08a), the sustain's stretch
     // drawn flat. 08c (user 12-08: "make them static"): a fixed scale, the same in every envelope, that never rescales:
     // A, D and R each have up to a unit (10 s), the sustain HOLD_U; together they fill the well
@@ -223,7 +242,6 @@ public:
     // ---- the mouse (true: repaint)
     bool mouseDown(double x, double y, bool alt = false) {
         grab_ = -1;
-        if (kind == 1 && std::hypot(x - KX(), y - KY()) <= KR + 3) { grab_ = KNOB; gx_ = x; gy_ = y; for (int i = 0; i < NP; i++) g0_[i] = v[i]; return true; }
         double best = 8;   // HAND-PICKED: 8 px around a handle or a point picks it
         if (kind == 0) for (int h = 0; h < NH; h++) { double hx, hy; handle(h, hx, hy); const double d = std::hypot(x - hx, y - hy); if (d < best) { best = d; grab_ = h; } }
         for (int e = 0; e < envs(); e++) {
@@ -237,6 +255,10 @@ public:
                 const double d = std::hypot(x - px, y - py);
                 if (d < best) { best = d; grab_ = NODE + e * 20 + 10 + sg; }
             }
+        }
+        if (grab_ < 0 && kind == 1) {   // 21a: anywhere else in the FILTER well: the curve up / down is its AMOUNT
+            const EnvDef d = env(0);
+            if (x >= d.x && x <= d.x + d.w && y >= yTop(0) - 6 && y <= yBot(0) + 6) grab_ = KNOB;
         }
         if (grab_ < 0) return false;
         qGrab_ = alt && grab_ < NH && hQ(grab_) >= 0;   // alt on a bump: its Q (05a)
@@ -259,8 +281,9 @@ public:
             val = std::max(lo, std::min(hi, val));
             if (std::fabs(val - v[i]) > 1e-9) { v[i] = val; backVersion++; if (sink_) sink_->param(name(i), val); }
         };
-        if (grab_ == KNOB) {   // the AMOUNT knob: HAND-PICKED 0.1 octave a pixel, up = more
-            put(FEAMT, std::round((g0_[FEAMT] - dy * 0.1) * 10) / 10, AMT_LO, AMT_HI);
+        if (grab_ == KNOB) {   // 21a: the curve dragged: AMOUNT, the box's half height = 100 % (up = more); Shift: finely
+            const double pct = 100 / ((yBot(0) - yTop(0)) / 2) * (fine ? FINE : 1);
+            put(FEAMT, std::round(g0_[FEAMT] - dy * pct), AMT_LO, AMT_HI);
             return true;
         }
         if (grab_ < NH) {
@@ -292,15 +315,29 @@ public:
         }
         // sideways: the segment before the node (attack, decay, release); up / down: its level
         const int TI[5] = {-1, d.A, d.D, -1, d.R};
+        const int LV[5] = {d.I, d.Pk, d.S, -1, d.E};
+        const int i = LV[k];
+        if (!fine) {   // 21a: the node where the mouse is
+            if (TI[k] >= 0) {
+                double px, py; point(e, k == 4 ? 3 : k - 1, px, py);
+                put(TI[k], msAtW(e, x - px), 0, 10000);
+                gT_ = tPos(v[TI[k]]);
+            }
+            if (i >= 0) {
+                const double l = std::max(0.0, std::min(1.0, levelAtY(e, y)));
+                if (d.db) { const double db = l <= 0.001 ? -60 : std::max(-60.0, 20 * std::log10(l)); put(i, db <= -60 ? -60 : std::round(db * 10) / 10, -60, 0); }
+                else put(i, std::round(l * 1000) / 1000, 0, 1);
+                gL_ = v[i];
+            }
+            return true;
+        }
         if (TI[k] >= 0) {
             gT_ = std::max(-ZERO_T - 0.05, std::min(std::log(10000.0 / 3), gT_ + sx * std::log(10000.0 / 3) / DRAG_PX));
             put(TI[k], msAt(gT_), 0, 10000);
         }
-        const int LV[5] = {d.I, d.Pk, d.S, -1, d.E};
-        const int i = LV[k];
         if (i >= 0) {
             if (d.db) { gL_ = std::max(-60.0, std::min(0.0, gL_ - sy * DB_PX)); put(i, gL_ <= -60 ? -60 : std::round(gL_ * 10) / 10, -60, 0); }
-            else { gL_ = std::max(0.0, std::min(1.0, gL_ - sy * LV_PX)); put(i, std::round(gL_ * 1000) / 1000, 0, 1); }
+            else { gL_ = std::max(0.0, std::min(1.0, gL_ - sy * LV_PX * (amtF() < 0 ? -1 : 1))); put(i, std::round(gL_ * 1000) / 1000, 0, 1); }
         }
         return true;
     }
@@ -310,7 +347,6 @@ public:
         return was;
     }
     bool doubleClick(double x, double y) {
-        if (kind == 1 && std::hypot(x - KX(), y - KY()) <= KR + 3) { v[FEAMT] = AMT_DEF; if (sink_) sink_->param(name(FEAMT), AMT_DEF); backVersion++; return true; }
         auto put = [&](int i, double val) { v[i] = val; if (sink_) sink_->param(name(i), val); };
         if (kind == 0) {   // the nearest handle within 8 px (08b: two can sit close)
             int best = -1; double bd = 8;
@@ -329,6 +365,10 @@ public:
             put(bendParam(e, sg), 0);
             backVersion++;
             return true;
+        }
+        if (kind == 1) {   // 21a: elsewhere in the FILTER well: AMOUNT back to 0
+            const EnvDef d = env(0);
+            if (x >= d.x && x <= d.x + d.w && y >= yTop(0) - 6 && y <= yBot(0) + 6) { put(FEAMT, AMT_DEF); backVersion++; return true; }
         }
         return false;
     }
@@ -461,15 +501,18 @@ private:
                 }
                 r = b; hot = true;
             }
-            if (d.amount) {   // the AMOUNT knob at the top right, its name (or the grabbed value) and value left of it
-                d_.knob(KX(), KY(), KR, (v[FEAMT] - AMT_LO) / (AMT_HI - AMT_LO), true);
-                char a[24]; std::snprintf(a, sizeof a, "%+.1f oct", v[FEAMT]);
-                d_.text(hot ? r : "AMOUNT", KX() - 11, 10, hot ? 6 : 6.8, hot ? C::text : C::label, hot ? MONOF : SANS, 2, 1, hot ? 0 : 0.25);
-                d_.text(a, KX() - 11, 19, 6.5, grab_ == KNOB ? C::accent : C::text, MONOF, 2);
+            if (d.amount) {   // 21a: AMOUNT's readout right of the title (the curve is the control), or the grabbed value
+                char a[24]; std::snprintf(a, sizeof a, "%+d %%", (int)std::lround(v[FEAMT]));
+                const double ax = d.x + d.w - 5;
+                if (hot) d_.text(r, ax, 10, 6, C::text, MONOF, 2);
+                else {
+                    d_.text(a, ax, 10, 6.5, grab_ == KNOB ? C::accent : C::text, MONOF, 2);
+                    d_.text("AMOUNT", ax - 6.5 * 0.6 * std::strlen(a) - 4, 10, 6.8, C::label, SANS, 2, 1, 0.25);
+                }
             } else if (!r.empty()) {   // (a grabbed value one row under the name: the narrow wells)
                 d_.text(r, d.x + d.w - 5, hot ? 19 : 10, 6, hot ? C::text : C::label, hot ? MONOF : SANS, 2);
             }
-            d_.line(d.x + 4, yBot(e), d.x + d.w - 4, yBot(e), C::divider, 0.6);
+            d_.line(d.x + 4, yBase(e), d.x + d.w - 4, yBase(e), C::divider, 0.6);
             double px[5], py[5];
             for (int k = 0; k < 5; k++) point(e, k, px[k], py[k]);
             // the curve: each segment bent as the engine bends it (envShape); the sustain's stretch flat; a tint under it
@@ -482,9 +525,9 @@ private:
                 const int n = std::max(2, (int)std::ceil((px[k + 1] - px[k]) / 2));
                 for (int j = 1; j <= n; j++) { const double u = (double)j / n; cx.push_back(px[k] + (px[k + 1] - px[k]) * u); cy.push_back(py[k] + (py[k + 1] - py[k]) * envShape(u, c)); }
             }
-            d_.col(C::accent, 0.05); d_.P->newPath(); d_.P->moveTo(cx[0], yBot(e));
+            d_.col(C::accent, 0.05); d_.P->newPath(); d_.P->moveTo(cx[0], yBase(e));
             for (size_t j = 0; j < cx.size(); j++) d_.P->lineTo(cx[j], cy[j]);
-            d_.P->lineTo(cx.back(), yBot(e)); d_.P->closePath(); d_.P->fill();
+            d_.P->lineTo(cx.back(), yBase(e)); d_.P->closePath(); d_.P->fill();
             d_.col(C::accent); d_.P->lineWidth(1.3); d_.P->newPath();
             for (size_t j = 0; j < cx.size(); j++) { if (j == 0) d_.P->moveTo(cx[j], cy[j]); else d_.P->lineTo(cx[j], cy[j]); }
             d_.P->stroke();

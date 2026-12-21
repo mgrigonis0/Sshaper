@@ -309,7 +309,7 @@ MS = 3.5   # exponent of the ms parameters (finer at the short end), HAND-PICKED
            # numbers, faster toward long"): 3 -> 5; 08c (user 12-08: "too conservative"): 3.5, 100 ms at 27 % of the travel
 GAIN_EXP = 0.5656   # GAIN's slider taper (finer near 0 dB; 12f: 0 dB at 2/3 of it, as the levels' 0 dB), sshaper.sound.js GAIN_EXP draws the same
 PARAMS = [
-    ("mode", "Mode", "Mode", 2, 0, 2, 0, 0, 1.0, ["Drag", "Road", "Seq"]),
+    ("mode", "Mode", "Mode", 2, 0, 2, 0, 0, 1.0, ["Drag", "Path", "Seq"]),
     ("order", "Order", "Order", 2, 0, 2, 0, 0, 1.0, ["Up", "Down", "Random"]),
     # agreed (12-03): "Inharmonic fade length", 0-100 %, default 40 %, 0 % allowed on purpose
     ("fade", "Inharm Fade", "Inh Fade", 0, 0, 100, 40, 5, 1.0, None),
@@ -318,7 +318,7 @@ PARAMS = [
     ("inh", "Inharmonic", "Inharmonic", 0, -24, 12, 0, 4, 1.0, None),
     ("noise", "Noise", "Noise", 0, -24, 12, 0, 4, 1.0, None),
     # ---- 04d (mockup v08)
-    ("mmode", "Move Mode", "Move Mode", 2, 0, 2, 0, 0, 1.0, ["Drag", "Road", "Seq"]),
+    ("mmode", "Move Mode", "Move Mode", 2, 0, 2, 0, 0, 1.0, ["Drag", "Path", "Seq"]),
     ("page", "Page", "Page", 2, 0, 3, 0, 0, 1.0, ["Sound", "Filter", "Amp", "Random"]),   # (08a: three pages; 12h: five; 15c: four, a Hidden parameter)
     # agreed (12-04): follow 5 .. 100 %, anchor note default A2 (MIDI 45)
     ("finh", "Inh Follow", "Inh Follow", 0, 5, 100, 100, 5, 1.0, None),
@@ -377,7 +377,7 @@ PARAMS = [
     # agreed 12-05; starts at 0, as a new line did; 08a: a TONE column slider); the FILTER envelope's AMOUNT,
     # Operator-style (its levels are 0 .. 1 of it; -6 .. +6 octaves, starts at +3: HAND-PICKED)
     ("sync", "Sync", "Sync", 0, 0, 100, 0, 5, 1.0, None),   # (12c: 0 .. 100 %; past 70 the notes lock together)
-    ("feamt", "Fenv Amount", "FE Amount", 0, -6, 6, 0, 1, 1.0, None),
+    ("feamt", "Fenv Amount", "FE Amount", 0, -100, 100, 0, 5, 1.0, None),   # 21a (user 12-16: "%, as Operator"): 100 % = 6 octaves
     # ---- 06c (user 12-07): AMP DRIFT. 08a: unused (the AMP line took its place), kept so old sets keep opening
     ("adrift", "Amp Drift", "Amp Drift", 0, 0, 24, 12, 4, 1.0, None),
     # ---- 08a (agreed 12-08, mockups v13 .. v21): GAIN (-70 = off .. +6 dB, HAND-PICKED; the engine's Engine::gainDb,
@@ -385,7 +385,7 @@ PARAMS = [
     # roads' TURN_LO .. TURN_HI), the AMP line's mode, each line's own ORDER
     ("gain", "Gain", "Gain", 0, -70, 18, 0, 4, GAIN_EXP, None),   # (09e, user 12-09: more headroom; was +6)
     ("speed", "Speed", "Speed", 0, 0.05, 0.4, 0.14, 1, 1.0, None),
-    ("amode", "Amp Mode", "Amp Mode", 2, 0, 2, 0, 0, 1.0, ["Drag", "Road", "Seq"]),
+    ("amode", "Amp Mode", "Amp Mode", 2, 0, 2, 0, 0, 1.0, ["Drag", "Path", "Seq"]),
     ("morder", "Move Order", "Mv Order", 2, 0, 2, 0, 0, 1.0, ["Up", "Down", "Random"]),
     ("aorder", "Amp Order", "Amp Order", 2, 0, 2, 0, 0, 1.0, ["Up", "Down", "Random"]),
 ]
@@ -451,7 +451,7 @@ PARAMS += [("shim", "Shimmer", "Shimmer", 0, 0, 50, 0, 1, SHIM_EXP, None)]
 # -48 .. +48 st (user 12-13: "+- 48 of course"), 0 in old sets: an old set sounds as before
 SHAPE_LANES = (("rv", "Revoice", "Rv"), ("vw", "Vowel", "Vw"), ("sv", "FM", "FM"))   # (15b: FM in SIEVE's place; its messages keep the name sv)
 for pre, longp, shortp in SHAPE_LANES:
-    PARAMS += [(pre + "mode", f"{longp} Mode", f"{shortp} Mode", 2, 0, 2, 0, 0, 1.0, ["Drag", "Road", "Seq"]),
+    PARAMS += [(pre + "mode", f"{longp} Mode", f"{shortp} Mode", 2, 0, 2, 0, 0, 1.0, ["Drag", "Path", "Seq"]),
                (pre + "order", f"{longp} Order", f"{shortp} Order", 2, 0, 2, 0, 0, 1.0, ["Up", "Down", "Random"]),
                (pre + "pos", f"{longp} Position", f"{shortp} Pos", 0, 0, 100, 0, 5, 1.0, None)]
 KEYS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
