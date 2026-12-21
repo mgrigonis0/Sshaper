@@ -792,7 +792,8 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
 - Tabs v4 mockup agreed so far (mockups/tabs_v4/unified_pages_v3.png, /tmp/mock6 sandbox): FILTER box widened so
   its divider meets the master AMP divider at 505 (EQ_R 190,27,315,142; FENV_R 505,27,143,108; FSTRIP_R
   505,135,143,34; EQ GW 306); EDIT gets per-lane RANGE LO / HI (fixed Hz, user-set) each with a 12 / 24 / 48 slope box
-  (12 dark, 24 / 48 blue); EDIT columns narrowed (CURVE 62, RATE 46, OFFSET 46, RANGE 178..262, LX 268 LW 84).
+  (12 dark; 24 = accent at 25 % over the well, the slider-fill blue #1F323D; 48 = full accent; the same for every
+  12 / 24 / 48 slope box: EDIT RANGE, TONE cuts); EDIT columns narrowed (CURVE 62, RATE 46, OFFSET 46, RANGE 178..262, LX 268 LW 84).
   Not built; waiting on the user's verdict.
 
 ## Next step
