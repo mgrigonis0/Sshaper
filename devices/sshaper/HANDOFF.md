@@ -708,8 +708,9 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
 ## Known issues
 - **21a checked against every decision of 12-16 .. 12-21 (user 12-21 13:34 local: "re-check if you got everything
   wrong"):** everything matches but these: (1) the FILTER envelope AMOUNT, below (the real drift); (2) the exact-mouse
-  point drag was asked for AMP only ("for amp section"), 21a also gave it to the FILTER envelope's points: ask whether
-  to keep it there; (3) the ANCHOR menu now opens under its box on KEY FOLLOW, a placement never mocked up: show it.
+  point drag was asked for AMP only, 21a also gave it to the FILTER envelope's points: user 12-21 14:10 local "yes
+  filter too, thats good" (kept); (3) the ANCHOR menu opens under its box on KEY FOLLOW: user 14:10 "thats good" (kept).
+  User 14:10: "dont build anything yet, im still checking".
   Not checkable here: whether Live draws the numbers in its boxes level with their words (the user's 12-16 "no
   offsets" ask; A / D / S / R, RATE / OFFSET are Live-drawn or view-drawn, check in Live).
 - **FILTER envelope flat while a point is dragged (user 12-21 13:29 local, 21a: "it shows that im lifting it, but the
