@@ -712,7 +712,8 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   gets modulated"). Feasible and cheap: synth.h targets() works out each tone's movement (wobble / drift -> cents, dB)
   tone by tone at the tone's own pitch, so a weight from the tone's Hz (a soft edge, e.g. a third of an octave, so a
   tone gliding across doesn't jump) can scale it; tones outside the range can skip the work (a little CPU saved).
-  Proposed look: a LO and a HI box in each slot, as TONE's cuts. Open: absolute Hz or following the note.
+  Proposed look: a LO and a HI box in each slot, as TONE's cuts. User 18:03: "250 was just an example, i'd want to
+  set the cutoffs myself": LO and HI are the user's own boxes (Live parameters), read as fixed Hz (the user's example).
 - **21a in Live (user 12-21 17:46 local, screenshots; "note this down", not built):** (1) EDIT's KEY / SCALE: the
   value Live's live.menu draws ("maj") isn't centred with its word in the box. Suggested: draw the value in
   sshaper.edit.js (same font / baseline as the word) and make the menu's text see-through, as the cut boxes. (2) TONE
