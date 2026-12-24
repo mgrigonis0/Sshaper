@@ -8,7 +8,9 @@
 //     random; dim on Drag, where it does nothing). A click anywhere else on a shelf opens the lane's page; its shelf has
 //     the blue bar and runs on into its tools;
 //   the tools (x 96.6 .. 196.6): each a cell with its word, its amount in its own unit and a picture of exactly nine
-//     bars that redraws as the amount is dragged (sideways, relative; a double-click: its usual amount). Blue: what the
+//     bars that redraws with the amount. A press on the picture sets the amount to that place (the picture's left edge the
+//     least, its right edge the most) and a drag goes on from there; a press on the word's row only picks the tool; a
+//     double-click: its usual amount. The mark under the picture is the amount's place. Blue: what the
 //     picked tool does; light grey: the same in the others; dark grey: what it leaves alone. One tool is always picked
 //     (each lane keeps its own, and its amounts, until the device is loaded again or Reset); a press on the SPECTRUM uses it.
 //
@@ -50,7 +52,7 @@ var ROW_LANE = [0, 3, 4, 5, 1, 2];
 var NAME = ["TIMBRE", "VIBRATO", "AMP", "REVOICE", "VOWEL", "FM"];
 var TOOLS = [["ADD", "BLEND", "PRUNE"], ["ADD", "CALM"], ["ADD", "CALM"], ["ADD", "RETURN"], ["ADD", "FLATTEN"], ["ADD", "LESS"]];
 var USUAL = [[0.6, 0.5, 0.4], [0.6, 0.5], [0.667, 0.5], [0.55, 0.5], [0.375, 0.5], [0.226, 0.5]];   // each tool's amount at first (mockup tools_v13)
-var DRAG_PX = 88;                                                  // HAND-PICKED (tools_v13): the whole amount over a cell's width
+var PIC_DX = 8.4, PIC_W = 83.2, WORD_H = 17;                       // a cell's picture, from its left edge: the whole amount over its width; the word's row
 var MODE_M = ["mode", "mmode", "amode", "rvmode", "vwmode", "svmode"];
 var ORDER_M = ["order", "morder", "aorder", "rvorder", "vworder", "svorder"];
 var POS_M = ["tpos", "mpos", "apos", "rvpos", "vwpos", "svpos"];
@@ -64,7 +66,7 @@ var pickd, amt;                                                    // each lane'
 function usual() { pickd = [0, 0, 0, 0, 0, 0]; amt = []; for (var l = 0; l < 6; l++) amt.push(USUAL[l].slice(0)); }
 usual();
 var hover = -1;                                                    // the shelf under the mouse
-var drag = null;                                                   // a tool's amount being dragged: {l, i, x, a}
+var drag = null;                                                   // a tool's amount being set by the mouse: {l, i}
 
 function rowY(r) { return Y0 + r * (RH + RG) + (r >= 4 ? GG - RG : 0); }
 function col(c, a) { mgraphics.set_source_rgba(c[0], c[1], c[2], a === undefined ? 1 : a); }
@@ -179,6 +181,12 @@ function bend(cx, y, h, amp, n, c) {   // a bar bent n times to and fro
     for (k = m; k >= 0; k--) { t = k / m; mgraphics.line_to(cx + BAR_W / 2 + amp * Math.sin(2 * Math.PI * n * t), y + h * t); }
     mgraphics.close_path(); mgraphics.fill();
 }
+function mark(q, a, on) {   // where the amount is, along the picture
+    var x = q[0] + PIC_DX, y = q[1] + q[3] - 3.6;
+    rect(x, y, PIC_W, 0.8, C.track);
+    rect(x, y, PIC_W * a, 0.8, on ? C.accent : C.does);
+    rect(clamp(x + PIC_W * a - 0.7, x, x + PIC_W - 1.4), y - 1.2, 1.4, 3.2, C.text);
+}
 function drawTools() {
     for (var i = 0; i < TOOLS[lane].length; i++) {
         var q = toolRect(lane, i), on = pickd[lane] === i, h = q[3] < 60 ? 24 : 42;
@@ -186,7 +194,8 @@ function drawTools() {
         if (on) rect(q[0], q[1], 1.6, q[3], C.accent);
         text(TOOLS[lane][i], q[0] + 6, q[1] + 12.6, 6.2, on ? C.text : C.label, BOLD, 0, 0.25);
         text(amountT(lane, i, amt[lane][i]), q[0] + q[2] - 6, q[1] + 12.6, 6, on ? C.text : C.mid, MONO, 2);
-        nine(lane, i, amt[lane][i], on ? C.accent : C.does, q[0] + 8.4, q[1] + q[3] - 7.5 - h, 83.2, h);
+        nine(lane, i, amt[lane][i], on ? C.accent : C.does, q[0] + PIC_DX, q[1] + q[3] - 7.5 - h, PIC_W, h);
+        mark(q, amt[lane][i], on);
     }
 }
 function paint() {
@@ -243,10 +252,13 @@ function onclick(x, y) {
     var i = toolAt(x, y);
     if (i < 0) return;
     pickd[lane] = i;
-    drag = { l: lane, i: i, x: x, a: amt[lane][i] };
     sendTool();
     mgraphics.redraw();
+    if (y < toolRect(lane, i)[1] + WORD_H) return;   // (the word's row: picked, its amount as it was)
+    drag = { l: lane, i: i };
+    setAmount(lane, i, amountAt(x));
 }
+function amountAt(x) { return clamp((x - TOOL_X0 - PIC_DX) / PIC_W, 0, 1); }
 onclick.local = 1;
 function setAmount(l, i, a) {
     a = clamp(a, 0, 1);
@@ -257,7 +269,7 @@ function setAmount(l, i, a) {
 }
 function ondrag(x, y, but) {
     if (!drag) return;
-    if (drag.l === lane) setAmount(drag.l, drag.i, drag.a + (x - drag.x) / DRAG_PX);
+    if (drag.l === lane) setAmount(drag.l, drag.i, amountAt(x));
     if (!but) drag = null;
 }
 ondrag.local = 1;

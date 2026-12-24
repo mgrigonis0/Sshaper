@@ -173,7 +173,7 @@ wire(lpath, 0, lobs2, 1); wire(tinit, 2, pplay, 0); wire(pplay, 0, lobs2, 0); wi
 
 # --------------------------------------------------------------------------------------------- the displays and views
 INFO = ("Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, "
-        "AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does "
+        "AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does "
         "(double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the "
         "band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the "
         "re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the "

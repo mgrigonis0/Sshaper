@@ -269,12 +269,14 @@ if (kind === "list") {
     sent.length = 0; row(5);
     expect(sent.join(", ") === "focus 5, tool 5 0 0.226", "FM opened: focus 5, its ADD ready (" + sent.join(", ") + ")");
     expect(words().indexOf("LESS") >= 0 && words().indexOf("h8") >= 0, "FM's tools");
-    // a tool: a press picks it, a sideways drag sets its amount, a double-click its usual one
-    const q = ctx.toolRect(5, 1);
-    sent.length = 0; ctx.onclick(q[0] + 50, q[1] + 30);
-    expect(sent.join(", ") === "tool 5 1 0.5", "a press on LESS picks it at its amount (" + sent.join(", ") + ")");
-    ctx.ondrag(q[0] + 50 + ctx.DRAG_PX / 4, q[1] + 30, 1);
-    expect(sent[sent.length - 1] === "tool 5 1 0.75" && words().indexOf("79 %") >= 0, "a quarter of the width right: 0.75, reads 79 % (" + sent[sent.length - 1] + ")");
+    // a tool: a press on its word picks it, a press on its picture sets the amount there, a drag goes on, a double-click its usual one
+    const q = ctx.toolRect(5, 1), amtX = a => q[0] + ctx.PIC_DX + ctx.PIC_W * a;
+    sent.length = 0; ctx.onclick(amtX(0.9), q[1] + 8);
+    expect(sent.join(", ") === "tool 5 1 0.5" && ctx.drag === null, "a press on LESS's word picks it at its amount (" + sent.join(", ") + ")");
+    ctx.onclick(amtX(0.25), q[1] + 40);
+    expect(Math.abs(ctx.amt[5][1] - 0.25) < 1e-9, "a press on its picture, a quarter along: 0.25 at once (" + sent[sent.length - 1] + ")");
+    ctx.ondrag(amtX(0.75), q[1] + 40, 1);
+    expect(Math.abs(ctx.amt[5][1] - 0.75) < 1e-9 && words().indexOf("79 %") >= 0, "dragged to three quarters: 0.75, reads 79 %");
     ctx.ondrag(q[0] + 900, q[1], 1); expect(ctx.amt[5][1] === 1, "past the end: all");
     ctx.ondrag(q[0] + 900, q[1], 0); const n0 = sent.length; ctx.ondrag(q[0], q[1], 1);
     expect(sent.length === n0, "let go: no more dragging");
