@@ -1,6 +1,6 @@
 // sshaper.follow.js - the FILTER page's left column (build 08a; 15d, mockup redesign_v5: KEY FOLLOW; jsui in the
-// background layer; Max 8 / ES5: no let, const, arrows, classes or template strings; plain ASCII). The box is 94 x 142 at
-// the device's (96, 27), under the header, left of the EQ (the lane list on its left); the panel ends at its y 138:
+// background layer; Max 8 / ES5: no let, const, arrows, classes or template strings; plain ASCII). 24a (mockup pages_v4): the box is
+// 94 x 169 at the device's (122, 0), between the lanes' shelves and the EQ; its content from (0.6, 6.4) to y 162.6:
 //   | KEY FOLLOW
 //   [EQ         100.0 %]   EQ FOLLOW (05a: how far the EQ curve and the filter slide with the note): a value slider; the
 //                          Live slider lies over it, see-through (a click selects it for automation; tools/build_device.py)
@@ -32,12 +32,12 @@ var C = {
 };
 
 // layout (1x, this box's own coordinates). tools/build_device.py places the Live slider from these (it checks them).
-var W = 94, H = 142, PANEL_H = 138;
-var LX = 2, TITLE_Y = 11;                                          // (device x 98, y 38: mockup v5)
-var SX = 2, SY = 19, SW = 86, SH = 14;                             // the EQ FOLLOW slider
-var FY = [36, 53], FP = ["finh", "fnoise"], FT = ["INHARMONIC", "NOISE"];   // (21a) the layers' follow sliders (SX, SW, SH)
-var AX = 2, AY = 70, AW = 86, AH = 14;                             // (21a) ANCHOR (the Live button over it: build_device.py)
-var SEG_X = 2, SEG_W = 86, SEG_H = 11, SEG_Y = [96, 121], SEG_LY = [92, 117];   // the 12 | 24 dB rows (LP, HP) and their words
+var W = 94, H = 169, PX0 = 0.6, PY0 = 6.4, PY1 = 162.6;             // (the page's content: its left edge, top and foot)
+var LX = 5.6, TITLE_Y = 15.8;                                      // the title, as the lanes' names
+var SX = 5.6, SY = 24.4, SW = 84, SH = 14;                             // the EQ FOLLOW slider
+var FY = [43.4, 62.4], FP = ["finh", "fnoise"], FT = ["INHARMONIC", "NOISE"];   // (21a) the layers' follow sliders (SX, SW, SH)
+var AX = 5.6, AY = 81.4, AW = 84, AH = 14;                             // (21a) ANCHOR (the Live button over it: build_device.py)
+var SEG_X = 5.6, SEG_W = 84, SEG_H = 12, SEG_Y = [112.4, 142.4], SEG_LY = [108.4, 138.4];   // the 12 | 24 dB rows (LP, HP) and their words
 var SLOPE_P = ["fslope", "hps"], SLOPE_T = ["LOW-PASS SLOPE", "HIGH-PASS SLOPE"];
 
 var P = { eqfol: 100, fslope: 0, hps: 0, finh: 100, fnoise: 100, anchor: 45 };
@@ -61,9 +61,8 @@ function segRect(k) { var w = (SEG_W - 2) / 3; return [SEG_X + k * (w + 1), w]; 
 function measure(s, size, face) { mgraphics.select_font_face(face); mgraphics.set_font_size(size); return mgraphics.text_measure("" + s)[0]; }
 function paint() {
     rect(0, 0, W, H, C.bg);
-    rect(0, 0, W, PANEL_H, C.panel); rect(0, 0, W, PANEL_H - 5, C.well);   // 22a (tabs v4): one dark page
-    rect(LX, TITLE_Y - 7.5, 2, 10, C.accent);
-    text("KEY FOLLOW", LX + 6, TITLE_Y + 1, 7.5, C.text, BOLD, 0, 0.6);
+    rect(0, 4, W, 161, C.panel); rect(PX0, PY0, W - PX0, PY1 - PY0, C.well);   // (the page's dark field: on under the EQ)
+    text("KEY FOLLOW", LX, TITLE_Y, 6.2, C.label, BOLD, 0, 0.25);
     slider("EQ", Math.max(0, Math.min(100, P.eqfol)), 0, SY, 1);
     for (var f = 0; f < 2; f++) slider(FT[f], Math.max(5, Math.min(100, P[FP[f]])), 5, FY[f], 0);
     rect(AX, AY, AW, AH, C.well); frame(AX, AY, AW, AH, C.track, 0.8);

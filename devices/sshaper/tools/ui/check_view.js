@@ -30,7 +30,7 @@ expect(found.length === 0, "ES5 only (no " + (found.join(", ") || "later syntax"
 expect(!/[^\x00-\x7f]/.test(src), "plain ASCII");
 const LANE_IN = ["mode", "mmode", "amode", "rvmode", "vwmode", "svmode", "order", "morder", "aorder", "rvorder", "vworder", "svorder",
     "tpos", "mpos", "apos", "rvpos", "vwpos", "svpos"];
-const INS = {header: ["page", "canundo", "note", "eqfo", "eqfr", "fslope"],
+const INS = {header: ["page", "canundo"],
     sound: ["harm", "inh", "noise", "mamt", "rate", "sync", "gain", "drift", "width", "shim", "pitch", "lrate", "gcurve", "goff", "hlc", "hhc", "jlc", "jhc", "nlc", "nhc", "hlcs", "hhcs", "jlcs", "jhcs", "nlcs", "nhcs"], follow: ["eqfol", "fslope", "hps", "finh", "fnoise", "anchor"],
     anchor: ["anchor", "page"], list: LANE_IN.concat(["page", "mmute", "amute", "rvmute", "vwmute", "svmute", "line", "reset"]),
     edit: LANE_IN.slice(0, 12).concat(["tcurve", "mcurve", "acurve", "rvcurve", "vwcurve", "svcurve", "tlr", "mlr", "alr", "rvlr", "vwlr", "svlr",
@@ -88,7 +88,7 @@ if (kind === "follow") {
     send("anchor", 57); send("finh", 40);
     expect(texts().some(x => x[0] === "A3") && texts().some(x => x[0] === "ANCHOR") && texts().some(x => x[0] === "40"), "21a: ANCHOR reads its note (A3); INHARMONIC follow 40");
     expect(s.indexOf("LOW-PASS SLOPE") >= 0 && s.indexOf("HIGH-PASS SLOPE") >= 0 && s.join("").replace(/ /g, "").indexOf("KEYFOLLOW") >= 0, "15d (mockup v5): KEY FOLLOW, LOW-PASS SLOPE, HIGH-PASS SLOPE");
-    expect(ctx.W === 94 && ctx.SX + ctx.SW <= ctx.W - 4 && ctx.segRect(1)[0] + ctx.segRect(1)[1] <= ctx.SX + ctx.SW + 1e-9, "15d: 94 wide, everything inside");
+    expect(ctx.W === 94 && ctx.H === 169 && ctx.SX + ctx.SW <= ctx.W - 4 && ctx.SEG_Y[1] + ctx.SEG_H < ctx.PY1 - 2 && ctx.segRect(1)[0] + ctx.segRect(1)[1] <= ctx.SX + ctx.SW + 1e-9, "15d: 94 wide, everything inside");
     process.exit(failures ? 1 : 0);
 }
 if (kind === "anchor") {   // 08b: click ANCHOR, the menu opens; an octave, then a note: set, closed
@@ -116,13 +116,13 @@ if (kind === "adsr") {
     // 08c: the number boxes draw their own values over this view; it draws each box and letter, no value
     const bare = (w, h) => { mg.size = [w, h]; ops.length = 0; ctx.paint(); return ctx.HOLES.length; };
     let s = texts().map(x => x[0]);
-    expect(bare(138, 34) === 4, "FILTER: four boxes");
-    mg.size = [138, 34]; s = texts().map(x => x[0]);
+    expect(bare(139, 34) === 4, "FILTER: four boxes");
+    mg.size = [139, 34]; s = texts().map(x => x[0]);
     expect(["A", "D", "S", "R"].every(l => s.filter(x => x === l).length === 1) && s.every(x => x.length === 1),
         "FILTER: the letters only, no values (" + s.join(" | ") + ")");
     expect(typeof ctx.onclick !== "function", "no mouse here: the number boxes in front take every click");
-    expect(bare(552, 34) === 16, "AMP: sixteen A / D / S / R boxes (21a: no cuts)");
-    mg.size = [552, 34]; s = texts().map(x => x[0]);
+    expect(bare(530, 34) === 16, "AMP: sixteen A / D / S / R boxes (21a: no cuts)");
+    mg.size = [530, 34]; s = texts().map(x => x[0]);
     expect(s.filter(x => x === "A").length === 4 && s.filter(x => x === "R").length === 4 && !s.some(x => /LO|HI|24/.test(x)), "AMP: four envelopes' A D S R, nothing else");
     expect(ctx.AMP_H === ctx.H && ctx.MASTER_BOX_Y.join() === ctx.AMP_BOX_Y.join(), "21a: AMP's strip as FILTER's, every pair on the same rows");
     process.exit(failures ? 1 : 0);
@@ -168,8 +168,13 @@ if (kind === "edit") {
     let rows = true;
     for (let r = 0; r < 6; r++) { const y = ctx.cellY(r); if (y < ctx.rowY(r) || y + ctx.CH > ctx.rowY(r) + ctx.RH + 1e-9) rows = false; }
     expect(rows && ctx.CX + ctx.CW < ctx.RX && ctx.RX + ctx.RW < ctx.OX && ctx.OX + ctx.OW < ctx.LX && ctx.LX + ctx.LW < ctx.DIV1 && ctx.DIV1 < ctx.SX
-        && ctx.SX + 2 * ctx.SW + ctx.SGAP < ctx.DIV2 && ctx.DIV2 < ctx.GX && ctx.GX + ctx.GW <= ctx.W - 4, "the cells on the list's rows, apart, inside");
-    expect(ctx.W === 552 && ctx.H === 142, "552 x 142");
+        && ctx.SX + 2 * ctx.SW + ctx.SGAP < ctx.DIV2 && ctx.DIV2 < ctx.GX && ctx.GX + ctx.GW <= ctx.X1 - 4, "the cells on the list's rows, apart, inside");
+    expect(ctx.W === 530 && ctx.H === 169, "530 x 169");
+    // 24a (user 12-24): a line between separate settings, each in the middle of its gap; sliders 9 apart (RULEBOOK)
+    const mid = (a, b) => (a + b) / 2, near = (a, b) => Math.abs(a - b) <= 0.6;
+    const hiEnd = ctx.slopeRect(1, 1)[0] + ctx.GSW;
+    expect(ctx.SEPS.length === 5 && near(ctx.SEPS[0], mid(ctx.CX + ctx.CW, ctx.RX)) && near(ctx.SEPS[1], mid(ctx.RX + ctx.RW, ctx.OX)) && near(ctx.SEPS[2], mid(ctx.OX + ctx.OW, ctx.GRX))
+        && near(ctx.SEPS[3], mid(hiEnd, ctx.LX)) && near(ctx.SEPS[4], mid(ctx.LX + ctx.LW, ctx.SX)), "24a: a line in the middle of every gap between settings");
     // 22a: RANGE's slope boxes step 12 | 24 | 48 (not on TIMBRE's row); GLIDE reads its time
     sent.length = 0;
     const qs = ctx.slopeRect(1, ctx.ROW_LANE.indexOf(2));
@@ -181,54 +186,72 @@ if (kind === "edit") {
     process.exit(failures ? 1 : 0);
 }
 if (kind === "list") {
-    // 15c (mockup redesign_v4): the lane list and the tool column; 21a: the slots and RANDOM on the EDIT page
-    expect(ctx.IN_X === ctx.TOOL_X0 + 4 && ctx.IN_W === ctx.TOOL_X1 - ctx.TOOL_X0 - 8, "IN_X, IN_W: the tool column's inner edges");
+    // 24a (mockups pages_v4, tools_v13): the shelves (name, M, POS, mode, ORDER) and the lane's tools
     sent.length = 0; send("page", 0);
-    expect(sent.indexOf("script show Mode") >= 0 && sent.indexOf("script show Order") >= 0 && !sent.some(x => /Fade|fmamt|skey/.test(x)),
-        "SOUND page: TIMBRE's mode and ORDER shown (21a: no slot controls here)");
+    expect(sent.join(", ") === "tool 0 0 0.6", "a lane's page opens with its tool ready (" + sent.join(", ") + ")");
     let painted = 0;
     for (const pg of [0, 3, 1]) { send("page", pg); if (paints() > (pg === 0 ? 20 : 10)) painted++; }
-    expect(painted === 3, "paints the SOUND, EDIT and FILTER states");
+    expect(painted === 3, "paints a lane's, the EDIT and the FILTER state");
     send("page", 0);
-    const t = texts().map(e => e[0]).join("");
-    expect(["TIMBRE", "REVOICE", "VOWEL", "FM", "PITCH MOD", "AMP", "ADD", "BLEND", "PRUNE", "sparse", "thick", "Path"].every(w => t.indexOf(w) >= 0) && t.indexOf("Road") < 0 && t.indexOf("INHARMONIC FADE") < 0,
-        "the lanes, TIMBRE's tools, Path (no Road, no slot) (" + t + ")");
-    const row = l => { const r = ctx.ROW_LANE.indexOf(l); ctx.onclick(ctx.LIST_X0 + 10, ctx.rowY(r) + 5); };
+    const words = () => texts().map(e => e[0]).join("");
+    const t = words();
+    expect(["TIMBRE", "REVOICE", "VOWEL", "FM", "VIBRATO", "AMP", "ADD", "BLEND", "PRUNE", "64 %", "50 %", "46 %", "Drag"].every(w => t.indexOf(w) >= 0) && !/PITCH|sparse|thick|POS|point/.test(t),
+        "the lanes, TIMBRE's tools and their amounts (" + t + ")");
+    const cyRow = l => ctx.rowY(ctx.ROW_LANE.indexOf(l)) + ctx.RH / 2;
+    const at = (l, dx) => ctx.onclick(ctx.LIST_X0 + dx, cyRow(l));
+    const row = l => at(l, 10);
     sent.length = 0; row(5);
-    expect(sent.indexOf("focus 5") >= 0 && sent.indexOf("tool -1 0 0") >= 0 && sent.indexOf("script hide Mode") >= 0 && sent.indexOf("script show sh_svmode") >= 0,
-        "FM picked: focus 5, no tool, its mode shown, TIMBRE's hidden (" + sent.join(", ") + ")");
-    const T = texts().map(e => e[0]).join("");
-    expect(T.indexOf("LESS") >= 0 && T.indexOf("h32") >= 0, "FM's tools");
-    const g = ctx.toolGeo(1);
-    sent.length = 0; ctx.onclick(g.tx + 0.5 * (g.tx1 - g.tx), g.ty);
-    expect(sent.join(", ") === "tool 5 1 0.5", "a click on LESS halfway: tool 5 1 0.5 (" + sent.join(", ") + ")");
-    sent.length = 0; ctx.onclick(g.tx + 0.51 * (g.tx1 - g.tx), g.ty);
-    expect(sent.join(", ") === "tool -1 0 0", "again at the same place: disarmed");
-    sent.length = 0; ctx.onclick(ctx.LIST_X1 - ctx.POS_DX, ctx.rowY(0) + 10);
-    expect(sent.length === 0, "the POS knob is the Live dial's: no pick");
-    let same = true;
-    for (const l of [0, 1, 3]) { row(l); const a = ctx.toolGeo(0), b = ctx.toolGeo(ctx.TOOLS[l].length - 1); if (a.y0 !== ctx.LY0 || Math.abs(b.y0 + b.P - ctx.LY1) > 1e-9) same = false; }
-    expect(same && ctx.LY1 + 1.5 < ctx.MODE_Y && ctx.MODE_Y + ctx.SEG_H < ctx.ORDER_Y && ctx.ORDER_Y + ctx.SEG_H <= ctx.BOT,
-        "every lane's tools, mode and ORDER in the same places, inside the column (21a: the tools down to the mode)");
-    // 21a: the M on every lane but TIMBRE, lit amber while muted; left of POS, clear of the name and the knob
+    expect(sent.join(", ") === "focus 5, tool 5 0 0.226", "FM opened: focus 5, its ADD ready (" + sent.join(", ") + ")");
+    expect(words().indexOf("LESS") >= 0 && words().indexOf("h8") >= 0, "FM's tools");
+    // a tool: a press picks it, a sideways drag sets its amount, a double-click its usual one
+    const q = ctx.toolRect(5, 1);
+    sent.length = 0; ctx.onclick(q[0] + 50, q[1] + 30);
+    expect(sent.join(", ") === "tool 5 1 0.5", "a press on LESS picks it at its amount (" + sent.join(", ") + ")");
+    ctx.ondrag(q[0] + 50 + ctx.DRAG_PX / 4, q[1] + 30, 1);
+    expect(sent[sent.length - 1] === "tool 5 1 0.75" && words().indexOf("79 %") >= 0, "a quarter of the width right: 0.75, reads 79 % (" + sent[sent.length - 1] + ")");
+    ctx.ondrag(q[0] + 900, q[1], 1); expect(ctx.amt[5][1] === 1, "past the end: all");
+    ctx.ondrag(q[0] + 900, q[1], 0); const n0 = sent.length; ctx.ondrag(q[0], q[1], 1);
+    expect(sent.length === n0, "let go: no more dragging");
+    ctx.ondblclick(q[0] + 50, q[1] + 30); expect(ctx.amt[5][1] === 0.5, "a double-click: its usual amount");
+    row(0); sent.length = 0; row(5);
+    expect(sent.join(", ") === "focus 5, tool 5 1 0.5", "each lane keeps its picked tool");
+    sent.length = 0; send("reset"); expect(sent.join(", ") === "tool 5 0 0.226", "Reset: the tools as at first");
+    // every picture: nine bars exactly, inside its cell, at every amount
+    let nineOk = true, inside = true;
+    for (let l = 0; l < 6; l++) for (let i = 0; i < ctx.TOOLS[l].length; i++) for (let a = 0; a <= 1.0001; a += 0.05) {
+        const c = ctx.toolRect(l, i), h = c[3] < 60 ? 24 : 42, y = c[1] + c[3] - 7.5 - h;
+        ops.length = 0; ctx.nine(l, i, Math.min(1, a), [1, 1, 1], c[0] + 8.4, y, 83.2, h);
+        if (ops.filter(o => o[0] === "fill").length !== 9) nineOk = false;
+        for (const o of ops) {
+            const pts = o[0] === "rectangle" ? [[o[1], o[2]], [o[1] + o[3], o[2] + o[4]]] : /_to$/.test(o[0]) ? [[o[1], o[2]]] : [];
+            for (const p of pts) if (p[0] < c[0] + 3 || p[0] > c[0] + c[2] - 3 || p[1] < y - 1e-6 || p[1] > y + h + 1e-6 || p.some(isNaN)) inside = false;
+        }
+    }
+    expect(nineOk && inside, "24a: every tool's picture is nine bars, inside its cell, at every amount");
+    let cells = true;
+    for (let l = 0; l < 6; l++) { const n = ctx.TOOLS[l].length; for (let i = 0; i < n; i++) { const c = ctx.toolRect(l, i); if (i && c[1] <= ctx.toolRect(l, i - 1)[1] + ctx.toolRect(l, i - 1)[3]) cells = false; if (i === n - 1 && Math.abs(c[1] + c[3] - ctx.Y1) > 1e-6) cells = false; } }
+    expect(cells, "the cells level with the shelves, down to the content's foot");
+    // a shelf's parts: the M, the POS knob (the Live dial's), the mode's word, the ORDER's arrow, the rest opens the lane
     send("page", 0);
     const amber = () => { ops.length = 0; ctx.paint(); let n = 0, c = null; for (const o of ops) { if (o[0] === "set_source_rgba") c = o.slice(1, 4).map(v => Math.round(v * 255)).join(); if (o[0] === "fill" && c === "226,168,58") n++; } return n; };
-    const a0 = amber(); send("vwmute", 1); const a1 = amber(); send("vwmute", 0);
+    const a0 = amber(); send("vwmute", 1); const a1 = amber();
     expect(a0 === 0 && a1 === 1, "VOWEL muted: its M lit (" + a0 + " -> " + a1 + ")");
-    const mx = ctx.LIST_X1 - ctx.MUTE_DX;
-    expect(mx + ctx.MUTE_S < ctx.LIST_X1 - 21.5 - 8 && mx > ctx.LIST_X0 + 40, "the M left of POS, right of the names");
-    // 22a (user 12-21: every mute on at load): the M is the list's own click, to the hidden parameter
-    sent.length = 0;
-    const my4 = ctx.rowY(ctx.ROW_LANE.indexOf(4)) + ctx.RH / 2;
-    ctx.onclick(mx + ctx.MUTE_S / 2, my4); send("vwmute", 1); ctx.onclick(mx + ctx.MUTE_S / 2, my4); send("vwmute", 0);
-    expect(sent.join(", ") === "p vwmute 1, p vwmute 0", "22a: a click on the M flips its mute (" + sent.join(", ") + ")");
-    // 15d: the list on every page; on another page a lane's click goes to its tools (the page back to 0)
-    for (const pg of [1, 2, 3]) {
+    sent.length = 0; at(4, ctx.MUTE_DX + 4); send("vwmute", 0); at(4, ctx.MUTE_DX + 4);
+    expect(sent.join(", ") === "p vwmute 0, p vwmute 1", "a click on the M flips its mute (" + sent.join(", ") + ")");
+    sent.length = 0; at(4, ctx.POS_DX); expect(sent.length === 0, "the POS knob is the Live dial's");
+    sent.length = 0; for (const m of [1, 2, 0]) { at(4, ctx.MODE_DX + 5); send("vwmode", m); }
+    expect(sent.join(", ") === "p vwmode 1, p vwmode 2, p vwmode 0", "the mode's word steps Drag, Path, Seq (" + sent.join(", ") + ")");
+    sent.length = 0; for (const m of [1, 2, 0]) { at(1, ctx.ORDER_DX); send("morder", m); }
+    expect(sent.join(", ") === "p morder 1, p morder 2, p morder 0" && ctx.lane === 5, "the arrow steps up, down, random; the open lane stays (" + sent.join(", ") + ")");
+    sent.length = 0; at(0, ctx.MUTE_DX + 4); expect(sent.indexOf("focus 0") >= 0, "TIMBRE has no M: a click there opens it");
+    expect(ctx.MUTE_DX + ctx.MUTE_S + 1.5 <= ctx.POS_DX - ctx.POS_R - 1 + 0.01 && ctx.POS_DX + ctx.POS_R + 1 <= ctx.MODE_X0 && ctx.LIST_X0 + ctx.ORDER_DX + 4.7 < ctx.LIST_X1 - 2, "a shelf's parts apart");
+    for (const pg of [1, 2, 3]) {   // on another page a lane's click opens its page; a mode's click stays
         send("page", pg); sent.length = 0; row(4);
-        expect(sent.indexOf("p page 0") >= 0 && sent.indexOf("focus 4") >= 0 && ctx.lane === 4, `page ${pg}: a lane's click picks it and opens its tools (${sent.join(", ")})`);
+        expect(sent.indexOf("p page 0") >= 0 && sent.indexOf("focus 4") >= 0 && ctx.lane === 4, `page ${pg}: a lane's click opens its page (${sent.join(", ")})`);
+        sent.length = 0; at(4, ctx.MODE_DX + 5); expect(sent.join(", ") === "p vwmode 1", `page ${pg}: the mode's word there too`);
         send("page", 0); row(0);
     }
-    expect(ctx.NARROW_W === ctx.TOOL_X0, "the narrow box is the list alone");
+    expect(ctx.LIST_X1 < ctx.NARROW_W && ctx.NARROW_W <= ctx.TOOL_X0, "the narrow box is the shelves alone");
     expect(typeof ctx.line !== "function" && typeof ctx.reset !== "function", "no function named like a message");
     process.exit(failures ? 1 : 0);
 }
@@ -238,22 +261,23 @@ if (kind === "sound") {
     for (const v of [-24, 0, 12]) { for (const k of ["harm", "inh", "noise", "pitch", "gain"]) send(k, v); send("rate", 2); send("drift", 30); if (paints() > 25) painted++; }
     expect(painted === 3, "paints every state");
     // 21a (mockup edit_v5): each layer's HI over LO beside its dial, clear of the dial and of the LANES divider
-    let cuts = ctx.CUT_X === ctx.cx(0) + 15 && ctx.CUT_W === 28 &&   // (22a: 4 px wider)
-         ctx.CUT_X > ctx.cx(0) + ctx.RING_R + 2 && ctx.CUT_X + ctx.CUT_W + ctx.SLOPE_GAP + ctx.SLOPE_W < ctx.dx(1) - 2;
+    let cuts = ctx.CUT_X > ctx.cx(0) + 15 && ctx.CUT_X + ctx.CUT_W + ctx.SLOPE_GAP + ctx.SLOPE_W < ctx.COL_X[0] + ctx.COL_W[0] - 2;
     for (let r = 0; r < 3; r++) cuts = cuts && ctx.cutY(r, 1) === ctx.cutY(r, 0) + ctx.CUT_DY && ctx.cutY(r, 1) + ctx.CUT_H < ctx.cy(r) + ctx.SCH;
-    expect(cuts, "TONE: each layer's HI over LO, right of its dial, inside the column");
-    expect(Math.abs(ctx.MET_X - (ctx.cx(4) + ctx.RING_R + 1.4 + 5)) < 1e-9 && ctx.MET_TOP === ctx.BAR_Y && ctx.MET_Y0 === ctx.SY0 - 1 && ctx.MET_Y1 === ctx.DIV_Y1,
-        "the meter after OUT at the knob-to-divider gap, full height, 0 dB between the titles and the columns");
-    expect(ctx.MET_X + 2 * ctx.MET_W + ctx.MET_GAP <= ctx.P2_X + ctx.P2_W - 4, "the meter inside the panel");
+    expect(cuts, "TONE: each layer's HI over LO, right of its dial, inside its field");
+    expect(ctx.MET_X > ctx.MET_FX && ctx.MET_X + 2 * ctx.MET_W + ctx.MET_GAP < ctx.MET_FX + ctx.MET_FW && ctx.MET_Y1 < ctx.Y1, "the meter inside its field");
     const tx = texts();
-    let centred = true;
-    ctx.TITLES.forEach((t, c) => { const e = tx.find(x => x[0] === t); if (!e || Math.abs(e[1] + W(e) / 2 - ctx.cx(c)) > 1e-6) centred = false; });
-    expect(centred, "the titles centred on their column's knobs (user 12-15 14:30)");
+    let centred = true;   // (24a: spaced, letter by letter: the word's middle on its field's)
+    ctx.TITLES.forEach((t, c) => {
+        const l = tx.filter(x => x[2] === ctx.TITLE_Y && x[1] >= ctx.COL_X[c] && x[1] < ctx.COL_X[c] + ctx.COL_W[c]);
+        const e = l[l.length - 1];
+        if (l.map(x => x[0]).join("") !== t || Math.abs((l[0][1] + e[1] + W(e)) / 2 - ctx.COL_X[c] - ctx.COL_W[c] / 2) > 1e-6) centred = false;
+    });
+    expect(centred, "the titles centred on their fields");
     let labels = true;
     for (let i = 0; i < ctx.KN.length; i++) { const e = tx.find(x => x[0] === ctx.KT[i] && Math.abs(x[2] - (ctx.cy(ctx.KR[i]) + ctx.LABEL_DY)) < 1e-6); if (!e) labels = false; }
     expect(labels, "every knob's word on its row's label line (TRANSPOSE too)");
     let fits = true;
-    for (let i = 0; i < ctx.KN.length; i++) for (const e of tx.filter(x => x[0] === ctx.KT[i])) if (W(e) > ctx.SCW) fits = false;
+    for (let i = 0; i < ctx.KN.length; i++) for (const e of tx.filter(x => x[0] === ctx.KT[i])) if (W(e) > 38) fits = false;
     expect(fits, "every word inside its column");
     send("gain", -70); expect(texts().some(x => x[0] === "-inf dB"), "GAIN at its foot reads -inf");
     send("jhc", 2500); send("nlc", 300); expect(texts().some(x => x[0] === "2.5k") && texts().some(x => x[0] === "300") && texts().some(x => x[0] === "20k"), "the cuts read 20k, 2.5k, 300");
@@ -262,39 +286,29 @@ if (kind === "sound") {
     ctx.onclick(sx, ctx.cutY(0, 0) + 4); send("hhcs", 1); ctx.onclick(sx, ctx.cutY(0, 0) + 4); send("hhcs", 2); ctx.onclick(sx, ctx.cutY(0, 0) + 4); ctx.onclick(sx, ctx.cutY(2, 1) + 4);
     ctx.onclick(ctx.CUT_X + 5, ctx.cutY(1, 0) + 4); ctx.onclick(ctx.cx(2), ctx.cy(1) + 20);
     expect(sent.join(", ") === "p hhcs 1, p hhcs 2, p hhcs 0, p nlcs 1", "a slope box steps 12 | 24 | 48 (22a); the cut boxes and knobs: the Live controls' (" + sent.join(", ") + ")");
-    expect(ctx.W === 260 && ctx.KN.indexOf("finh") < 0 && ctx.KN.indexOf("gcurve") >= 0, "21a: 260 wide; FOLLOW gone, LANES there");
+    expect(ctx.W === 256 && ctx.KN.indexOf("finh") < 0 && ctx.KN.indexOf("gcurve") >= 0, "256 wide; FOLLOW gone, LANES there");
     process.exit(failures ? 1 : 0);
 }
-let painted = 0, total = 0;
-for (const page of [0, 1, 2, 3]) for (const can of [0, 1]) for (const fo of [0, 4, 10]) {
-    send("page", page); send("canundo", can); send("eqfo", fo); send("eqfr", 0.3);
-    total++; if (paints() >= 5) painted++;
-}
-expect(painted === total, `paints every state (${painted} of ${total})`);
-send("page", 1); send("note", 45); send("eqfo", 6.3); send("fslope", 1);
-const right = texts().map(x => x[0]).join("|");
-expect(/F 8\.7 kHz/.test(right) && /24 dB/.test(right), "FILTER page: F 6.3 oct over A2 reads 8.7 kHz, 24 dB (" + right + ")");
-send("page", 0);
-sent.length = 0;
-for (const k of [0, 1, 2]) ctx.onclick(ctx.TAB_X[k] + 10, 15);
-ctx.onclick(40, 15);                     // (15d: the LANES title is no tab) nothing
-ctx.onclick(ctx.RESET_X + 26, 14);       // Reset once: armed, nothing yet
-const armed = texts().some(x => x[0] === "Again");
-for (const t of tasks) t.fire();         // the window ran out
-ctx.onclick(ctx.RESET_X + 26, 14);       // once more: armed again, nothing
-ctx.onclick(ctx.RESET_X + 26, 14);       // and a second click inside the window: reset
-ctx.onclick(ctx.UNDO_X + 26, 14);        // Undo
-ctx.onclick(300, 5); ctx.onclick(400, 15);   // nothing
-expect(armed, "a first click on Reset shows Again");
-expect(sent.join(", ") === "p page 1, p page 2, p page 3, reset, undo", "clicks: FILTER, AMP, RANDOM, (LANES nothing), Reset (twice, inside the window), Undo, elsewhere nothing (" + sent.join(", ") + ")");
-expect(ctx.TAB_X[2] === 96 && ctx.TAB_X[0] - ctx.TAB_X[2] - ctx.TAB_W[2] === 4 && ctx.TAB_X[1] - ctx.TAB_X[0] - ctx.TAB_W[0] === 4
-    && ctx.TAB_W.every(w => w === 52) && ctx.TITLE_X === 8 && ctx.TITLE_Y === 18
-    && ctx.RESET_X + ctx.BTN_W === 648 && ctx.TAB_T.join() === "FILTER,AMP,EDIT",
-    "22a (user 12-21, tabs v4): EDIT, FILTER, AMP one width (52), 4 apart, from the pages' left edge (96); Reset ending at 648");
-for (const pg of [1, 2, 3]) {   // (15d: the open page's tab filled, RANDOM too: 3 pages' tabs for pages 1 .. 3)
-    send("page", pg); ops.length = 0; ctx.paint();
-    const k = ctx.TAB_P.indexOf(pg);
-    expect(ops.some(o => o[0] === "rectangle" && o[1] === ctx.TAB_X[k] && o[3] === ctx.TAB_W[k] && o[4] === ctx.H - ctx.BTN_Y), `page ${pg}: its tab runs down into its page (22a)`);
-}
-expect(texts().map(x => x[0]).join("").indexOf("SOUND") >= 0 && !texts().some(x => x[0] === "LANES"), "21a: a SOUND title (no tab)");
+// 24a: the icon strip
+const blue = () => { ops.length = 0; ctx.paint(); let n = 0, c = ""; for (const o of ops) { if (o[0] === "set_source_rgba") c = o.slice(1, 4).map(v => Math.round(v * 255)).join(); if ((o[0] === "fill" || o[0] === "stroke") && c === "70,155,197") n++; } return n; };
+send("canundo", 0); send("page", 0);
+expect(blue() === 0, "a lane's page: no icon blue (its shelf has the bar)");
+for (const pg of [1, 2, 3]) { send("page", pg); expect(blue() > 0, `page ${pg}: its icon blue`); }
+expect(texts().length === 0, "icons only");
+let inBox = true;
+for (const o of ops) if (/_to$/.test(o[0]) && (o[1] < 4 || o[1] > ctx.W - 2 || o[2] < 6.4 || o[2] > 162.6)) inBox = false;
+expect(inBox, "every icon inside the strip");
+send("page", 0); sent.length = 0;
+for (const y of ctx.PAGE_Y) ctx.onclick(ctx.ICON_X, y);
+ctx.onclick(ctx.ICON_X, 112);             // between AMP and Undo: nothing
+ctx.onclick(ctx.ICON_X, ctx.RESET_Y);     // Reset once: armed, nothing yet
+const armed = blue() > 0;
+for (const t of tasks) t.fire();          // the window ran out
+const off = blue() === 0;
+ctx.onclick(ctx.ICON_X, ctx.RESET_Y);     // once more: armed again, nothing
+ctx.onclick(ctx.ICON_X, ctx.RESET_Y);     // and a second click inside the window: reset
+ctx.onclick(ctx.ICON_X, ctx.UNDO_Y);      // Undo
+expect(armed && off, "a first click on Reset turns it blue, the window over: grey again");
+expect(sent.join(", ") === "p page 3, p page 1, p page 2, reset, undo", "clicks: EDIT, FILTER, AMP, Reset (twice, inside the window), Undo, elsewhere nothing (" + sent.join(", ") + ")");
+expect(ctx.UNDO_Y + ctx.BTN_H / 2 <= ctx.RESET_Y - ctx.BTN_H / 2 + 0.3, "Undo and Reset apart");
 process.exit(failures ? 1 : 0);

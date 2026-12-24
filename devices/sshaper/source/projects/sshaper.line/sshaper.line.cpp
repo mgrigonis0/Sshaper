@@ -77,7 +77,8 @@ struct t_shline {
 // 11b (user 12-11): the lanes' left column (modes, ORDER, the POS dials) is its own jsui with real Live controls
 // (sshaper.lanes.js); this box shows the view from its x X0 on (its logic keeps its 392 px). 15c: solo from 0
 static constexpr double X0_OLD = 42;
-#define X0 (x->solo ? 0.0 : X0_OLD)
+#define X0 (x->solo ? -shd::LineView::SOLO_OX : X0_OLD)   // 24a: solo, the lane's own field inside the box
+#define Y0 (x->solo ? shd::LineView::SOLO_OY : 0.0)
 
 static t_class* s_class = nullptr;
 static t_symbol* s_back;
@@ -85,23 +86,23 @@ static t_symbol* s_back;
 static void shl_paint(t_shline* x, t_object* pv) {
     t_jgraphics* g = (t_jgraphics*)patcherview_get_jgraphics(pv);
     if (x->view->backVersion != x->backBuilt) { jbox_invalidate_layer((t_object*)x, nullptr, s_back); x->backBuilt = x->view->backVersion; }
-    if (t_jgraphics* lg = jbox_start_layer((t_object*)x, pv, s_back, x->view->RX - X0, x->solo ? shd::LineView::SOLO_BOX_H : x->view->H)) {   // (15c: solo, the foot under the well)
-        jgraphics_translate(lg, -X0, 0);
+    if (t_jgraphics* lg = jbox_start_layer((t_object*)x, pv, s_back, x->solo ? shd::LineView::SOLO_BOX_W : x->view->RX - X0, x->solo ? shd::LineView::SOLO_BOX_H : x->view->H)) {   // (15c: solo, the foot under the well)
+        jgraphics_translate(lg, -X0, Y0);
         MaxPainter p; p.g = lg; x->view->paintBack(p);
         jbox_end_layer((t_object*)x, pv, s_back);
     }
     jbox_paint_layer((t_object*)x, pv, s_back, 0, 0);
-    jgraphics_translate(g, -X0, 0);
+    jgraphics_translate(g, -X0, Y0);
     MaxPainter p; p.g = g; x->view->paintTop(p);
 }
 
 static void redraw(t_shline* x, bool yes) { if (yes) jbox_redraw(&x->box); }
-static void shl_mousedown(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDown(pt.x + X0, pt.y)); }
-static void shl_mousedrag(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDrag(pt.x + X0, pt.y)); }
+static void shl_mousedown(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDown(pt.x + X0, pt.y - Y0)); }
+static void shl_mousedrag(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDrag(pt.x + X0, pt.y - Y0)); }
 static void shl_mouseup(t_shline* x, t_object*, t_pt, long) { const bool r = x->view->mouseUp(); x->view->endGesture(); redraw(x, r); }   // (15d: a press, one Undo step)
-static void shl_mousedoubleclick(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->doubleClick(pt.x + X0, pt.y)); }
+static void shl_mousedoubleclick(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->doubleClick(pt.x + X0, pt.y - Y0)); }
 // 08b: the leg under the mouse lights up, and the open list of times follows it (only the live layer is drawn again)
-static void shl_mousemove(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseMove(pt.x + X0, pt.y)); }
+static void shl_mousemove(t_shline* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseMove(pt.x + X0, pt.y - Y0)); }
 static void shl_mouseleave(t_shline* x, t_object*, t_pt, long) { redraw(x, x->view->mouseLeave()); }
 
 // 12h: the six lanes' parameters by name

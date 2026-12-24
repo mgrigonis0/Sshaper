@@ -148,13 +148,16 @@ public:
     // 15c (the redesign, mockup redesign_v3): one lane alone in a w x h box (its mode and ORDER are in the tool column,
     // the lanes' list picks it: setFocusG); the line from 14 px in at both ends, the legs' rows above it
     bool solo = false;
-    static constexpr double SOLO_W = 438, SOLO_H = 80;   // (device x 210 .. 648, y 80 .. 160)
-    static constexpr double SOLO_BOX_H = 89;              // the box runs on to the device's foot: the panel to y 165, then the device's bg
+    static constexpr double SOLO_W = 425, SOLO_H = 97.8;   // (24a: device x 224.6 .. 649.6, y 64.8 .. 162.6)
+    // the box round it (device 224, 64): the wrapper moves the drawing and the mouse by SOLO_OX, SOLO_OY; the panel (to y
+    // 165) and the device's ground under it are drawn here too
+    static constexpr double SOLO_BOX_W = 428, SOLO_BOX_H = 105, SOLO_OX = 0.6, SOLO_OY = 0.8;
     void setSolo(double w, double h) {
         solo = true; W = w; H = h; PANEL_H = h; WX = 0; WW = w; RX = w; X0 = 44; X1 = w - 14; FOCUS_H = h;   // (X0: after the POINTS word, clear of the cursor)
        
         // 15e (mockup v6): the line 16 px higher, the bar 8 px further under it, the points' x row between the two
-        LYF = h - 28; BAR_DY = 17;   // (21a, user 12-16: the bar ~3 px over the well's foot) TOPF = 14; FADE_X = w; POS_X = w; backVersion++;
+        LYF = h - 28; BAR_DY = 17;   // (21a, user 12-16: the bar ~3 px over the well's foot)
+        TOPF = 14; FADE_X = w; POS_X = w; backVersion++;
     }
 
     // ---- where the lanes are: always in their own order, the one in focus tall (08b)
@@ -388,7 +391,7 @@ public:
         if (y < y0 - 1 || y >= y0 + FOCUS_H + 2) return false;
         for (int i = 0; i < 3 && !solo; i++)
             if (in(x, y, COL_X, tabY(i), COL_W, TAB_H)) { if (sink_) sink_->mode(l + off(), i); return false; }   // (echoes back)
-        for (int k = 0; k < 3; k++)
+        for (int k = 0; k < 3 && !solo; k++)   // (24a: alone it has no ORDER control: a press near the line's start changed it unseen)
             if (x >= ordX(k) && x < ordX(k) + COL_W / 3 && y >= ordY() - 2 && y < ordY() + ORD_H + 2) { if (sink_) sink_->order(l + off(), k); return false; }
         if (FADE_HERE && l == 0 && x >= FADE_X - 2 && x <= FADE_X + FADE_W + 2 && y >= y0 + FADE_Y0 - 4 && y <= y0 + FADE_Y1 + 4) {
             grab_ = FADE; fadeAt(y); return true;
@@ -733,7 +736,7 @@ private:
     }
 
 public:
-    const char* laneName(int l) const { static const char* N[2][NL] = {{"TIMBRE", "PITCH MOD", "AMP"}, {"REVOICE", "VOWEL", "FM"}}; return N[set][l]; }
+    const char* laneName(int l) const { static const char* N[2][NL] = {{"TIMBRE", "VIBRATO", "AMP"}, {"REVOICE", "VOWEL", "FM"}}; return N[set][l]; }
 private:
 
     void back() {
@@ -742,9 +745,10 @@ private:
         static const char* TABS[3] = {"Drag", "Path", "Seq"};
         if (solo) {   // 15c: the one lane, its well the whole box, "POINTS" at its top left (mockup redesign_v3)
             const int l = focus;
-            d_.box(0, H, W, 5, 0, C::panel); d_.box(0, H + 5, W, SOLO_BOX_H - H - 5, 0, C::bg);
-            d_.box(0, 0, W, H, 1, C::well);
-            d_.text("POINTS", 6, 8.5, 5.5, C::label, BOLDF, 0, 1, 0.4);
+            const double foot = H + 2.4;   // the panel's (device y 165)
+            d_.box(-SOLO_OX, -SOLO_OY, SOLO_BOX_W, foot + SOLO_OY, 0, C::panel); d_.box(-SOLO_OX, foot, SOLO_BOX_W, SOLO_BOX_H - SOLO_OY - foot, 0, C::bg);
+            d_.box(0, 0, W, H, 0, C::well);
+            d_.text("POINTS", 5, 9.4, 6.2, C::label, BOLDF, 0, 1, 0.25);
             focusBody(l);
             return;
         }
@@ -819,7 +823,7 @@ private:
         d_.line(X0, ly, X1, ly, C::second, 1.1);
         const double r = L.n <= 40 ? 2.2 : 1.4;
         for (int i = 0; i < L.n; i++) d_.disc(xOf(l, i), ly, r, C::label);
-        const double hintX = WX + 4 + 6.8 * 0.62 * std::strlen(laneName(l)) + 10;
+        const double hintX = solo ? X0 : WX + 4 + 6.8 * 0.62 * std::strlen(laneName(l)) + 10;   // (24a: clear of POINTS, whatever the lane's name)
         const std::vector<Leg> g = legs(l);
         for (const Leg& e : g) legShape(e, L.mode == 2, C::accent, L.mode == 2 ? 1.2 : 0.9, 0.8);
         for (const Leg& e : g) tag((e.a + e.b) / 2, tagY(e), TIME_T[e.t]);

@@ -1,17 +1,17 @@
 // sshaper.sound.js - the sound column (build 15c, the redesign, user 12-15, mockup redesign_v4; jsui in the background
-// layer; Max 8 / ES5: no let, const, arrows, classes or template strings; plain ASCII). The box is 260 x 169 at the
-// device's (648, 0), on every page: the left panel's right end (x 0 .. 4), the gap, the right panel (x 8 .. 256):
+// layer; Max 8 / ES5: no let, const, arrows, classes or template strings; plain ASCII). 24a (mockup pages_v4): the box is
+// 256 x 169 at the device's (652, 0), on every page: the gap, then the right panel (x 4 .. 252), one dark field a group:
 //   | TONE                 | LANES      | MOTION | VOICE   | OUT       |  L|R
 //   HARMONIC   [HI][12]    RATE         DEPTH    DRIFT     TRANSPOSE
 //              [LO][12]
 //   INHARMONIC [HI][12]    CURVE AMT    SPEED    WIDTH
 //   NOISE      [HI][12]    OFFSET       SYNC     SHIMMER   GAIN
-// 21a (user 12-16 .. 12-21, mockups edit_v4 .. v8): TONE is LH_W wider, each layer's HI (top) and LO cut beside its
+// 21a (user 12-16 .. 12-21, mockups edit_v4 .. v8): TONE is wider, each layer's HI (top) and LO cut beside its
 // level dial, with its 12 | 24 dB slope (click); FOLLOW went to the FILTER page, LANES has RATE (from OUT), CURVE AMT
 // (every lane's curve scaled, -100 .. 100 %) and OFFSET (every Seq lane's start, a share of its steps, %).
-// Five columns of 38 (SX0 + SCW * i), three rows of 45.67 (SY0 + SCH * r), each knob centred in its cell; the titles
-// centred on their column's knobs (user 12-15 14:30), the accent bars on the dividers; OUT TRANSPOSE, RATE (15d), GAIN.
-// The output meter (L | R) after OUT, at the knob-to-divider gap; its clip mark between the titles and the columns.
+// Five fields (COL_X, COL_W) 1.8 apart, three rows of 47.4 (SY0 + SCH * r), each knob centred in its cell (TONE's left of
+// its cuts); the titles in the lanes' name style, centred on their field. The output meter (L | R) in a field of its own;
+// its clip mark level with the titles' foot.
 // Every knob is the RULEBOOK knob standard: Live's Vertical dial (ring r 12.2, 0.75 under its 30 x 36 box's top, the
 // number 17.3 under the centre), a see-through live.dial over each (tools/build_device.py places them from KN, KX, KY);
 // this view draws the knob, its word and its value from what Live echoes. The two meters are live.meter~s over the
@@ -32,37 +32,39 @@ mgraphics.autofill = 0;
 var FONT = "Ableton Sans Semibold", BOLD = "Ableton Sans Bold", MONO = "Menlo";
 function hex(h) { return [parseInt(h.substr(1, 2), 16) / 255, parseInt(h.substr(3, 2), 16) / 255, parseInt(h.substr(5, 2), 16) / 255]; }
 var C = {
-    bg: hex("#19181a"), panel: hex("#1f1f20"), well: hex("#100f11"), divider: hex("#2e2e30"), text: hex("#efeeef"),
+    bg: hex("#19181a"), panel: hex("#1f1f20"), well: hex("#100f11"), mid: hex("#969698"), text: hex("#efeeef"),
     label: hex("#b7b7b8"), dim: hex("#6a6b6d"), track: hex("#4b4c4e"), accent: hex("#469bc5")
 };
 
-// layout (1x, this box's own coordinates = the device's minus 648; tools/build_device.py checks W, H and places the Live
+// layout (1x, this box's own coordinates = the device's minus 652; tools/build_device.py checks W, H and places the Live
 // controls from these)
-var W = 260, H = 169;
-var BOX_X = 648, BOX_Y = 0;
-var P2_X = 8, P2_W = 248, P_Y = 4, P_H = 161;                     // the right panel (device 656 .. 904, y 4 .. 165)
-var SX0 = 13, SCW = 38, SY0 = 23, SCH = 137 / 3;                  // the grid (device x 661 + 38 i)
+var W = 256, H = 169;
+var BOX_X = 652, BOX_Y = 0;
+var P2_X = 4, P2_W = 248, P_Y = 4, P_H = 161;                     // the right panel (device 656 .. 904, y 4 .. 165)
+var Y0 = 6.4, Y1 = 162.6;                                          // the fields' top and foot (as the shelves')
+var COL_X = [6.4, 85.2, 123.6, 162, 200.4], COL_W = [77, 36.6, 36.6, 36.6, 36.6];
+var KNOB_X = [23.9, 103.5, 141.9, 180.3, 218.7];                  // the knobs' centres
+var SY0 = 20.4, SCH = 47.4;                                        // the rows
 var TITLES = ["TONE", "LANES", "MOTION", "VOICE", "OUT"];
-var LH_W = 38;                                                     // (21a) TONE's extra width: the cut boxes
-var TITLE_Y = 18, BAR_Y = 9.5, BAR_H = 10, DIV_Y1 = 158;
+var TITLE_Y = 16;
 // the knobs: parameter, column, row (15d, mockup v5: OUT TRANSPOSE, RATE, GAIN; 21a: LANES RATE, CURVE AMT, OFFSET)
 var KN = ["harm", "inh", "noise", "lrate", "gcurve", "goff", "mamt", "rate", "sync", "drift", "width", "shim", "pitch", "gain"];
 var KT = ["HARMONIC", "INHARMONIC", "NOISE", "RATE", "CURVE AMT", "OFFSET", "DEPTH", "SPEED", "SYNC", "DRIFT", "WIDTH", "SHIMMER", "TRANSPOSE", "GAIN"];
 var KC = [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4];
 var KR = [0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 2];
-// Live's Vertical dial (RULEBOOK): the ring's centre 21 under the cell's top, r 12.2, 0.75 under the box's top
-var RING_R = 12.2, RING_DY = 21, LABEL_DY = 6, VALUE_DY = 39.3;
+// Live's Vertical dial (RULEBOOK): the ring's centre 24.3 under the cell's top, r 12.2, 0.75 under the box's top
+var RING_R = 12.2, RING_DY = 24.3, LABEL_DY = 7.5, VALUE_DY = 43.7;
 var DIAL_W = 30, DIAL_H = 36, DIAL_TOP = 0.75;
 var KX = [], KY = [];                                              // each dial's box (build_device.py reads them)
 for (var i = 0; i < KN.length; i++) { KX.push(cx(KC[i]) - DIAL_W / 2); KY.push(cy(KR[i]) + RING_DY - RING_R - DIAL_TOP); }
 // (21a) each layer's cut boxes, right of its level dial: HI on top, LO under it (CUT_X, cutY(r, k)); the Live numbox
 // over each CUT_W x CUT_H box (build_device.py), the slope box beside it (SLOPE_W) this view's
-var CUT_X = 47, CUT_W = 28, CUT_H = 11, CUT_DY = 14, SLOPE_GAP = 1.5, SLOPE_W = 10;   // (22a, user 12-21: 4 px wider, "15.6k" clear of its word; from the dial's box end, 47)
+var CUT_X = 40.9, CUT_W = 28, CUT_H = 11, CUT_DY = 12.4, SLOPE_GAP = 1.5, SLOPE_W = 10.4;   // (22a, user 12-21: 4 px wider, "15.6k" clear of its word; from the dial's box end, 47)
 var CUT_P = [["hhc", "hlc"], ["jhc", "jlc"], ["nhc", "nlc"]], CUT_T = ["HI", "LO"];
-function cutY(r, k) { return cy(r) + RING_DY - 12.5 + k * CUT_DY; }
-// the meter: two bars 4 wide, 1 apart, after OUT's knobs at the knob-to-divider gap (5); full height, 0 dB at the gap
-// between the titles and the columns (the clip mark)
-var MET_X = 240.6, MET_W = 4, MET_GAP = 1, MET_TOP = 9.5, MET_Y0 = 22, MET_Y1 = 158;   // (cx(4) + RING_R + 1.4 + 5; BAR_Y; SY0 - 1; DIV_Y1: check_view.js)
+function cutY(r, k) { return cy(r) + RING_DY - 11.6 + k * CUT_DY; }
+// the meter: two bars 1 apart in its own field (MET_FX, MET_FW); 0 dB (the clip mark) at the rows' top
+var MET_FX = 238.8, MET_FW = 10.8;
+var MET_X = 239.8, MET_W = 3.9, MET_GAP = 1, MET_Y0 = 20.4, MET_Y1 = 161.6;
 // each one's range, its normal value (the arc runs from there) and its taper (Live's: value = lo + (hi - lo) * place ^ EXP)
 var RANGE = { gcurve: [-100, 100, 100], goff: [0, 100, 0], harm: [-24, 12, 0], inh: [-24, 12, 0], noise: [-24, 12, 0],
               mamt: [0, 200, 0], rate: [0.35, 2.8, 0.35], sync: [0, 100, 0], drift: [0, 50, 0], width: [0, 100, 0],
@@ -74,19 +76,21 @@ var TAPER = { rate: RATE_EXP, gain: GAIN_EXP, drift: DRIFT_EXP, shim: SHIM_EXP, 
 var P = { gcurve: 100, goff: 0, hlc: 20, hhc: 20000, jlc: 20, jhc: 20000, nlc: 20, nhc: 20000, hlcs: 0, hhcs: 0, jlcs: 0, jhcs: 0,
           nlcs: 0, nhcs: 0, harm: 0, inh: 0, noise: 0, mamt: 100, rate: 1, sync: 0, drift: 0, width: 0, shim: 0, pitch: 0, gain: 0, lrate: 1 };
 
-function cx(c) { return SX0 + SCW * (c + 0.5) + (c >= 1 ? LH_W : 0); }
-function dx(c) { return SX0 + SCW * c + (c >= 1 ? LH_W : 0); }   // a column's left divider
+function cx(c) { return KNOB_X[c]; }
 function cy(r) { return SY0 + SCH * r; }
 function col(c, a) { mgraphics.set_source_rgba(c[0], c[1], c[2], a === undefined ? 1 : a); }
 function rect(x, y, w, h, c, a) { col(c, a); mgraphics.rectangle(x, y, w, h); mgraphics.fill(); }
 function frame(x, y, w, h, c, lw) { col(c); mgraphics.set_line_width(lw); mgraphics.rectangle(x + lw / 2, y + lw / 2, w - lw, h - lw); mgraphics.stroke(); }
 function line(x0, y0, x1, y1, c, lw, a) { col(c, a); mgraphics.set_line_width(lw); mgraphics.move_to(x0, y0); mgraphics.line_to(x1, y1); mgraphics.stroke(); }
-function measure(s, size, face) { mgraphics.select_font_face(face); mgraphics.set_font_size(size); return mgraphics.text_measure("" + s)[0]; }
-function text(s, x, y, size, c, face, align) {
+function text(s, x, y, size, c, face, align, sp) {
     mgraphics.select_font_face(face); mgraphics.set_font_size(size);
-    s = "" + s;
-    var w = mgraphics.text_measure(s)[0];
-    col(c); mgraphics.move_to(align === 1 ? x - w / 2 : (align === 2 ? x - w : x), y); mgraphics.show_text(s);
+    s = "" + s; sp = sp || 0;
+    var w = sp ? sp * Math.max(0, s.length - 1) : mgraphics.text_measure(s)[0], i, ch;
+    if (sp) for (i = 0; i < s.length; i++) w += mgraphics.text_measure(s.charAt(i))[0];
+    var xx = align === 1 ? x - w / 2 : (align === 2 ? x - w : x);
+    col(c);
+    if (!sp) { mgraphics.move_to(xx, y); mgraphics.show_text(s); return; }
+    for (i = 0; i < s.length; i++) { ch = s.charAt(i); mgraphics.move_to(xx, y); mgraphics.show_text(ch); xx += mgraphics.text_measure(ch)[0] + sp; }
 }
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function place(k, v) {
@@ -102,46 +106,32 @@ function fmt(k, v) {
     if (k === "pitch") return v.toFixed(1) + " st";
     return Math.round(v) + " %";
 }
-// one size for the titles: the longest fits its column, 11 px to spare (the bar and the margins)
-function titleSize() {
-    var s = 7.5, w = 0;
-    for (;;) {
-        w = 0;
-        for (var i = 0; i < TITLES.length; i++) w = Math.max(w, measure(TITLES[i], s, BOLD));
-        if (w <= SCW - 11 || s <= 5) return s;
-        s -= 0.1;
-    }
-}
 function ring(x, y, r, v, z) {
     var a0 = Math.PI * 0.75, a1 = Math.PI * 2.25, av = a0 + (a1 - a0) * v, az = a0 + (a1 - a0) * z;
-    col(C.track); mgraphics.set_line_width(2.8); mgraphics.new_path(); mgraphics.arc(x, y, r, a0, a1); mgraphics.stroke();
+    col(C.track); mgraphics.set_line_width(2.1); mgraphics.new_path(); mgraphics.arc(x, y, r, a0, a1); mgraphics.stroke();
     if (Math.abs(av - az) > 0.01) { col(C.accent); mgraphics.new_path(); mgraphics.arc(x, y, r, Math.min(av, az), Math.max(av, az)); mgraphics.stroke(); }
-    line(x + Math.cos(av) * r * 0.3, y + Math.sin(av) * r * 0.3, x + Math.cos(av) * r, y + Math.sin(av) * r, C.text, 1.5);
+    line(x + Math.cos(av) * r * 0.3, y + Math.sin(av) * r * 0.3, x + Math.cos(av) * r * 0.86, y + Math.sin(av) * r * 0.86, C.text, 1.3);
 }
 function knob(i) {
     var k = KN[i], x = cx(KC[i]), t = cy(KR[i]), r = RANGE[k];
-    text(KT[i], x, t + LABEL_DY, 4.8, C.label, FONT, 1);
+    text(KT[i], x, t + LABEL_DY, 4.8, C.mid, FONT, 1);
     ring(x, t + RING_DY, RING_R, place(k, P[k]), place(k, r[2]));
-    text(fmt(k, P[k]), x, t + VALUE_DY, 5.6, C.text, MONO, 1);
+    text(fmt(k, P[k]), x, t + VALUE_DY, 5.8, C.text, MONO, 1);
 }
 
 function paint() {
     rect(0, 0, W, H, C.bg);
-    rect(0, P_Y, 4, P_H, C.panel);            // (the left panel's right end: it runs on from the pages' views)
     rect(P2_X, P_Y, P2_W, P_H, C.panel);
-    var ts = titleSize();
     for (var c = 0; c < TITLES.length; c++) {
-        var d = dx(c);
-        rect(d - 1.5, BAR_Y, 2, BAR_H, C.accent);
-        text(TITLES[c], cx(c), TITLE_Y, ts, C.text, BOLD, 1);   // (21a, user 12-16: TONE's too centred on its dials)
-        if (c > 0) line(d - 0.5, SY0 + 2, d - 0.5, DIV_Y1, C.divider, 0.8);
+        rect(COL_X[c], Y0, COL_W[c], Y1 - Y0, C.well);
+        text(TITLES[c], COL_X[c] + COL_W[c] / 2, TITLE_Y, 6.2, C.label, BOLD, 1, 0.25);   // (as the lanes' names)
     }
     for (var i = 0; i < KN.length; i++) knob(i);
     // (21a) each layer's HI / LO cut: the frequency (the Live numbox over it) and its 12 | 24 | 48 dB slope (a click; 22a)
     for (var r = 0; r < 3; r++) for (var k = 0; k < 2; k++) cut(r, k);
-    // the meter's wells (the live.meter~s cover them from MET_Y0 down) and the clip mark
-    for (var m = 0; m < 2; m++) rect(MET_X + m * (MET_W + MET_GAP), MET_TOP, MET_W, MET_Y1 - MET_TOP, C.well);
-    rect(MET_X - 1, MET_Y0 - 0.4, 2 * MET_W + MET_GAP + 2, 0.8, C.label);
+    // the meter's field (the live.meter~s cover it from MET_Y0 down) and the clip mark
+    rect(MET_FX, Y0, MET_FW, Y1 - Y0, C.well);
+    rect(MET_X - 0.5, MET_Y0 - 1, 2 * MET_W + MET_GAP + 1, 0.8, C.mid);
 }
 
 function hz(v) { return v >= 1000 ? (Math.round(v / 100) / 10) + "k" : "" + Math.round(v); }

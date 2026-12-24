@@ -48,11 +48,12 @@ static t_class* s_class = nullptr;
 
 static void shs_paint(t_shshow* x, t_object* pv) {
     t_jgraphics* g = (t_jgraphics*)patcherview_get_jgraphics(pv);
+    jgraphics_translate(g, shd::ShowView::OX, shd::ShowView::OY);
     MaxPainter p; p.g = g; x->view->paint(p);
 }
 static void redraw(t_shshow* x, bool yes) { if (yes) jbox_redraw(&x->box); }
-static void shs_mousedown(t_shshow* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDown(pt.x, pt.y)); }
-static void shs_mousedrag(t_shshow* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDrag(pt.x, pt.y)); }
+static void shs_mousedown(t_shshow* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDown(pt.x - shd::ShowView::OX, pt.y - shd::ShowView::OY)); }
+static void shs_mousedrag(t_shshow* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDrag(pt.x - shd::ShowView::OX, pt.y - shd::ShowView::OY)); }
 static void shs_mouseup(t_shshow* x, t_object*, t_pt, long) { redraw(x, x->view->mouseUp()); }
 
 static void shs_anything(t_shshow* x, t_symbol* s, long argc, t_atom* argv) {
@@ -100,7 +101,7 @@ void ext_main(void*) {
     class_addmethod(c, (method)shs_mouseup, "mouseup", A_CANT, 0);
     class_addmethod(c, (method)shs_anything, "anything", A_GIMME, 0);
     class_addmethod(c, (method)shs_assist, "assist", A_CANT, 0);
-    CLASS_ATTR_DEFAULT(c, "patching_rect", 0, "0. 0. 438. 53.");
+    CLASS_ATTR_DEFAULT(c, "patching_rect", 0, "0. 0. 428. 64.");
     class_register(CLASS_BOX, c);
     s_class = c;
     post("sshaper.show: %s ready", sh::VERSION);

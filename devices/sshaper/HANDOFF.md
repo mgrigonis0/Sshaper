@@ -1,9 +1,30 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-21 local (released: 2026-12-21a)_
+_Last updated: 2026-12-24 local (released: 2026-12-24a)_
 
-## Current state (2026-12-22, read this first in a new chat)
-- **Released:** 2026-12-22a (user 12-21 22:40 local: "build"): everything agreed 12-21 after 21a (Known issues, the
+## Current state (2026-12-24, read this first in a new chat)
+- **Released:** 2026-12-24a (user 12-24 13:30 local: "build. but before building, check for logic errors, bugs, etc. if the
+  check comes back good, then build"): the new look, mockups `/mnt/project-files/sshaper/mockups/pages_v4/` (NOTES.md there;
+  the tools' pictures: `tools_v13/`; how the pages work: `pages_v2/NOTES.md`). Agreed as two builds: this one, then the PAD.
+  - Layout (`build_device.py`): icon strip 26 (`sshaper.header.js`: EDIT, FILTER, AMP, Undo, Reset; room at y 112 for PAD's
+    icon), list 198 wide on the lane page / 96 on the others (`sshaper.list.js`: six shelves + the lane's tools), SPECTRUM 428 x 64
+    and POINTS 428 x 105 as two boxes, pages 530 x 169, sound column 256 x 169. Dark pages x 122.6 .. 649.6, y 6.4 .. 162.6.
+  - The lane's mode and ORDER are a click on the shelf (word: Drag -> Path -> Seq; arrow: up -> down -> shuffle); their Live
+    parameters are hidden but automatable. The mode / ORDER / slot rows under the tools are gone.
+  - Tools: nine bars per picture, redrawn by the amount; a relative drag, 88 px the full travel, double-click = the usual
+    amount; one tool always picked. The percent is the engine's own thickness (display_test compares them).
+  - Label only: PITCH MOD reads VIBRATO; long names, varnames and messages keep "Pitch Mod" / m (old sets' automation).
+  - CALM's amount sets how many of the place's moving tones go still (takeShare, random per press); it was sent nowhere, so
+    every press stilled all. (The 12-15 note, one CALM puts a point on both VIBRATO and AMP, is still only a note.)
+  - Found by the check before the build and fixed: a hidden ORDER control under POINTS' line start changed ORDER on a press.
+  - User's look rules from this round: greys and the one blue (lit M stays amber); lane names never smaller than 6.2 bold;
+    symmetric edges; a line between separate settings, none between boxes that work together; no hint texts for plain
+    controls; no colour per lane.
+- **Next step: the PAD page (agreed, "build" given 12-24 13:30, second build):** `pages_v4/page_pad.png`, drawing in
+  `pages_v4/src/pages.py`, notes in its NOTES.md. X, Y, Reset lines; per lane TURN (deg), FOLLOW (0 .. 100 %), CURVE (-100 .. 100);
+  p = X cos(a) + Y sin(a), push = sign(p) * curveT(|p|, CURVE) * FOLLOW * 0.5 added to the lane's position. New parameters at the
+  end of PARAMS; page 4.
+- **Before that:** 2026-12-22a (user 12-21 22:40 local: "build"): everything agreed 12-21 after 21a (Known issues, the
   12-21 entries). Engine `synth.h`: `slopeOf / slopeStages` (12 / 24 / 48 = 1 / 2 / 4 stages; cutPow, filterQ
   2^(0.5 + 2 / stages) per stage, stagesGain); lane RANGE `rangeLo / rangeHi / rangeLoS / rangeHiS[NLANES]`,
   `rangeW(l, hz)` = cutGain at the tone's pitch before the lane moves it (PITCH MOD cents + its dB, AMP's drift dB,

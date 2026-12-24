@@ -1,13 +1,13 @@
 // sshaper.edit.js - the EDIT page (build 21a, user 12-16 .. 12-21, mockups edit_v1 .. v9 and queued_build; jsui in the
 // background layer; Max 8 / ES5: no let, const, arrows, classes or template strings; plain ASCII). It replaces the
-// RANDOM page (the old sshaper.random.js). The box is 552 x 142 at the device's (96, 27), right of the narrow lane list; one
-// row per lane, level with the list's rows:
+// RANDOM page (the old sshaper.random.js). 24a (mockup pages_v4): the box is 530 x 169 at the device's (122, 0), right of the lanes'
+// shelves; one row per lane, level with its shelf; a thin line between separate settings (user 12-24):
 //   [CURVE ~  +20] [RATE 1.00x] [OFFSET +2] [the lane's own slot          ] | [commit] [action] | RANDOM COMMIT
 //                                                                                             | [Roll ][x16]
 //   CURVE (how a Path / Seq move goes from point to point, -100 .. 100 %; dim in Drag), RATE (its Path / Seq times,
 //   times the global RATE; dim in Drag), OFFSET (the Seq's start, a share of its steps: the box reads the step it lands
 //   on; dim unless Seq), 22a: its RANGE (LO and HI, fixed Hz, each with a 12 | 24 | 48 slope; not TIMBRE), the lane's
-//   slot (TIMBRE INHARMONIC FADE, REVOICE KEY / SCALE, VOWEL and FM STRENGTH, 22a: PITCH MOD GLIDE; AMP none), and its RANDOM switches (commit: RANDOM COMMIT's Roll gives it a picker stroke; action: RANDOM
+//   slot (TIMBRE INHARMONIC FADE, REVOICE KEY / SCALE, VOWEL and FM STRENGTH, VIBRATO GLIDE; AMP none), and its RANDOM switches (commit: RANDOM COMMIT's Roll gives it a picker stroke; action: RANDOM
 //   ACTION's a Path or Seq action). Every cell but the switches is a see-through Live control over this view
 //   (tools/build_device.py places them from these constants); this view draws the cell, its word and its value.
 // The right column: RANDOM COMMIT and RANDOM ACTION, each a Roll and its count (drag on it: x1 .. x64, a fill), then
@@ -20,7 +20,7 @@
 //      rvoff, vwoff, svoff <%>, fade, vowamt, fmamt <%>, (22a) glide <ms>, skey, sscale, mrlo .. svrhi <Hz>, mrlos .. svrhis
 //      <0..2>, seq / setseq <lane> <a b t ...> (a lane's steps: their count),
 //      reset (the header's Reset); anything else is ignored
-// out: rcommit <bits> <n>, raction <bits> <n> (bit l = lane l: 0 TIMBRE, 1 PITCH MOD, 2 AMP, 3 REVOICE, 4 VOWEL, 5 FM);
+// out: rcommit <bits> <n>, raction <bits> <n> (bit l = lane l: 0 TIMBRE, 1 VIBRATO, 2 AMP, 3 REVOICE, 4 VOWEL, 5 FM);
 //      p <mode | order name> <k> (GLOBAL: to the hidden parameters, which echo back), p <x>rlos | <x>rhis <0..2> (22a)
 // Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
@@ -37,24 +37,24 @@ var C = {
     text: hex("#efeeef"), label: hex("#b7b7b8"), dim: hex("#6a6b6d"), dimmer: hex("#3e3f41"), track: hex("#4b4c4e"), accent: hex("#469bc5")
 };
 
-// layout (1x, this box's own coordinates = the device's minus (96, 27); tools/build_device.py checks W and H and places
+// layout (1x, this box's own coordinates = the device's minus (122, 0); tools/build_device.py checks W and H and places
 // the Live controls from these)
-var W = 552, H = 142, PANEL_H = 138, BOT = 133;
-var RH = 20.3, RG = 1.5, GG = 5;                                   // the list's rows (sshaper.list.js)
+var W = 530, H = 169, X0 = 0.6, X1 = 527.6, Y0 = 6.4, Y1 = 162.6;     // the page's content
+var RH = 24.2, RG = 1.5, GG = 5;                                   // the list's rows (sshaper.list.js)
 var ROW_LANE = [0, 3, 4, 5, 1, 2];
-var CH = 14;                                                       // a cell's height, centred on its row
-var CX = 6, CW = 62, RX = 74, RW = 46, OX = 126, OW = 46, LX = 268, LW = 84;   // CURVE, RATE, OFFSET, the slot (22a: narrower)
+var CH = 15;                                                       // a cell's height, centred on its row
+var CX = 5.6, CW = 60, RX = 74.6, RW = 43, OX = 126.6, OW = 43, LX = 271.6, LW = 85;   // CURVE, RATE, OFFSET, the slot (9 apart, a line between)
 // 22a (user 12-21, mockup tabs_v4): RANGE, a LO and a HI box (as TONE's cuts: the Live number box over each, this view
 // draws its value) each with its 12 | 24 | 48 slope box (a click: the next); TIMBRE has none
-var GRX = 178, GRW = 30, GSW = 10, GRG = 2;                        // the LO box at GRX, its slope, GRG, the HI box, its slope
-var DIV1 = 356, SX = 362, SW = 46, SGAP = 4, DIV2 = 466;           // the switches (commit, action)
-var GX = 472, GW = 74;                                             // the right column
-var ROLL_Y = [8.5, 40], ROLL_H = 16, CNT_W = 26;                   // each Roll's title line; the Roll and its count under it
-var GLOBAL_Y = 76, GSEG_Y = [80, 95], GSEG_H = 12;                 // GLOBAL: its word, the mode and ORDER rows
-var KEY_LW = 22;                                                   // (21a; unused since 22a)
+var GRX = 178.6, GRW = 30, GSW = 10, GRG = 2;                        // the LO box at GRX, its slope, GRG, the HI box, its slope
+var DIV1 = 361.1, SX = 365.6, SW = 37, SGAP = 4, DIV2 = 448.6;           // the switches (commit, action)
+var GX = 454.6, GW = 68;                                             // the right column
+var ROLL_Y = [16.4, 54.4], ROLL_H = 16, CNT_W = 26;                   // each Roll's title line; the Roll and its count under it
+var GLOBAL_Y = 98.4, GSEG_Y = [103.4, 119.4], GSEG_H = 13;                 // GLOBAL: its word, the mode and ORDER rows
+var SEPS = [RX - 4.5, OX - 4.5, GRX - 4.5, LX - 4.5, DIV1];         // (24a) the lines; none inside LO + HI or KEY + SCALE, which work together
 // 22a: KEY and SCALE, each box MENU_W wide (2 apart), the word's room MENU_LW, then the value (drawn here) and the arrow;
 // the see-through live.menu over the rest takes the click (SCALE wider: "chrom")
-var MENU_W = [34, 48], MENU_LW = [16, 23];
+var MENU_W = [35, 48], MENU_LW = [16, 23];
 var CNT_PX = 80;                                                   // a count's drag: the whole x1 .. x64 in 80 px (HAND-PICKED)
 
 var NAME_CURVE = ["tcurve", "mcurve", "acurve", "rvcurve", "vwcurve", "svcurve"];
@@ -80,7 +80,7 @@ var drag = null;                                                   // a count be
 var pressed = -1;                                                  // the Roll lit for a moment
 var unlight = new Task(function () { pressed = -1; mgraphics.redraw(); }, this);
 
-function rowY(r) { return r * (RH + RG) + (r >= 4 ? GG - RG : 0); }
+function rowY(r) { return Y0 + r * (RH + RG) + (r >= 4 ? GG - RG : 0); }
 function cellY(r) { return rowY(r) + (RH - CH) / 2; }
 function col(c, a) { mgraphics.set_source_rgba(c[0], c[1], c[2], a === undefined ? 1 : a); }
 function rect(x, y, w, h, c, a) { col(c, a); mgraphics.rectangle(x, y, w, h); mgraphics.fill(); }
@@ -181,25 +181,25 @@ function common(a) { for (var l = 1; l < 6; l++) if (Math.round(a[l]) !== Math.r
 
 function paint() {
     rect(0, 0, W, H, C.bg);
-    rect(0, 0, W, PANEL_H, C.panel);
-    rect(0, 0, DIV2, BOT, C.well);
-    rect(DIV2, 0, W - DIV2, BOT, C.sel);
+    rect(0, 4, W, 161, C.panel);
+    rect(X0, Y0, DIV2 - X0, Y1 - Y0, C.well);
+    rect(DIV2, Y0, X1 - DIV2, Y1 - Y0, C.sel);
     for (var r = 0; r < 6; r++) {
         var l = ROW_LANE[r], y = cellY(r), isDrag = mode[l] === 0, isSeq = mode[l] === 2;
-        if (r) { var ly = rowY(r) - RG / 2 - (r === 4 ? GG / 2 - RG / 2 : 0); ln(4, ly, DIV2 - 4, ly, C.panel, r === 4 ? 1.5 : 0.8); }
+        if (r) { var ly = rowY(r) - RG / 2 - (r === 4 ? GG / 2 - RG / 2 : 0); ln(X0 + 4, ly, DIV2 - 4, ly, C.panel, r === 4 ? 1.5 : 0.8); }
         slider(CX, y, CW, CH, "CURVE", curve[l], -100, 100, 0, signed(curve[l]), isDrag);
         curvePic(CX + 27, y + 3, 12, 8, curve[l] / 100, isDrag ? C.dimmer : C.accent);
         numbox(RX, y, RW, CH, "RATE", rateT(rate[l]), isDrag);
         numbox(OX, y, OW, CH, "OFFSET", offT(l), !isSeq);
         if (l > 0) rbox(l, r);
-        if (l === 0) slider(LX, y, LW, CH, "INHARMONIC FADE", slotV.fade, 0, 100, 0, slotV.fade.toFixed(1) + " %", false);
+        if (l === 0) slider(LX, y, LW, CH, "INHARMONIC FADE", slotV.fade, 0, 100, 0, Math.round(slotV.fade) + " %", false);
         else if (l === 3) { menuBox(LX, y, MENU_W[0], CH, "KEY", KEYS[clamp(Math.round(slotV.skey), 0, 11)], MENU_LW[0]); menuBox(LX + MENU_W[0] + 2, y, MENU_W[1], CH, "SCALE", SCALES[clamp(Math.round(slotV.sscale), 0, 7)], MENU_LW[1]); }
         else if (l === 1) slider(LX, y, LW, CH, "GLIDE", Math.pow(clamp(slotV.glide, 0, GLIDE_HI) / GLIDE_HI, 1 / GLIDE_EXP), 0, 1, 0, glideT(slotV.glide), false);   // (22a: legato; the fill by the knob's travel)
         else if (l === 4) slider(LX, y, LW, CH, "STRENGTH", slotV.vowamt, -200, 200, 0, Math.round(slotV.vowamt) + " %", false);
         else if (l === 5) slider(LX, y, LW, CH, "STRENGTH", slotV.fmamt, 0, 200, 0, Math.round(slotV.fmamt) + " %", false);
         for (var k = 0; k < 2; k++) { var q = swRect(k, r); chip(q[0], q[1], q[2], q[3], SW_T[k], on[k][l]); }
     }
-    ln(DIV1, 3, DIV1, BOT - 3, C.divider, 0.8);
+    for (var d = 0; d < SEPS.length; d++) ln(SEPS[d], Y0 + 3, SEPS[d], Y1 - 3, C.divider, 0.8);
     for (var j = 0; j < 2; j++) {
         text(RND_T[j], GX, ROLL_Y[j], 5.6, C.text, BOLD, 0, 0.3);
         var a = rollRect(j), c = cntRect(j), f = countF(rollN[j]);

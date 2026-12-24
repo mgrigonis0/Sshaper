@@ -72,11 +72,13 @@ inline double filterCurve(double x, double res, double slope = 12) {
 class EqView {
 public:
     // the boxes (build_device.py checks): kind 0 the EQ, 1 the FILTER envelope, 2 the AMP page
-    static constexpr double EQ_W = 315, EQ_H = 142, FENV_W = 143, ENV_H = 108, AMP_W = 552;   // (22a: FILTER's divider on the master AMP's, 505)
-      // (15c: the pages fill the 648 px left panel; 15d, mockup v5: they start at the tool column, x 96: EQ 190 .. 510, AMP 96 .. 648)
-    static constexpr double PANEL_H = 138;
-    static constexpr double AMP_H = 108;                                 // (08c: the strip under it a row taller, the layers' cuts)
-    static constexpr double GX = 4, GY = 0, GW = 306, GH = 134;         // the EQ well (kind 0; 08b: 5 px margins, mockup v22; 15d: 59 px to its right as before)
+    // 24a (mockup pages_v4): the boxes start at the device's top: EQ (216, 0), the FILTER envelope (513, 0), AMP (122, 0);
+    // the panel from PAN0 to PAN1, the page's dark field from PG0 to PG1 (the envelopes' last 27.6 px are the A / D / S / R
+    // strip's, from y 135); the page ends PAGE_R before the box, where the panel shows
+    static constexpr double EQ_W = 297, EQ_H = 169, FENV_W = 139, ENV_H = 135, AMP_W = 530;   // (22a: FILTER's divider on the master AMP's: 513.35)
+    static constexpr double PAN0 = 4, PAN1 = 165, PG0 = 6.4, PG1 = 162.6, PAGE_R = 2.4, AMP_X0 = 0.6;
+    static constexpr double AMP_H = 135;
+    static constexpr double GX = 4.6, GY = PG0, GW = 288.4, GH = 154;         // the EQ well (kind 0; 08b: 5 px margins, mockup v22; 15d: 59 px to its right as before)
     static constexpr double DBR = 24, FOFF = 10, FDEF = 7.09;           // the curve's dB range; the filter's "open"; its
                                                                         // default (agreed 12-05: 15 kHz at A2)
     static constexpr double Q0 = 0.5 / 0.6, Q_LO = 0.3, Q_HI = 6;       // a bump's Q: default (the old 0.6-octave width);
@@ -86,12 +88,12 @@ public:
     static constexpr int NH = 7;                                        // the handles: L, 1, 2, 3, H, F, HP (11a)
     static constexpr double HOFF = -2;                                  // (11a) the high-pass at the axis' left end: off (synth.h HP_OFF)
     static constexpr double O_LO = -2, O_HI = 10;                       // the axis: octaves from the note (the handles' range)
-    static constexpr double ENV_WH = 134;                               // an envelope's well, all the way down (its last
-                                                                        // 26 px drawn by the A / D / S / R strip)
+    static constexpr double ENV_WH = PG1;                               // an envelope's well, all the way down (its last
+                                                                        // 27.6 px drawn by the A / D / S / R strip)
     // the envelope wells: kind 1 one, kind 2 four (mockup v21: (560 - 16 - 3 * 6 - 14 + 6) / 4 wide, the master 14 apart)
-    static constexpr double FENV_X = 5, FENV_WW = 133;
-    static constexpr double AMP_GW = (AMP_W - 10 - 18 - 14) / 4.0;   // (08b: 5 px from both walls, 6 apart, the master 14 more)
-    static double ampX(int i) { return 5 + i * (AMP_GW + 6) + (i == 3 ? 14 : 0); }
+    static constexpr double FENV_X = 5.6, FENV_WW = 126;
+    static constexpr double AMP_GW = (AMP_W - AMP_X0 - PAGE_R - 10 - 18 - 14) / 4.0;   // (08b: 5 px from both walls, 6 apart, the master 14 more)
+    static double ampX(int i) { return AMP_X0 + 5 + i * (AMP_GW + 6) + (i == 3 ? 14 : 0); }
     // the parameters, by name (message names; Live parameter units: octaves from the note, dB, 0..1, ms)
     enum P { LO, LG, B1O, B1G, B2O, B2G, HO, HG, FO, FR, FES, FEA, FED, FEH, FER, AA, AD, AS, AR,
              FEP, FEE, FCA, FCD, FCR, AI, AP, AE, ACA, ACD, ACR,   // (04f: the Operator-style envelopes' peak, end, bends)
@@ -180,12 +182,12 @@ public:
     }
 
     // ---- the envelopes
-    double yTop(int e) const { return 18; }
+    double yTop(int) const { return PG0 + 18; }
     // 21a (user 12-16, mockup edit_v8 B): the FILTER envelope is drawn as it moves the filter: from a middle line (where
     // the filter sits in the EQ), up opens, down closes; 22a (user 12-21: no AMOUNT): a point's level -1 .. 1 is its
     // height, the box's half = 100 %
     double yBase(int e) const { return env(e).amount ? (yTop(e) + yBot(e)) / 2 : yBot(e); }
-    double yBot(int e) const { return kind == 2 ? AMP_H - 6 : ENV_WH - (env(e).w < 180 ? 32 : 20); }   // (the same 6 px over the strip)
+    double yBot(int e) const { return kind == 2 ? AMP_H - 6 : ENV_WH - (env(e).w < 180 ? 33.6 : 20); }   // (the same 6 px over the strip)
     static double gainOf(double db) { return db <= -60 ? 0 : std::pow(10.0, db / 20); }
     double level(int e, int i) const { return env(e).db ? gainOf(v[i]) : std::max(env(e).amount ? -1.0 : 0.0, std::min(1.0, v[i])); }
     double yOfLevel(int e, double l) const {
@@ -391,10 +393,9 @@ private:
         const double xl = GX + 4, xr = GX + GW - 4;   // the Hz grid slides with the note; the curve does not
         if (part & 1) {
         d_.box(0, 0, w, h, 0, C::bg);
-        d_.box(0, 0, w, PANEL_H, 0, C::panel);
-        d_.box(0, 0, w, 133, 0, C::well);   // 22a (user 12-21, tabs v4): one dark page, as EDIT
-        d_.line(0.4, 3, 0.4, 130, C::divider, 0.8);   // after the left column
-        d_.box(GX, GY, GW, GH, 1, C::well);
+        d_.box(0, PAN0, w, PAN1 - PAN0, 0, C::panel);
+        d_.box(0, PG0, w, PG1 - PG0, 0, C::well);   // 22a (user 12-21, tabs v4): one dark page, as EDIT
+        d_.line(1, PG0 + 3, 1, PG1 - 3, C::divider, 0.8);   // after the left column
         for (double f : {20.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0, 20000.0})
             if (xOfHz(f) > xl && xOfHz(f) < xr) d_.line(xOfHz(f), GY + 4, xOfHz(f), GY + GH - 14, C::grid, 0.6);
         for (double db : {-12.0, 0.0, 12.0}) d_.line(GX + 4, yOfDb(db), GX + GW - 4, yOfDb(db), db == 0 ? C::divider : C::grid, 0.6);
@@ -446,7 +447,10 @@ private:
             d_.ring(x, y, sel ? 5.2 : 4.4, sel ? C::accent : C::label, 1.2);
             d_.text(HL[hh], x, y + (hh == 6 ? 1.8 : 2.3), hh == 6 ? 4.6 : 6.5, sel ? C::bg : C::label, BOLDF, 1);   // (11a: HP, two letters)
         }
-        std::string info = "F up/down = res \xC2\xB7 alt-drag a bump = Q";
+        // the top right corner: the filter as it is, or the grabbed handle's values
+        std::string info;
+        { char b[80]; const double at = noteHz() * std::pow(2.0, v[FO] - shift());
+          std::snprintf(b, sizeof b, "F %s \xC2\xB7 res %d %% \xC2\xB7 %d dB", v[FO] >= FOFF - 1e-3 ? "open" : hz(at).c_str(), (int)std::lround(v[FR] * 100), slopeDb(v[FSLOPE])); info = b; }
         if (grab_ >= 0 && grab_ < NH) {
             char b[80];
             const double at = noteHz() * std::pow(2.0, v[hO(grab_)] - shift());
@@ -456,23 +460,24 @@ private:
             else std::snprintf(b, sizeof b, "%s \xC2\xB7 %s \xC2\xB7 %+.1f dB", HL[grab_], hz(at).c_str(), v[hG(grab_)]);
             info = b;
         }
-        d_.text(info, GX + 4, GY + 9, 6.5, grab_ >= 0 && grab_ < NH ? C::text : C::dim, SANS, 0);
+        d_.text(info, GX + GW - 4, GY + 9, 6, grab_ >= 0 && grab_ < NH ? C::text : C::label, SANS, 2);
         (void)h;
     }
 
     void drawEnvs() {
         const double w = W(), h = H();
-        d_.box(0, 0, w, h, 0, C::well);   // 22a (user 12-21, tabs v4): one dark page, the sections apart by dividers only
-        if (kind == 1) d_.line(0.4, 3, 0.4, h, C::divider, 0.8);   // after the EQ
-        if (kind == 2) d_.line(ampX(3) - 10, 4, ampX(3) - 10, h, C::divider, 0.8);   // the master, set apart
-        if (kind == 2) for (int i = 1; i < 3; i++) d_.line(ampX(i) - 3, 4, ampX(i) - 3, h, C::divider, 0.8);   // (22a: the layers apart)
+        d_.box(0, 0, w, PAN0, 0, C::bg); d_.box(0, PAN0, w, h - PAN0, 0, C::panel);
+        const double xl = kind == 2 ? AMP_X0 : 0;
+        d_.box(xl, PG0, w - PAGE_R - xl, h - PG0, 0, C::well);   // 22a (user 12-21, tabs v4): one dark page, the sections apart by dividers only
+        if (kind == 1) d_.line(0.35, PG0 + 3, 0.35, h, C::divider, 0.8);   // after the EQ
+        if (kind == 2) d_.line(ampX(3) - 10, PG0 + 3, ampX(3) - 10, h, C::divider, 0.8);   // the master, set apart
+        if (kind == 2) for (int i = 1; i < 3; i++) d_.line(ampX(i) - 3, PG0 + 3, ampX(i) - 3, h, C::divider, 0.8);   // (22a: the layers apart)
         static const char* KN[5] = {"initial", "peak", "sustain", "", "end"};
         static const char* SN[3] = {"attack bend", "decay bend", "release bend"};
         for (int e = 0; e < envs(); e++) {
             const EnvDef d = env(e);
-            d_.box(d.x, 0, d.w, h, 0, C::well);   // (square: it runs on into the A / D / S / R strip under the box)
-            if (d.master) { d_.box(d.x + 5, 3, 2, 9, 0, C::accent); d_.text(d.name, d.x + 10, 10, 6.8, C::text, BOLDF, 0, 1, 0.25); }
-            else d_.text(d.name, d.x + 5, 10, 6.8, C::text, BOLDF, 0, 1, 0.25);
+            d_.box(d.x, PG0, d.w, h - PG0, 0, C::well);   // (square: it runs on into the A / D / S / R strip under the box)
+            d_.text(d.name, d.x + 5, PG0 + 9.4, 6.2, C::label, BOLDF, 0, 1, 0.25);   // (24a: as the lanes' names)
             // the right label: the grabbed node's or bend's value, else (the master) its word
             std::string r = d.master ? "master" : "";
             bool hot = false;
@@ -490,9 +495,9 @@ private:
                 r = b; hot = true;
             }
             if (d.amount) {   // (22a: no AMOUNT readout; the grabbed point's value right of the title)
-                if (hot) d_.text(r, d.x + d.w - 5, 10, 6, C::text, MONOF, 2);
+                if (hot) d_.text(r, d.x + d.w - 5, PG0 + 9.4, 6, C::text, MONOF, 2);
             } else if (!r.empty()) {   // (a grabbed value one row under the name: the narrow wells)
-                d_.text(r, d.x + d.w - 5, hot ? 19 : 10, 6, hot ? C::text : C::label, hot ? MONOF : SANS, 2);
+                d_.text(r, d.x + d.w - 5, PG0 + (hot ? 18.4 : 9.4), 6, hot ? C::text : C::label, hot ? MONOF : SANS, 2);
             }
             d_.line(d.x + 4, yBase(e), d.x + d.w - 4, yBase(e), C::divider, 0.6);
             double px[5], py[5];

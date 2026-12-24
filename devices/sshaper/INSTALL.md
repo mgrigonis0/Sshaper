@@ -7,10 +7,28 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-22a`, `sshaper.line: 2026-12-22a`, `sshaper.eq: 2026-12-22a`,
-`sshaper.show: 2026-12-22a` and `patch 2026-12-22a`.
+The Max window should print `sshaper~ 2026-12-24a`, `sshaper.line: 2026-12-24a`, `sshaper.eq: 2026-12-24a`,
+`sshaper.show: 2026-12-24a` and `patch 2026-12-24a`.
 
-## This build (2026-12-22a): what to check
+## This build (2026-12-24a): what to check
+The new look (mockups pages_v4), VIBRATO, the CALM fix. The PAD page is the next build. Use a fresh copy of Sshaper.amxd.
+1. Left strip: EDIT, FILTER, AMP icons, then Undo and Reset. A click opens a page; a click on a lane goes back to
+   its tools. Reset asks once: it turns blue, a second click resets.
+2. Lanes: six shelves with name, M, POS, mode, ORDER. A click on the mode word steps Drag -> Path -> Seq; a click on the
+   arrow steps up -> down -> shuffle. The lane page has no mode or ORDER buttons any more.
+3. Lane tools: ADD / BLEND / PRUNE, ADD / RETURN and so on, each with a picture. Drag up / down on one for its amount
+   (the picture redraws), double-click for its usual amount. Then press and drag on SPECTRUM as before.
+4. CALM (VIBRATO, AMP): its amount now works. A low amount stills a few of the place's moving tones, 100 % all of them
+   (before, every press stilled all). A re-roll picks other ones.
+5. PITCH MOD is called VIBRATO on the device. In Live's automation list it is still "Pitch Mod ..." so old sets keep
+   their automation.
+6. EDIT: lines between separate settings; INHARMONIC FADE only in the last column, over KEY / SCALE.
+7. FILTER and AMP fill the full height. The filter's reading (F, res, slope) is at the EQ's top right.
+8. POINTS: a press near the start of the line no longer changes the lane's ORDER by accident.
+9. Check in Live: every see-through control sits on its drawing (numbers level with their words, menus open under
+   their boxes). My renders can't show Live's own controls.
+
+## 2026-12-22a: what to check
 Your notes from testing 21a, plus RANGE and GLIDE. Use a fresh copy of Sshaper.amxd.
 1. Mutes: every M is off when the device loads (a fresh copy and a saved set). A click on the M flips it.
 2. FILTER envelope: no AMOUNT. Each point's height is the move (up opens, down closes, from the middle line; the top

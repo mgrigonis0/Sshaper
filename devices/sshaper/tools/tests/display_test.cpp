@@ -618,7 +618,7 @@ int main(int argc, char** argv) {
             q.set("eqfol", 100); q.setNote(45); double a0, b0; q.handle(1, a0, b0); q.setNote(69); double a1, b1; q.handle(1, a1, b1);
             CHECK(a0 == a1, "EQ FOLLOW 100: the handles stay too (the picture follows the note)");
         }
-        CHECK(f.W() == 143 && f.H() == 108 && a.W() == 552 && a.H() == 108 && EqView::EQ_W == 315 && f.envs() == 1 && a.envs() == 4, "the boxes' sizes");
+        CHECK(f.W() == 139 && f.H() == 135 && a.W() == 530 && a.H() == 135 && EqView::EQ_W == 297 && EqView::EQ_H == 169 && f.envs() == 1 && a.envs() == 4, "the boxes' sizes");
         for (int i = 0; i < 4; i++) CHECK(a.env(i).x >= 4 && a.env(i).x + a.env(i).w <= a.W() - 1 && (i == 0 || a.env(i).x > a.env(i - 1).x + a.env(i - 1).w), "AMP well %d inside, apart", i);
         CHECK(a.env(3).master && !a.env(2).master && a.env(3).x - (a.env(2).x + a.env(2).w) > 15, "the master set apart");
         // the master's release dragged right gets longer; its sustain down; its initial up; its decay bend
@@ -786,7 +786,7 @@ int main(int argc, char** argv) {
         CHECK(c.kind == 0, "and back on BODY");
     }
     {   // 15c: the redesign's one lane alone (setSolo): the lane the list picks, Road marks by a click, the cursor by Drag
-        struct LS : LineSink { int cur = 0, delL = -1, delK = -1, dels = 0; void delPoint(int l, int k) override { dels++; delL = l; delK = k; }
+        struct LS : LineSink { int orders = 0; void order(int, int) override { orders++; } int cur = 0, delL = -1, delK = -1, dels = 0; void delPoint(int l, int k) override { dels++; delL = l; delK = k; }
             void cursor(int, double) override { cur++; } void road(int, const std::vector<int>&, const std::vector<int>&) override {}
             void seq(int, const std::vector<Step>&) override {} void mode(int, int) override {} void fade(double) override {} void count(int, int) override {} } ls;
         LineView q(&ls);
@@ -796,18 +796,30 @@ int main(int argc, char** argv) {
         CHECK(q.set == 1 && q.focus == 1 && q.top(q.focus) == 0 && q.height(q.focus) == LineView::SOLO_H, "solo: VOWEL alone, the whole box");
         q.mouseDown(q.xOf(1, 3), q.LY(1)); q.mouseDrag(q.xOf(1, 2), q.LY(1)); q.mouseUp();
         CHECK(ls.cur > 0, "a drag on the line moves the cursor");
+        {
+            LS lo; LineView z(&lo); z.setSolo(LineView::SOLO_W, LineView::SOLO_H); z.setLine(0, 5, 0);
+            for (double yy = 4; yy < 97; yy += 3) for (double xx = 2; xx < 60; xx += 4) { z.mouseDown(xx, yy); z.mouseUp(); z.endGesture(); }
+            CHECK(lo.orders == 0, "24a: alone, a press anywhere by the line's start leaves the lane's ORDER (%d changes)", lo.orders);
+        }
+        for (int l = 0; l < 6; l++) {   // 24a: an empty Path's words start clear of POINTS, whatever the lane's name
+            LineView h(&ls); h.setSolo(LineView::SOLO_W, LineView::SOLO_H); h.setLine(l, 5, 0); h.setMode(l, 1); h.setFocusG(l);
+            SvgPainter pp; h.paint(pp);
+            const std::string o = pp.o.str(); const size_t at = o.find("click commits");
+            const size_t tx = o.rfind("x=\"", at);
+            CHECK(at != std::string::npos && tx != std::string::npos && std::atof(o.c_str() + tx + 3) >= 44, "lane %d: the empty Path's words clear of the title", l);
+        }
         q.setMode(4, 1); q.mouseDown(q.xOf(1, 1), q.LY(1)); q.mouseUp(); q.mouseDown(q.xOf(1, 3), q.LY(1)); q.mouseUp();
         CHECK(q.lane[1].marks.size() == 2, "Road: two clicks, two marks (%d)", (int)q.lane[1].marks.size());
         q.mouseDown(q.xOf(1, 0), q.LY(1)); q.mouseUp(); q.mouseDown(q.xOf(1, 4), q.LY(1)); q.mouseUp();
-        { SvgPainter pp; q.paint(pp); save(dir + "/display_solo_road.svg", "<g>" + pp.o.str() + "</g>", LineView::SOLO_W, LineView::SOLO_BOX_H); }   // (a Road, its stretch bar: for mockups)
+        { SvgPainter pp; q.paint(pp); save(dir + "/display_solo_road.svg", "<g transform=\"translate(0.6,0.8)\">" + pp.o.str() + "</g>", LineView::SOLO_BOX_W, LineView::SOLO_BOX_H); }   // (a Road, its stretch bar: for mockups)
         {   // 15e (mockup v6): a point's x row between the points and the stretch bar; a click on one: delPoint
-            CHECK(q.LYF == 52 && q.BAR_DY == 17, "solo: the line at 52, the bar 17 under it (%.0f, %.0f)", q.LYF, q.BAR_DY);
+            CHECK(std::fabs(q.LYF - 69.8) < 1e-9 && q.BAR_DY == 17, "solo: the line at 69.8, the bar 17 under it (%.0f, %.0f)", q.LYF, q.BAR_DY);
             double xa, xb, by; const bool hb = q.bar(xa, xb, by);
             const double yx = q.LY(1) + LineView::DEL_DY;
             CHECK(hb && yx + LineView::DEL_S < by - LineView::HANDLE_H / 4, "the x row ends above the handles' top (%.1f .. %.1f)", yx + LineView::DEL_S, by - 2.5);
             CHECK(yx > q.LY(1) + 4.5, "the x row starts below the markers (%.1f)", yx);
             CHECK(q.mouseMove(q.xOf(1, 2), yx + 3) && q.delHovered() == 2, "hover over point 2's x: it lights (%d)", q.delHovered());
-            { SvgPainter pp; q.paint(pp); save(dir + "/display_solo_road_del.svg", "<g>" + pp.o.str() + "</g>", LineView::SOLO_W, LineView::SOLO_BOX_H); }
+            { SvgPainter pp; q.paint(pp); save(dir + "/display_solo_road_del.svg", "<g transform=\"translate(0.6,0.8)\">" + pp.o.str() + "</g>", LineView::SOLO_BOX_W, LineView::SOLO_BOX_H); }
             const size_t mk = q.lane[1].marks.size(); const int st = q.lane[1].stretch;
             q.mouseDown(q.xOf(1, 2), yx + 3); q.mouseUp(); q.endGesture();
             CHECK(ls.dels == 1 && ls.delL == 4 && ls.delK == 2, "a click on point 2's x of VOWEL: delPoint 4 2 (%d: %d %d)", ls.dels, ls.delL, ls.delK);
@@ -826,7 +838,7 @@ int main(int argc, char** argv) {
         }
         q.setFocusG(0);
         CHECK(q.set == 0 && q.focus == 0, "TIMBRE picked: back on its set");
-        { SvgPainter pp; q.paint(pp); save(dir + "/display_solo.svg", "<g>" + pp.o.str() + "</g>", LineView::SOLO_W, LineView::SOLO_BOX_H); }
+        { SvgPainter pp; q.paint(pp); save(dir + "/display_solo.svg", "<g transform=\"translate(0.6,0.8)\">" + pp.o.str() + "</g>", LineView::SOLO_BOX_W, LineView::SOLO_BOX_H); }
     }
     {   // 15c: the SPECTRUM strip (show.h): a tool armed, a press, wider, stronger, into the zone and out, let go
         struct S : shd::ShowSink {
@@ -841,6 +853,20 @@ int main(int argc, char** argv) {
         shd::ShowView v(&sk);
         const double W = shd::ShowView::W, ZT = shd::ShowView::ZT;
         CHECK(!v.mouseDown(100, 20), "no tool armed: a press does nothing");
+        {   // 24a: a tool's amount in words is what the engine does with it
+            bool ok = true;
+            for (int k = 0; k <= 40; k++) {
+                const double u = k / 40.0;
+                auto pc = [](double x) { return std::to_string((int)std::lround(x * 100)) + " %"; };
+                ok = ok && shd::amountWord(0, 0, u) == pc(sh::thickShare(u)) && shd::amountWord(0, 2, u) == pc(sh::thickShare(u)) && shd::amountWord(0, 1, u) == pc(u);
+                for (int l = 1; l < 6; l++) ok = ok && shd::amountWord(l, 1, u) == pc(sh::takeShare(u));
+                ok = ok && shd::amountWord(3, 0, u) == std::to_string(sh::revoiceSt(u)) + " st" && shd::amountWord(4, 0, u) == std::to_string(sh::vowelPeaks(u)) + " peaks" && shd::amountWord(5, 0, u) == "h" + std::to_string(sh::fmMod(u));
+            }
+            CHECK(ok, "24a: every tool's amount reads what the engine takes");
+            CHECK(shd::amountWord(1, 0, 0) == "0.40 s" && shd::amountWord(1, 0, 1) == "0.05 s" && shd::amountWord(2, 0, 0) == "2 bars" && shd::amountWord(2, 0, 1) == "1/32" && shd::amountWord(2, 0, 0.667) == "1/8", "VIBRATO .4 .. .05 s, AMP 2 bars .. 1/32");
+            shd::ShowView r(&sk); r.setTool(1, 0, 0.6);
+            CHECK(r.readout() == "vibrato \xC2\xB7 add 0.11 s", "the readout: the lane's new name, the amount's own unit (%s)", r.readout().c_str());
+        }
         v.setTool(0, 0, 0.7);
         CHECK(v.mouseDown(v.xOf(0.5), 20) && sk.log.back().rfind("sweep 0 0.50 0.50", 0) == 0, "TIMBRE ADD: a sweep aimed where pressed (%s)", sk.log.back().c_str());
         v.mouseDrag(v.xOf(0.5) + 0.2 * (W - 16), 13);
@@ -867,7 +893,7 @@ int main(int argc, char** argv) {
         const double tn[] = {0.0, 0, 0, 0, 8, 1.0 / 7, -6, 0, 0, 2, 0.4, -20, 2, 0.3, 4};
         v.setTones(tn, 15);
         v.setTool(0, 2, 0.4); v.mouseDown(v.xOf(0.3), 15);
-        { SvgPainter pp; v.paint(pp); save(dir + "/display_spectrum.svg", "<g>" + pp.o.str() + "</g>", shd::ShowView::W, shd::ShowView::BOX_H); }
+        { SvgPainter pp; v.paint(pp); save(dir + "/display_spectrum.svg", "<g transform=\"translate(0.6,6.4)\">" + pp.o.str() + "</g>", shd::ShowView::BOX_W, shd::ShowView::BOX_H); }
         v.mouseUp();
     }
     std::printf(fails ? "%d FAILED\n" : "displays: all passed\n", fails);

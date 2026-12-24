@@ -1,259 +1,271 @@
-// sshaper.list.js - the lane list and the tool column (build 15c, the redesign, user 12-15, mockup redesign_v4; jsui in
-// the background layer; Max 8 / ES5: no let, const, arrows, classes or template strings; plain ASCII). The box is
-// 210 x 142 at the device's (0, 27) on the SOUND page; 15d (mockup v5): on FILTER, AMP (21a: and EDIT) the page script
-// makes it NARROW_W wide, the list alone, and a lane's click there opens its tools (the SOUND page). 21a (user 12-16,
-// mockups edit_v3 .. v8): the lanes' slots and RANDOM moved to the EDIT page (sshaper.edit.js); an M (mute) on every
-// lane but TIMBRE (a see-through Live toggle over it); Road is Path; the random ORDER a shuffle:
-//   the lane list (x 8 .. 92): six rows, TIMBRE REVOICE VOWEL FM, a gap, PITCH MOD AMP; each its name, its mode and
-//     points, its M (mute; lit while muted), a small POS and its POS knob (a see-through Tiny live.dial over it); a
-//     click on a row picks the lane (the chosen row runs on into the tool column);
-//   SOUND page, the tool column (x 96 .. 206): the lane's name, its tools (a word, a wedge from its low word to its high
-//     word: a click arms the tool at that amount, a click on the armed one at its place disarms), a divider, its mode
-//     (Drag / Path / Seq) and its ORDER (up / down / random).
-// The mode and the ORDER are Live controls laid over this view (see-through, a lane's own set shown while it is
-// picked): this view places nothing, it shows and hides them by [thispatcher] script.
+// sshaper.list.js - the lanes' shelves and a lane's tools (jsui in the background layer; Max 8 / ES5: no let, const,
+// arrows, classes or template strings; plain ASCII). 24a (user 12-23 .. 12-24, mockups pages_v4 and tools_v13): the box
+// is 198 x 169 at the device's (26, 0) while a lane's page is open; on FILTER, AMP and EDIT the page script makes it
+// NARROW_W wide, the shelves alone.
+//   the shelves (x 0.6 .. 93.6), six, TIMBRE REVOICE VOWEL FM, a gap, VIBRATO AMP: the name, the M (mute; not TIMBRE; lit
+//     amber while muted), the POS knob (a see-through Tiny live.dial over it; dim on Path / Seq, where it does
+//     nothing), the mode's word (a click: the next of Drag, Path, Seq), the ORDER arrow (a click: the next of up, down,
+//     random; dim on Drag, where it does nothing). A click anywhere else on a shelf opens the lane's page; its shelf has
+//     the blue bar and runs on into its tools;
+//   the tools (x 96.6 .. 196.6): each a cell with its word, its amount in its own unit and a picture of exactly nine
+//     bars that redraws as the amount is dragged (sideways, relative; a double-click: its usual amount). Blue: what the
+//     picked tool does; light grey: the same in the others; dark grey: what it leaves alone. One tool is always picked
+//     (each lane keeps its own, and its amounts, until the device is loaded again or Reset); a press on the SPECTRUM uses it.
 //
-// in:  page <0..3> (SOUND, FILTER, AMP, EDIT), mode, mmode, amode, rvmode, vwmode, svmode <0..2>, order, morder,
+// in:  page <0..3> (a lane, FILTER, AMP, EDIT), mode, mmode, amode, rvmode, vwmode, svmode <0..2>, order, morder,
 //      aorder, rvorder, vworder, svorder <0..2>, tpos, mpos, apos, rvpos, vwpos, svpos <0..100>, mmute, amute, rvmute,
-//      vwmute, svmute <0|1> (21a), line <lane> <count> <cursor> (sshaper~; its other messages are ignored), reset (the
-//      header's Reset: the tool disarmed)
-// out 0: script show / hide <varname> (to [thispatcher]); out 1: focus <lane> (the line view); out 2: tool <lane>
-//        <action> <amount> (the SPECTRUM strip; lane -1: none armed); out 3: p page 0 (15d: a lane's click on another
-//        page), p <x>mute <0|1> (22a: an M clicked)
+//      vwmute, svmute <0|1>, reset (Reset: the tools as at first); anything else is ignored
+// out 0: focus <lane> (the points' view); out 1: tool <lane> <action> <amount> (the SPECTRUM); out 2: p page 0, p <x>mute
+//        <0|1>, p <mode name> <0..2>, p <order name> <0..2> (to the hidden parameters, which echo back)
 // Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
 inlets = 1;
-outlets = 4;
+outlets = 3;
 mgraphics.init();
 mgraphics.relative_coords = 0;
 mgraphics.autofill = 0;
 
-var FONT = "Ableton Sans Semibold", SANS = "Ableton Sans Medium", BOLD = "Ableton Sans Bold", MONO = "Menlo";
+var SANS = "Ableton Sans Medium", BOLD = "Ableton Sans Bold", MONO = "Menlo";
 function hex(h) { return [parseInt(h.substr(1, 2), 16) / 255, parseInt(h.substr(3, 2), 16) / 255, parseInt(h.substr(5, 2), 16) / 255]; }
 var C = {
-    bg: hex("#19181a"), panel: hex("#1f1f20"), well: hex("#100f11"), sel: hex("#18191b"), divider: hex("#2e2e30"),
-    rule: hex("#202123"), text: hex("#efeeef"), label: hex("#b7b7b8"), dim: hex("#6a6b6d"), track: hex("#4b4c4e"),
-    accent: hex("#469bc5"), mute: hex("#e2a83a")
+    bg: hex("#19181a"), panel: hex("#1f1f20"), well: hex("#100f11"), open: hex("#18191b"), over: hex("#242427"),
+    text: hex("#efeeef"), label: hex("#b7b7b8"), mid: hex("#969698"), track: hex("#4b4c4e"), accent: hex("#469bc5"),
+    mute: hex("#e2a83a"), offRing: hex("#303133"), offNeedle: hex("#545557"), offArrow: hex("#424346"),
+    cell: hex("#1a1c1d"), same: hex("#767779"), does: hex("#b8b9bb")
 };
 
-// layout (1x, this box's own coordinates = the device's minus (0, 27); tools/build_device.py checks W, H and places
-// the Live controls from these)
-var W = 210, H = 142, PANEL_H = 138;
-var BOX_X = 0, BOX_Y = 27;
-var LIST_X0 = 8, LIST_X1 = 92, TOOL_X0 = 96, TOOL_X1 = 206;
-var RH = 20.3, RG = 1.5, GG = 5;                                   // a row, the gap, the gap between the two groups
-var POS_DX = 10.5, POS_R = 7.5;                                    // the POS knob: its centre LIST_X1 - POS_DX
-var POS_W = 15, POS_H = 15;                                        // its Tiny live.dial (build_device.py)
-var BOT = 133;                                                     // the columns' foot (device y 160)
-var LY0 = 14, LY1 = 100;                                           // the tools' area (the same on every lane; 21a: the slots gone, to 100)
-var MODE_Y = 105, ORDER_Y = 119, SEG_H = 12;
-var NARROW_W = 96;                                                 // (15d) FILTER / AMP / EDIT: the box is the list only (build_device.py LISTN_R)
-var MUTE_DX = 39, MUTE_S = 8;                                      // (21a) the M: its box LIST_X1 - MUTE_DX, MUTE_S square, centred on the row
-var IN_X = 100, IN_W = 102;                                        // the tool column's inner edges (TOOL_X0 + 4, TOOL_X1 - TOOL_X0 - 8: check_view.js)
-// the rows top to bottom: the engine's lane numbers (0 TIMBRE, 1 PITCH MOD, 2 AMP, 3 REVOICE, 4 VOWEL, 5 FM)
+// layout (1x, this box's own coordinates = the device's minus (26, 0); tools/build_device.py checks W, H and places the
+// Live controls from these)
+var W = 198, H = 169, NARROW_W = 96;
+var BOX_X = 26, BOX_Y = 0;
+var Y0 = 6.4, Y1 = 162.6;                                          // the shelves' top and foot (the pages' too)
+var LIST_X0 = 0.6, LIST_X1 = 93.6, TOOL_X0 = 96.6, TOOL_X1 = 196.6;
+var RH = 24.2, RG = 1.5, GG = 5;                                   // a shelf, the gap, the gap between the two groups
+var NAME_DX = 5, MUTE_DX = 36.5, MUTE_S = 8, POS_DX = 55, MODE_DX = 66, ORDER_DX = 86;   // on a shelf, from its left edge (POS, ORDER: their centres)
+var MODE_X0 = 64, MODE_X1 = 79.5;                                  // the mode word's room to click, then the arrow's
+var POS_R = 7.5, POS_W = 15, POS_H = 15;                           // the POS knob and its Tiny live.dial (build_device.py)
+// the rows top to bottom: the engine's lane numbers (0 TIMBRE, 1 VIBRATO, 2 AMP, 3 REVOICE, 4 VOWEL, 5 FM)
 var ROW_LANE = [0, 3, 4, 5, 1, 2];
-var NAME = ["TIMBRE", "PITCH MOD", "AMP", "REVOICE", "VOWEL", "FM"];
-var TOOLS = [[["ADD", "sparse", "thick"], ["BLEND", "simple", "rich"], ["PRUNE", "few", "all"]],
-             [["ADD", "slow", "fast"], ["CALM", "few", "all"]],
-             [["ADD", "slow", "fast"], ["CALM", "few", "all"]],
-             [["ADD", "near", "octave"], ["RETURN", "few", "many"]],
-             [["ADD", "broad", "comb"], ["FLATTEN", "a little", "flat"]],
-             [["ADD", "h1", "h32"], ["LESS", "few", "all"]]];
+var NAME = ["TIMBRE", "VIBRATO", "AMP", "REVOICE", "VOWEL", "FM"];
+var TOOLS = [["ADD", "BLEND", "PRUNE"], ["ADD", "CALM"], ["ADD", "CALM"], ["ADD", "RETURN"], ["ADD", "FLATTEN"], ["ADD", "LESS"]];
+var USUAL = [[0.6, 0.5, 0.4], [0.6, 0.5], [0.667, 0.5], [0.55, 0.5], [0.375, 0.5], [0.226, 0.5]];   // each tool's amount at first (mockup tools_v13)
+var DRAG_PX = 88;                                                  // HAND-PICKED (tools_v13): the whole amount over a cell's width
 var MODE_M = ["mode", "mmode", "amode", "rvmode", "vwmode", "svmode"];
 var ORDER_M = ["order", "morder", "aorder", "rvorder", "vworder", "svorder"];
 var POS_M = ["tpos", "mpos", "apos", "rvpos", "vwpos", "svpos"];
-// the Live controls' varnames (tools/build_device.py VARNAME)
-var MODE_N = ["Mode", "sh_mmode", "sh_amode", "sh_rvmode", "sh_vwmode", "sh_svmode"];
-var ORDER_N = ["Order", "sh_morder", "sh_aorder", "sh_rvorder", "sh_vworder", "sh_svorder"];
 var MUTE_M = ["", "mmute", "amute", "rvmute", "vwmute", "svmute"];   // (21a; TIMBRE none: user 12-16)
 var MODE_T = ["Drag", "Path", "Seq"];
 var SOUND = 0, FILTER = 1, AMP = 2, EDIT = 3;
 
 var page = 0, lane = 0;
-var mode = [0, 0, 0, 0, 0, 0], order = [0, 0, 0, 0, 0, 0], pos = [0, 0, 0, 0, 0, 0], count = [1, 1, 1, 1, 1, 1], mute = [0, 0, 0, 0, 0, 0];
-var tool = null;                                                   // the armed tool: {i, amt}
-var hover = null;                                                  // the tool under the mouse: {i, amt}
-var shown = {};                                                    // what was last shown, so only changes go out
+var mode = [0, 0, 0, 0, 0, 0], order = [0, 0, 0, 0, 0, 0], pos = [0, 0, 0, 0, 0, 0], mute = [0, 0, 0, 0, 0, 0];
+var pickd, amt;                                                    // each lane's picked tool, each tool's amount
+function usual() { pickd = [0, 0, 0, 0, 0, 0]; amt = []; for (var l = 0; l < 6; l++) amt.push(USUAL[l].slice(0)); }
+usual();
+var hover = -1;                                                    // the shelf under the mouse
+var drag = null;                                                   // a tool's amount being dragged: {l, i, x, a}
 
-function rowY(r) { return r * (RH + RG) + (r >= 4 ? GG - RG : 0); }
-function rowOf(l) { for (var r = 0; r < 6; r++) if (ROW_LANE[r] === l) return r; return 0; }
+function rowY(r) { return Y0 + r * (RH + RG) + (r >= 4 ? GG - RG : 0); }
 function col(c, a) { mgraphics.set_source_rgba(c[0], c[1], c[2], a === undefined ? 1 : a); }
-function rect(x, y, w, h, c, a) { col(c, a); mgraphics.rectangle(x, y, w, h); mgraphics.fill(); }
+function rect(x, y, w, h, c, a) { if (w <= 0 || h <= 0) return; col(c, a); mgraphics.rectangle(x, y, w, h); mgraphics.fill(); }
 function frame(x, y, w, h, c, lw) { col(c); mgraphics.set_line_width(lw); mgraphics.rectangle(x + lw / 2, y + lw / 2, w - lw, h - lw); mgraphics.stroke(); }
-function ln(x0, y0, x1, y1, c, lw, a) { col(c, a); mgraphics.set_line_width(lw); mgraphics.move_to(x0, y0); mgraphics.line_to(x1, y1); mgraphics.stroke(); }
-function measure(s, size, face) { mgraphics.select_font_face(face); mgraphics.set_font_size(size); return mgraphics.text_measure("" + s)[0]; }
-function text(s, x, y, size, c, face, align, sp, a) {
+function poly(pts, c, w) {
+    col(c); mgraphics.set_line_width(w); mgraphics.new_path();
+    for (var i = 0; i < pts.length; i++) { if (i) mgraphics.line_to(pts[i][0], pts[i][1]); else mgraphics.move_to(pts[i][0], pts[i][1]); }
+    mgraphics.stroke();
+}
+function text(s, x, y, size, c, face, align, sp) {
     mgraphics.select_font_face(face); mgraphics.set_font_size(size);
     s = "" + s; sp = sp || 0;
-    var w = mgraphics.text_measure(s)[0] + sp * Math.max(0, s.length - 1), xx = align === 1 ? x - w / 2 : (align === 2 ? x - w : x);
-    col(c, a);
+    var w = align ? mgraphics.text_measure(s)[0] : 0, xx = align === 1 ? x - w / 2 : (align === 2 ? x - w : x);
+    col(c);
     if (!(sp > 0)) { mgraphics.move_to(xx, y); mgraphics.show_text(s); return; }
     for (var i = 0; i < s.length; i++) { var ch = s.charAt(i); mgraphics.move_to(xx, y); mgraphics.show_text(ch); xx += mgraphics.text_measure(ch)[0] + sp; }
 }
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-// a section's title (draw.h title: a 2 x 10 bar, 7.5 bold)
-function title(s, x, y) { rect(x, y - 7.5, 2, 10, C.accent); text(s, x + 6, y + 1, 7.5, C.text, BOLD, 0, 0.6); }
-function ring(x, y, r, v) {
+
+// ---- a shelf's parts
+function ring(x, y, v, live) {   // POS: blue from its start on a Drag lane; dim where it does nothing
     var a0 = Math.PI * 0.75, a1 = Math.PI * 2.25, a = a0 + (a1 - a0) * clamp(v, 0, 1);
-    col(C.track); mgraphics.set_line_width(1.4); mgraphics.new_path(); mgraphics.arc(x, y, r, a0, a1); mgraphics.stroke();
-    if (v > 0.002) { col(C.accent); mgraphics.new_path(); mgraphics.arc(x, y, r, a0, a); mgraphics.stroke(); }
-    ln(x + Math.cos(a) * 1.3, y + Math.sin(a) * 1.3, x + Math.cos(a) * r, y + Math.sin(a) * r, C.text, 1.1);
+    col(live ? C.track : C.offRing); mgraphics.set_line_width(1.4); mgraphics.new_path(); mgraphics.arc(x, y, POS_R, a0, a1); mgraphics.stroke();
+    if (live && v > 0.002) { col(C.accent); mgraphics.new_path(); mgraphics.arc(x, y, POS_R, a0, a); mgraphics.stroke(); }
+    poly([[x + Math.cos(a) * 1.3, y + Math.sin(a) * 1.3], [x + Math.cos(a) * POS_R, y + Math.sin(a) * POS_R]], live ? C.text : C.offNeedle, 1.1);
 }
-// a row of segments (mode, ORDER: the Live tab over it takes the click); icons: up, down, random
-function seg(x, y, w, h, items, on, icons) {
-    var n = items.length, cw = (w - (n - 1)) / n;
-    for (var i = 0; i < n; i++) {
-        var xa = x + i * (cw + 1), c = i === on ? C.text : C.label;
-        if (i === on) rect(xa, y, cw, h, C.accent); else { rect(xa, y, cw, h, C.well); frame(xa, y, cw, h, C.track, 0.8); }
-        if (!icons) { text(items[i], xa + cw / 2, y + h / 2 + 2.1, 5.8, c, FONT, 1); continue; }
-        var mx = xa + cw / 2, my = y + h / 2;
-        col(c); mgraphics.set_line_width(0.9); mgraphics.new_path();
-        if (i === 0) { mgraphics.move_to(mx, my + 3); mgraphics.line_to(mx, my - 3); mgraphics.move_to(mx - 2.2, my - 0.8); mgraphics.line_to(mx, my - 3); mgraphics.line_to(mx + 2.2, my - 0.8); }
-        else if (i === 1) { mgraphics.move_to(mx, my - 3); mgraphics.line_to(mx, my + 3); mgraphics.move_to(mx - 2.2, my + 0.8); mgraphics.line_to(mx, my + 3); mgraphics.line_to(mx + 2.2, my + 0.8); }
-        else shuffle(mx, my);
-        mgraphics.stroke();
+function muteBox(x, y, on) {   // (21a) lit amber while muted, the letter a shape so it sits centred (user 12-16)
+    if (on) rect(x, y, MUTE_S, MUTE_S, C.mute); else frame(x, y, MUTE_S, MUTE_S, C.track, 0.7);
+    poly([[x + 2, y + 6], [x + 2, y + 2], [x + 4, y + 4.4], [x + 6, y + 2], [x + 6, y + 6]], on ? C.bg : C.label, 0.9);
+}
+function arrow(k, x, y, c) {   // ORDER: up, down, random (a shuffle, as EDIT's GLOBAL)
+    if (k < 2) {
+        var s = k === 0 ? 1 : -1;
+        poly([[x, y + 4.7 * s], [x, y - 4.7 * s]], c, 1);
+        poly([[x - 3, y - 1.7 * s], [x, y - 4.7 * s], [x + 3, y - 1.7 * s]], c, 1);
+        return;
     }
+    var q = 2.45, a = 3.4, t = 1.8;
+    poly([[x - a, y + q], [x + a, y - q]], c, 1); poly([[x - a, y - q], [x - 0.8, y - 0.7]], c, 1); poly([[x + 0.8, y + 0.7], [x + a, y + q]], c, 1);
+    poly([[x + a - t, y - q], [x + a, y - q], [x + a, y - q + t]], c, 1); poly([[x + a - t, y + q], [x + a, y + q], [x + a, y + q - t]], c, 1);
 }
-// (21a, user 12-16) random: two crossing arrows, each its head on the right (a shuffle); the caller strokes
-function shuffle(mx, my) {
-    mgraphics.move_to(mx - 3.5, my + 2.5); mgraphics.line_to(mx + 3.5, my - 2.5); mgraphics.move_to(mx + 1.5, my - 2.7); mgraphics.line_to(mx + 3.5, my - 2.5); mgraphics.line_to(mx + 3.1, my - 0.5);
-    mgraphics.move_to(mx - 3.5, my - 2.5); mgraphics.line_to(mx + 3.5, my + 2.5); mgraphics.move_to(mx + 1.5, my + 2.7); mgraphics.line_to(mx + 3.5, my + 2.5); mgraphics.line_to(mx + 3.1, my + 0.5);
-}
-// (21a) the M: a box, lit amber while muted, the letter drawn as a shape so it sits centred (user 12-16)
-function muteBox(x, y, on) {
-    if (on) rect(x, y, MUTE_S, MUTE_S, C.mute); else { rect(x, y, MUTE_S, MUTE_S, C.well); frame(x, y, MUTE_S, MUTE_S, C.track, 0.7); }
-    col(on ? C.bg : C.label); mgraphics.set_line_width(0.9); mgraphics.new_path();
-    mgraphics.move_to(x + 2, y + 6); mgraphics.line_to(x + 2, y + 2); mgraphics.line_to(x + 4, y + 4.4); mgraphics.line_to(x + 6, y + 2); mgraphics.line_to(x + 6, y + 6); mgraphics.stroke();
-}
-// a tool's row: its top, its height, the wedge's ends and middle line
-function toolGeo(i) {
-    var n = TOOLS[lane].length, P = (LY1 - LY0) / n, y0 = LY0 + i * P;
-    return { y0: y0, P: P, th: Math.min(14, P * 0.42), lx: IN_X, tx: TOOL_X0 + 38, tx1: TOOL_X1 - 5, ty: y0 + P / 2 - 3 };
-}
-function toolAt(x, y) {
-    if (page !== SOUND || x < TOOL_X0 || x > TOOL_X1) return null;
-    for (var i = 0; i < TOOLS[lane].length; i++) {
-        var g = toolGeo(i);
-        if (y >= g.y0 && y < g.y0 + g.P && x >= g.lx && x <= g.tx1 + 3) return { i: i, amt: clamp((x - g.tx) / (g.tx1 - g.tx), 0, 1) };
+function drawShelves() {
+    for (var r = 0; r < 6; r++) {
+        var l = ROW_LANE[r], y = rowY(r), m = y + RH / 2, op = l === lane && page === SOUND, hv = r === hover, live = mode[l] === 0;
+        var c = op || hv ? C.label : C.mid;
+        rect(LIST_X0, y, (op ? TOOL_X0 : LIST_X1) - LIST_X0, RH, op ? C.open : hv ? C.over : C.well);
+        if (op) rect(LIST_X0, y, 1.6, RH, C.accent);
+        text(NAME[l], LIST_X0 + NAME_DX, m + 2.2, 6.2, op || hv ? C.text : C.label, BOLD, 0, 0.25);
+        if (l !== 0) muteBox(LIST_X0 + MUTE_DX, m - MUTE_S / 2, mute[l]);
+        ring(LIST_X0 + POS_DX, m + 0.5, pos[l] / 100, live);
+        text(MODE_T[mode[l]], LIST_X0 + MODE_DX, m + 2.1, 5.8, c, SANS, 0);
+        arrow(order[l], LIST_X0 + ORDER_DX, m, live ? C.offArrow : c);
     }
-    return null;
-}
-function rowAt(x, y) {
-    if (x < LIST_X0 || x > LIST_X1 - POS_DX - POS_R - 1) return -1;   // (the POS knob is the Live dial's)
-    for (var r = 0; r < 6; r++) if (y >= rowY(r) && y < rowY(r) + RH) return r;
-    return -1;
 }
 
-function drawList() {
-    for (var r = 0; r < 6; r++) {
-        var l = ROW_LANE[r], y = rowY(r), on = l === lane && page === SOUND;
-        rect(LIST_X0, y, LIST_X1 - LIST_X0, RH, on ? C.sel : C.well);
-        if (on) { rect(LIST_X0, y, 1.6, RH, C.accent); rect(LIST_X1, y, TOOL_X0 - LIST_X1, RH, C.sel); }
-        text(NAME[l], LIST_X0 + 5, y + 8.6, 6.2, on ? C.text : C.label, BOLD, 0, 0.25);
-        text(MODE_T[mode[l]] + " \u00b7 " + count[l] + (count[l] === 1 ? " point" : " points"), LIST_X0 + 5, y + 16.2, 5.2, C.dim, SANS, 0);
-        ring(LIST_X1 - POS_DX, y + RH / 2 + 0.5, POS_R, pos[l] / 100);
-        text("POS", LIST_X1 - 21.5, y + RH / 2 + 1.8, 3.6, C.label, FONT, 2, 0, 0.5);
-        if (l !== 0) muteBox(LIST_X1 - MUTE_DX, y + RH / 2 - MUTE_S / 2, mute[l]);
+// ---- the tools
+// how much of what is there a tool takes at an amount (brain.h thickShare for ADD and PRUNE on TIMBRE, shape.h takeShare)
+function share(l, a) { var lo = l === 0 ? 0.1 : 0.15; return lo + (1 - lo) * a; }
+var BARS = [[2, "2 bars"], [1, "1 bar"], [0.5, "1/2"], [0.25, "1/4"], [0.125, "1/8"], [0.0625, "1/16"], [0.03125, "1/32"]];
+function amountT(l, i, a) {   // as show.h amountWord (tools/tests/display_test.cpp checks that one against the engine)
+    if (l === 0 && i === 1) return Math.round(a * 100) + " %";
+    if (l === 0 || i === 1) return Math.round(share(l, a) * 100) + " %";
+    if (l === 1) return (0.4 * Math.pow(0.125, a)).toFixed(2) + " s";
+    if (l === 3) return (1 + Math.round(11 * a)) + " st";
+    if (l === 4) return (2 + Math.round(8 * a)) + " peaks";
+    if (l === 5) return "h" + (1 + Math.round(31 * a));
+    var v = 2 * Math.pow(1 / 64, a), best = 0;   // AMP: the nearest note length
+    for (var k = 1; k < BARS.length; k++) if (Math.abs(Math.log(BARS[k][0] / v)) < Math.abs(Math.log(BARS[best][0] / v))) best = k;
+    return (Math.abs(Math.log(BARS[best][0] / v) / Math.LN2) < 0.06 ? "" : "~") + BARS[best][1];
+}
+function toolRect(l, i) {   // a tool's cell, level with the shelves beside it
+    var r = 6 / TOOLS[l].length, y = rowY(r * i);
+    return [TOOL_X0, y, TOOL_X1 - TOOL_X0, rowY(r * i + r - 1) + RH - y];
+}
+function lerp(a, b, t) { return a + (b - a) * t; }
+function soft(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+var HILLS = [[0.15, 0.55, 1, 0.55, 0.15, 0.55, 1, 0.55, 0.15], [0.15, 1, 0.15, 0.15, 1, 0.15, 0.15, 1, 0.15], [0.15, 1, 0.15, 1, 0.15, 1, 0.15, 1, 0.15]];
+var SWELL = [[0.12, 0.3, 0.56, 0.86, 1, 0.86, 0.56, 0.3, 0.12]].concat(HILLS);
+var STUB = 0.07, BAR_W = 3.2;                                      // a tone that is not there: a stub, so there are always nine
+var T_ADD = [1, 3, 0, 2], T_BLEND = [2, 0, 3, 1], T_PRUNE = [0, 3, 6, 1, 4, 7, 2, 5, 0], FAN = [1, 0.72, 0.5, 0.32, 0.18];
+// the picture: nine bars in x .. x + w, y .. y + h; what the tool changes it changes bar by bar, in the colour N
+function nine(l, i, a, N, x, y, w, h) {
+    var S = C.same, turn = function (j, n) { return soft(share(l, a) * n - j); };
+    var bar = function (cx, k, c, lift) { rect(cx - BAR_W / 2, y + h - (lift || 0) - h * k, BAR_W, h * k, c); };
+    for (var k = 0; k < 9; k++) {
+        var cx = x + 1.6 + k * (w - 3.2) / 8, odd = k % 2, j = k >> 1, g, t, b, e, z;
+        if (l === 0 && i === 0) { g = odd ? turn(T_ADD[j], 4) : 1; bar(cx, lerp(STUB, 1 - 0.075 * k, g), odd && g > 0.02 ? N : S); }
+        else if (l === 0 && i === 1) { g = odd ? soft((0.4 + 0.6 * a) * 4 - T_BLEND[j]) : 1; bar(cx, odd ? lerp(STUB, 0.25 + 0.1 * k, g) : 1 - 0.1 * k, odd ? N : S); }
+        else if (l === 0) { g = k ? turn(T_PRUNE[k], 8) : 0; bar(cx, lerp(1 - 0.075 * k, STUB, g), g > 0.5 ? N : S); }
+        else if (l === 3) {   // every other bar lifted by the semitones
+            g = odd ? (i ? 1 - turn(j, 4) : 1) : 0; t = i ? 9 : 1 + Math.round(11 * a);
+            bar(cx, 0.55, odd && !(i && g > 0.5) ? N : S, h * 0.45 * t / 12 * g);
+        } else if (l === 4) {   // hills
+            t = a * 2; b = Math.min(1, Math.floor(t)); e = i ? HILLS[0][k] : lerp(HILLS[b][k], HILLS[b + 1][k], soft(t - b)); g = i ? turn(k, 9) : 0;
+            bar(cx, lerp(e, 0.5, g), i && g <= 0.5 ? S : N);
+        } else if (l === 5) {   // a tone and the ones it makes, further and further out
+            z = Math.abs(k - 4); g = i && z ? turn(4 - z, 4) : 0;
+            bar(i ? cx : x + w / 2 + (k - 4) * lerp(4.6, 10, a), lerp(FAN[z], STUB, g), z === 0 || (i && g <= 0.5) ? S : N);
+        } else if (l === 1) { g = i ? turn(k, 9) : 0; bend(cx, y, h, 2.3 * (1 - g), i ? 2 : lerp(1, 4, a), i && g <= 0.5 ? S : N); }
+        else {   // AMP: loud and quiet, both ways from the middle
+            t = a * 3; b = Math.min(2, Math.floor(t)); e = i ? SWELL[1][k] : lerp(SWELL[b][k], SWELL[b + 1][k], soft(t - b)); g = i ? turn(k, 9) : 0;
+            z = h * lerp(e, 0.55, g); rect(cx - BAR_W / 2, y + (h - z) / 2, BAR_W, z, i && g <= 0.5 ? S : N);
+        }
     }
 }
+function bend(cx, y, h, amp, n, c) {   // a bar bent n times to and fro
+    if (amp < 0.02) { rect(cx - BAR_W / 2, y, BAR_W, h, c); return; }
+    var m = 40, k, t;
+    col(c); mgraphics.new_path();
+    for (k = 0; k <= m; k++) { t = k / m; if (k) mgraphics.line_to(cx - BAR_W / 2 + amp * Math.sin(2 * Math.PI * n * t), y + h * t); else mgraphics.move_to(cx - BAR_W / 2, y); }
+    for (k = m; k >= 0; k--) { t = k / m; mgraphics.line_to(cx + BAR_W / 2 + amp * Math.sin(2 * Math.PI * n * t), y + h * t); }
+    mgraphics.close_path(); mgraphics.fill();
+}
 function drawTools() {
-    var T = TOOLS[lane];
-    rect(TOOL_X0, 0, TOOL_X1 - TOOL_X0, BOT, C.sel);
-    title(NAME[lane], IN_X, 9);
-    for (var i = 0; i < T.length; i++) {
-        var g = toolGeo(i), arm = tool && tool.i === i, hv = hover && hover.i === i, on = arm || hv;
-        if (i > 0) ln(IN_X, g.y0, TOOL_X1 - 4, g.y0, C.rule, 0.6);
-        text(T[i][0], g.lx, g.ty + 2.4, 6.5, on ? C.text : C.label, BOLD, 0);
-        // the wedge: thin at the low word, tall at the high word
-        var a0 = arm ? 0.3 : on ? 0.2 : 0.35, a1 = arm ? 1 : on ? 0.7 : 1, cw = arm || on ? C.accent : C.track;
-        var N = 24;
-        for (var k = 0; k < N; k++) {
-            var u0 = k / N, u1 = (k + 1) / N, xa = g.tx + (g.tx1 - g.tx) * u0, xb = g.tx + (g.tx1 - g.tx) * u1;
-            var ha = 0.8 + (g.th / 2 - 0.8) * u0, hb = 0.8 + (g.th / 2 - 0.8) * u1;
-            col(cw, a0 + (a1 - a0) * (u0 + u1) / 2); mgraphics.new_path();
-            mgraphics.move_to(xa, g.ty - ha); mgraphics.line_to(xb + 0.2, g.ty - hb); mgraphics.line_to(xb + 0.2, g.ty + hb); mgraphics.line_to(xa, g.ty + ha);
-            mgraphics.close_path(); mgraphics.fill();
-        }
-        text(T[i][1], g.tx, g.ty + g.th / 2 + 6.5, 5.2, on ? C.label : C.dim, SANS, 0);
-        text(T[i][2], g.tx1, g.ty + g.th / 2 + 6.5, 5.2, on ? C.label : C.dim, SANS, 2);
-        var mk = arm ? tool.amt : hv ? hover.amt : -1;
-        if (mk >= 0) {
-            var mx = g.tx + mk * (g.tx1 - g.tx), h = 1.6 + (g.th - 1.6) * mk;
-            ln(mx, g.ty - h / 2 - 2.5, mx, g.ty + h / 2 + 2.5, C.text, arm ? 1.2 : 0.8, arm ? 1 : 0.7);
-        }
+    for (var i = 0; i < TOOLS[lane].length; i++) {
+        var q = toolRect(lane, i), on = pickd[lane] === i, h = q[3] < 60 ? 24 : 42;
+        rect(q[0], q[1], q[2], q[3], on ? C.cell : C.well);
+        if (on) rect(q[0], q[1], 1.6, q[3], C.accent);
+        text(TOOLS[lane][i], q[0] + 6, q[1] + 12.6, 6.2, on ? C.text : C.label, BOLD, 0, 0.25);
+        text(amountT(lane, i, amt[lane][i]), q[0] + q[2] - 6, q[1] + 12.6, 6, on ? C.text : C.mid, MONO, 2);
+        nine(lane, i, amt[lane][i], on ? C.accent : C.does, q[0] + 8.4, q[1] + q[3] - 7.5 - h, 83.2, h);
     }
-    ln(IN_X, LY1 + 1.5, TOOL_X1 - 4, LY1 + 1.5, C.divider, 0.8);
-    seg(IN_X, MODE_Y, IN_W, SEG_H, MODE_T, mode[lane], false);
-    seg(IN_X, ORDER_Y, IN_W, SEG_H, ["", "", ""], order[lane], true);
 }
 function paint() {
     rect(0, 0, W, H, C.bg);
-    rect(4, 0, W - 4, PANEL_H, C.panel);   // (15d: on FILTER / AMP / EDIT the box is NARROW_W wide, the list alone)
-    drawList();
+    rect(0, 4, W, 161, C.panel);
+    drawShelves();
     if (page === SOUND) drawTools();
 }
 
-// the Live controls: a lane's mode and ORDER shown while it is picked on the SOUND page
-function place() {
-    for (var l = 0; l < 6; l++) {
-        var on = page === SOUND && l === lane;
-        show(MODE_N[l], on); show(ORDER_N[l], on);
-    }
-}
-function show(v, on) { if (shown[v] === on) return; shown[v] = on; outlet(0, "script", on ? "show" : "hide", v); }
-function setTool(t) {
-    tool = t;
-    if (t) outlet(2, "tool", lane, t.i, t.amt); else outlet(2, "tool", -1, 0, 0);
-}
+function sendTool() { outlet(1, "tool", lane, pickd[lane], amt[lane][pickd[lane]]); }
 function pick(l) {
     if (l === lane) return;
-    lane = l;
-    setTool(null);
-    outlet(1, "focus", l);
-    place();
+    lane = l; drag = null;
+    outlet(0, "focus", l);
+    sendTool();
     mgraphics.redraw();
 }
 
 function anything() {
     var a = arrayfromargs(arguments), name = messagename, i;
-    if (name === "page") { page = Math.round(a[0]); if (page !== SOUND) { hover = null; if (tool) setTool(null); } place(); mgraphics.redraw(); return; }
-    if (name === "reset") { setTool(null); mgraphics.redraw(); return; }
-    if (name === "line" && a.length >= 2) { i = Math.round(a[0]); if (i >= 0 && i < 6 && count[i] !== Math.round(a[1])) { count[i] = Math.round(a[1]); mgraphics.redraw(); } return; }
+    if (name === "page") { page = Math.round(a[0]); drag = null; if (page === SOUND) sendTool(); mgraphics.redraw(); return; }
+    if (name === "reset") { usual(); drag = null; sendTool(); mgraphics.redraw(); return; }
     if ((i = MODE_M.indexOf(name)) >= 0) { mode[i] = clamp(Math.round(a[0]), 0, 2); mgraphics.redraw(); return; }
     if ((i = ORDER_M.indexOf(name)) >= 0) { order[i] = clamp(Math.round(a[0]), 0, 2); mgraphics.redraw(); return; }
     if ((i = POS_M.indexOf(name)) >= 0) { pos[i] = a[0]; mgraphics.redraw(); return; }
     if (name !== "" && (i = MUTE_M.indexOf(name)) > 0) { mute[i] = Math.round(a[0]) ? 1 : 0; mgraphics.redraw(); return; }
 }
 
-// 22a (user 12-21: every mute was on at load): the M is this view's (no Live toggle over it, whose load-time bang
-// flipped it): a click sends the hidden parameter its other state; it echoes back
-function muteAt(x, y) {
-    for (var r = 0; r < 6; r++) {
-        var l = ROW_LANE[r], my = rowY(r) + RH / 2 - MUTE_S / 2, mx = LIST_X1 - MUTE_DX;
-        if (l !== 0 && x >= mx - 3 && x <= mx + MUTE_S + 3 && y >= my - 3 && y <= my + MUTE_S + 3) return l;
-    }
+function shelfAt(x, y) {
+    if (x < LIST_X0 || x > LIST_X1) return -1;
+    for (var r = 0; r < 6; r++) if (y >= rowY(r) && y < rowY(r) + RH) return r;
+    return -1;
+}
+function toolAt(x, y) {
+    if (page !== SOUND) return -1;
+    for (var i = 0; i < TOOLS[lane].length; i++) { var q = toolRect(lane, i); if (x >= q[0] && x <= q[0] + q[2] && y >= q[1] && y < q[1] + q[3]) return i; }
     return -1;
 }
 function onclick(x, y) {
-    var ml = muteAt(x, y);
-    if (ml > 0) { outlet(3, "p", MUTE_M[ml], mute[ml] ? 0 : 1); return; }
-    var r = rowAt(x, y);
-    if (r >= 0) {   // (15d, mockup v5: a lane's click on another page goes straight to its tools; user 12-15 20:12: from EDIT too)
-        pick(ROW_LANE[r]);
-        if (page !== SOUND) outlet(3, "p", "page", SOUND);
+    drag = null;
+    var r = shelfAt(x, y);
+    if (r >= 0) {
+        var l = ROW_LANE[r], dx = x - LIST_X0;
+        // (22a: the M is this view's, a hidden parameter behind it: a Live toggle flipped at load; the mode and ORDER as it)
+        if (l !== 0 && dx >= MUTE_DX - 1 && dx <= MUTE_DX + MUTE_S + 1.5) { outlet(2, "p", MUTE_M[l], mute[l] ? 0 : 1); return; }
+        if (Math.abs(dx - POS_DX) <= POS_R + 1) return;   // (the POS knob is the Live dial's)
+        if (dx >= MODE_X0 && dx < MODE_X1) { outlet(2, "p", MODE_M[l], (mode[l] + 1) % 3); return; }
+        if (dx >= MODE_X1) { outlet(2, "p", ORDER_M[l], (order[l] + 1) % 3); return; }
+        pick(l);
+        if (page !== SOUND) outlet(2, "p", "page", SOUND);
         return;
     }
-    if (page === SOUND) {
-        var t = toolAt(x, y);
-        if (!t) return;
-        if (tool && tool.i === t.i && Math.abs(tool.amt - t.amt) < 0.04) setTool(null); else setTool(t);
-        mgraphics.redraw();
-        return;
-    }
+    var i = toolAt(x, y);
+    if (i < 0) return;
+    pickd[lane] = i;
+    drag = { l: lane, i: i, x: x, a: amt[lane][i] };
+    sendTool();
+    mgraphics.redraw();
 }
-// the mouse over a tool: its amount marked (as the mockup's hover)
-function onidle(x, y) {
-    var t = toolAt(x, y);
-    if ((t === null) !== (hover === null) || (t && (t.i !== hover.i || Math.abs(t.amt - hover.amt) > 0.005))) { hover = t; mgraphics.redraw(); }
+onclick.local = 1;
+function setAmount(l, i, a) {
+    a = clamp(a, 0, 1);
+    if (a === amt[l][i]) return;
+    amt[l][i] = a;
+    sendTool();
+    mgraphics.redraw();
 }
-function onidleout() { if (hover) { hover = null; mgraphics.redraw(); } }
+function ondrag(x, y, but) {
+    if (!drag) return;
+    if (drag.l === lane) setAmount(drag.l, drag.i, drag.a + (x - drag.x) / DRAG_PX);
+    if (!but) drag = null;
+}
+ondrag.local = 1;
+function ondblclick(x, y) {   // a tool: its usual amount again
+    var i = toolAt(x, y);
+    drag = null;
+    if (i >= 0) setAmount(lane, i, USUAL[lane][i]);
+}
+ondblclick.local = 1;
+function onidle(x, y) { var r = shelfAt(x, y); if (r !== hover) { hover = r; mgraphics.redraw(); } }
+onidle.local = 1;
+function onidleout() { if (hover >= 0) { hover = -1; mgraphics.redraw(); } }
+onidleout.local = 1;

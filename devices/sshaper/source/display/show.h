@@ -37,22 +37,39 @@ struct ShowSink {
     virtual void redeal(int circle) = 0;
 };
 
-// the lanes and their tools (the tool column's order; sshaper.tool.js TOOLS): lane 0 TIMBRE ADD BLEND PRUNE; 1 PITCH
-// MOD ADD CALM; 2 AMP ADD CALM; 3 REVOICE ADD RETURN; 4 VOWEL ADD FLATTEN; 5 FM ADD LESS
-inline const char* laneWord(int l) { static const char* N[6] = {"timbre", "pitch mod", "amp", "revoice", "vowel", "fm"}; return N[l < 0 ? 0 : l > 5 ? 5 : l]; }
+// the lanes and their tools (sshaper.list.js TOOLS): lane 0 TIMBRE ADD BLEND PRUNE; 1 VIBRATO (24a, user 12-23: was
+// PITCH MOD) ADD CALM; 2 AMP ADD CALM; 3 REVOICE ADD RETURN; 4 VOWEL ADD FLATTEN; 5 FM ADD LESS
+inline const char* laneWord(int l) { static const char* N[6] = {"timbre", "vibrato", "amp", "revoice", "vowel", "fm"}; return N[l < 0 ? 0 : l > 5 ? 5 : l]; }
 inline const char* toolWord(int l, int a) {
     static const char* T[6][3] = {{"add", "blend", "prune"}, {"add", "calm", ""}, {"add", "calm", ""}, {"add", "return", ""}, {"add", "flatten", ""}, {"add", "less", ""}};
     return T[l < 0 ? 0 : l > 5 ? 5 : l][a < 0 ? 0 : a > 2 ? 2 : a];
 }
 
+// a tool's amount in its own unit, as the tool's cell reads it (sshaper.list.js amountT; the test checks both sides of it
+// against the engine): TIMBRE ADD / PRUNE and the take-away tools the share they take, BLEND its place, VIBRATO the turn,
+// AMP the nearest note length, REVOICE semitones, VOWEL peaks, FM the modulator
+inline std::string amountWord(int l, int a, double u) {
+    char b[24];
+    u = u < 0 ? 0 : (u > 1 ? 1 : u);
+    if (l == 0 || a == 1) { const double lo = l == 0 ? (a == 1 ? 0 : 0.1) : 0.15; std::snprintf(b, sizeof b, "%d %%", (int)std::lround((lo + (1 - lo) * u) * 100)); }
+    else if (l == 1) std::snprintf(b, sizeof b, "%.2f s", speedAt(0, u));
+    else if (l == 2) return speedWord(1, speedAt(1, u));
+    else if (l == 3) std::snprintf(b, sizeof b, "%d st", 1 + (int)std::lround(11 * u));
+    else if (l == 4) std::snprintf(b, sizeof b, "%d peaks", 2 + (int)std::lround(8 * u));
+    else std::snprintf(b, sizeof b, "h%d", 1 + (int)std::lround(31 * u));
+    return b;
+}
+
 class ShowView {
 public:
-    static constexpr double W = 438, H = 50;          // the strip (device x 210 .. 648, y 27 .. 77)
-    static constexpr double BOX_H = 53;               // the box: the strip, then 3 px of panel down to the points (y 80)
+    static constexpr double W = 425, H = 56;          // the strip (24a: device x 224.6 .. 649.6, y 6.4 .. 62.4)
+    // the box round it (device 224, 0): the wrapper moves the drawing and the mouse by OX, OY; the panel and the device's
+    // ground round the strip are drawn here too
+    static constexpr double BOX_W = 428, BOX_H = 64, OX = 0.6, OY = 6.4;
     static constexpr double PAD = 8;                  // the spectrum's ends inside the strip (the band stops there)
     static constexpr double FLOOR_DB = -48;           // HAND-PICKED (as 09a's show-case): a bar's foot; 0 dB fills the height
     static constexpr double ZT = H * 0.75;            // agreed (12-15: "1/4 of the whole lane's height"): the zone's top
-    static constexpr double TOP = 12;                 // the bars' top (under the label line); full strength here
+    static constexpr double TOP = 14;                 // the bars' top (under the label line); full strength here
     std::vector<ToneDot> tones;
     Gesture g;
     int lane = -1, act = 0;                           // the armed tool (lane -1: none)
@@ -108,7 +125,7 @@ public:
         const double f0 = lo(), f1 = hi(), s = str;
         g.on = true; g.aimed = true; g.out = s > 0; g.lo = f0; g.hi = f1; g.str = s;
         if (lane == 0) { g.kind = 0; g.arc = act; g.speed = 0; if (s_) s_->sweep(act, f0, f1, s, amount); }
-        else if (lane <= 2) {   // PITCH MOD (WOBBLE: arc 0) / AMP (arc 1); CALM arc 2. The amount: the speed (slow .. fast); CALM: how many (few .. all)
+        else if (lane <= 2) {   // VIBRATO (WOBBLE: arc 0) / AMP (arc 1); CALM arc 2. The amount: the speed (slow .. fast); CALM: how many (few .. all)
             const int arc = act == 1 ? 2 : lane - 1;
             g.kind = 1; g.arc = arc; g.speed = arc == 2 ? 0 : speedAt(arc, amount);
             if (s_) s_->msweep(arc, f0, f1, g.speed, s, arc == 2 ? amount : -1);
@@ -121,7 +138,7 @@ public:
     std::string readout() const {
         if (lane < 0) return "";
         char b[96];
-        std::snprintf(b, sizeof b, "%s \xC2\xB7 %s %d %%", laneWord(lane), toolWord(lane, act), (int)std::lround(amount * 100));
+        std::snprintf(b, sizeof b, "%s \xC2\xB7 %s %s", laneWord(lane), toolWord(lane, act), amountWord(lane, act, amount).c_str());
         std::string t = b;
         if (held && !below) { std::snprintf(b, sizeof b, " \xC2\xB7 roll %d \xC2\xB7 strength %d %%", roll, (int)std::lround(str * 100)); t += b; }
         if (held && below) t += " \xC2\xB7 let go: nothing kept";
@@ -132,11 +149,11 @@ public:
 
     void paint(Painter& p) {
         d_.P = &p;
-        d_.box(0, H, W, BOX_H - H, 0, C::panel);
-        d_.box(0, 0, W, H, 1, C::well);
-        d_.text("SPECTRUM", 6, 8.5, 5.5, C::label, BOLDF, 0, 1, 0.4);
+        d_.box(-OX, -OY, BOX_W, 4, 0, C::bg); d_.box(-OX, 4 - OY, BOX_W, BOX_H - 4, 0, C::panel);
+        d_.box(0, 0, W, H, 0, C::well);
+        d_.text("SPECTRUM", 5, 9.4, 6.2, C::label, BOLDF, 0, 1, 0.25);
         const std::string r = readout();
-        if (!r.empty()) d_.text(r, W - 6, 8.5, 5.5, C::accent, MONOF, 2);
+        if (!r.empty()) d_.text(r, W - 5, 9, 5.6, C::accent, MONOF, 2);
         const double b = H - 3, hb = b - TOP;
         if (g.on && g.aimed && !below) {
             const double xa = xOf(g.lo), xb = xOf(g.hi);
@@ -164,11 +181,11 @@ public:
         }
         // the zone: see-through over the spectrum's foot, its top a dashed line, two words (user 12-15)
         const bool act = held && below;
-        d_.box(0, ZT, W, H - ZT, 1, C::well, act ? 0.55 : 0.35);
+        d_.box(0, ZT, W, H - ZT, 0, C::well, act ? 0.55 : 0.35);
         d_.P->dash(2, 2); d_.line(PAD, ZT, W - PAD, ZT, act ? C::accent : C::track, 0.6, act ? 0.9 : 0.6); d_.P->dash(0, 0);
         d_.text(zoneWords(), W / 2, ZT + 9.3, 5.5, act ? C::accent : C::label, SANS, 1, act ? 0.75 : 0.32);
-        d_.text("low", PAD, H - 3.5, 5, C::dim, SANS, 0);
-        d_.text("high", W - PAD, H - 3.5, 5, C::dim, SANS, 2);
+        d_.text("low", PAD + 3, H - 3.5, 5, C::dim, SANS, 0);
+        d_.text("high", W - PAD - 3, H - 3.5, 5, C::dim, SANS, 2);
         d_.P = nullptr;
     }
 

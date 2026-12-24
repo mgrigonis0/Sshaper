@@ -70,7 +70,7 @@ function paintJs(file, size) {
     send("page", [page]);
     for (const [m, ...a] of msgsFor[file.replace(/^sshaper\.|\.js$/g, "")] || []) send(m, a.map(Number));
     ctx.paint();
-    for (const o of outs) if (o[0] === 0) script(o.slice(1));
+    for (const o of outs) if (o[1] === "script") script(o.slice(1));
     return svg;
 }
 function displaySvg(name) {
