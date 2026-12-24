@@ -873,3 +873,31 @@ live.menus inside their slot boxes; the SPECTRUM always showing the sound at the
   release takes over. The PAD stays. Proposed, not agreed: the knob in the free middle place of the OUT column; AMP's level
   movement left out of the memory so its chops stay sharp. Offline sketch: /mnt/project-files/sshaper/audition/global_v1/
   (src/synth_gp.h, gpStage). GRAVITY (same folder) was not picked. He did not ask for the clips: ask before making more.
+- **User's Live test of 24b (12-25 00:15 local; 00:16: "just dont build anything yet, just check everything, note everything down"). CHECKED IN THE CODE, NOTHING FIXED OR BUILT YET:**
+  1. BUG KEY / SCALE menus open the script file: `sshaper.edit.js` sends "open <k>" to the keymenu jsui, and `open` is Max's own
+     message to a js / jsui (it opens the script in the editor). Fix: another word (as ANCHOR's), on both sides.
+  2. BUG INHARMONIC FADE does not react: its varname "Inharm Fade" has a space, so `script show Inharm Fade` (build_device.py,
+     page messages) names no object and the slider stays hidden; the view still draws it. Fix: quote the name in the
+     message (varnames never change); assert it for every scripted name.
+  3. BUG HI / LO cuts leak FM: the cut lowers a carrier, but its sidebands are made after it (fmRender). Measured, E2, harmonics
+     alone, HI 1 k / 48: above 2 k -66 .. -148 dB without FM, -31 dB with FM at 100 %. Also by design (12c): the cuts slide
+     with the note by EQ FOLLOW (100 % by default) from ANCHOR (A2): "1k" is 2.4 k on C4, 4.8 k on C5. Whether the TONE cuts
+     should follow is an open question. INHARMONIC / NOISE at -24 dB with HI 20 k add about -45 dB there.
+  4. TURN endless (wanted): the box's Live control stops at 0 / 359; the view must take the drag and wrap, the parameter
+     stays 0 .. 359.
+  5. PAD push looping past the ends (wanted; how is open): suggested a closed loop, the last point gliding into the first, so no jump; a
+     Stop / Loop choice on the PAD.
+  6. POINTS: the lane's own place against where it is played (the small blue arrow is too small; Seq and Path too): a mockup.
+  7. The fundamental's place: REVOICE moves h2 up to 24 st down, so an octave under the note at most. FILTER's axis starts 2 octaves under
+     it: enough. The lane pages' SPECTRUM starts AT the note and draws TIMBRE's tones as they are before REVOICE
+     (sshaper~ sendTones / sendShapeTones clamp to ratio 1): needs room on the left and the moved tones.
+  8. VELOCITY: today only the level (vel / 127, always full). Wanted: filter envelope amount, level amount; maybe its own
+     section. Suggested on top: a curve, FM depth, each lane's position, attack.
+  9. HARMONIC / INHARMONIC / NOISE down to -inf (wanted; now -24). HARMONIC never touches the fundamental (12d): at -inf it should
+     go too, or the layer is not silent (to confirm).
+  10. CURVE on Drag lanes (asked: any reason not?): none; `curved()` is only used for Path / Seq. A Drag lane that already has
+     a CURVE would sound different in old sets.
+  11. GLIDE is not monophonic (legato, chords note to note).
+  12. Undo: Sshaper's button covers commits, RANDOM batches, point deletes, Path / Seq edits, clears, Reset. Not: PAD's Reset lines
+     and EDIT's GLOBAL (up to six parameters each, so six steps in Live's own undo), the mode word, arrow, M, KEY, knobs, the dot.
+     Suggested: the two that change six at once join Sshaper's Undo.

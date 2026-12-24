@@ -29,6 +29,22 @@ pick one silently). `HANDOFF.md` holds the state; this file holds how to work.
      `compare` with the new one
 3. Commit `Sshaper <version>: <what changed>` on `claude/amp-rhythms`, push it, push the same commit to `main`.
 
+## After every addition, and again before every build
+(user 2026-12-25: "you probably forget to include undos for some actions. please make it a rule to check it for every
+build, or at least after every addition"; "other mistakes we've encountered more than once now, keep those in check".)
+Go through this list for each new or changed control, and say in the report which points were checked and which only Live can show:
+1. **Undo:** can the action be taken back, in one step (also when it changes several parameters)?
+2. **Reachable:** the control answers a click, a drag and a double-click on its own page, not only looks right: its
+   Live object is shown by the page's script (names with spaces quoted), nothing lies over it.
+3. **Max's own words:** no message or function name that Max uses itself (open, read, compile, bang, loadbang ...),
+   and no function named like an incoming message.
+4. **Live's own drawing:** nothing of a see-through Live control shows, and nothing it draws itself (an open menu's
+   words) turns invisible.
+5. **At load:** every value starts as intended (no switch flips), old sets sound as before.
+6. **Same look as its siblings:** the blue fill, the mark, centred text, equal edges, separators, nothing overlapping.
+7. **The sound does what the control says** with every lane on (FM, REVOICE, SHIMMER, high and low notes), not only on a plain sound.
+8. **Only what was asked:** nothing built, rendered or changed that the user did not ask for.
+
 ## Code
 - Engine: header-only C++17 (`source/engine/`); the audio thread never allocates; plans are built on the main thread
   and handed over by pointer. Hand-picked numbers are marked HAND-PICKED. New Live parameters only at the end of
