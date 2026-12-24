@@ -916,6 +916,8 @@ live.menus inside their slot boxes; the SPECTRUM always showing the sound at the
   - SPECTRUM on the lane pages (sendTones / sendShapeTones) draws TIMBRE's stored tones: no REVOICE, VOWEL, FM sidebands, layer
     levels, cuts, or AMP / VIBRATO movement; nothing under the note, nothing over 7 octaves (7 k on A1). FILTER's live partials have
     all but the FM sidebands. Proposed: SPECTRUM draws the sound as played.
+  - User 12-25 00:35 local: portamento for GLIDE "yes, we do that"; KEY / SCALE baselines "okay"; SPECTRUM as played "yes"; HI / LO at
+    exact Hz "logical" (backed; FILTER keeps EQ FOLLOW). VELOCITY: settled last, just before the mockup.
   - Open, proposed: M at the HARMONIC dial, HARMONIC then overtones only (he had said yes to the fundamental going at the bottom);
     VELOCITY = CURVE + amounts for LEVEL, FILTER ENV, FM first (attack, lane positions later); Undo: Sshaper's button covers every
     hand action on the device in order (telling a knob's hand move from automation is to be tested in Live); MEMORY with or without AMP.
