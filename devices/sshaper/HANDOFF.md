@@ -931,5 +931,7 @@ live.menus inside their slot boxes; the SPECTRUM always showing the sound at the
   - User 12-25 01:08 local: velocity on FM's STRENGTH "yes, thats a good idea"; "do we need all of those?". Proposed back (open): only LEVEL,
     FILTER ENV, FM (the last two -100 .. 100); no CURVE (Live's Velocity effect does it), no flip, no own page: a small section, place in the mockup.
     This replaces the two proposals around it.
-  - Open: VELOCITY, proposed CURVE -100 .. 100 (0), LEVEL 0 .. 100 % (100), FILTER ENV and FM 0 .. 100 % (0), its own section on AMP;
-    attack and lane position left for later. Then MEMORY (with or without AMP, its knob's place). Then the mockup.
+  - User 12-25 01:48 local, agreed: VELOCITY = LEVEL, FILTER ENV, FM ("these three for now"). No CURVE, no flip, no page of its own.
+  - Open: MEMORY, proposed: one knob in time (off, 0.1 .. 20 s, top = hold until key-up), per note, on TIMBRE / REVOICE / VOWEL / FM, AMP and
+    VIBRATO left alone; REVOICE's old pitch fades while the new comes in (not a slide); place between TRANSPOSE and GAIN. Fading
+    needs a second set of tones per note while both sound: CPU to be measured. Then the mockups.
