@@ -928,5 +928,8 @@ live.menus inside their slot boxes; the SPECTRUM always showing the sound at the
   - User 12-25 01:02 local on VELOCITY: LEVEL and FILTER ENV yes; FILTER ENV goes negative (reverses); attack and lane position only a mental
     note; "dont worry about old sets, there are none" (defaults are free); he wants to be able to reverse the reading globally; he asks why FM and no other
     lane, and doubts the AMP page. Proposed back (open): a flip on CURVE; velocity scales a lane's own strength (FM, VOWEL STRENGTH, VIBRATO DEPTH); its own page.
+  - User 12-25 01:08 local: velocity on FM's STRENGTH "yes, thats a good idea"; "do we need all of those?". Proposed back (open): only LEVEL,
+    FILTER ENV, FM (the last two -100 .. 100); no CURVE (Live's Velocity effect does it), no flip, no own page: a small section, place in the mockup.
+    This replaces the two proposals around it.
   - Open: VELOCITY, proposed CURVE -100 .. 100 (0), LEVEL 0 .. 100 % (100), FILTER ENV and FM 0 .. 100 % (0), its own section on AMP;
     attack and lane position left for later. Then MEMORY (with or without AMP, its knob's place). Then the mockup.
