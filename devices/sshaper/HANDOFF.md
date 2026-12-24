@@ -923,6 +923,7 @@ live.menus inside their slot boxes; the SPECTRUM always showing the sound at the
     its lines while the stores hold the old ones, and nothing marks it dirty: a set saved then may reopen without the latest moves.
     Proposed (open): follow it, restore() the older state when the stores step back (Redo likewise); a knob's Cmd+Z is
     dropped from Sshaper's own list, not added as a new action. One save writes several stores: check how many steps Live makes.
-  - Open, proposed: M at the HARMONIC dial, HARMONIC then overtones only (he had said yes to the fundamental going at the bottom);
-    VELOCITY = CURVE + amounts for LEVEL, FILTER ENV, FM first (attack, lane positions later); Undo: Sshaper's button covers every
-    hand action on the device in order (telling a knob's hand move from automation is to be tested in Live); MEMORY with or without AMP.
+  - User 12-25 00:38 local, agreed for the next build: the fundamental's mute at the HARMONIC dial (HARMONIC at -inf = overtones only);
+    Undo: Sshaper's button covers every hand action in order, and the device follows Cmd+Z / Redo ("let's try it": to be tested in Live).
+  - Open: VELOCITY, proposed CURVE -100 .. 100 (0), LEVEL 0 .. 100 % (100), FILTER ENV and FM 0 .. 100 % (0), its own section on AMP;
+    attack and lane position left for later. Then MEMORY (with or without AMP, its knob's place). Then the mockup.
