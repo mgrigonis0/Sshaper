@@ -153,7 +153,10 @@ function drawPad() {
         l = O[i]; d = dirOf(l); t = onLine(l); q = l === hover ? 1.9 : 1.5;
         rect(PCX + d[0] * t - q, PCY + d[1] * t - q, 2 * q, 2 * q, C.well); frame(PCX + d[0] * t - q, PCY + d[1] * t - q, 2 * q, 2 * q, C.accent, 0.7);
     }
-    disc(p[0], p[1], DOT_R, C.label); disc(p[0], p[1], DOT_R - 0.8, C.fill); disc(p[0], p[1], 1.7, C.text);
+    // the dot (user 12-24: F3 of mockup dot_v3): the sliders' dark blue, a white point, four white arcs round it
+    disc(p[0], p[1], 5, C.fill); disc(p[0], p[1], 1.7, C.text);
+    col(C.text); mgraphics.set_line_width(0.9);
+    for (i = 0; i < 4; i++) { t = Math.PI * (0.25 + i / 2); mgraphics.new_path(); mgraphics.arc(p[0], p[1], 6.7, t - 0.47, t + 0.47); mgraphics.stroke(); }
     cell(XX, BY, XW, BH, "X", Math.round(pad[0]), 0, pad[0] / 100, pad[0] / 100);
     cell(YX, BY, XW, BH, "Y", Math.round(pad[1]), 0, pad[1] / 100, pad[1] / 100);
     rect(RX, BY, RW, BH, lit ? C.accent : C.well); frame(RX, BY, RW, BH, lit ? C.accent : C.track, 0.8);
