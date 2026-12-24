@@ -10,7 +10,7 @@
 //   the tools (x 96.6 .. 196.6): each a cell with its word, its amount in its own unit and a picture of exactly nine
 //     bars that redraws with the amount. A press on the picture sets the amount to that place (the picture's left edge the
 //     least, its right edge the most) and a drag goes on from there; a press on the word's row only picks the tool; a
-//     double-click: its usual amount. The mark under the picture is the amount's place. Blue: what the
+//     double-click: its usual amount. The blue fill and the white mark end at the amount's place. Blue: what the
 //     picked tool does; light grey: the same in the others; dark grey: what it leaves alone. One tool is always picked
 //     (each lane keeps its own, and its amounts, until the device is loaded again or Reset); a press on the SPECTRUM uses it.
 //
@@ -181,21 +181,21 @@ function bend(cx, y, h, amp, n, c) {   // a bar bent n times to and fro
     for (k = m; k >= 0; k--) { t = k / m; mgraphics.line_to(cx + BAR_W / 2 + amp * Math.sin(2 * Math.PI * n * t), y + h * t); }
     mgraphics.close_path(); mgraphics.fill();
 }
-function mark(q, a, on) {   // where the amount is, along the picture
-    var x = q[0] + PIC_DX, y = q[1] + q[3] - 3.6;
-    rect(x, y, PIC_W, 0.8, C.track);
-    rect(x, y, PIC_W * a, 0.8, on ? C.accent : C.does);
-    rect(clamp(x + PIC_W * a - 0.7, x, x + PIC_W - 1.4), y - 1.2, 1.4, 3.2, C.text);
-}
+// where the amount is (user 12-24: B of mockup tool_mark_v1): a blue fill behind the picture up to it, as the sliders on
+// EDIT, and a white mark at the foot
+function amountX(a) { return PIC_DX + PIC_W * clamp(a, 0, 1); }
+function amountFill(q, a) { rect(q[0], q[1], amountX(a), q[3], C.accent, 0.16); }
+function mark(q, a) { rect(clamp(q[0] + amountX(a) - 0.7, q[0] + PIC_DX, q[0] + PIC_DX + PIC_W - 1.4), q[1] + q[3] - 3, 1.4, 2.2, C.text); }
 function drawTools() {
     for (var i = 0; i < TOOLS[lane].length; i++) {
         var q = toolRect(lane, i), on = pickd[lane] === i, h = q[3] < 60 ? 24 : 42;
         rect(q[0], q[1], q[2], q[3], on ? C.cell : C.well);
+        amountFill(q, amt[lane][i]);
         if (on) rect(q[0], q[1], 1.6, q[3], C.accent);
         text(TOOLS[lane][i], q[0] + 6, q[1] + 12.6, 6.2, on ? C.text : C.label, BOLD, 0, 0.25);
         text(amountT(lane, i, amt[lane][i]), q[0] + q[2] - 6, q[1] + 12.6, 6, on ? C.text : C.mid, MONO, 2);
         nine(lane, i, amt[lane][i], on ? C.accent : C.does, q[0] + PIC_DX, q[1] + q[3] - 7.5 - h, PIC_W, h);
-        mark(q, amt[lane][i], on);
+        mark(q, amt[lane][i]);
     }
 }
 function paint() {
