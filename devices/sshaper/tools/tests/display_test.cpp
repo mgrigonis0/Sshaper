@@ -832,7 +832,7 @@ int main(int argc, char** argv) {
         struct S : shd::ShowSink {
             std::vector<std::string> log;
             void sweep(int arc, double f0, double f1, double s, double along) override { char b[96]; std::snprintf(b, sizeof b, "sweep %d %.2f %.2f %.2f %.2f", arc, f0, f1, s, along); log.push_back(b); }
-            void msweep(int arc, double f0, double f1, double sp, double s) override { char b[96]; std::snprintf(b, sizeof b, "msweep %d %.2f %.2f %.3f %.2f", arc, f0, f1, sp, s); log.push_back(b); }
+            void msweep(int arc, double f0, double f1, double sp, double s, double al) override { char b[96]; std::snprintf(b, sizeof b, "msweep %d %.2f %.2f %.3f %.2f %.2f", arc, f0, f1, sp, s, al); log.push_back(b); }
             void ssweep(int w, int arc, double f0, double f1, double s, double along) override { char b[96]; std::snprintf(b, sizeof b, "ssweep %d %d %.2f %.2f %.2f %.2f", w, arc, f0, f1, s, along); log.push_back(b); }
             void release() override { log.push_back("release"); }
             void cancel() override { log.push_back("cancel"); }
@@ -857,6 +857,11 @@ int main(int argc, char** argv) {
         CHECK(sk.log.back() == "cancel", "let go in the zone: nothing kept");
         v.setTool(2, 0, 0.5); v.mouseDown(200, 20); v.mouseUp();
         CHECK(sk.log[sk.log.size() - 2].rfind("msweep 1 ", 0) == 0, "AMP: a movement sweep at the amount's speed (%s)", sk.log[sk.log.size() - 2].c_str());
+        for (int l : {1, 2}) {   // CALM: its amount goes along (few .. all)
+            v.setTool(l, 1, 0.3); v.mouseDown(200, 20); v.mouseUp();
+            const std::string& m = sk.log[sk.log.size() - 2];
+            CHECK(m.rfind("msweep 2 ", 0) == 0 && m.size() > 5 && m.substr(m.size() - 5) == " 0.30", "CALM: a movement sweep with its amount (%s)", m.c_str());
+        }
         v.setTool(5, 1, 0.5); v.mouseDown(200, 20); v.mouseUp();
         CHECK(sk.log[sk.log.size() - 2].rfind("ssweep 1 2 ", 0) == 0, "FM LESS: a SHAPE take-away sweep (%s)", sk.log[sk.log.size() - 2].c_str());
         const double tn[] = {0.0, 0, 0, 0, 8, 1.0 / 7, -6, 0, 0, 2, 0.4, -20, 2, 0.3, 4};

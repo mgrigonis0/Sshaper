@@ -297,7 +297,7 @@ public:
             MoveDense D((int)V.oct.size());
             for (const Wob& w : st.w) { const int b = V.find(w.id); if (b >= 0) { D.d[b] = w; D.on[b] = 1; } }
             if (havePending_) {
-                const bool matched = pending_.kind != PULL_CALM && (pending_.kind == PULL_AMP) == amp;
+                const bool matched = usesTones(pending_, amp);
                 std::vector<int> fresh;
                 applyPull(D, pending_, 1, V, amp, matched ? &matchOn(0, pending_, V, fresh, 0) : nullptr);
             }
@@ -345,7 +345,7 @@ public:
             for (size_t r = grows ? Q->refs.size() : P.refs.size(); r < P.refs.size(); r++) {
                 const Pull* p = pullAt(P.refs[r].first);
                 if (!p) continue;
-                const bool matched = p->kind != PULL_CALM && (p->kind == PULL_AMP) == amp;
+                const bool matched = usesTones(*p, amp);
                 applyPull(D, *p, P.refs[r].second, V, amp, matched ? &matchOn(P.refs[r].first, *p, V, fresh, pend) : nullptr);
             }
             st[j] = finishDense(D, V, amp, P.together);
@@ -546,7 +546,8 @@ public:
     // toward the speed; AMP: a drift at the speed (a tone already drifting at another rate takes it as its second one,
     // agreed: rhythms that vary and stack); CALM: the picked tones toward still on both lines. The plan goes all the
     // way to the target (the strength is in the target), so the preview and the commit are what is heard.
-    bool msweep(int arc, double f0, double f1, double speed, double strength) {
+    // along: CALM's amount, few 0 .. 1 all (RETURN / LESS's share, takeShare), in this press's own random order; < 0: all
+    bool msweep(int arc, double f0, double f1, double speed, double strength, double along = -1) {
         strength = std::max(0.0, std::min(1.0, strength));
         if (!holding_) {
             if (dealtT_ != cursorT_ || dealtM_ != cursorM_ || dealtA_ != cursorA_) deal();
@@ -563,8 +564,19 @@ public:
             const double o = std::log2(std::max(1.0, (double)b.ratio));
             if (o < o0 || o > o1) continue;
             if (arc == PRUNE) { const Wob* w = baseM_.find(b.id); const Wob* a = baseA_.find(b.id); if (!(w && w->moving()) && !(a && a->moving())) continue; }
-            in.push_back(b.id); mix(b.id);
+            in.push_back(b.id);
         }
+        bool part = false;   // CALM on a share of the place's moving tones
+        if (arc == PRUNE && along >= 0 && !in.empty()) {
+            const size_t few = (size_t)std::max(1, (int)std::lround(takeShare(along) * in.size()));
+            if (few < in.size()) {
+                part = true;
+                std::stable_sort(in.begin(), in.end(), [&](uint32_t a, uint32_t b) { return hash01(a, mseed_) < hash01(b, mseed_); });
+                in.resize(few);
+            }
+        }
+        for (uint32_t id : in) mix(id);
+        mix(part ? 1 : 0);
         const int q = (int)std::lround(strength * 200);   // (0.5 % steps)
         mix((uint64_t)q); mix((uint64_t)std::lround(speed * 1e4)); mix((uint64_t)arc);
         const int k = q > 0 ? (int)in.size() : 0;
@@ -586,7 +598,10 @@ public:
             p.kind = PULL_AMP;
             const double sw = std::max(SWELL_MIN, std::min(SWELL_MAX, speed));
             for (uint32_t id : in) p.t.push_back(toneOf(id, s * DRIFT_TOP, 0, 0.2, sw, (uint32_t)(hash01(id, mseed_) * 4294967295.0) | 1u));
-        } else { p.kind = PULL_CALM; p.s = (float)s; }   // CALM: every moving tone of the place, toward still
+        } else {   // CALM: the place's moving tones toward still (all: none listed, so it holds on every TIMBRE point)
+            p.kind = PULL_CALM; p.s = (float)s;
+            if (part) for (uint32_t id : in) p.t.push_back(toneOf(id, 0, 0, 0.2, 1, 1));
+        }
         setPending(arc, std::move(p), s);
         t_ = strength >= COMMIT_MIN ? 1.0 : 0.0;
         havePlan_ = true;

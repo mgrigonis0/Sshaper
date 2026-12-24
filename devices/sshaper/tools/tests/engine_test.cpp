@@ -1625,6 +1625,56 @@ static void testMoveSweep() {
         CHECK(b.move(b.mcount() - 1).w.empty() && b.amp(b.acount() - 1).w.empty(), "CALM: all the way, still");
         CHECK(b.undo() && b.mcount() == mc + 1 && b.acount() == ac + 1, "CALM: one Undo takes both back");
     }
+    {   // CALM's amount (few .. all): a share of the band's moving tones goes still, the others move on as they did
+        Brain b(34);
+        for (int k = 0; k < 3; k++) { b.pull(SOUND, ADD, 0.5, 1); b.release(); }
+        b.msweep(ADD, 0, 1, 0.2, 1); b.release();
+        b.msweep(ARC2, 0, 1, 1, 1); b.release();
+        const MoveState m0 = b.move(b.mcount() - 1), a0 = b.amp(b.acount() - 1);
+        size_t all = 0;
+        for (const Block& x : b.commit(b.count() - 1).blocks) if (m0.find(x.id) || a0.find(x.id)) all++;
+        size_t last = 0; bool more = true, share = true, same = true, both = true;
+        std::printf("  CALM of %d moving tones, still at few .. all:", (int)all);
+        for (double u : {0.0, 0.25, 0.5, 0.75, 1.0}) {
+            b.msweep(PRUNE, 0, 1, 0, 1, u); CHECK(b.release(), "CALM at an amount commits");
+            const MoveState m1 = b.move(b.mcount() - 1), a1 = b.amp(b.acount() - 1);
+            size_t still = 0;
+            for (const Block& x : b.commit(b.count() - 1).blocks) {
+                const Wob *p = m0.find(x.id), *q = a0.find(x.id), *p1 = m1.find(x.id), *q1 = a1.find(x.id);
+                if (!p && !q) continue;
+                if (!p1 && !q1) { still++; continue; }
+                if ((p && !p1) || (q && !q1)) both = false;
+                if (p && p1 && std::fabs(p->cents - p1->cents) > 1e-6) same = false;
+                if (q && q1 && std::fabs(q->db - q1->db) > 1e-6) same = false;
+            }
+            std::printf(" %d", (int)still);
+            if (still <= last) more = false;
+            if (still != (size_t)std::max(1, (int)std::lround(takeShare(u) * all))) share = false;
+            last = still;
+            // saved and opened again: the same tones are still
+            LaneMarks L[NLANES];
+            std::vector<double> v = encodeState(b, L);
+            for (double& x : v) x = (float)x;
+            Brain c(5);
+            CHECK(decodeState(v, c, L) && c.move(c.mcount() - 1).w.size() == m1.w.size() && c.amp(c.acount() - 1).w.size() == a1.w.size(), "CALM's share saves and opens");
+            b.undo();
+        }
+        std::printf("\n");
+        CHECK(more && share && last == all, "CALM: more tones the higher the amount, all at the top (%d of %d)", (int)last, (int)all);
+        CHECK(same && both, "CALM: a tone goes still on both lines or stays as it was");
+        // while held: the amount kept, wider strength: the same tones; a re-roll picks others
+        auto picked = [&] { std::vector<uint32_t> o; for (const PullTone& t : b.pulls().back().t) o.push_back(t.id); std::sort(o.begin(), o.end()); return o; };
+        b.msweep(PRUNE, 0, 1, 0, 0.5, 0.3); b.msweep(PRUNE, 0, 1, 0, 1, 0.3); b.release();
+        const std::vector<uint32_t> p1 = picked(); b.undo();
+        bool other = false;
+        for (int k = 0; k < 4 && !other; k++) {
+            b.msweep(PRUNE, 0, 1, 0, 1, 0.3); b.rerollHold(); b.msweep(PRUNE, 0, 1, 0, 1, 0.3); b.release();
+            const std::vector<uint32_t> p2 = picked(); b.undo();
+            CHECK(p2.size() == p1.size(), "CALM: a re-roll keeps the count");
+            other = p2 != p1;
+        }
+        CHECK(!p1.empty() && other, "CALM: a re-roll picks other tones");
+    }
 }
 
 // 10a (user 12-09: "keep their count of tones, and if the information is missing, apply its strength to the closest

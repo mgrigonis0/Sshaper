@@ -2,7 +2,7 @@
 // draws it and reads the mouse, this is only the Max side.
 //   in:  tones <f dB layer width flags ...> (sshaper~: the sound at the cursor, and at a press with its candidates),
 //        tool <lane> <action> <amount> (the tool column, sshaper.tool.js; lane -1: none armed)
-//   out: sweep <circle> <arc> <from> <to> <strength> <along>, msweep <circle> <arc> <from> <to> <speed> <strength>,
+//   out: sweep <circle> <arc> <from> <to> <strength> <along>, msweep <circle> <arc> <from> <to> <speed> <strength> <along>,
 //        ssweep <wheel> <arc> <from> <to> <strength> <along>, release <circle>, cancel, redeal <circle> (to sshaper~)
 // It repaints only while pressed or when it is told something new.
 #include "ext.h"
@@ -25,7 +25,12 @@ struct OutSink : shd::ShowSink {
         outlet_anything(out, gensym(m), 6, v);
     }
     void sweep(int arc, double f0, double f1, double s, double along) override { six("sweep", 0, arc, f0, f1, s, along); }
-    void msweep(int arc, double f0, double f1, double speed, double s) override { six("msweep", 1, arc, f0, f1, speed, s); }
+    void msweep(int arc, double f0, double f1, double speed, double s, double along) override {   // (along: CALM's amount)
+        t_atom v[7];
+        atom_setlong(v, 1); atom_setlong(v + 1, arc); atom_setfloat(v + 2, f0); atom_setfloat(v + 3, f1);
+        atom_setfloat(v + 4, speed); atom_setfloat(v + 5, s); atom_setfloat(v + 6, along);
+        outlet_anything(out, gensym("msweep"), 7, v);
+    }
     void ssweep(int wheel, int arc, double f0, double f1, double s, double along) override { six("ssweep", wheel, arc, f0, f1, s, along); }
     void release() override { t_atom a; atom_setlong(&a, 0); outlet_anything(out, gensym("release"), 1, &a); }
     void cancel() override { outlet_anything(out, gensym("cancel"), 0, nullptr); }

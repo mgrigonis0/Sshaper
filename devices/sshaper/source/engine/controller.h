@@ -37,9 +37,10 @@ public:
         if (brain.sweep(arc, f0, f1, strength, along)) soundPreview();
         engine.previewT = (float)brain.strength();
     }
-    // a MOVEMENT sweep (09a): arc, the band f0 .. f1, the speed the press set (WOBBLE: turn s; AMP: bars), the strength
-    void msweep(int arc, double f0, double f1, double speed, double strength) {
-        if (brain.msweep(arc, f0, f1, speed, strength)) movePreview();
+    // a MOVEMENT sweep (09a): arc, the band f0 .. f1, the speed the press set (WOBBLE: turn s; AMP: bars), the strength;
+    // along: CALM's amount (few .. all; < 0: all)
+    void msweep(int arc, double f0, double f1, double speed, double strength, double along = -1) {
+        if (brain.msweep(arc, f0, f1, speed, strength, along)) movePreview();
         engine.previewT = (float)brain.strength();
     }
     // let go: commit what is heard; true when a commit was made

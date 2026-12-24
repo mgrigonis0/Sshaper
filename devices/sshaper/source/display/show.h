@@ -30,7 +30,7 @@ namespace shd {
 struct ShowSink {
     virtual ~ShowSink() = default;
     virtual void sweep(int arc, double f0, double f1, double strength, double along) = 0;
-    virtual void msweep(int arc, double f0, double f1, double speed, double strength) = 0;
+    virtual void msweep(int arc, double f0, double f1, double speed, double strength, double along) = 0;
     virtual void ssweep(int wheel, int arc, double f0, double f1, double strength, double along) = 0;
     virtual void release() = 0;
     virtual void cancel() = 0;
@@ -108,10 +108,10 @@ public:
         const double f0 = lo(), f1 = hi(), s = str;
         g.on = true; g.aimed = true; g.out = s > 0; g.lo = f0; g.hi = f1; g.str = s;
         if (lane == 0) { g.kind = 0; g.arc = act; g.speed = 0; if (s_) s_->sweep(act, f0, f1, s, amount); }
-        else if (lane <= 2) {   // PITCH MOD (WOBBLE: arc 0) / AMP (arc 1); CALM arc 2. The amount is the speed (slow .. fast)
+        else if (lane <= 2) {   // PITCH MOD (WOBBLE: arc 0) / AMP (arc 1); CALM arc 2. The amount: the speed (slow .. fast); CALM: how many (few .. all)
             const int arc = act == 1 ? 2 : lane - 1;
             g.kind = 1; g.arc = arc; g.speed = arc == 2 ? 0 : speedAt(arc, amount);
-            if (s_) s_->msweep(arc, f0, f1, g.speed, s);
+            if (s_) s_->msweep(arc, f0, f1, g.speed, s, arc == 2 ? amount : -1);
         } else {
             g.kind = act == 0 ? 2 : 3; g.arc = lane - 3; g.speed = 0;
             if (s_) s_->ssweep(act == 0 ? 0 : 1, lane - 3, f0, f1, s, amount);

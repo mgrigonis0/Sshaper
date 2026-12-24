@@ -47,8 +47,10 @@ struct Pull {
     float o0 = 0, o1 = 1e9f;   // the place: octaves over the note
     float s = 1;               // CALM: how far toward still (1: still); PITCH MOD: how far a tone already moving turns
                                // toward the pull's speed
-    std::vector<PullTone> t;   // the tones (CALM: none, it takes every moving tone in its place)
+    std::vector<PullTone> t;   // the tones (CALM: none = every moving tone in its place; else only these, the amount's share)
 };
+// does a pull act through its own tones on this line (CALM: only when it holds a share of them)
+inline bool usesTones(const Pull& p, bool amp) { return p.kind == PULL_CALM ? !p.t.empty() : (p.kind == PULL_AMP) == amp; }
 // a movement point: the pulls it holds (indexes into the brain's pool), each at a share (1 = as committed; a point
 // made between two points holds both sides' pulls at their shares), and its glue
 struct MovePoint {
@@ -190,13 +192,15 @@ inline const std::vector<int>& matchOn(uint32_t k, const Pull& p, const TimbreVi
 // one pull played on top (at share g): amp, the AMP line's drift; else PITCH MOD's wobble (pitch and level)
 inline void applyPull(MoveDense& D, const Pull& p, double g, const TimbreView& V, bool amp, const std::vector<int>* who) {
     const int n = (int)V.oct.size();
-    if (p.kind == PULL_CALM) {   // every moving tone in its place, toward still
+    if (p.kind == PULL_CALM) {   // the moving tones in its place (all of them, or the share it picked), toward still
         const double k = std::max(0.0, 1 - p.s * g);
-        for (int i = 0; i < n; i++) {
-            if (!D.on[i] || !V.in(i, p)) continue;
+        auto calm = [&](int i) {
+            if (i < 0 || !D.on[i] || !V.in(i, p)) return;
             Wob& w = D.d[i];
             if (amp) { w.db *= k; w.db2 *= k; } else { w.cents *= k; w.db *= k; }
-        }
+        };
+        if (p.t.empty()) for (int i = 0; i < n; i++) calm(i);
+        else if (who) for (int i : *who) calm(i);
         return;
     }
     if ((p.kind == PULL_AMP) != amp || !who) return;
@@ -243,7 +247,7 @@ inline MoveDense densePoint(const MovePoint& P, const TimbreView& V, bool amp, G
     for (const auto& r : P.refs) {
         const Pull* p = get(r.first);
         if (!p) continue;
-        const bool matched = p->kind != PULL_CALM && (p->kind == PULL_AMP) == amp;
+        const bool matched = usesTones(*p, amp);
         applyPull(D, *p, r.second, V, amp, matched ? &matchOn(r.first, *p, V, fresh, noCache) : nullptr);
     }
     return D;

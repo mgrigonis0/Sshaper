@@ -15,7 +15,7 @@
 //                                      default, the lanes' roads and steps cleared; an Undo straight after puts it all back)
 //   cleared <lane>                     the line display is about to clear a lane by a double-click (05a: Undo puts it back)
 //   pull <circle> <arc> <along> <strength>, release <circle>, redeal <circle>      from the circles (sshaper.circle)
-//   sweep <circle> <arc> <from> <to> <strength> (08b), msweep <circle> <arc> <from> <to> <speed> <strength> (09a)
+//   sweep <circle> <arc> <from> <to> <strength> (08b), msweep <circle> <arc> <from> <to> <speed> <strength> [along: CALM's amount] (09a)
 //   cursor <lane> <p>, road <lane> <i t i t ... i>, seq <lane> <a b t ...>         from the lines (sshaper.line)
 //   hello                              the displays loaded: send them everything
 //   init                               the device loaded (live.thisdevice): ask the stores for a saved state
@@ -641,7 +641,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     if (is(n, "msweep")) {   // 09a: MOVEMENT's sweep: arc, the band from .. to, the speed, strength
         const bool was = c.brain.holding();
         const int arc = (int)f(1);
-        c.msweep(arc, f(2), f(3), f(4), f(5));
+        c.msweep(arc, f(2), f(3), f(4), f(5), argc > 6 ? f(6) : -1);   // (CALM's amount)
         if (!was) sendTones(x, 1);
         const int mask = arc == ADD ? 2 : arc == ARC2 ? 4 : 6;   // (the ghost point on the line(s) a release would commit to)
         if (mask != x->pulling) { x->pulling = mask; t_atom a; atom_setlong(&a, mask); outlet_anything(x->out[2], gensym("pulling"), 1, &a); }
