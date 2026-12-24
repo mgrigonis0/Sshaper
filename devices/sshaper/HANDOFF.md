@@ -925,5 +925,8 @@ live.menus inside their slot boxes; the SPECTRUM always showing the sound at the
     dropped from Sshaper's own list, not added as a new action. One save writes several stores: check how many steps Live makes.
   - User 12-25 00:38 local, agreed for the next build: the fundamental's mute at the HARMONIC dial (HARMONIC at -inf = overtones only);
     Undo: Sshaper's button covers every hand action in order, and the device follows Cmd+Z / Redo ("let's try it": to be tested in Live).
+  - User 12-25 01:02 local on VELOCITY: LEVEL and FILTER ENV yes; FILTER ENV goes negative (reverses); attack and lane position only a mental
+    note; "dont worry about old sets, there are none" (defaults are free); he wants to be able to reverse the reading globally; he asks why FM and no other
+    lane, and doubts the AMP page. Proposed back (open): a flip on CURVE; velocity scales a lane's own strength (FM, VOWEL STRENGTH, VIBRATO DEPTH); its own page.
   - Open: VELOCITY, proposed CURVE -100 .. 100 (0), LEVEL 0 .. 100 % (100), FILTER ENV and FM 0 .. 100 % (0), its own section on AMP;
     attack and lane position left for later. Then MEMORY (with or without AMP, its knob's place). Then the mockup.
