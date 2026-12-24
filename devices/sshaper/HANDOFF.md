@@ -918,6 +918,11 @@ live.menus inside their slot boxes; the SPECTRUM always showing the sound at the
     all but the FM sidebands. Proposed: SPECTRUM draws the sound as played.
   - User 12-25 00:35 local: portamento for GLIDE "yes, we do that"; KEY / SCALE baselines "okay"; SPECTRUM as played "yes"; HI / LO at
     exact Hz "logical" (backed; FILTER keeps EQ FOLLOW). VELOCITY: settled last, just before the mockup.
+  - User 12-25 00:37 local: HI / LO "good"; MEMORY is talked about separately, after VELOCITY. Cmd+Z asked about. Found by reading (NOT
+    tested in Live): a Cmd+Z on a save's step puts the stores back, but loadChunk drops anything later than LATE_MS, so the device keeps
+    its lines while the stores hold the old ones, and nothing marks it dirty: a set saved then may reopen without the latest moves.
+    Proposed (open): follow it, restore() the older state when the stores step back (Redo likewise); a knob's Cmd+Z is
+    dropped from Sshaper's own list, not added as a new action. One save writes several stores: check how many steps Live makes.
   - Open, proposed: M at the HARMONIC dial, HARMONIC then overtones only (he had said yes to the fundamental going at the bottom);
     VELOCITY = CURVE + amounts for LEVEL, FILTER ENV, FM first (attack, lane positions later); Undo: Sshaper's button covers every
     hand action on the device in order (telling a knob's hand move from automation is to be tested in Live); MEMORY with or without AMP.
