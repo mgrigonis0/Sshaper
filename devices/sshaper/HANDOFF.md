@@ -867,3 +867,9 @@ knobs as Live's Tiny dial (15 x 15, no number); the live.meter~ colours and orie
 (jsui onidle); the NOTE menu over the sound column (the dials under it are hidden while it is open); KEY / SCALE
 live.menus inside their slot boxes; the SPECTRUM always showing the sound at the cursor. Then the earlier lists:
 2026-12-15b (FM), 2026-12-15a, 2026-12-13c / 13b, 2026-12-13a and older (INSTALL.md).
+- **MEMORY, the global processing layer (user 12-24 21:04: "ok, ill give memory my go, dont build anything yet"): the idea is agreed, NOTHING is in the device.**
+  After all six lanes, on every tone while the note is held: a tone gets louder at once but quieter only slowly; its pitch
+  drifts to a new place the same way. One knob for how slowly (0 = exactly as today, full = freeze). After key-up the normal
+  release takes over. The PAD stays. Proposed, not agreed: the knob in the free middle place of the OUT column; AMP's level
+  movement left out of the memory so its chops stay sharp. Offline sketch: /mnt/project-files/sshaper/audition/global_v1/
+  (src/synth_gp.h, gpStage). GRAVITY (same folder) was not picked. He did not ask for the clips: ask before making more.
