@@ -901,3 +901,21 @@ live.menus inside their slot boxes; the SPECTRUM always showing the sound at the
   12. Undo: Sshaper's button covers commits, RANDOM batches, point deletes, Path / Seq edits, clears, Reset. Not: PAD's Reset lines
      and EDIT's GLOBAL (up to six parameters each, so six steps in Live's own undo), the mode word, arrow, M, KEY, knobs, the dot.
      Suggested: the two that change six at once join Sshaper's Undo.
+- **Answers and checks after it (user 12-25 00:29 local). STILL NOTHING BUILT; "no mockup before we figure every question or open thought out":**
+  - Agreed: PAD Stop / Loop; CURVE works on Drag too, never dimmed; HARMONIC / INHARMONIC / NOISE down to -inf; a mute for the
+    fundamental only; the position markers on Drag, Path and Seq (he sees a mockup before the build). FILTER's room under the note is enough.
+  - HI / LO cuts: he expected exact Hz. They follow by EQ FOLLOW since 12c (his "layer cuts follow note too", 12-12). To do: fixed
+    Hz (`Engine::cutFollow` false; testCutFollow and INSTALL.md with it).
+  - KEY / SCALE offset: the code puts word and value 0.1 px apart, his screenshot (2x) shows about 0.75 .. 1 px, the value low, the
+    word slightly high. So Live places each font / size on its own (likely snapping to pixels; NOT confirmed, not visible in our renderer); a nudge
+    can't hold on every row. To do: whole-pixel baselines for boxes, the value at the other cells' 6.3, then compare in Live. The
+    INHARMONIC FADE cell in his earlier picture has word and value centred alike.
+  - GLIDE swallows notes (read in startNote / assignChord / closeChord, not yet a test): above 0, a note more than 15 ms after
+    the last chord opened takes over a held voice and the other held ones are released; a rolled chord ends as one note. The
+    taken voice also keeps the old velocity. Proposed (open): portamento, every key its own voice, sliding in from the note before.
+  - SPECTRUM on the lane pages (sendTones / sendShapeTones) draws TIMBRE's stored tones: no REVOICE, VOWEL, FM sidebands, layer
+    levels, cuts, or AMP / VIBRATO movement; nothing under the note, nothing over 7 octaves (7 k on A1). FILTER's live partials have
+    all but the FM sidebands. Proposed: SPECTRUM draws the sound as played.
+  - Open, proposed: M at the HARMONIC dial, HARMONIC then overtones only (he had said yes to the fundamental going at the bottom);
+    VELOCITY = CURVE + amounts for LEVEL, FILTER ENV, FM first (attack, lane positions later); Undo: Sshaper's button covers every
+    hand action on the device in order (telling a knob's hand move from automation is to be tested in Live); MEMORY with or without AMP.
