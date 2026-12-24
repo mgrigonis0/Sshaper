@@ -7,11 +7,26 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-24a`, `sshaper.line: 2026-12-24a`, `sshaper.eq: 2026-12-24a`,
-`sshaper.show: 2026-12-24a` and `patch 2026-12-24a`.
+The Max window should print `sshaper~ 2026-12-24b`, `sshaper.line: 2026-12-24b`, `sshaper.eq: 2026-12-24b`,
+`sshaper.show: 2026-12-24b` and `patch 2026-12-24b`.
 
-## This build (2026-12-24a): what to check
-The new look (mockups pages_v4), VIBRATO, the CALM fix. The PAD page is the next build. Use a fresh copy of Sshaper.amxd.
+## This build (2026-12-24b): what to check
+The PAD page and two fixes from your 22a notes. It holds everything of 2026-12-24a too (the list below). Use a fresh copy of
+Sshaper.amxd.
+1. PAD (the dot in a square, under AMP's icon): first give the lanes some points (EDIT, RANDOM COMMIT). Hold a chord and
+   drag the dot: every lane moves from where its own Drag / Path / Seq has it. The bars on the left show each lane's own
+   place (grey) and where the dot puts it (blue). A lane with one point has nowhere to go.
+2. A press on the pad puts the dot there; a double-click puts it back in the middle, where it changes nothing.
+3. TURN turns a lane's line, FOLLOW is how much of the push it takes, CURVE how the push grows from the middle out. Reset
+   lines puts every TURN back (30 degrees apart); FOLLOW and CURVE stay.
+4. Automate X and Y (right-click them): the sound should glide, no clicks.
+5. Point at a lane (its shelf, its row or its line): all of it lights up white.
+6. EDIT, KEY and SCALE: their menus were empty black lists in 22a. They open as the ANCHOR menu does now. (No right-click
+   Show Automation on them any more; they are still in Live's automation list.)
+7. FILTER, KEY FOLLOW: the three sliders have their blue fill.
+
+## 2026-12-24a: what to check
+The new look (mockups pages_v4), VIBRATO, the CALM fix.
 1. Left strip: EDIT, FILTER, AMP icons, then Undo and Reset. A click opens a page; a click on a lane goes back to
    its tools. Reset asks once: it turns blue, a second click resets.
 2. Lanes: six shelves with name, M, POS, mode, ORDER. A click on the mode word steps Drag -> Path -> Seq; a click on the

@@ -272,7 +272,7 @@ struct Voice {
     Env lenv[3];                   // the layer envelopes (08a; per control block): harmonic, inharmonic, noise
     float lg[3] = {1, 1, 1};       // their gains this block
     Lane lane[NLANES];
-    float pos[NLANES] = {0, 0, 0, 0, 0, 0};
+    float pos[NLANES] = {0, 0, 0, 0, 0, 0}, own[NLANES] = {0, 0, 0, 0, 0, 0};   // (24b) own: before the PAD's push
     // 12h: the SHAPE lines where this note is: VOWEL and SIEVE glided; REVOICE as its two points and the way between
     // (each end snapped to the scale on its own, then glided, as the lab)
     ShapeTable shp[NSHAPE], rvB;
@@ -364,6 +364,18 @@ inline float curveT(float t, float c) {
     return t;
 }
 
+// 24b (user 12-23, 12-24, the PAD): how far the dot at x, y (-1 .. 1, the middle 0) pushes a lane, as a share of the whole
+// lane (-, + : toward its start, its end). The lane's line points at `turn` degrees (0 right, 90 up); the push is the dot's
+// place along it, square on: at the line's end half a lane at FOLLOW 1. CURVE shapes the way out from the middle (curveT).
+// Past the line's end (only the square's corners reach there) it goes on evenly
+inline float padPush(float x, float y, float turn, float follow, float curve) {
+    const double a = turn * 3.14159265358979 / 180;
+    const float p = (float)(x * std::cos(a) + y * std::sin(a)), q = std::fabs(p);
+    if (q < 1e-6f) return 0;
+    const float s = q < 1 ? curveT(q, curve) : q;
+    return (p < 0 ? -s : s) * follow * 0.5f;
+}
+
 class Engine {
 public:
     Ring<Ev, 512> events;
@@ -388,6 +400,11 @@ public:
                        laneOff[NLANES] = {{0}, {0}, {0}, {0}, {0}, {0}};
     std::atomic<float> curveAmt{1}, offAll{0};
     std::atomic<int> muteBits{0}, restarts{0};
+    // 24b, the PAD: each lane's push, a share of the lane (padPush), on top of its own Drag / Path / Seq place; and for the
+    // display each lane's own place and where the push puts it, as shares (the newest note's; none sounding: its last, a
+    // Drag lane's cursor)
+    std::atomic<float> push[NLANES] = {{0}, {0}, {0}, {0}, {0}, {0}};
+    std::atomic<float> ownPos[NLANES] = {{0}, {0}, {0}, {0}, {0}, {0}}, outPos[NLANES] = {{0}, {0}, {0}, {0}, {0}, {0}};
     // 22a (user 12-21: "cutoffs that limit what frquencies theyre allowed to modulate ... i'd want to set the cutoffs
     // myself"): each lane's RANGE, a LO and a HI in fixed Hz (CUT_LO_OFF or less / CUT_HI_OFF or more: off) with their
     // slopes (12 / 24 / 48 dB per octave): a tone's share of the lane's effect is the band's level at its pitch, as the
@@ -697,6 +714,7 @@ private:
     unsigned eqVersion_ = 0, planVersion_ = 0, seenEq_ = 0, seenPlan_ = 0;                // counted up as a new EQ / line / preview arrives
     float kDuck_ = 0.01f, kHold1_ = 0.004f;
     float kSmooth_ = 0.1f, curS_[NLANES] = {0, 0, 0, 0, 0, 0};
+    float pushS_[NLANES] = {0, 0, 0, 0, 0, 0}, ownS_[NLANES] = {0, 0, 0, 0, 0, 0};   // (24b) the PAD's push this block; the lanes' own places
     TruePeakLimiter limiter_;
     float gainA_ = 1, gainG_ = 1, kGain_ = 0.01f;   // GAIN's two glide stages
     int phase_ = 0, leaked_ = 0, seqStep_[NLANES] = {-1, -1, -1, -1, -1, -1}, roadFrom_[NLANES] = {-1, -1, -1, -1, -1, -1}, jumpsSeen_[NLANES] = {0, 0, 0, 0, 0, 0};
@@ -910,6 +928,9 @@ private:
             if (j != jumpsSeen_[l]) { jumpsSeen_[l] = j; curS_[l] = cur[l]->load(); }   // a commit: straight there (a glide
             // from the old place would sweep through the line in 5 ms: a click)
             curS_[l] += (cur[l]->load() - curS_[l]) * kSmooth_;   // the dragged cursor glides
+            const float pt = push[l].load();   // (24b) the PAD's push glides as it does, and lands exactly (0: as without the PAD)
+            pushS_[l] += (pt - pushS_[l]) * kSmooth_;
+            if (std::fabs(pt - pushS_[l]) < 1e-5f) pushS_[l] = pt;
         }
         rate_ = std::max((float)RATE_LO, std::min((float)RATE_HI, laneRate.load()));
         {   const float c = std::max(-1.f, std::min(1.f, rvCurve.load()));
@@ -978,6 +999,25 @@ private:
         gphAll_ += dt / GLUE_TURN * spd_;   // (12c)
         if (chordOpen_ && !chordDone_ && clock_ - chordAt_ > STEP_CHORD_S * sr_) closeChord();   // (22a)
         for (int vi = 0; vi < VOICES; vi++) voiceControl(vi, dt, (float)BLOCK);
+        const Voice* nv = nullptr;
+        for (const Voice& x : voices_) if (x.sounding && (!nv || x.age > nv->age)) nv = &x;
+        for (int l = 0; l < NLANES; l++) {   // (24b) the PAD's bars
+            const int n = laneN(l);
+            if (nv) ownS_[l] = nv->own[l]; else if (!play_ || play_->lane[l].mode == DRAG) ownS_[l] = curS_[l];
+            const float own = n > 1 ? std::max(0.f, std::min(1.f, ownS_[l] / (n - 1))) : 0.f;
+            ownPos[l] = own; outPos[l] = n > 1 ? std::max(0.f, std::min(1.f, own + pushS_[l])) : own;
+        }
+    }
+    // (24b) how many points lane l has here; where the PAD's push puts a place on it (it stops at the lane's ends)
+    int laneN(int l) const {
+        if (l == 0) return line_ ? line_->n : 1;
+        if (l < 3) { const MoveLineData* m = l == 1 ? mline_ : aline_; return m ? m->n : 1; }
+        return shape_ && !shape_->line[l - 3].empty() ? (int)shape_->line[l - 3].size() : 1;
+    }
+    float pushed(float p, int l) const {
+        if (pushS_[l] == 0) return p;
+        const float top = (float)std::max(0, laneN(l) - 1);
+        return std::max(0.f, std::min(top, p + pushS_[l] * top));
     }
     // one voice's control block (stepN samples on: BLOCK; 22a: 0 for a note that starts inside a block, worked out at
     // once so it sounds from its first sample, user 12-21 "make it a true instant start")
@@ -1018,7 +1058,7 @@ private:
         }
         const ShapePreview* sp = spreview_;
         const bool shaping = pv || mv || av || sp;
-        for (int l = 0; l < NLANES; l++) v.pos[l] = shaping ? curS_[l] : positionOf(v, l);
+        for (int l = 0; l < NLANES; l++) { v.own[l] = shaping ? curS_[l] : positionOf(v, l); v.pos[l] = shaping ? curS_[l] : pushed(v.own[l], l); }   // (24b: a held tool is heard at the cursor, where it lands: no push)
         for (int l = 0; l < NLANES; l++) v.lt[l] += stepN * rateS_[l];   // (15d: RATE moves the lanes' clocks; changing it mid-note keeps the place; 21a: each lane its own)
         shapeVoice(v, sp);
         const Plan* plan = nullptr;

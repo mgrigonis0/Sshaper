@@ -1,12 +1,12 @@
 // Offline check of the jsui view (Node; Tshaper's check_view.js, cut down): ES5 only (Max 8's JS engine), plain
 // ASCII, loads, paints every state, answers clicks with the right messages.
-//   node check_view.js <sshaper.header.js | sound | list | edit | follow | adsr | anchor .js>
+//   node check_view.js <sshaper.header.js | sound | list | edit | follow | adsr | anchor | pad | keymenu .js>
 "use strict";
 const fs = require("fs");
 const vm = require("vm");
 
 const src = fs.readFileSync(process.argv[2], "utf8");
-const kind = (process.argv[2].match(/sshaper\.(header|follow|sound|list|adsr|anchor|edit)\.js$/) || [])[1];
+const kind = (process.argv[2].match(/sshaper\.(header|follow|sound|list|adsr|anchor|edit|pad|keymenu)\.js$/) || [])[1];
 if (!kind) { console.log("which view? " + process.argv[2]); process.exit(1); }
 let failures = 0;
 function expect(ok, what) { console.log(`  [${ok ? " ok " : "FAIL"}] ${what}`); if (!ok) failures++; }
@@ -32,7 +32,9 @@ const LANE_IN = ["mode", "mmode", "amode", "rvmode", "vwmode", "svmode", "order"
     "tpos", "mpos", "apos", "rvpos", "vwpos", "svpos"];
 const INS = {header: ["page", "canundo"],
     sound: ["harm", "inh", "noise", "mamt", "rate", "sync", "gain", "drift", "width", "shim", "pitch", "lrate", "gcurve", "goff", "hlc", "hhc", "jlc", "jhc", "nlc", "nhc", "hlcs", "hhcs", "jlcs", "jhcs", "nlcs", "nhcs"], follow: ["eqfol", "fslope", "hps", "finh", "fnoise", "anchor"],
-    anchor: ["anchor", "page"], list: LANE_IN.concat(["page", "mmute", "amute", "rvmute", "vwmute", "svmute", "line", "reset"]),
+    anchor: ["anchor", "page"], keymenu: ["open", "skey", "sscale", "page"],
+    pad: ["padx", "pady", "padpos", "hover", "page"].concat([].concat(...["turn", "fol", "pcv"].map(k => ["t", "m", "a", "rv", "vw", "sv"].map(p => p + k)))),
+    list: LANE_IN.concat(["page", "mmute", "amute", "rvmute", "vwmute", "svmute", "line", "reset"]),
     edit: LANE_IN.slice(0, 12).concat(["tcurve", "mcurve", "acurve", "rvcurve", "vwcurve", "svcurve", "tlr", "mlr", "alr", "rvlr", "vwlr", "svlr",
         "toff", "moff", "aoff", "rvoff", "vwoff", "svoff", "fade", "vowamt", "fmamt", "seq", "setseq", "reset"]),
     adsr: ["fea", "fed", "feh", "fer", "aa", "ad", "as", "ar", "ha", "hd", "hs", "hr", "ja", "jd", "js", "jr", "na", "nd", "ns", "nr",
@@ -110,6 +112,70 @@ if (kind === "anchor") {   // 08b: click ANCHOR, the menu opens; an octave, then
     expect(sent.join(", ") === "script show sh_amenu, script hide sh_amenu", "a page change closes it (" + sent.join(", ") + ")");
     sent.length = 0; ctx.bang(); ctx.bang();
     expect(sent.join(", ") === "script show sh_amenu, script hide sh_amenu", "a second click on NOTE closes it");
+    process.exit(failures ? 1 : 0);
+}
+if (kind === "keymenu") {   // 24b: EDIT's KEY and SCALE
+    send("skey", 2); send("sscale", 0);
+    send("open", 0);
+    expect(sent.join(", ") === "script hide sh_vowamt, script show sh_kmenu", "KEY clicked: open, the slider under it hidden (" + sent.join(", ") + ")");
+    let t = texts();
+    expect(t.length === 12 && t.every(x => x[1] >= 1 && x[1] + W(x) <= ctx.W - 1 && x[2] < ctx.H), "the 12 notes, inside the box");
+    sent.length = 0; send("open", 1);
+    t = texts();
+    expect(sent.join(", ") === "script hide sh_vowamt, script show sh_kmenu" && t.length === 8 && t.every(x => x[1] >= 1 && x[1] + W(x) <= ctx.W - 1), "SCALE clicked: its 8 instead, inside the box (" + t.map(x => x[0]).join(" ") + ")");
+    for (const x of t) { const q = ctx.cell(1, t.indexOf(x)); if (x[1] < q[0] + 0.5 || x[1] + W(x) > q[0] + q[2] - 0.5) expect(false, x[0] + " runs out of its cell"); }
+    sent.length = 0; ctx.onclick(ctx.cell(1, 2)[0] + 3, ctx.cell(1, 2)[1] + 3);
+    expect(sent.join(", ") === "p sscale 2, script show sh_vowamt, script hide sh_kmenu", "min: set, closed, the slider back (" + sent.join(", ") + ")");
+    sent.length = 0; send("open", 0); send("open", 0);
+    expect(sent.join(", ") === "script hide sh_vowamt, script show sh_kmenu, script show sh_vowamt, script hide sh_kmenu", "a second click on KEY closes it");
+    sent.length = 0; send("open", 0); sent.length = 0; send("page", 1); send("page", 3);
+    expect(sent.join(", ") === "script hide sh_kmenu", "a page change closes it and leaves the slider to the page (" + sent.join(", ") + ")");
+    process.exit(failures ? 1 : 0);
+}
+if (kind === "pad") {   // 24b
+    const send2 = (k, ...v) => { ctx.messagename = k; ctx.anything(...v); };
+    const TURN = ["tturn", "mturn", "aturn", "rvturn", "vwturn", "svturn"];
+    const names = ["TIMBRE", "VIBRATO", "AMP", "REVOICE", "VOWEL", "FM"];
+    // the names round the pad: none over another, none out of the pad's part or on its boxes, whatever the TURNs
+    const clear = () => {
+        const L = ctx.labels();
+        for (let i = 0; i < 6; i++) {
+            const [, x, y, w] = L[i];
+            if (x < ctx.PX0 + 2 || x + w > ctx.PX1 - 2 || y < ctx.Y0 + 5 || y > ctx.BY - 2) return names[L[i][0]] + " out at " + x.toFixed(1) + ", " + y.toFixed(1);
+            for (let j = 0; j < i; j++) if (x < L[j][1] + L[j][3] && L[j][1] < x + w && Math.abs(y - L[j][2]) < 5) return names[L[i][0]] + " over " + names[L[j][0]];
+        }
+        return "";
+    };
+    let bad = clear(), n = 0, seed = 7;
+    const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    for (let a = 0; a < 360 && !bad; a += 3) { for (const t of TURN) send2(t, a); bad = clear(); if (bad) bad += " (all at " + a + ")"; n++; }
+    for (let k = 0; k < 3000 && !bad; k++) { const v = TURN.map(() => Math.round(rnd() * 359)); TURN.forEach((t, i) => send2(t, v[i])); bad = clear(); if (bad) bad += " (" + v.join(" ") + ")"; n++; }
+    expect(!bad, "the names stay clear of each other and inside, in " + n + " ways the lines can stand" + (bad ? ": " + bad : ""));
+    ctx.turn = [10, 20, 30, 40, 50, 60]; sent.length = 0;
+    ctx.onclick(ctx.RX + 5, ctx.BY + 5);
+    expect(sent.join(", ") === "p tturn 0, p mturn 120, p aturn 150, p rvturn 30, p vwturn 60, p svturn 90", "Reset lines: every TURN as at first (" + sent.join(", ") + ")");
+    ctx.TURN0.forEach((v, i) => send2(TURN[i], v));
+    sent.length = 0; ctx.onclick(ctx.RX + 5, ctx.BY + 5);
+    expect(sent.length === 0, "again: nothing to change, nothing sent");
+    ctx.onclick(ctx.PCX + ctx.PR, ctx.PCY); ctx.ondrag(ctx.PCX + 500, ctx.PCY - ctx.PR / 2, 1); ctx.ondrag(ctx.PCX, ctx.PCY, 0); ctx.ondrag(ctx.PCX - 20, ctx.PCY, 1);
+    expect(sent.join(", ") === "p padx 100, p pady 75", "a press puts the dot there, a drag moves it and stops at the edge, let go: still (" + sent.join(", ") + ")");
+    expect(ctx.onLine(0) === ctx.PR && Math.abs(ctx.onLine(5) - ctx.PR / 2) < 1e-6, "its place on TIMBRE's line (0 degrees) the end, on FM's (90) half way");
+    sent.length = 0; ctx.ondblclick(ctx.PCX + 10, ctx.PCY);
+    expect(sent.join(", ") === "p padx 50, p pady 50", "a double-click: the middle (" + sent.join(", ") + ")");
+    sent.length = 0; ctx.onclick(ctx.XX + 3, ctx.BY + 5); ctx.onclick(ctx.BX + 20, 20); ctx.onclick(ctx.TX + 5, 20);
+    expect(sent.length === 0, "X, the bars, the cells: nothing from this view (the Live controls' own)");
+    ctx.onidle(ctx.BX + 5, ctx.rowY(2) + 5); ctx.onidle(ctx.VX + 5, ctx.rowY(2) + 9); ctx.onidleout(ctx.TX + 5, ctx.rowY(2) + 9); ctx.onidle(ctx.PCX, ctx.PCY - 40); ctx.onidleout(-3, 40);
+    expect(sent.join(", ") === "hover 4, hover 5, hover -1", "hover: VOWEL's row, onto its Live control still VOWEL, FM's line, out (" + sent.join(", ") + ")");
+    send2("padpos", 0.3, 0.5, 0, 0, 1, 0.5, 0.2, 0.2, 0.4, 0.6, 0.5, 0.5);
+    expect(ctx.own[0] === 0.3 && ctx.out[2] === 0.5, "the bars take the engine's places");
+    for (const v of [-100, -40, 0, 60, 100]) for (const h of [-1, 4]) { ctx.hover = h; send2("vwpcv", v); if (paints() < 30) expect(false, "paints at CURVE " + v); }
+    const t = texts();
+    expect(ops.every(o => o.slice(1).every(v => typeof v !== "number" || isFinite(v))), "every state drawn with real numbers");
+    expect(["TURN", "FOLLOW", "CURVE"].every(w => t.filter(x => x[0] === w).length === 6) && t.some(x => x[0] === "Reset lines"), "a TURN, FOLLOW and CURVE a lane");
+    for (const w of ["TURN", "FOLLOW"]) for (const x of t.filter(q => q[0] === w)) {
+        const v = t.find(q => q !== x && Math.abs(q[2] - x[2]) < 0.5 && q[1] > x[1]);
+        if (x[1] + W(x) > v[1]) expect(false, w + " runs into " + v[0]);
+    }
     process.exit(failures ? 1 : 0);
 }
 if (kind === "adsr") {
@@ -300,7 +366,6 @@ for (const o of ops) if (/_to$/.test(o[0]) && (o[1] < 4 || o[1] > ctx.W - 2 || o
 expect(inBox, "every icon inside the strip");
 send("page", 0); sent.length = 0;
 for (const y of ctx.PAGE_Y) ctx.onclick(ctx.ICON_X, y);
-ctx.onclick(ctx.ICON_X, 112);             // between AMP and Undo: nothing
 ctx.onclick(ctx.ICON_X, ctx.RESET_Y);     // Reset once: armed, nothing yet
 const armed = blue() > 0;
 for (const t of tasks) t.fire();          // the window ran out
@@ -309,6 +374,6 @@ ctx.onclick(ctx.ICON_X, ctx.RESET_Y);     // once more: armed again, nothing
 ctx.onclick(ctx.ICON_X, ctx.RESET_Y);     // and a second click inside the window: reset
 ctx.onclick(ctx.ICON_X, ctx.UNDO_Y);      // Undo
 expect(armed && off, "a first click on Reset turns it blue, the window over: grey again");
-expect(sent.join(", ") === "p page 3, p page 1, p page 2, reset, undo", "clicks: EDIT, FILTER, AMP, Reset (twice, inside the window), Undo, elsewhere nothing (" + sent.join(", ") + ")");
+expect(sent.join(", ") === "p page 3, p page 1, p page 2, p page 4, reset, undo", "clicks: EDIT, FILTER, AMP, PAD, Reset (twice, inside the window), Undo, elsewhere nothing (" + sent.join(", ") + ")");
 expect(ctx.UNDO_Y + ctx.BTN_H / 2 <= ctx.RESET_Y - ctx.BTN_H / 2 + 0.3, "Undo and Reset apart");
 process.exit(failures ? 1 : 0);

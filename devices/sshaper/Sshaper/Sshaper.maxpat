@@ -71,7 +71,7 @@
 					"parameter_enable": 0,
 					"varname": "sh_hdr",
 					"border": 0,
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER and AMP; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"background": 1
 				}
@@ -102,7 +102,7 @@
 					"parameter_enable": 0,
 					"varname": "sh_sound",
 					"border": 0,
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER and AMP; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"background": 1
 				}
@@ -132,7 +132,7 @@
 						169.0
 					],
 					"varname": "sh_list",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER and AMP; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"filename": "sshaper.list.js",
 					"parameter_enable": 0,
@@ -163,7 +163,7 @@
 						169.0
 					],
 					"varname": "sh_edit",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER and AMP; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"filename": "sshaper.edit.js",
@@ -175,6 +175,38 @@
 			{
 				"box": {
 					"id": "obj-26",
+					"maxclass": "jsui",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						380.0,
+						1120.0,
+						530.0,
+						169.0
+					],
+					"outlettype": [
+						""
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						122.0,
+						0.0,
+						530.0,
+						169.0
+					],
+					"varname": "sh_pad",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
+					"annotation_name": "Sshaper",
+					"hidden": 1,
+					"filename": "sshaper.pad.js",
+					"parameter_enable": 0,
+					"border": 0,
+					"background": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-27",
 					"maxclass": "jsui",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -195,7 +227,7 @@
 						169.0
 					],
 					"varname": "sh_follow",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER and AMP; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"filename": "sshaper.follow.js",
@@ -206,7 +238,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-29",
+					"id": "obj-30",
 					"maxclass": "jsui",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -227,7 +259,7 @@
 						34.0
 					],
 					"varname": "sh_fstrip",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER and AMP; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"filename": "sshaper.adsr.js",
@@ -238,7 +270,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-31",
+					"id": "obj-32",
 					"maxclass": "jsui",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -259,7 +291,7 @@
 						34.0
 					],
 					"varname": "sh_astrip",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER and AMP; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"filename": "sshaper.adsr.js",
@@ -426,7 +458,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "patch 2026-12-24a"
+					"text": "patch 2026-12-24b"
 				}
 			},
 			{
@@ -651,7 +683,7 @@
 						64.0
 					],
 					"varname": "sh_show",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER and AMP; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper"
 				}
 			},
@@ -678,14 +710,14 @@
 						105.0
 					],
 					"varname": "sh_line",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER and AMP; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"solo": 1
 				}
 			},
 			{
 				"box": {
-					"id": "obj-27",
+					"id": "obj-28",
 					"maxclass": "sshaper.eq",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -706,7 +738,7 @@
 						169.0
 					],
 					"varname": "sh_eq",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER and AMP; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"kind": 0
@@ -714,7 +746,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-28",
+					"id": "obj-29",
 					"maxclass": "sshaper.eq",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -735,7 +767,7 @@
 						135.0
 					],
 					"varname": "sh_fenv",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER and AMP; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"kind": 1
@@ -743,7 +775,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-30",
+					"id": "obj-31",
 					"maxclass": "sshaper.eq",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -764,7 +796,7 @@
 						135.0
 					],
 					"varname": "sh_amp",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER and AMP; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"kind": 2
@@ -772,7 +804,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-32",
+					"id": "obj-33",
 					"maxclass": "live.text",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -859,13 +891,32 @@
 						0.0,
 						0
 					],
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER and AMP; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-34",
+					"id": "obj-36",
+					"maxclass": "newobj",
+					"numinlets": 2,
+					"numoutlets": 2,
+					"patching_rect": [
+						1360.0,
+						500.0,
+						60.0,
+						22.0
+					],
+					"outlettype": [
+						"",
+						""
+					],
+					"text": "route p"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-37",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -884,7 +935,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-35",
+					"id": "obj-38",
 					"maxclass": "live.meter~",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -905,7 +956,7 @@
 						141.2
 					],
 					"varname": "sh_meter0",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER and AMP; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"bgcolor": [
 						0.06274509803921569,
@@ -942,7 +993,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-36",
+					"id": "obj-39",
 					"maxclass": "live.meter~",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -963,7 +1014,7 @@
 						141.2
 					],
 					"varname": "sh_meter1",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER and AMP; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"bgcolor": [
 						0.06274509803921569,
@@ -1000,7 +1051,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-37",
+					"id": "obj-40",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 4,
@@ -1021,7 +1072,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-38",
+					"id": "obj-41",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -1040,13 +1091,13 @@
 			},
 			{
 				"box": {
-					"id": "obj-39",
+					"id": "obj-42",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
 					"patching_rect": [
 						450.0,
-						1060.0,
+						1300.0,
 						60.0,
 						22.0
 					],
@@ -1059,7 +1110,64 @@
 			},
 			{
 				"box": {
-					"id": "obj-40",
+					"id": "obj-43",
+					"maxclass": "newobj",
+					"numinlets": 2,
+					"numoutlets": 2,
+					"patching_rect": [
+						300.0,
+						500.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						"",
+						""
+					],
+					"text": "route padpos"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-44",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						300.0,
+						530.0,
+						90.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend padpos"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-45",
+					"maxclass": "newobj",
+					"numinlets": 2,
+					"numoutlets": 3,
+					"patching_rect": [
+						450.0,
+						1060.0,
+						90.0,
+						22.0
+					],
+					"outlettype": [
+						"",
+						"",
+						""
+					],
+					"text": "route p keymenu"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-46",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -1078,7 +1186,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-41",
+					"id": "obj-47",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -1097,7 +1205,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-42",
+					"id": "obj-48",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -1116,7 +1224,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-43",
+					"id": "obj-49",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -1135,7 +1243,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-44",
+					"id": "obj-50",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -1154,7 +1262,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-45",
+					"id": "obj-51",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -1173,7 +1281,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-46",
+					"id": "obj-52",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -1192,7 +1300,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-47",
+					"id": "obj-53",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 3,
@@ -1212,7 +1320,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-48",
+					"id": "obj-54",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 9,
@@ -1238,7 +1346,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-49",
+					"id": "obj-55",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 9,
@@ -1264,7 +1372,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-50",
+					"id": "obj-56",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1282,7 +1390,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-51",
+					"id": "obj-57",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1320,7 +1428,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-52",
+					"id": "obj-58",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1338,7 +1446,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-53",
+					"id": "obj-59",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1356,7 +1464,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-54",
+					"id": "obj-60",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1394,7 +1502,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-55",
+					"id": "obj-61",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1412,7 +1520,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-56",
+					"id": "obj-62",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1430,7 +1538,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-57",
+					"id": "obj-63",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1468,7 +1576,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-58",
+					"id": "obj-64",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1486,7 +1594,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-59",
+					"id": "obj-65",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1504,7 +1612,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-60",
+					"id": "obj-66",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1542,7 +1650,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-61",
+					"id": "obj-67",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1560,7 +1668,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-62",
+					"id": "obj-68",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1578,7 +1686,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-63",
+					"id": "obj-69",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1616,7 +1724,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-64",
+					"id": "obj-70",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1634,7 +1742,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-65",
+					"id": "obj-71",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1652,7 +1760,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-66",
+					"id": "obj-72",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1690,7 +1798,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-67",
+					"id": "obj-73",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1708,7 +1816,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-68",
+					"id": "obj-74",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1726,7 +1834,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-69",
+					"id": "obj-75",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1764,7 +1872,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-70",
+					"id": "obj-76",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1782,7 +1890,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-71",
+					"id": "obj-77",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1800,7 +1908,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-72",
+					"id": "obj-78",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1838,7 +1946,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-73",
+					"id": "obj-79",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1856,10 +1964,10 @@
 			},
 			{
 				"box": {
-					"id": "obj-74",
+					"id": "obj-80",
 					"maxclass": "newobj",
 					"numinlets": 2,
-					"numoutlets": 172,
+					"numoutlets": 192,
 					"patching_rect": [
 						40.0,
 						760.0,
@@ -2038,14 +2146,34 @@
 						"",
 						"",
 						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
 						""
 					],
-					"text": "route mode order fade inh noise mmode page finh fnoise anchor eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eqfo eqfr fes fea fed feh fer aa ad as ar mamt fep fee fca fcd fcr ai ap ae aca acd acr eq3o eq3g eq1q eq2q eq3q eqfol fslope spread sync feamt adrift gain speed amode morder aorder hi ha hp hd hs hr he hca hcd hcr ji ja jp jd js jr je jca jcd jcr ni na np nd ns nr ne nca ncd ncr rate smode hlc hhc hlcs hhcs jlc jhc jlcs jhcs nlc nhc nlcs nhcs harm drift width hpo hps tpos mpos apos shim rvmode rvorder rvpos vwmode vworder vwpos svmode svorder svpos skey sscale pitch fmamt vowamt lrate rvcurve tcurve mcurve acurve vwcurve svcurve tlr mlr alr rvlr vwlr svlr toff moff aoff rvoff vwoff svoff mmute amute rvmute vwmute svmute gcurve goff mrlo mrhi mrlos mrhis arlo arhi arlos arhis rvrlo rvrhi rvrlos rvrhis vwrlo vwrhi vwrlos vwrhis svrlo svrhi svrlos svrhis glide"
+					"text": "route mode order fade inh noise mmode page finh fnoise anchor eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eqfo eqfr fes fea fed feh fer aa ad as ar mamt fep fee fca fcd fcr ai ap ae aca acd acr eq3o eq3g eq1q eq2q eq3q eqfol fslope spread sync feamt adrift gain speed amode morder aorder hi ha hp hd hs hr he hca hcd hcr ji ja jp jd js jr je jca jcd jcr ni na np nd ns nr ne nca ncd ncr rate smode hlc hhc hlcs hhcs jlc jhc jlcs jhcs nlc nhc nlcs nhcs harm drift width hpo hps tpos mpos apos shim rvmode rvorder rvpos vwmode vworder vwpos svmode svorder svpos skey sscale pitch fmamt vowamt lrate rvcurve tcurve mcurve acurve vwcurve svcurve tlr mlr alr rvlr vwlr svlr toff moff aoff rvoff vwoff svoff mmute amute rvmute vwmute svmute gcurve goff mrlo mrhi mrlos mrhis arlo arhi arlos arhis rvrlo rvrhi rvrlos rvrhis vwrlo vwrhi vwrlos vwrhis svrlo svrhi svrlos svrhis glide padx pady tturn tfol tpcv mturn mfol mpcv aturn afol apcv rvturn rvfol rvpcv vwturn vwfol vwpcv svturn svfol svpcv"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-75",
+					"id": "obj-81",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -2058,12 +2186,12 @@
 					"outlettype": [
 						""
 					],
-					"text": "defaults mode 0 order 0 fade 40 inh 0 noise 0 mmode 0 finh 100 fnoise 100 anchor 45 eqlo 0 eqlg 0 eq1o 2 eq1g 0 eq2o 4 eq2g 0 eqho 6 eqhg 0 eqfo 7.09 eqfr 0 fes 0 fea 5 fed 600 feh 0.85 fer 200 aa 1 ad 300 as 0 ar 80 mamt 100 fep 1 fee 0 fca 0 fcd 0 fcr 0 ai -60 ap 0 ae -60 aca 0 acd 0 acr 0 eq3o 5 eq3g 0 eq1q 0.83 eq2q 0.83 eq3q 0.83 eqfol 100 fslope 0 spread 1 sync 0 feamt 0 adrift 12 gain 0 speed 0.14 amode 0 morder 0 aorder 0 hi -60 ha 0 hp 0 hd 300 hs 0 hr 2000 he -60 hca 0 hcd 0 hcr 0 ji -60 ja 0 jp 0 jd 300 js 0 jr 2000 je -60 jca 0 jcd 0 jcr 0 ni -60 na 0 np 0 nd 300 ns 0 nr 2000 ne -60 nca 0 ncd 0 ncr 0 rate 1 hlc 20 hhc 20000 hlcs 0 hhcs 0 jlc 20 jhc 20000 jlcs 0 jhcs 0 nlc 20 nhc 20000 nlcs 0 nhcs 0 harm 0 drift 0 width 0 hpo -2 hps 0 tpos 0 mpos 0 apos 0 shim 0 rvmode 0 rvorder 0 rvpos 0 vwmode 0 vworder 0 vwpos 0 svmode 0 svorder 0 svpos 0 skey 0 sscale 0 pitch 0 fmamt 100 vowamt 100 lrate 1 rvcurve 0 tcurve 0 mcurve 0 acurve 0 vwcurve 0 svcurve 0 tlr 1 mlr 1 alr 1 rvlr 1 vwlr 1 svlr 1 toff 0 moff 0 aoff 0 rvoff 0 vwoff 0 svoff 0 mmute 0 amute 0 rvmute 0 vwmute 0 svmute 0 gcurve 100 goff 0 mrlo 20 mrhi 20000 mrlos 0 mrhis 0 arlo 20 arhi 20000 arlos 0 arhis 0 rvrlo 20 rvrhi 20000 rvrlos 0 rvrhis 0 vwrlo 20 vwrhi 20000 vwrlos 0 vwrhis 0 svrlo 20 svrhi 20000 svrlos 0 svrhis 0 glide 0"
+					"text": "defaults mode 0 order 0 fade 40 inh 0 noise 0 mmode 0 finh 100 fnoise 100 anchor 45 eqlo 0 eqlg 0 eq1o 2 eq1g 0 eq2o 4 eq2g 0 eqho 6 eqhg 0 eqfo 7.09 eqfr 0 fes 0 fea 5 fed 600 feh 0.85 fer 200 aa 1 ad 300 as 0 ar 80 mamt 100 fep 1 fee 0 fca 0 fcd 0 fcr 0 ai -60 ap 0 ae -60 aca 0 acd 0 acr 0 eq3o 5 eq3g 0 eq1q 0.83 eq2q 0.83 eq3q 0.83 eqfol 100 fslope 0 spread 1 sync 0 feamt 0 adrift 12 gain 0 speed 0.14 amode 0 morder 0 aorder 0 hi -60 ha 0 hp 0 hd 300 hs 0 hr 2000 he -60 hca 0 hcd 0 hcr 0 ji -60 ja 0 jp 0 jd 300 js 0 jr 2000 je -60 jca 0 jcd 0 jcr 0 ni -60 na 0 np 0 nd 300 ns 0 nr 2000 ne -60 nca 0 ncd 0 ncr 0 rate 1 hlc 20 hhc 20000 hlcs 0 hhcs 0 jlc 20 jhc 20000 jlcs 0 jhcs 0 nlc 20 nhc 20000 nlcs 0 nhcs 0 harm 0 drift 0 width 0 hpo -2 hps 0 tpos 0 mpos 0 apos 0 shim 0 rvmode 0 rvorder 0 rvpos 0 vwmode 0 vworder 0 vwpos 0 svmode 0 svorder 0 svpos 0 skey 0 sscale 0 pitch 0 fmamt 100 vowamt 100 lrate 1 rvcurve 0 tcurve 0 mcurve 0 acurve 0 vwcurve 0 svcurve 0 tlr 1 mlr 1 alr 1 rvlr 1 vwlr 1 svlr 1 toff 0 moff 0 aoff 0 rvoff 0 vwoff 0 svoff 0 mmute 0 amute 0 rvmute 0 vwmute 0 svmute 0 gcurve 100 goff 0 mrlo 20 mrhi 20000 mrlos 0 mrhis 0 arlo 20 arhi 20000 arlos 0 arhis 0 rvrlo 20 rvrhi 20000 rvrlos 0 rvrhis 0 vwrlo 20 vwrhi 20000 vwrlos 0 vwrhis 0 svrlo 20 svrhi 20000 svrlos 0 svrhis 0 glide 0 padx 50 pady 50 tturn 0 tfol 100 tpcv 0 mturn 120 mfol 100 mpcv 0 aturn 150 afol 100 apcv 0 rvturn 30 rvfol 100 rvpcv 0 vwturn 60 vwfol 100 vwpcv 0 svturn 90 svfol 100 svpcv 0"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-76",
+					"id": "obj-82",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -2102,7 +2230,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-77",
+					"id": "obj-83",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2120,7 +2248,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-78",
+					"id": "obj-84",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -2159,7 +2287,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-79",
+					"id": "obj-85",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2177,7 +2305,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-80",
+					"id": "obj-86",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -2265,7 +2393,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-81",
+					"id": "obj-87",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2283,7 +2411,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-82",
+					"id": "obj-88",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -2400,7 +2528,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-83",
+					"id": "obj-89",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2418,7 +2546,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-84",
+					"id": "obj-90",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -2535,7 +2663,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-85",
+					"id": "obj-91",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2553,7 +2681,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-86",
+					"id": "obj-92",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -2592,7 +2720,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-87",
+					"id": "obj-93",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2610,7 +2738,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-88",
+					"id": "obj-94",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -2632,7 +2760,7 @@
 							"parameter_shortname": "Page",
 							"parameter_type": 2,
 							"parameter_mmin": 0,
-							"parameter_mmax": 3,
+							"parameter_mmax": 4,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 0,
 							"parameter_initial": [
@@ -2642,7 +2770,8 @@
 								"Sound",
 								"Filter",
 								"Amp",
-								"Random"
+								"Random",
+								"Pad"
 							],
 							"parameter_invisible": 2
 						}
@@ -2651,7 +2780,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-89",
+					"id": "obj-95",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2669,7 +2798,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-90",
+					"id": "obj-96",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -2757,7 +2886,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-91",
+					"id": "obj-97",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2775,7 +2904,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-92",
+					"id": "obj-98",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -2863,7 +2992,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-93",
+					"id": "obj-99",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2881,7 +3010,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-94",
+					"id": "obj-100",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -2915,7 +3044,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-95",
+					"id": "obj-101",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2933,7 +3062,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-96",
+					"id": "obj-102",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -2967,7 +3096,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-97",
+					"id": "obj-103",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2985,7 +3114,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-98",
+					"id": "obj-104",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3019,7 +3148,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-99",
+					"id": "obj-105",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3037,7 +3166,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-100",
+					"id": "obj-106",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3071,7 +3200,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-101",
+					"id": "obj-107",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3089,7 +3218,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-102",
+					"id": "obj-108",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3123,7 +3252,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-103",
+					"id": "obj-109",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3141,7 +3270,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-104",
+					"id": "obj-110",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3175,7 +3304,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-105",
+					"id": "obj-111",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3193,7 +3322,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-106",
+					"id": "obj-112",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3227,7 +3356,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-107",
+					"id": "obj-113",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3245,7 +3374,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-108",
+					"id": "obj-114",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3279,7 +3408,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-109",
+					"id": "obj-115",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3297,7 +3426,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-110",
+					"id": "obj-116",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3331,7 +3460,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-111",
+					"id": "obj-117",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3349,7 +3478,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-112",
+					"id": "obj-118",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3383,7 +3512,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-113",
+					"id": "obj-119",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3401,7 +3530,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-114",
+					"id": "obj-120",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3435,7 +3564,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-115",
+					"id": "obj-121",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3453,7 +3582,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-116",
+					"id": "obj-122",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3487,7 +3616,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-117",
+					"id": "obj-123",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3505,7 +3634,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-118",
+					"id": "obj-124",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3625,7 +3754,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-119",
+					"id": "obj-125",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3643,7 +3772,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-120",
+					"id": "obj-126",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3763,7 +3892,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-121",
+					"id": "obj-127",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3781,7 +3910,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-122",
+					"id": "obj-128",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3899,7 +4028,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-123",
+					"id": "obj-129",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3917,7 +4046,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-124",
+					"id": "obj-130",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -4037,7 +4166,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-125",
+					"id": "obj-131",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4055,7 +4184,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-126",
+					"id": "obj-132",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -4175,7 +4304,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-127",
+					"id": "obj-133",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4193,7 +4322,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-128",
+					"id": "obj-134",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -4313,7 +4442,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-129",
+					"id": "obj-135",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4331,7 +4460,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-130",
+					"id": "obj-136",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -4449,7 +4578,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-131",
+					"id": "obj-137",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4467,7 +4596,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-132",
+					"id": "obj-138",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -4587,7 +4716,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-133",
+					"id": "obj-139",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4605,7 +4734,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-134",
+					"id": "obj-140",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -4722,7 +4851,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-135",
+					"id": "obj-141",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4740,7 +4869,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-136",
+					"id": "obj-142",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -4774,7 +4903,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-137",
+					"id": "obj-143",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4792,7 +4921,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-138",
+					"id": "obj-144",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -4826,7 +4955,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-139",
+					"id": "obj-145",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4844,7 +4973,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-140",
+					"id": "obj-146",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -4878,7 +5007,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-141",
+					"id": "obj-147",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4896,7 +5025,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-142",
+					"id": "obj-148",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -4930,7 +5059,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-143",
+					"id": "obj-149",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4948,7 +5077,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-144",
+					"id": "obj-150",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -4982,7 +5111,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-145",
+					"id": "obj-151",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5000,7 +5129,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-146",
+					"id": "obj-152",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5034,7 +5163,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-147",
+					"id": "obj-153",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5052,7 +5181,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-148",
+					"id": "obj-154",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5086,7 +5215,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-149",
+					"id": "obj-155",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5104,7 +5233,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-150",
+					"id": "obj-156",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5138,7 +5267,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-151",
+					"id": "obj-157",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5156,7 +5285,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-152",
+					"id": "obj-158",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5190,7 +5319,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-153",
+					"id": "obj-159",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5208,7 +5337,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-154",
+					"id": "obj-160",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5242,7 +5371,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-155",
+					"id": "obj-161",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5260,7 +5389,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-156",
+					"id": "obj-162",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5294,7 +5423,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-157",
+					"id": "obj-163",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5312,7 +5441,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-158",
+					"id": "obj-164",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5346,7 +5475,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-159",
+					"id": "obj-165",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5364,7 +5493,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-160",
+					"id": "obj-166",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5398,7 +5527,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-161",
+					"id": "obj-167",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5416,7 +5545,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-162",
+					"id": "obj-168",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5450,7 +5579,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-163",
+					"id": "obj-169",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5468,7 +5597,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-164",
+					"id": "obj-170",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5502,7 +5631,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-165",
+					"id": "obj-171",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5520,7 +5649,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-166",
+					"id": "obj-172",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5554,7 +5683,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-167",
+					"id": "obj-173",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5572,7 +5701,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-168",
+					"id": "obj-174",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5660,7 +5789,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-169",
+					"id": "obj-175",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5678,7 +5807,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-170",
+					"id": "obj-176",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5717,7 +5846,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-171",
+					"id": "obj-177",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5735,7 +5864,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-172",
+					"id": "obj-178",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5769,7 +5898,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-173",
+					"id": "obj-179",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5787,7 +5916,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-174",
+					"id": "obj-180",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5904,7 +6033,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-175",
+					"id": "obj-181",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5922,7 +6051,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-176",
+					"id": "obj-182",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5956,7 +6085,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-177",
+					"id": "obj-183",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5974,7 +6103,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-178",
+					"id": "obj-184",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6008,7 +6137,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-179",
+					"id": "obj-185",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6026,7 +6155,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-180",
+					"id": "obj-186",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6144,7 +6273,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-181",
+					"id": "obj-187",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6162,7 +6291,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-182",
+					"id": "obj-188",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6196,7 +6325,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-183",
+					"id": "obj-189",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6214,7 +6343,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-184",
+					"id": "obj-190",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6253,7 +6382,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-185",
+					"id": "obj-191",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6271,7 +6400,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-186",
+					"id": "obj-192",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6310,7 +6439,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-187",
+					"id": "obj-193",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6328,7 +6457,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-188",
+					"id": "obj-194",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6367,7 +6496,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-189",
+					"id": "obj-195",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6385,7 +6514,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-190",
+					"id": "obj-196",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6419,7 +6548,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-191",
+					"id": "obj-197",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6437,7 +6566,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-192",
+					"id": "obj-198",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6557,7 +6686,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-193",
+					"id": "obj-199",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6575,7 +6704,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-194",
+					"id": "obj-200",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6609,7 +6738,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-195",
+					"id": "obj-201",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6627,7 +6756,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-196",
+					"id": "obj-202",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6747,7 +6876,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-197",
+					"id": "obj-203",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6765,7 +6894,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-198",
+					"id": "obj-204",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6883,7 +7012,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-199",
+					"id": "obj-205",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6901,7 +7030,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-200",
+					"id": "obj-206",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7021,7 +7150,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-201",
+					"id": "obj-207",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7039,7 +7168,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-202",
+					"id": "obj-208",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7073,7 +7202,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-203",
+					"id": "obj-209",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7091,7 +7220,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-204",
+					"id": "obj-210",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7125,7 +7254,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-205",
+					"id": "obj-211",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7143,7 +7272,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-206",
+					"id": "obj-212",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7177,7 +7306,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-207",
+					"id": "obj-213",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7195,7 +7324,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-208",
+					"id": "obj-214",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7229,7 +7358,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-209",
+					"id": "obj-215",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7247,7 +7376,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-210",
+					"id": "obj-216",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7281,7 +7410,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-211",
+					"id": "obj-217",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7299,7 +7428,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-212",
+					"id": "obj-218",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7419,7 +7548,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-213",
+					"id": "obj-219",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7437,7 +7566,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-214",
+					"id": "obj-220",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7471,7 +7600,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-215",
+					"id": "obj-221",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7489,7 +7618,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-216",
+					"id": "obj-222",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7609,7 +7738,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-217",
+					"id": "obj-223",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7627,7 +7756,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-218",
+					"id": "obj-224",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7745,7 +7874,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-219",
+					"id": "obj-225",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7763,7 +7892,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-220",
+					"id": "obj-226",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7883,7 +8012,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-221",
+					"id": "obj-227",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7901,7 +8030,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-222",
+					"id": "obj-228",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7935,7 +8064,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-223",
+					"id": "obj-229",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7953,7 +8082,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-224",
+					"id": "obj-230",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7987,7 +8116,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-225",
+					"id": "obj-231",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8005,7 +8134,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-226",
+					"id": "obj-232",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8039,7 +8168,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-227",
+					"id": "obj-233",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8057,7 +8186,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-228",
+					"id": "obj-234",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8091,7 +8220,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-229",
+					"id": "obj-235",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8109,7 +8238,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-230",
+					"id": "obj-236",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8143,7 +8272,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-231",
+					"id": "obj-237",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8161,7 +8290,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-232",
+					"id": "obj-238",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8281,7 +8410,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-233",
+					"id": "obj-239",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8299,7 +8428,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-234",
+					"id": "obj-240",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8333,7 +8462,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-235",
+					"id": "obj-241",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8351,7 +8480,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-236",
+					"id": "obj-242",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8471,7 +8600,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-237",
+					"id": "obj-243",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8489,7 +8618,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-238",
+					"id": "obj-244",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8607,7 +8736,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-239",
+					"id": "obj-245",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8625,7 +8754,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-240",
+					"id": "obj-246",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8745,7 +8874,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-241",
+					"id": "obj-247",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8763,7 +8892,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-242",
+					"id": "obj-248",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8797,7 +8926,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-243",
+					"id": "obj-249",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8815,7 +8944,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-244",
+					"id": "obj-250",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8849,7 +8978,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-245",
+					"id": "obj-251",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8867,7 +8996,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-246",
+					"id": "obj-252",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8901,7 +9030,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-247",
+					"id": "obj-253",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8919,7 +9048,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-248",
+					"id": "obj-254",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8953,7 +9082,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-249",
+					"id": "obj-255",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8971,7 +9100,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-250",
+					"id": "obj-256",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -9089,7 +9218,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-251",
+					"id": "obj-257",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -9107,7 +9236,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-252",
+					"id": "obj-258",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -9145,7 +9274,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-253",
+					"id": "obj-259",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -9163,7 +9292,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-254",
+					"id": "obj-260",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -9279,7 +9408,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-255",
+					"id": "obj-261",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -9297,7 +9426,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-256",
+					"id": "obj-262",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -9413,7 +9542,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-257",
+					"id": "obj-263",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -9431,7 +9560,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-258",
+					"id": "obj-264",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -9470,7 +9599,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-259",
+					"id": "obj-265",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -9488,7 +9617,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-260",
+					"id": "obj-266",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -9527,7 +9656,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-261",
+					"id": "obj-267",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -9545,7 +9674,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-262",
+					"id": "obj-268",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -9661,7 +9790,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-263",
+					"id": "obj-269",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -9679,7 +9808,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-264",
+					"id": "obj-270",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -9795,7 +9924,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-265",
+					"id": "obj-271",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -9813,7 +9942,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-266",
+					"id": "obj-272",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -9852,7 +9981,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-267",
+					"id": "obj-273",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -9870,7 +9999,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-268",
+					"id": "obj-274",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -9909,7 +10038,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-269",
+					"id": "obj-275",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -9927,7 +10056,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-270",
+					"id": "obj-276",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -10043,7 +10172,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-271",
+					"id": "obj-277",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -10061,7 +10190,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-272",
+					"id": "obj-278",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -10177,7 +10306,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-273",
+					"id": "obj-279",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -10195,7 +10324,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-274",
+					"id": "obj-280",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -10234,7 +10363,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-275",
+					"id": "obj-281",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -10252,7 +10381,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-276",
+					"id": "obj-282",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -10291,7 +10420,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-277",
+					"id": "obj-283",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -10309,7 +10438,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-278",
+					"id": "obj-284",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -10426,7 +10555,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-279",
+					"id": "obj-285",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -10444,7 +10573,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-280",
+					"id": "obj-286",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -10563,7 +10692,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-281",
+					"id": "obj-287",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -10581,7 +10710,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-282",
+					"id": "obj-288",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -10698,7 +10827,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-283",
+					"id": "obj-289",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -10716,7 +10845,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-284",
+					"id": "obj-290",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -10750,7 +10879,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-285",
+					"id": "obj-291",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -10768,7 +10897,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-286",
+					"id": "obj-292",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -10807,7 +10936,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-287",
+					"id": "obj-293",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -10825,7 +10954,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-288",
+					"id": "obj-294",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -10942,7 +11071,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-289",
+					"id": "obj-295",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -10960,7 +11089,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-290",
+					"id": "obj-296",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -11077,7 +11206,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-291",
+					"id": "obj-297",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -11095,7 +11224,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-292",
+					"id": "obj-298",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -11212,7 +11341,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-293",
+					"id": "obj-299",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -11230,7 +11359,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-294",
+					"id": "obj-300",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -11349,7 +11478,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-295",
+					"id": "obj-301",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -11367,7 +11496,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-296",
+					"id": "obj-302",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -11406,7 +11535,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-297",
+					"id": "obj-303",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -11424,7 +11553,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-298",
+					"id": "obj-304",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -11463,7 +11592,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-299",
+					"id": "obj-305",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -11481,7 +11610,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-300",
+					"id": "obj-306",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -11598,7 +11727,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-301",
+					"id": "obj-307",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -11616,7 +11745,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-302",
+					"id": "obj-308",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -11655,7 +11784,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-303",
+					"id": "obj-309",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -11673,7 +11802,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-304",
+					"id": "obj-310",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -11712,7 +11841,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-305",
+					"id": "obj-311",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -11730,7 +11859,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-306",
+					"id": "obj-312",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -11847,7 +11976,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-307",
+					"id": "obj-313",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -11865,7 +11994,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-308",
+					"id": "obj-314",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -11904,7 +12033,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-309",
+					"id": "obj-315",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -11922,7 +12051,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-310",
+					"id": "obj-316",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -11961,7 +12090,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-311",
+					"id": "obj-317",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -11979,7 +12108,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-312",
+					"id": "obj-318",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -12096,7 +12225,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-313",
+					"id": "obj-319",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -12114,8 +12243,8 @@
 			},
 			{
 				"box": {
-					"id": "obj-314",
-					"maxclass": "live.menu",
+					"id": "obj-320",
+					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
@@ -12157,59 +12286,12 @@
 								"B"
 							]
 						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						409.6,
-						37.7,
-						18.0,
-						13.0
-					],
-					"bgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activebgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"fontname": "Ableton Sans Medium",
-					"fontsize": 7.0,
-					"textjustification": 0,
-					"hidden": 1
+					}
 				}
 			},
 			{
 				"box": {
-					"id": "obj-315",
+					"id": "obj-321",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -12227,8 +12309,8 @@
 			},
 			{
 				"box": {
-					"id": "obj-316",
-					"maxclass": "live.menu",
+					"id": "obj-322",
+					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
@@ -12266,59 +12348,12 @@
 								"chrom"
 							]
 						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						453.6,
-						37.7,
-						24.0,
-						13.0
-					],
-					"bgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activebgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"fontname": "Ableton Sans Medium",
-					"fontsize": 7.0,
-					"textjustification": 0,
-					"hidden": 1
+					}
 				}
 			},
 			{
 				"box": {
-					"id": "obj-317",
+					"id": "obj-323",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -12336,7 +12371,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-318",
+					"id": "obj-324",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -12454,7 +12489,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-319",
+					"id": "obj-325",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -12472,7 +12507,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-320",
+					"id": "obj-326",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -12560,7 +12595,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-321",
+					"id": "obj-327",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -12578,7 +12613,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-322",
+					"id": "obj-328",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -12666,7 +12701,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-323",
+					"id": "obj-329",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -12684,7 +12719,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-324",
+					"id": "obj-330",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -12802,7 +12837,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-325",
+					"id": "obj-331",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -12820,7 +12855,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-326",
+					"id": "obj-332",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -12908,7 +12943,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-327",
+					"id": "obj-333",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -12926,7 +12961,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-328",
+					"id": "obj-334",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -13014,7 +13049,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-329",
+					"id": "obj-335",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -13032,7 +13067,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-330",
+					"id": "obj-336",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -13120,7 +13155,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-331",
+					"id": "obj-337",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -13138,7 +13173,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-332",
+					"id": "obj-338",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -13226,7 +13261,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-333",
+					"id": "obj-339",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -13244,7 +13279,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-334",
+					"id": "obj-340",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -13332,7 +13367,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-335",
+					"id": "obj-341",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -13350,7 +13385,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-336",
+					"id": "obj-342",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -13438,7 +13473,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-337",
+					"id": "obj-343",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -13456,7 +13491,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-338",
+					"id": "obj-344",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -13572,7 +13607,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-339",
+					"id": "obj-345",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -13590,7 +13625,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-340",
+					"id": "obj-346",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -13706,7 +13741,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-341",
+					"id": "obj-347",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -13724,7 +13759,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-342",
+					"id": "obj-348",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -13840,7 +13875,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-343",
+					"id": "obj-349",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -13858,7 +13893,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-344",
+					"id": "obj-350",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -13974,7 +14009,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-345",
+					"id": "obj-351",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -13992,7 +14027,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-346",
+					"id": "obj-352",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -14108,7 +14143,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-347",
+					"id": "obj-353",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -14126,7 +14161,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-348",
+					"id": "obj-354",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -14242,7 +14277,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-349",
+					"id": "obj-355",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -14260,7 +14295,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-350",
+					"id": "obj-356",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -14375,7 +14410,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-351",
+					"id": "obj-357",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -14393,7 +14428,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-352",
+					"id": "obj-358",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -14508,7 +14543,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-353",
+					"id": "obj-359",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -14526,7 +14561,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-354",
+					"id": "obj-360",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -14641,7 +14676,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-355",
+					"id": "obj-361",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -14659,7 +14694,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-356",
+					"id": "obj-362",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -14774,7 +14809,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-357",
+					"id": "obj-363",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -14792,7 +14827,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-358",
+					"id": "obj-364",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -14907,7 +14942,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-359",
+					"id": "obj-365",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -14925,7 +14960,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-360",
+					"id": "obj-366",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -15040,7 +15075,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-361",
+					"id": "obj-367",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -15058,7 +15093,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-362",
+					"id": "obj-368",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -15096,7 +15131,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-363",
+					"id": "obj-369",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -15114,7 +15149,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-364",
+					"id": "obj-370",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -15152,7 +15187,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-365",
+					"id": "obj-371",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -15170,7 +15205,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-366",
+					"id": "obj-372",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -15208,7 +15243,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-367",
+					"id": "obj-373",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -15226,7 +15261,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-368",
+					"id": "obj-374",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -15264,7 +15299,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-369",
+					"id": "obj-375",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -15282,7 +15317,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-370",
+					"id": "obj-376",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -15320,7 +15355,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-371",
+					"id": "obj-377",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -15338,7 +15373,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-372",
+					"id": "obj-378",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -15455,7 +15490,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-373",
+					"id": "obj-379",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -15473,7 +15508,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-374",
+					"id": "obj-380",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -15590,7 +15625,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-375",
+					"id": "obj-381",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -15608,7 +15643,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-376",
+					"id": "obj-382",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -15725,7 +15760,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-377",
+					"id": "obj-383",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -15743,7 +15778,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-378",
+					"id": "obj-384",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -15860,7 +15895,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-379",
+					"id": "obj-385",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -15878,7 +15913,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-380",
+					"id": "obj-386",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -15917,7 +15952,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-381",
+					"id": "obj-387",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -15935,7 +15970,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-382",
+					"id": "obj-388",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -15974,7 +16009,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-383",
+					"id": "obj-389",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -15992,7 +16027,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-384",
+					"id": "obj-390",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -16109,7 +16144,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-385",
+					"id": "obj-391",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -16127,7 +16162,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-386",
+					"id": "obj-392",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -16244,7 +16279,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-387",
+					"id": "obj-393",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -16262,7 +16297,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-388",
+					"id": "obj-394",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -16301,7 +16336,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-389",
+					"id": "obj-395",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -16319,7 +16354,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-390",
+					"id": "obj-396",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -16358,7 +16393,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-391",
+					"id": "obj-397",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -16376,7 +16411,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-392",
+					"id": "obj-398",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -16493,7 +16528,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-393",
+					"id": "obj-399",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -16511,7 +16546,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-394",
+					"id": "obj-400",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -16628,7 +16663,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-395",
+					"id": "obj-401",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -16646,7 +16681,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-396",
+					"id": "obj-402",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -16685,7 +16720,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-397",
+					"id": "obj-403",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -16703,7 +16738,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-398",
+					"id": "obj-404",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -16742,7 +16777,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-399",
+					"id": "obj-405",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -16760,7 +16795,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-400",
+					"id": "obj-406",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -16877,7 +16912,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-401",
+					"id": "obj-407",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -16895,7 +16930,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-402",
+					"id": "obj-408",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -17012,7 +17047,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-403",
+					"id": "obj-409",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -17030,7 +17065,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-404",
+					"id": "obj-410",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -17069,7 +17104,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-405",
+					"id": "obj-411",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -17087,7 +17122,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-406",
+					"id": "obj-412",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -17126,7 +17161,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-407",
+					"id": "obj-413",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -17144,7 +17179,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-408",
+					"id": "obj-414",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -17261,7 +17296,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-409",
+					"id": "obj-415",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -17279,7 +17314,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-410",
+					"id": "obj-416",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -17396,7 +17431,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-411",
+					"id": "obj-417",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -17414,7 +17449,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-412",
+					"id": "obj-418",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -17453,7 +17488,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-413",
+					"id": "obj-419",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -17471,7 +17506,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-414",
+					"id": "obj-420",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -17510,7 +17545,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-415",
+					"id": "obj-421",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -17528,7 +17563,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-416",
+					"id": "obj-422",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -17618,7 +17653,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-417",
+					"id": "obj-423",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -17636,7 +17671,2295 @@
 			},
 			{
 				"box": {
-					"id": "obj-33",
+					"id": "obj-424",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1030.0,
+						2400.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_padx",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Pad X",
+							"parameter_shortname": "Pad X",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								50
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						282.0,
+						144.6,
+						37.0,
+						14.0
+					],
+					"showname": 0,
+					"shownumber": 1,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"orientation": 1,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-425",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1030.0,
+						2455.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend padx"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-426",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1120.0,
+						2400.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_pady",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Pad Y",
+							"parameter_shortname": "Pad Y",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								50
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						323.0,
+						144.6,
+						37.0,
+						14.0
+					],
+					"showname": 0,
+					"shownumber": 1,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"orientation": 1,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-427",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1120.0,
+						2455.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend pady"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-428",
+					"maxclass": "live.numbox",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1210.0,
+						2400.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_tturn",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Timbre Turn",
+							"parameter_shortname": "T Turn",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 359,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								0
+							],
+							"parameter_units": "%.0f deg"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						447.6,
+						11.0,
+						45.0,
+						15.0
+					],
+					"appearance": 0,
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeslidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdbgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"inactivelcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-429",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1210.0,
+						2455.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend tturn"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-430",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1300.0,
+						2400.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_tfol",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Timbre Follow",
+							"parameter_shortname": "T Follow",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								100
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						501.6,
+						11.0,
+						64.0,
+						15.0
+					],
+					"showname": 0,
+					"shownumber": 1,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"orientation": 1,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-431",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1300.0,
+						2455.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend tfol"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-432",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1390.0,
+						2400.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_tpcv",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Timbre Pad Curve",
+							"parameter_shortname": "T Pad Crv",
+							"parameter_type": 0,
+							"parameter_mmin": -100,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						574.6,
+						11.0,
+						71.0,
+						15.0
+					],
+					"showname": 0,
+					"shownumber": 1,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"orientation": 1,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-433",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1390.0,
+						2455.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend tpcv"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-434",
+					"maxclass": "live.numbox",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						40.0,
+						2510.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_mturn",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Pitch Mod Turn",
+							"parameter_shortname": "M Turn",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 359,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								120
+							],
+							"parameter_units": "%.0f deg"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						447.6,
+						117.3,
+						45.0,
+						15.0
+					],
+					"appearance": 0,
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeslidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdbgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"inactivelcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-435",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						40.0,
+						2565.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend mturn"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-436",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						130.0,
+						2510.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_mfol",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Pitch Mod Follow",
+							"parameter_shortname": "M Follow",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								100
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						501.6,
+						117.3,
+						64.0,
+						15.0
+					],
+					"showname": 0,
+					"shownumber": 1,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"orientation": 1,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-437",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						130.0,
+						2565.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend mfol"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-438",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						220.0,
+						2510.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_mpcv",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Pitch Mod Pad Curve",
+							"parameter_shortname": "M Pad Crv",
+							"parameter_type": 0,
+							"parameter_mmin": -100,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						574.6,
+						117.3,
+						71.0,
+						15.0
+					],
+					"showname": 0,
+					"shownumber": 1,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"orientation": 1,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-439",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						220.0,
+						2565.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend mpcv"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-440",
+					"maxclass": "live.numbox",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						310.0,
+						2510.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_aturn",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Amp Turn",
+							"parameter_shortname": "A Turn",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 359,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								150
+							],
+							"parameter_units": "%.0f deg"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						447.6,
+						143.0,
+						45.0,
+						15.0
+					],
+					"appearance": 0,
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeslidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdbgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"inactivelcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-441",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						310.0,
+						2565.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend aturn"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-442",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						400.0,
+						2510.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_afol",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Amp Follow",
+							"parameter_shortname": "A Follow",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								100
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						501.6,
+						143.0,
+						64.0,
+						15.0
+					],
+					"showname": 0,
+					"shownumber": 1,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"orientation": 1,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-443",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						400.0,
+						2565.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend afol"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-444",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						490.0,
+						2510.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_apcv",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Amp Pad Curve",
+							"parameter_shortname": "A Pad Crv",
+							"parameter_type": 0,
+							"parameter_mmin": -100,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						574.6,
+						143.0,
+						71.0,
+						15.0
+					],
+					"showname": 0,
+					"shownumber": 1,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"orientation": 1,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-445",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						490.0,
+						2565.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend apcv"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-446",
+					"maxclass": "live.numbox",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						580.0,
+						2510.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_rvturn",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Revoice Turn",
+							"parameter_shortname": "RV Turn",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 359,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								30
+							],
+							"parameter_units": "%.0f deg"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						447.6,
+						36.7,
+						45.0,
+						15.0
+					],
+					"appearance": 0,
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeslidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdbgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"inactivelcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-447",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						580.0,
+						2565.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend rvturn"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-448",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						670.0,
+						2510.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_rvfol",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Revoice Follow",
+							"parameter_shortname": "RV Follow",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								100
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						501.6,
+						36.7,
+						64.0,
+						15.0
+					],
+					"showname": 0,
+					"shownumber": 1,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"orientation": 1,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-449",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						670.0,
+						2565.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend rvfol"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-450",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						760.0,
+						2510.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_rvpcv",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Revoice Pad Curve",
+							"parameter_shortname": "RV Pad Crv",
+							"parameter_type": 0,
+							"parameter_mmin": -100,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						574.6,
+						36.7,
+						71.0,
+						15.0
+					],
+					"showname": 0,
+					"shownumber": 1,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"orientation": 1,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-451",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						760.0,
+						2565.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend rvpcv"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-452",
+					"maxclass": "live.numbox",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						850.0,
+						2510.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_vwturn",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Vowel Turn",
+							"parameter_shortname": "VW Turn",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 359,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								60
+							],
+							"parameter_units": "%.0f deg"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						447.6,
+						62.4,
+						45.0,
+						15.0
+					],
+					"appearance": 0,
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeslidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdbgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"inactivelcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-453",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						850.0,
+						2565.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend vwturn"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-454",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						940.0,
+						2510.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_vwfol",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Vowel Follow",
+							"parameter_shortname": "VW Follow",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								100
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						501.6,
+						62.4,
+						64.0,
+						15.0
+					],
+					"showname": 0,
+					"shownumber": 1,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"orientation": 1,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-455",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						940.0,
+						2565.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend vwfol"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-456",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1030.0,
+						2510.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_vwpcv",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Vowel Pad Curve",
+							"parameter_shortname": "VW Pad Crv",
+							"parameter_type": 0,
+							"parameter_mmin": -100,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						574.6,
+						62.4,
+						71.0,
+						15.0
+					],
+					"showname": 0,
+					"shownumber": 1,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"orientation": 1,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-457",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1030.0,
+						2565.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend vwpcv"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-458",
+					"maxclass": "live.numbox",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1120.0,
+						2510.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_svturn",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "FM Turn",
+							"parameter_shortname": "SV Turn",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 359,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								90
+							],
+							"parameter_units": "%.0f deg"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						447.6,
+						88.1,
+						45.0,
+						15.0
+					],
+					"appearance": 0,
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeslidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdbgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"inactivelcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-459",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1120.0,
+						2565.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend svturn"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-460",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1210.0,
+						2510.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_svfol",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "FM Follow",
+							"parameter_shortname": "SV Follow",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								100
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						501.6,
+						88.1,
+						64.0,
+						15.0
+					],
+					"showname": 0,
+					"shownumber": 1,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"orientation": 1,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-461",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1210.0,
+						2565.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend svfol"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-462",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1300.0,
+						2510.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_svpcv",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "FM Pad Curve",
+							"parameter_shortname": "SV Pad Crv",
+							"parameter_type": 0,
+							"parameter_mmin": -100,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						574.6,
+						88.1,
+						71.0,
+						15.0
+					],
+					"showname": 0,
+					"shownumber": 1,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"orientation": 1,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-463",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1300.0,
+						2565.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend svpcv"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-34",
 					"maxclass": "jsui",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -17662,16 +19985,48 @@
 					"border": 0,
 					"background": 0,
 					"hidden": 1,
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER and AMP; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-418",
+					"id": "obj-35",
+					"maxclass": "jsui",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1360.0,
+						420.0,
+						85.0,
+						25.0
+					],
+					"outlettype": [
+						""
+					],
+					"presentation": 1,
+					"presentation_rect": [
+						393.6,
+						52.7,
+						85.0,
+						25.0
+					],
+					"varname": "sh_kmenu",
+					"filename": "sshaper.keymenu.js",
+					"parameter_enable": 0,
+					"border": 0,
+					"background": 0,
+					"hidden": 1,
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, pick one of its tools and drag sideways on it for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
+					"annotation_name": "Sshaper"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-464",
 					"maxclass": "newobj",
 					"numinlets": 2,
-					"numoutlets": 5,
+					"numoutlets": 6,
 					"patching_rect": [
 						1050.0,
 						1200.0,
@@ -17683,14 +20038,15 @@
 						"",
 						"",
 						"",
+						"",
 						""
 					],
-					"text": "sel 0 1 2 3"
+					"text": "sel 0 1 2 3 4"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-419",
+					"id": "obj-465",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -17709,7 +20065,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-420",
+					"id": "obj-466",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -17722,12 +20078,12 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_list, script show sh_show, script show sh_line, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide Inharm Fade, script hide sh_aa, script hide sh_acurve, script hide sh_ad, script hide sh_alr, script hide sh_amp, script hide sh_anchorbtn, script hide sh_aoff, script hide sh_ar, script hide sh_arhi, script hide sh_arlo, script hide sh_as, script hide sh_astrip, script hide sh_edit, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_finh, script hide sh_fmamt, script hide sh_fnoise, script hide sh_follow, script hide sh_fstrip, script hide sh_glide, script hide sh_ha, script hide sh_hd, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jr, script hide sh_js, script hide sh_mcurve, script hide sh_mlr, script hide sh_moff, script hide sh_mrhi, script hide sh_mrlo, script hide sh_na, script hide sh_nd, script hide sh_nr, script hide sh_ns, script hide sh_rvcurve, script hide sh_rvlr, script hide sh_rvoff, script hide sh_rvrhi, script hide sh_rvrlo, script hide sh_skey, script hide sh_sscale, script hide sh_svcurve, script hide sh_svlr, script hide sh_svoff, script hide sh_svrhi, script hide sh_svrlo, script hide sh_tcurve, script hide sh_tlr, script hide sh_toff, script hide sh_vowamt, script hide sh_vwcurve, script hide sh_vwlr, script hide sh_vwoff, script hide sh_vwrhi, script hide sh_vwrlo, script sendbox sh_list presentation_rect 26 0 198 169"
+					"text": "script show sh_list, script show sh_show, script show sh_line, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide Inharm Fade, script hide sh_aa, script hide sh_acurve, script hide sh_ad, script hide sh_afol, script hide sh_alr, script hide sh_amp, script hide sh_anchorbtn, script hide sh_aoff, script hide sh_apcv, script hide sh_ar, script hide sh_arhi, script hide sh_arlo, script hide sh_as, script hide sh_astrip, script hide sh_aturn, script hide sh_edit, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_finh, script hide sh_fmamt, script hide sh_fnoise, script hide sh_follow, script hide sh_fstrip, script hide sh_glide, script hide sh_ha, script hide sh_hd, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jr, script hide sh_js, script hide sh_mcurve, script hide sh_mfol, script hide sh_mlr, script hide sh_moff, script hide sh_mpcv, script hide sh_mrhi, script hide sh_mrlo, script hide sh_mturn, script hide sh_na, script hide sh_nd, script hide sh_nr, script hide sh_ns, script hide sh_pad, script hide sh_padx, script hide sh_pady, script hide sh_rvcurve, script hide sh_rvfol, script hide sh_rvlr, script hide sh_rvoff, script hide sh_rvpcv, script hide sh_rvrhi, script hide sh_rvrlo, script hide sh_rvturn, script hide sh_svcurve, script hide sh_svfol, script hide sh_svlr, script hide sh_svoff, script hide sh_svpcv, script hide sh_svrhi, script hide sh_svrlo, script hide sh_svturn, script hide sh_tcurve, script hide sh_tfol, script hide sh_tlr, script hide sh_toff, script hide sh_tpcv, script hide sh_tturn, script hide sh_vowamt, script hide sh_vwcurve, script hide sh_vwfol, script hide sh_vwlr, script hide sh_vwoff, script hide sh_vwpcv, script hide sh_vwrhi, script hide sh_vwrlo, script hide sh_vwturn, script sendbox sh_list presentation_rect 26 0 198 169"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-421",
+					"id": "obj-467",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -17740,12 +20096,12 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_list, script show sh_follow, script show sh_eq, script show sh_fenv, script show sh_fstrip, script show sh_anchorbtn, script show sh_fea, script show sh_fed, script show sh_feh, script show sh_fer, script show sh_eqfol, script show sh_finh, script show sh_fnoise, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide Inharm Fade, script hide sh_aa, script hide sh_acurve, script hide sh_ad, script hide sh_alr, script hide sh_amp, script hide sh_aoff, script hide sh_ar, script hide sh_arhi, script hide sh_arlo, script hide sh_as, script hide sh_astrip, script hide sh_edit, script hide sh_fmamt, script hide sh_glide, script hide sh_ha, script hide sh_hd, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jr, script hide sh_js, script hide sh_line, script hide sh_mcurve, script hide sh_mlr, script hide sh_moff, script hide sh_mrhi, script hide sh_mrlo, script hide sh_na, script hide sh_nd, script hide sh_nr, script hide sh_ns, script hide sh_rvcurve, script hide sh_rvlr, script hide sh_rvoff, script hide sh_rvrhi, script hide sh_rvrlo, script hide sh_show, script hide sh_skey, script hide sh_sscale, script hide sh_svcurve, script hide sh_svlr, script hide sh_svoff, script hide sh_svrhi, script hide sh_svrlo, script hide sh_tcurve, script hide sh_tlr, script hide sh_toff, script hide sh_vowamt, script hide sh_vwcurve, script hide sh_vwlr, script hide sh_vwoff, script hide sh_vwrhi, script hide sh_vwrlo, script sendbox sh_list presentation_rect 26 0 96 169"
+					"text": "script show sh_list, script show sh_follow, script show sh_eq, script show sh_fenv, script show sh_fstrip, script show sh_anchorbtn, script show sh_fea, script show sh_fed, script show sh_feh, script show sh_fer, script show sh_eqfol, script show sh_finh, script show sh_fnoise, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide Inharm Fade, script hide sh_aa, script hide sh_acurve, script hide sh_ad, script hide sh_afol, script hide sh_alr, script hide sh_amp, script hide sh_aoff, script hide sh_apcv, script hide sh_ar, script hide sh_arhi, script hide sh_arlo, script hide sh_as, script hide sh_astrip, script hide sh_aturn, script hide sh_edit, script hide sh_fmamt, script hide sh_glide, script hide sh_ha, script hide sh_hd, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jr, script hide sh_js, script hide sh_line, script hide sh_mcurve, script hide sh_mfol, script hide sh_mlr, script hide sh_moff, script hide sh_mpcv, script hide sh_mrhi, script hide sh_mrlo, script hide sh_mturn, script hide sh_na, script hide sh_nd, script hide sh_nr, script hide sh_ns, script hide sh_pad, script hide sh_padx, script hide sh_pady, script hide sh_rvcurve, script hide sh_rvfol, script hide sh_rvlr, script hide sh_rvoff, script hide sh_rvpcv, script hide sh_rvrhi, script hide sh_rvrlo, script hide sh_rvturn, script hide sh_show, script hide sh_svcurve, script hide sh_svfol, script hide sh_svlr, script hide sh_svoff, script hide sh_svpcv, script hide sh_svrhi, script hide sh_svrlo, script hide sh_svturn, script hide sh_tcurve, script hide sh_tfol, script hide sh_tlr, script hide sh_toff, script hide sh_tpcv, script hide sh_tturn, script hide sh_vowamt, script hide sh_vwcurve, script hide sh_vwfol, script hide sh_vwlr, script hide sh_vwoff, script hide sh_vwpcv, script hide sh_vwrhi, script hide sh_vwrlo, script hide sh_vwturn, script sendbox sh_list presentation_rect 26 0 96 169"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-422",
+					"id": "obj-468",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -17758,12 +20114,12 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_list, script show sh_amp, script show sh_astrip, script show sh_ha, script show sh_hd, script show sh_hs, script show sh_hr, script show sh_ja, script show sh_jd, script show sh_js, script show sh_jr, script show sh_na, script show sh_nd, script show sh_ns, script show sh_nr, script show sh_aa, script show sh_ad, script show sh_as, script show sh_ar, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide Inharm Fade, script hide sh_acurve, script hide sh_alr, script hide sh_anchorbtn, script hide sh_aoff, script hide sh_arhi, script hide sh_arlo, script hide sh_edit, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_finh, script hide sh_fmamt, script hide sh_fnoise, script hide sh_follow, script hide sh_fstrip, script hide sh_glide, script hide sh_line, script hide sh_mcurve, script hide sh_mlr, script hide sh_moff, script hide sh_mrhi, script hide sh_mrlo, script hide sh_rvcurve, script hide sh_rvlr, script hide sh_rvoff, script hide sh_rvrhi, script hide sh_rvrlo, script hide sh_show, script hide sh_skey, script hide sh_sscale, script hide sh_svcurve, script hide sh_svlr, script hide sh_svoff, script hide sh_svrhi, script hide sh_svrlo, script hide sh_tcurve, script hide sh_tlr, script hide sh_toff, script hide sh_vowamt, script hide sh_vwcurve, script hide sh_vwlr, script hide sh_vwoff, script hide sh_vwrhi, script hide sh_vwrlo, script sendbox sh_list presentation_rect 26 0 96 169"
+					"text": "script show sh_list, script show sh_amp, script show sh_astrip, script show sh_ha, script show sh_hd, script show sh_hs, script show sh_hr, script show sh_ja, script show sh_jd, script show sh_js, script show sh_jr, script show sh_na, script show sh_nd, script show sh_ns, script show sh_nr, script show sh_aa, script show sh_ad, script show sh_as, script show sh_ar, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide Inharm Fade, script hide sh_acurve, script hide sh_afol, script hide sh_alr, script hide sh_anchorbtn, script hide sh_aoff, script hide sh_apcv, script hide sh_arhi, script hide sh_arlo, script hide sh_aturn, script hide sh_edit, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_finh, script hide sh_fmamt, script hide sh_fnoise, script hide sh_follow, script hide sh_fstrip, script hide sh_glide, script hide sh_line, script hide sh_mcurve, script hide sh_mfol, script hide sh_mlr, script hide sh_moff, script hide sh_mpcv, script hide sh_mrhi, script hide sh_mrlo, script hide sh_mturn, script hide sh_pad, script hide sh_padx, script hide sh_pady, script hide sh_rvcurve, script hide sh_rvfol, script hide sh_rvlr, script hide sh_rvoff, script hide sh_rvpcv, script hide sh_rvrhi, script hide sh_rvrlo, script hide sh_rvturn, script hide sh_show, script hide sh_svcurve, script hide sh_svfol, script hide sh_svlr, script hide sh_svoff, script hide sh_svpcv, script hide sh_svrhi, script hide sh_svrlo, script hide sh_svturn, script hide sh_tcurve, script hide sh_tfol, script hide sh_tlr, script hide sh_toff, script hide sh_tpcv, script hide sh_tturn, script hide sh_vowamt, script hide sh_vwcurve, script hide sh_vwfol, script hide sh_vwlr, script hide sh_vwoff, script hide sh_vwpcv, script hide sh_vwrhi, script hide sh_vwrlo, script hide sh_vwturn, script sendbox sh_list presentation_rect 26 0 96 169"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-423",
+					"id": "obj-469",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -17776,7 +20132,25 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_list, script show sh_edit, script show sh_tcurve, script show sh_tlr, script show sh_toff, script show Inharm Fade, script show sh_mcurve, script show sh_mlr, script show sh_moff, script show sh_glide, script show sh_mrlo, script show sh_mrhi, script show sh_acurve, script show sh_alr, script show sh_aoff, script show sh_arlo, script show sh_arhi, script show sh_rvcurve, script show sh_rvlr, script show sh_rvoff, script show sh_rvrlo, script show sh_rvrhi, script show sh_skey, script show sh_sscale, script show sh_vwcurve, script show sh_vwlr, script show sh_vwoff, script show sh_vowamt, script show sh_vwrlo, script show sh_vwrhi, script show sh_svcurve, script show sh_svlr, script show sh_svoff, script show sh_fmamt, script show sh_svrlo, script show sh_svrhi, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide sh_aa, script hide sh_ad, script hide sh_amp, script hide sh_anchorbtn, script hide sh_ar, script hide sh_as, script hide sh_astrip, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_finh, script hide sh_fnoise, script hide sh_follow, script hide sh_fstrip, script hide sh_ha, script hide sh_hd, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jr, script hide sh_js, script hide sh_line, script hide sh_na, script hide sh_nd, script hide sh_nr, script hide sh_ns, script hide sh_show, script sendbox sh_list presentation_rect 26 0 96 169"
+					"text": "script show sh_list, script show sh_edit, script show sh_tcurve, script show sh_tlr, script show sh_toff, script show Inharm Fade, script show sh_mcurve, script show sh_mlr, script show sh_moff, script show sh_glide, script show sh_mrlo, script show sh_mrhi, script show sh_acurve, script show sh_alr, script show sh_aoff, script show sh_arlo, script show sh_arhi, script show sh_rvcurve, script show sh_rvlr, script show sh_rvoff, script show sh_rvrlo, script show sh_rvrhi, script show sh_vwcurve, script show sh_vwlr, script show sh_vwoff, script show sh_vowamt, script show sh_vwrlo, script show sh_vwrhi, script show sh_svcurve, script show sh_svlr, script show sh_svoff, script show sh_fmamt, script show sh_svrlo, script show sh_svrhi, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide sh_aa, script hide sh_ad, script hide sh_afol, script hide sh_amp, script hide sh_anchorbtn, script hide sh_apcv, script hide sh_ar, script hide sh_as, script hide sh_astrip, script hide sh_aturn, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_finh, script hide sh_fnoise, script hide sh_follow, script hide sh_fstrip, script hide sh_ha, script hide sh_hd, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jr, script hide sh_js, script hide sh_line, script hide sh_mfol, script hide sh_mpcv, script hide sh_mturn, script hide sh_na, script hide sh_nd, script hide sh_nr, script hide sh_ns, script hide sh_pad, script hide sh_padx, script hide sh_pady, script hide sh_rvfol, script hide sh_rvpcv, script hide sh_rvturn, script hide sh_show, script hide sh_svfol, script hide sh_svpcv, script hide sh_svturn, script hide sh_tfol, script hide sh_tpcv, script hide sh_tturn, script hide sh_vwfol, script hide sh_vwpcv, script hide sh_vwturn, script sendbox sh_list presentation_rect 26 0 96 169"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-470",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"patching_rect": [
+						2330.0,
+						1230.0,
+						300.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "script show sh_list, script show sh_pad, script show sh_tturn, script show sh_tfol, script show sh_tpcv, script show sh_mturn, script show sh_mfol, script show sh_mpcv, script show sh_aturn, script show sh_afol, script show sh_apcv, script show sh_rvturn, script show sh_rvfol, script show sh_rvpcv, script show sh_vwturn, script show sh_vwfol, script show sh_vwpcv, script show sh_svturn, script show sh_svfol, script show sh_svpcv, script show sh_padx, script show sh_pady, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide Inharm Fade, script hide sh_aa, script hide sh_acurve, script hide sh_ad, script hide sh_alr, script hide sh_amp, script hide sh_anchorbtn, script hide sh_aoff, script hide sh_ar, script hide sh_arhi, script hide sh_arlo, script hide sh_as, script hide sh_astrip, script hide sh_edit, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_finh, script hide sh_fmamt, script hide sh_fnoise, script hide sh_follow, script hide sh_fstrip, script hide sh_glide, script hide sh_ha, script hide sh_hd, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jr, script hide sh_js, script hide sh_line, script hide sh_mcurve, script hide sh_mlr, script hide sh_moff, script hide sh_mrhi, script hide sh_mrlo, script hide sh_na, script hide sh_nd, script hide sh_nr, script hide sh_ns, script hide sh_rvcurve, script hide sh_rvlr, script hide sh_rvoff, script hide sh_rvrhi, script hide sh_rvrlo, script hide sh_show, script hide sh_svcurve, script hide sh_svlr, script hide sh_svoff, script hide sh_svrhi, script hide sh_svrlo, script hide sh_tcurve, script hide sh_tlr, script hide sh_toff, script hide sh_vowamt, script hide sh_vwcurve, script hide sh_vwlr, script hide sh_vwoff, script hide sh_vwrhi, script hide sh_vwrlo, script sendbox sh_list presentation_rect 26 0 96 169"
 				}
 			}
 		],
@@ -18072,18 +20446,6 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-32",
-						0
-					],
-					"destination": [
-						"obj-33",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-33",
 						0
 					],
@@ -18096,11 +20458,35 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-35",
+						0
+					],
+					"destination": [
+						"obj-36",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-34",
+						0
+					],
+					"destination": [
+						"obj-37",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-1",
 						0
 					],
 					"destination": [
-						"obj-35",
+						"obj-38",
 						0
 					]
 				}
@@ -18112,7 +20498,7 @@
 						1
 					],
 					"destination": [
-						"obj-36",
+						"obj-39",
 						0
 					]
 				}
@@ -18137,18 +20523,6 @@
 					],
 					"destination": [
 						"obj-23",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-1",
-						4
-					],
-					"destination": [
-						"obj-24",
 						0
 					]
 				}
@@ -18184,18 +20558,6 @@
 						6
 					],
 					"destination": [
-						"obj-27",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-1",
-						6
-					],
-					"destination": [
 						"obj-28",
 						0
 					]
@@ -18208,7 +20570,19 @@
 						6
 					],
 					"destination": [
-						"obj-30",
+						"obj-29",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-1",
+						6
+					],
+					"destination": [
+						"obj-31",
 						0
 					]
 				}
@@ -18232,7 +20606,7 @@
 						0
 					],
 					"destination": [
-						"obj-37",
+						"obj-40",
 						0
 					]
 				}
@@ -18240,7 +20614,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-37",
+						"obj-40",
 						3
 					],
 					"destination": [
@@ -18252,7 +20626,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-37",
+						"obj-40",
 						3
 					],
 					"destination": [
@@ -18292,54 +20666,6 @@
 						2
 					],
 					"destination": [
-						"obj-38",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-25",
-						0
-					],
-					"destination": [
-						"obj-39",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-39",
-						1
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-21",
-						0
-					],
-					"destination": [
-						"obj-40",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-20",
-						0
-					],
-					"destination": [
 						"obj-41",
 						0
 					]
@@ -18352,31 +20678,7 @@
 						1
 					],
 					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-41",
-						1
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-41",
-						1
-					],
-					"destination": [
-						"obj-22",
+						"obj-26",
 						0
 					]
 				}
@@ -18389,6 +20691,210 @@
 					],
 					"destination": [
 						"obj-42",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-42",
+						1
+					],
+					"destination": [
+						"obj-22",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-1",
+						4
+					],
+					"destination": [
+						"obj-43",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-43",
+						0
+					],
+					"destination": [
+						"obj-44",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-44",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-43",
+						1
+					],
+					"destination": [
+						"obj-24",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-25",
+						0
+					],
+					"destination": [
+						"obj-45",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-45",
+						2
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-45",
+						1
+					],
+					"destination": [
+						"obj-35",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-21",
+						0
+					],
+					"destination": [
+						"obj-46",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-20",
+						0
+					],
+					"destination": [
+						"obj-47",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-47",
+						1
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-47",
+						1
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-47",
+						1
+					],
+					"destination": [
+						"obj-22",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-27",
+						0
+					],
+					"destination": [
+						"obj-48",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-32",
+						0
+					],
+					"destination": [
+						"obj-49",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-28",
+						0
+					],
+					"destination": [
+						"obj-50",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-29",
+						0
+					],
+					"destination": [
+						"obj-51",
 						0
 					]
 				}
@@ -18400,43 +20906,7 @@
 						0
 					],
 					"destination": [
-						"obj-43",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-44",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-28",
-						0
-					],
-					"destination": [
-						"obj-45",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-30",
-						0
-					],
-					"destination": [
-						"obj-46",
+						"obj-52",
 						0
 					]
 				}
@@ -18448,102 +20918,6 @@
 						7
 					],
 					"destination": [
-						"obj-47",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-47",
-						0
-					],
-					"destination": [
-						"obj-48",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-47",
-						1
-					],
-					"destination": [
-						"obj-49",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-48",
-						0
-					],
-					"destination": [
-						"obj-50",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-50",
-						0
-					],
-					"destination": [
-						"obj-51",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-49",
-						0
-					],
-					"destination": [
-						"obj-51",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-51",
-						0
-					],
-					"destination": [
-						"obj-52",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-52",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-48",
-						1
-					],
-					"destination": [
 						"obj-53",
 						0
 					]
@@ -18564,22 +20938,10 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-49",
+						"obj-53",
 						1
 					],
 					"destination": [
-						"obj-54",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-54",
-						0
-					],
-					"destination": [
 						"obj-55",
 						0
 					]
@@ -18588,20 +20950,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-55",
+						"obj-54",
 						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-48",
-						2
 					],
 					"destination": [
 						"obj-56",
@@ -18624,8 +20974,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-49",
-						2
+						"obj-55",
+						0
 					],
 					"destination": [
 						"obj-57",
@@ -18660,8 +21010,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-48",
-						3
+						"obj-54",
+						1
 					],
 					"destination": [
 						"obj-59",
@@ -18684,8 +21034,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-49",
-						3
+						"obj-55",
+						1
 					],
 					"destination": [
 						"obj-60",
@@ -18720,8 +21070,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-48",
-						4
+						"obj-54",
+						2
 					],
 					"destination": [
 						"obj-62",
@@ -18744,8 +21094,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-49",
-						4
+						"obj-55",
+						2
 					],
 					"destination": [
 						"obj-63",
@@ -18780,8 +21130,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-48",
-						5
+						"obj-54",
+						3
 					],
 					"destination": [
 						"obj-65",
@@ -18804,8 +21154,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-49",
-						5
+						"obj-55",
+						3
 					],
 					"destination": [
 						"obj-66",
@@ -18840,8 +21190,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-48",
-						6
+						"obj-54",
+						4
 					],
 					"destination": [
 						"obj-68",
@@ -18864,8 +21214,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-49",
-						6
+						"obj-55",
+						4
 					],
 					"destination": [
 						"obj-69",
@@ -18900,8 +21250,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-48",
-						7
+						"obj-54",
+						5
 					],
 					"destination": [
 						"obj-71",
@@ -18924,8 +21274,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-49",
-						7
+						"obj-55",
+						5
 					],
 					"destination": [
 						"obj-72",
@@ -18960,8 +21310,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-37",
-						0
+						"obj-54",
+						6
 					],
 					"destination": [
 						"obj-74",
@@ -18972,11 +21322,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-41",
+						"obj-74",
 						0
 					],
 					"destination": [
-						"obj-74",
+						"obj-75",
 						0
 					]
 				}
@@ -18984,11 +21334,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-42",
-						0
+						"obj-55",
+						6
 					],
 					"destination": [
-						"obj-74",
+						"obj-75",
 						0
 					]
 				}
@@ -18996,11 +21346,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-38",
+						"obj-75",
 						0
 					],
 					"destination": [
-						"obj-74",
+						"obj-76",
 						0
 					]
 				}
@@ -19008,11 +21358,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-34",
+						"obj-76",
 						0
 					],
 					"destination": [
-						"obj-74",
+						"obj-1",
 						0
 					]
 				}
@@ -19020,11 +21370,59 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-39",
+						"obj-54",
+						7
+					],
+					"destination": [
+						"obj-77",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-77",
 						0
 					],
 					"destination": [
-						"obj-74",
+						"obj-78",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-55",
+						7
+					],
+					"destination": [
+						"obj-78",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-78",
+						0
+					],
+					"destination": [
+						"obj-79",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-79",
+						0
+					],
+					"destination": [
+						"obj-1",
 						0
 					]
 				}
@@ -19036,7 +21434,7 @@
 						0
 					],
 					"destination": [
-						"obj-74",
+						"obj-80",
 						0
 					]
 				}
@@ -19044,11 +21442,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-43",
+						"obj-47",
 						0
 					],
 					"destination": [
-						"obj-74",
+						"obj-80",
 						0
 					]
 				}
@@ -19056,11 +21454,59 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-44",
+						"obj-48",
 						0
 					],
 					"destination": [
-						"obj-74",
+						"obj-80",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-41",
+						0
+					],
+					"destination": [
+						"obj-80",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-37",
+						0
+					],
+					"destination": [
+						"obj-80",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-80",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-42",
+						0
+					],
+					"destination": [
+						"obj-80",
 						0
 					]
 				}
@@ -19072,7 +21518,7 @@
 						0
 					],
 					"destination": [
-						"obj-74",
+						"obj-80",
 						0
 					]
 				}
@@ -19084,7 +21530,55 @@
 						0
 					],
 					"destination": [
-						"obj-74",
+						"obj-80",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-49",
+						0
+					],
+					"destination": [
+						"obj-80",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-50",
+						0
+					],
+					"destination": [
+						"obj-80",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-51",
+						0
+					],
+					"destination": [
+						"obj-80",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-52",
+						0
+					],
+					"destination": [
+						"obj-80",
 						0
 					]
 				}
@@ -19096,7 +21590,7 @@
 						8
 					],
 					"destination": [
-						"obj-74",
+						"obj-80",
 						0
 					]
 				}
@@ -19108,7 +21602,7 @@
 						2
 					],
 					"destination": [
-						"obj-75",
+						"obj-81",
 						0
 					]
 				}
@@ -19116,7 +21610,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-75",
+						"obj-81",
 						0
 					],
 					"destination": [
@@ -19128,11 +21622,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						0
 					],
 					"destination": [
-						"obj-76",
+						"obj-82",
 						0
 					]
 				}
@@ -19140,11 +21634,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-76",
+						"obj-82",
 						0
 					],
 					"destination": [
-						"obj-77",
+						"obj-83",
 						0
 					]
 				}
@@ -19152,7 +21646,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-77",
+						"obj-83",
 						0
 					],
 					"destination": [
@@ -19164,7 +21658,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-77",
+						"obj-83",
 						0
 					],
 					"destination": [
@@ -19176,7 +21670,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-77",
+						"obj-83",
 						0
 					],
 					"destination": [
@@ -19188,7 +21682,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-77",
+						"obj-83",
 						0
 					],
 					"destination": [
@@ -19200,11 +21694,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						1
 					],
 					"destination": [
-						"obj-78",
+						"obj-84",
 						0
 					]
 				}
@@ -19212,11 +21706,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-78",
+						"obj-84",
 						0
 					],
 					"destination": [
-						"obj-79",
+						"obj-85",
 						0
 					]
 				}
@@ -19224,7 +21718,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-79",
+						"obj-85",
 						0
 					],
 					"destination": [
@@ -19236,7 +21730,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-79",
+						"obj-85",
 						0
 					],
 					"destination": [
@@ -19248,7 +21742,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-79",
+						"obj-85",
 						0
 					],
 					"destination": [
@@ -19260,7 +21754,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-79",
+						"obj-85",
 						0
 					],
 					"destination": [
@@ -19272,11 +21766,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						2
 					],
 					"destination": [
-						"obj-80",
+						"obj-86",
 						0
 					]
 				}
@@ -19284,11 +21778,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-86",
 						0
 					],
 					"destination": [
-						"obj-81",
+						"obj-87",
 						0
 					]
 				}
@@ -19296,7 +21790,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-81",
+						"obj-87",
 						0
 					],
 					"destination": [
@@ -19308,7 +21802,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-81",
+						"obj-87",
 						0
 					],
 					"destination": [
@@ -19320,7 +21814,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-81",
+						"obj-87",
 						0
 					],
 					"destination": [
@@ -19332,11 +21826,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						3
 					],
 					"destination": [
-						"obj-82",
+						"obj-88",
 						0
 					]
 				}
@@ -19344,11 +21838,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-82",
+						"obj-88",
 						0
 					],
 					"destination": [
-						"obj-83",
+						"obj-89",
 						0
 					]
 				}
@@ -19356,7 +21850,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-83",
+						"obj-89",
 						0
 					],
 					"destination": [
@@ -19368,7 +21862,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-83",
+						"obj-89",
 						0
 					],
 					"destination": [
@@ -19380,11 +21874,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						4
 					],
 					"destination": [
-						"obj-84",
+						"obj-90",
 						0
 					]
 				}
@@ -19392,11 +21886,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-84",
+						"obj-90",
 						0
 					],
 					"destination": [
-						"obj-85",
+						"obj-91",
 						0
 					]
 				}
@@ -19404,7 +21898,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-85",
+						"obj-91",
 						0
 					],
 					"destination": [
@@ -19416,7 +21910,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-85",
+						"obj-91",
 						0
 					],
 					"destination": [
@@ -19428,11 +21922,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						5
 					],
 					"destination": [
-						"obj-86",
+						"obj-92",
 						0
 					]
 				}
@@ -19440,11 +21934,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-86",
+						"obj-92",
 						0
 					],
 					"destination": [
-						"obj-87",
+						"obj-93",
 						0
 					]
 				}
@@ -19452,7 +21946,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-87",
+						"obj-93",
 						0
 					],
 					"destination": [
@@ -19464,7 +21958,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-87",
+						"obj-93",
 						0
 					],
 					"destination": [
@@ -19476,7 +21970,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-87",
+						"obj-93",
 						0
 					],
 					"destination": [
@@ -19488,7 +21982,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-87",
+						"obj-93",
 						0
 					],
 					"destination": [
@@ -19500,11 +21994,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						6
 					],
 					"destination": [
-						"obj-88",
+						"obj-94",
 						0
 					]
 				}
@@ -19512,11 +22006,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-88",
+						"obj-94",
 						0
 					],
 					"destination": [
-						"obj-89",
+						"obj-95",
 						0
 					]
 				}
@@ -19524,7 +22018,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-89",
+						"obj-95",
 						0
 					],
 					"destination": [
@@ -19536,11 +22030,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-89",
+						"obj-95",
 						0
 					],
 					"destination": [
-						"obj-33",
+						"obj-34",
 						0
 					]
 				}
@@ -19548,7 +22042,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-89",
+						"obj-95",
 						0
 					],
 					"destination": [
@@ -19560,11 +22054,35 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-95",
+						0
+					],
+					"destination": [
+						"obj-35",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-95",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
 						7
 					],
 					"destination": [
-						"obj-90",
+						"obj-96",
 						0
 					]
 				}
@@ -19572,11 +22090,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-90",
+						"obj-96",
 						0
 					],
 					"destination": [
-						"obj-91",
+						"obj-97",
 						0
 					]
 				}
@@ -19584,7 +22102,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-91",
+						"obj-97",
 						0
 					],
 					"destination": [
@@ -19596,11 +22114,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-91",
+						"obj-97",
 						0
 					],
 					"destination": [
-						"obj-26",
+						"obj-27",
 						0
 					]
 				}
@@ -19608,11 +22126,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						8
 					],
 					"destination": [
-						"obj-92",
+						"obj-98",
 						0
 					]
 				}
@@ -19620,11 +22138,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-92",
+						"obj-98",
 						0
 					],
 					"destination": [
-						"obj-93",
+						"obj-99",
 						0
 					]
 				}
@@ -19632,7 +22150,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-93",
+						"obj-99",
 						0
 					],
 					"destination": [
@@ -19644,11 +22162,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-93",
+						"obj-99",
 						0
 					],
 					"destination": [
-						"obj-26",
+						"obj-27",
 						0
 					]
 				}
@@ -19656,11 +22174,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						9
 					],
 					"destination": [
-						"obj-94",
+						"obj-100",
 						0
 					]
 				}
@@ -19668,11 +22186,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-94",
+						"obj-100",
 						0
 					],
 					"destination": [
-						"obj-95",
+						"obj-101",
 						0
 					]
 				}
@@ -19680,7 +22198,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-95",
+						"obj-101",
 						0
 					],
 					"destination": [
@@ -19692,19 +22210,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-95",
-						0
-					],
-					"destination": [
-						"obj-26",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-95",
+						"obj-101",
 						0
 					],
 					"destination": [
@@ -19716,11 +22222,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-95",
+						"obj-101",
 						0
 					],
 					"destination": [
-						"obj-33",
+						"obj-28",
 						0
 					]
 				}
@@ -19728,11 +22234,23 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-101",
+						0
+					],
+					"destination": [
+						"obj-34",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
 						10
 					],
 					"destination": [
-						"obj-96",
+						"obj-102",
 						0
 					]
 				}
@@ -19740,11 +22258,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-96",
+						"obj-102",
 						0
 					],
 					"destination": [
-						"obj-97",
+						"obj-103",
 						0
 					]
 				}
@@ -19752,7 +22270,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-97",
+						"obj-103",
 						0
 					],
 					"destination": [
@@ -19764,11 +22282,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-97",
+						"obj-103",
 						0
 					],
 					"destination": [
-						"obj-27",
+						"obj-28",
 						0
 					]
 				}
@@ -19776,11 +22294,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						11
 					],
 					"destination": [
-						"obj-98",
+						"obj-104",
 						0
 					]
 				}
@@ -19788,11 +22306,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-98",
+						"obj-104",
 						0
 					],
 					"destination": [
-						"obj-99",
+						"obj-105",
 						0
 					]
 				}
@@ -19800,7 +22318,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-99",
+						"obj-105",
 						0
 					],
 					"destination": [
@@ -19812,11 +22330,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-99",
+						"obj-105",
 						0
 					],
 					"destination": [
-						"obj-27",
+						"obj-28",
 						0
 					]
 				}
@@ -19824,11 +22342,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						12
 					],
 					"destination": [
-						"obj-100",
+						"obj-106",
 						0
 					]
 				}
@@ -19836,11 +22354,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-100",
+						"obj-106",
 						0
 					],
 					"destination": [
-						"obj-101",
+						"obj-107",
 						0
 					]
 				}
@@ -19848,7 +22366,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-101",
+						"obj-107",
 						0
 					],
 					"destination": [
@@ -19860,11 +22378,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-101",
+						"obj-107",
 						0
 					],
 					"destination": [
-						"obj-27",
+						"obj-28",
 						0
 					]
 				}
@@ -19872,11 +22390,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						13
 					],
 					"destination": [
-						"obj-102",
+						"obj-108",
 						0
 					]
 				}
@@ -19884,11 +22402,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-102",
+						"obj-108",
 						0
 					],
 					"destination": [
-						"obj-103",
+						"obj-109",
 						0
 					]
 				}
@@ -19896,7 +22414,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-103",
+						"obj-109",
 						0
 					],
 					"destination": [
@@ -19908,11 +22426,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-103",
+						"obj-109",
 						0
 					],
 					"destination": [
-						"obj-27",
+						"obj-28",
 						0
 					]
 				}
@@ -19920,11 +22438,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						14
 					],
 					"destination": [
-						"obj-104",
+						"obj-110",
 						0
 					]
 				}
@@ -19932,11 +22450,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-104",
+						"obj-110",
 						0
 					],
 					"destination": [
-						"obj-105",
+						"obj-111",
 						0
 					]
 				}
@@ -19944,7 +22462,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-105",
+						"obj-111",
 						0
 					],
 					"destination": [
@@ -19956,11 +22474,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-105",
+						"obj-111",
 						0
 					],
 					"destination": [
-						"obj-27",
+						"obj-28",
 						0
 					]
 				}
@@ -19968,11 +22486,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						15
 					],
 					"destination": [
-						"obj-106",
+						"obj-112",
 						0
 					]
 				}
@@ -19980,11 +22498,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-106",
+						"obj-112",
 						0
 					],
 					"destination": [
-						"obj-107",
+						"obj-113",
 						0
 					]
 				}
@@ -19992,7 +22510,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-107",
+						"obj-113",
 						0
 					],
 					"destination": [
@@ -20004,11 +22522,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-107",
+						"obj-113",
 						0
 					],
 					"destination": [
-						"obj-27",
+						"obj-28",
 						0
 					]
 				}
@@ -20016,11 +22534,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						16
 					],
 					"destination": [
-						"obj-108",
+						"obj-114",
 						0
 					]
 				}
@@ -20028,11 +22546,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-108",
+						"obj-114",
 						0
 					],
 					"destination": [
-						"obj-109",
+						"obj-115",
 						0
 					]
 				}
@@ -20040,7 +22558,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-109",
+						"obj-115",
 						0
 					],
 					"destination": [
@@ -20052,11 +22570,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-109",
+						"obj-115",
 						0
 					],
 					"destination": [
-						"obj-27",
+						"obj-28",
 						0
 					]
 				}
@@ -20064,11 +22582,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						17
 					],
 					"destination": [
-						"obj-110",
+						"obj-116",
 						0
 					]
 				}
@@ -20076,11 +22594,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-110",
+						"obj-116",
 						0
 					],
 					"destination": [
-						"obj-111",
+						"obj-117",
 						0
 					]
 				}
@@ -20088,7 +22606,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-111",
+						"obj-117",
 						0
 					],
 					"destination": [
@@ -20100,11 +22618,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-111",
+						"obj-117",
 						0
 					],
 					"destination": [
-						"obj-27",
+						"obj-28",
 						0
 					]
 				}
@@ -20112,11 +22630,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						18
 					],
 					"destination": [
-						"obj-112",
+						"obj-118",
 						0
 					]
 				}
@@ -20124,11 +22642,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-112",
+						"obj-118",
 						0
 					],
 					"destination": [
-						"obj-113",
+						"obj-119",
 						0
 					]
 				}
@@ -20136,7 +22654,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-113",
+						"obj-119",
 						0
 					],
 					"destination": [
@@ -20148,11 +22666,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-113",
+						"obj-119",
 						0
 					],
 					"destination": [
-						"obj-27",
+						"obj-28",
 						0
 					]
 				}
@@ -20160,11 +22678,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						19
 					],
 					"destination": [
-						"obj-114",
+						"obj-120",
 						0
 					]
 				}
@@ -20172,11 +22690,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-114",
+						"obj-120",
 						0
 					],
 					"destination": [
-						"obj-115",
+						"obj-121",
 						0
 					]
 				}
@@ -20184,7 +22702,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-115",
+						"obj-121",
 						0
 					],
 					"destination": [
@@ -20196,11 +22714,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-115",
+						"obj-121",
 						0
 					],
 					"destination": [
-						"obj-27",
+						"obj-28",
 						0
 					]
 				}
@@ -20208,11 +22726,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						20
 					],
 					"destination": [
-						"obj-116",
+						"obj-122",
 						0
 					]
 				}
@@ -20220,11 +22738,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-116",
+						"obj-122",
 						0
 					],
 					"destination": [
-						"obj-117",
+						"obj-123",
 						0
 					]
 				}
@@ -20232,7 +22750,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-117",
+						"obj-123",
 						0
 					],
 					"destination": [
@@ -20244,11 +22762,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-117",
+						"obj-123",
 						0
 					],
 					"destination": [
-						"obj-28",
+						"obj-29",
 						0
 					]
 				}
@@ -20256,11 +22774,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						21
 					],
 					"destination": [
-						"obj-118",
+						"obj-124",
 						0
 					]
 				}
@@ -20268,11 +22786,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-118",
+						"obj-124",
 						0
 					],
 					"destination": [
-						"obj-119",
+						"obj-125",
 						0
 					]
 				}
@@ -20280,7 +22798,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-119",
+						"obj-125",
 						0
 					],
 					"destination": [
@@ -20292,11 +22810,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-119",
+						"obj-125",
 						0
 					],
 					"destination": [
-						"obj-28",
+						"obj-29",
 						0
 					]
 				}
@@ -20304,11 +22822,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						22
 					],
 					"destination": [
-						"obj-120",
+						"obj-126",
 						0
 					]
 				}
@@ -20316,11 +22834,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-120",
+						"obj-126",
 						0
 					],
 					"destination": [
-						"obj-121",
+						"obj-127",
 						0
 					]
 				}
@@ -20328,7 +22846,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-121",
+						"obj-127",
 						0
 					],
 					"destination": [
@@ -20340,11 +22858,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-121",
+						"obj-127",
 						0
 					],
 					"destination": [
-						"obj-28",
+						"obj-29",
 						0
 					]
 				}
@@ -20352,11 +22870,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						23
 					],
 					"destination": [
-						"obj-122",
+						"obj-128",
 						0
 					]
 				}
@@ -20364,11 +22882,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-122",
+						"obj-128",
 						0
 					],
 					"destination": [
-						"obj-123",
+						"obj-129",
 						0
 					]
 				}
@@ -20376,7 +22894,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-123",
+						"obj-129",
 						0
 					],
 					"destination": [
@@ -20388,11 +22906,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-123",
+						"obj-129",
 						0
 					],
 					"destination": [
-						"obj-28",
+						"obj-29",
 						0
 					]
 				}
@@ -20400,11 +22918,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						24
 					],
 					"destination": [
-						"obj-124",
+						"obj-130",
 						0
 					]
 				}
@@ -20412,11 +22930,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-124",
+						"obj-130",
 						0
 					],
 					"destination": [
-						"obj-125",
+						"obj-131",
 						0
 					]
 				}
@@ -20424,7 +22942,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-125",
+						"obj-131",
 						0
 					],
 					"destination": [
@@ -20436,11 +22954,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-125",
+						"obj-131",
 						0
 					],
 					"destination": [
-						"obj-28",
+						"obj-29",
 						0
 					]
 				}
@@ -20448,11 +22966,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						25
 					],
 					"destination": [
-						"obj-126",
+						"obj-132",
 						0
 					]
 				}
@@ -20460,11 +22978,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-126",
+						"obj-132",
 						0
 					],
 					"destination": [
-						"obj-127",
+						"obj-133",
 						0
 					]
 				}
@@ -20472,7 +22990,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-127",
+						"obj-133",
 						0
 					],
 					"destination": [
@@ -20484,11 +23002,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-127",
+						"obj-133",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -20496,11 +23014,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						26
 					],
 					"destination": [
-						"obj-128",
+						"obj-134",
 						0
 					]
 				}
@@ -20508,11 +23026,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-128",
+						"obj-134",
 						0
 					],
 					"destination": [
-						"obj-129",
+						"obj-135",
 						0
 					]
 				}
@@ -20520,7 +23038,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-129",
+						"obj-135",
 						0
 					],
 					"destination": [
@@ -20532,11 +23050,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-129",
+						"obj-135",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -20544,11 +23062,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						27
 					],
 					"destination": [
-						"obj-130",
+						"obj-136",
 						0
 					]
 				}
@@ -20556,11 +23074,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-130",
+						"obj-136",
 						0
 					],
 					"destination": [
-						"obj-131",
+						"obj-137",
 						0
 					]
 				}
@@ -20568,7 +23086,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-131",
+						"obj-137",
 						0
 					],
 					"destination": [
@@ -20580,11 +23098,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-131",
+						"obj-137",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -20592,11 +23110,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						28
 					],
 					"destination": [
-						"obj-132",
+						"obj-138",
 						0
 					]
 				}
@@ -20604,11 +23122,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-132",
+						"obj-138",
 						0
 					],
 					"destination": [
-						"obj-133",
+						"obj-139",
 						0
 					]
 				}
@@ -20616,7 +23134,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-133",
+						"obj-139",
 						0
 					],
 					"destination": [
@@ -20628,11 +23146,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-133",
+						"obj-139",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -20640,11 +23158,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						29
 					],
 					"destination": [
-						"obj-134",
+						"obj-140",
 						0
 					]
 				}
@@ -20652,11 +23170,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-134",
+						"obj-140",
 						0
 					],
 					"destination": [
-						"obj-135",
+						"obj-141",
 						0
 					]
 				}
@@ -20664,7 +23182,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-135",
+						"obj-141",
 						0
 					],
 					"destination": [
@@ -20676,7 +23194,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-135",
+						"obj-141",
 						0
 					],
 					"destination": [
@@ -20688,11 +23206,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						30
 					],
 					"destination": [
-						"obj-136",
+						"obj-142",
 						0
 					]
 				}
@@ -20700,11 +23218,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-136",
+						"obj-142",
 						0
 					],
 					"destination": [
-						"obj-137",
+						"obj-143",
 						0
 					]
 				}
@@ -20712,7 +23230,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-137",
+						"obj-143",
 						0
 					],
 					"destination": [
@@ -20724,11 +23242,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-137",
+						"obj-143",
 						0
 					],
 					"destination": [
-						"obj-28",
+						"obj-29",
 						0
 					]
 				}
@@ -20736,11 +23254,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						31
 					],
 					"destination": [
-						"obj-138",
+						"obj-144",
 						0
 					]
 				}
@@ -20748,11 +23266,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-138",
+						"obj-144",
 						0
 					],
 					"destination": [
-						"obj-139",
+						"obj-145",
 						0
 					]
 				}
@@ -20760,7 +23278,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-139",
+						"obj-145",
 						0
 					],
 					"destination": [
@@ -20772,11 +23290,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-139",
+						"obj-145",
 						0
 					],
 					"destination": [
-						"obj-28",
+						"obj-29",
 						0
 					]
 				}
@@ -20784,11 +23302,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						32
 					],
 					"destination": [
-						"obj-140",
+						"obj-146",
 						0
 					]
 				}
@@ -20796,11 +23314,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-140",
+						"obj-146",
 						0
 					],
 					"destination": [
-						"obj-141",
+						"obj-147",
 						0
 					]
 				}
@@ -20808,7 +23326,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-141",
+						"obj-147",
 						0
 					],
 					"destination": [
@@ -20820,11 +23338,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-141",
+						"obj-147",
 						0
 					],
 					"destination": [
-						"obj-28",
+						"obj-29",
 						0
 					]
 				}
@@ -20832,11 +23350,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						33
 					],
 					"destination": [
-						"obj-142",
+						"obj-148",
 						0
 					]
 				}
@@ -20844,11 +23362,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-142",
+						"obj-148",
 						0
 					],
 					"destination": [
-						"obj-143",
+						"obj-149",
 						0
 					]
 				}
@@ -20856,7 +23374,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-143",
+						"obj-149",
 						0
 					],
 					"destination": [
@@ -20868,11 +23386,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-143",
+						"obj-149",
 						0
 					],
 					"destination": [
-						"obj-28",
+						"obj-29",
 						0
 					]
 				}
@@ -20880,11 +23398,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						34
 					],
 					"destination": [
-						"obj-144",
+						"obj-150",
 						0
 					]
 				}
@@ -20892,11 +23410,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-144",
+						"obj-150",
 						0
 					],
 					"destination": [
-						"obj-145",
+						"obj-151",
 						0
 					]
 				}
@@ -20904,7 +23422,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-145",
+						"obj-151",
 						0
 					],
 					"destination": [
@@ -20916,11 +23434,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-145",
+						"obj-151",
 						0
 					],
 					"destination": [
-						"obj-28",
+						"obj-29",
 						0
 					]
 				}
@@ -20928,11 +23446,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						35
 					],
 					"destination": [
-						"obj-146",
+						"obj-152",
 						0
 					]
 				}
@@ -20940,11 +23458,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-146",
+						"obj-152",
 						0
 					],
 					"destination": [
-						"obj-147",
+						"obj-153",
 						0
 					]
 				}
@@ -20952,7 +23470,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-147",
+						"obj-153",
 						0
 					],
 					"destination": [
@@ -20964,11 +23482,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-147",
+						"obj-153",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -20976,11 +23494,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						36
 					],
 					"destination": [
-						"obj-148",
+						"obj-154",
 						0
 					]
 				}
@@ -20988,11 +23506,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-148",
+						"obj-154",
 						0
 					],
 					"destination": [
-						"obj-149",
+						"obj-155",
 						0
 					]
 				}
@@ -21000,7 +23518,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-149",
+						"obj-155",
 						0
 					],
 					"destination": [
@@ -21012,11 +23530,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-149",
+						"obj-155",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -21024,11 +23542,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						37
 					],
 					"destination": [
-						"obj-150",
+						"obj-156",
 						0
 					]
 				}
@@ -21036,11 +23554,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-150",
+						"obj-156",
 						0
 					],
 					"destination": [
-						"obj-151",
+						"obj-157",
 						0
 					]
 				}
@@ -21048,7 +23566,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-151",
+						"obj-157",
 						0
 					],
 					"destination": [
@@ -21060,11 +23578,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-151",
+						"obj-157",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -21072,11 +23590,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						38
 					],
 					"destination": [
-						"obj-152",
+						"obj-158",
 						0
 					]
 				}
@@ -21084,11 +23602,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-152",
+						"obj-158",
 						0
 					],
 					"destination": [
-						"obj-153",
+						"obj-159",
 						0
 					]
 				}
@@ -21096,7 +23614,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-153",
+						"obj-159",
 						0
 					],
 					"destination": [
@@ -21108,11 +23626,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-153",
+						"obj-159",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -21120,11 +23638,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						39
 					],
 					"destination": [
-						"obj-154",
+						"obj-160",
 						0
 					]
 				}
@@ -21132,11 +23650,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-154",
+						"obj-160",
 						0
 					],
 					"destination": [
-						"obj-155",
+						"obj-161",
 						0
 					]
 				}
@@ -21144,7 +23662,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-155",
+						"obj-161",
 						0
 					],
 					"destination": [
@@ -21156,11 +23674,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-155",
+						"obj-161",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -21168,11 +23686,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						40
 					],
 					"destination": [
-						"obj-156",
+						"obj-162",
 						0
 					]
 				}
@@ -21180,11 +23698,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-156",
+						"obj-162",
 						0
 					],
 					"destination": [
-						"obj-157",
+						"obj-163",
 						0
 					]
 				}
@@ -21192,7 +23710,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-157",
+						"obj-163",
 						0
 					],
 					"destination": [
@@ -21204,11 +23722,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-157",
+						"obj-163",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -21216,11 +23734,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						41
 					],
 					"destination": [
-						"obj-158",
+						"obj-164",
 						0
 					]
 				}
@@ -21228,11 +23746,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-158",
+						"obj-164",
 						0
 					],
 					"destination": [
-						"obj-159",
+						"obj-165",
 						0
 					]
 				}
@@ -21240,7 +23758,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-159",
+						"obj-165",
 						0
 					],
 					"destination": [
@@ -21252,11 +23770,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-159",
+						"obj-165",
 						0
 					],
 					"destination": [
-						"obj-27",
+						"obj-28",
 						0
 					]
 				}
@@ -21264,11 +23782,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						42
 					],
 					"destination": [
-						"obj-160",
+						"obj-166",
 						0
 					]
 				}
@@ -21276,11 +23794,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-160",
+						"obj-166",
 						0
 					],
 					"destination": [
-						"obj-161",
+						"obj-167",
 						0
 					]
 				}
@@ -21288,7 +23806,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-161",
+						"obj-167",
 						0
 					],
 					"destination": [
@@ -21300,11 +23818,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-161",
+						"obj-167",
 						0
 					],
 					"destination": [
-						"obj-27",
+						"obj-28",
 						0
 					]
 				}
@@ -21312,11 +23830,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						43
 					],
 					"destination": [
-						"obj-162",
+						"obj-168",
 						0
 					]
 				}
@@ -21324,11 +23842,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-162",
+						"obj-168",
 						0
 					],
 					"destination": [
-						"obj-163",
+						"obj-169",
 						0
 					]
 				}
@@ -21336,7 +23854,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-163",
+						"obj-169",
 						0
 					],
 					"destination": [
@@ -21348,11 +23866,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-163",
+						"obj-169",
 						0
 					],
 					"destination": [
-						"obj-27",
+						"obj-28",
 						0
 					]
 				}
@@ -21360,11 +23878,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						44
 					],
 					"destination": [
-						"obj-164",
+						"obj-170",
 						0
 					]
 				}
@@ -21372,11 +23890,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-164",
+						"obj-170",
 						0
 					],
 					"destination": [
-						"obj-165",
+						"obj-171",
 						0
 					]
 				}
@@ -21384,7 +23902,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-165",
+						"obj-171",
 						0
 					],
 					"destination": [
@@ -21396,11 +23914,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-165",
+						"obj-171",
 						0
 					],
 					"destination": [
-						"obj-27",
+						"obj-28",
 						0
 					]
 				}
@@ -21408,11 +23926,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						45
 					],
 					"destination": [
-						"obj-166",
+						"obj-172",
 						0
 					]
 				}
@@ -21420,11 +23938,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-166",
+						"obj-172",
 						0
 					],
 					"destination": [
-						"obj-167",
+						"obj-173",
 						0
 					]
 				}
@@ -21432,7 +23950,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-167",
+						"obj-173",
 						0
 					],
 					"destination": [
@@ -21444,11 +23962,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-167",
+						"obj-173",
 						0
 					],
 					"destination": [
-						"obj-27",
+						"obj-28",
 						0
 					]
 				}
@@ -21456,11 +23974,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						46
 					],
 					"destination": [
-						"obj-168",
+						"obj-174",
 						0
 					]
 				}
@@ -21468,11 +23986,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-168",
+						"obj-174",
 						0
 					],
 					"destination": [
-						"obj-169",
+						"obj-175",
 						0
 					]
 				}
@@ -21480,7 +23998,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-169",
+						"obj-175",
 						0
 					],
 					"destination": [
@@ -21492,7 +24010,19 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-169",
+						"obj-175",
+						0
+					],
+					"destination": [
+						"obj-28",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-175",
 						0
 					],
 					"destination": [
@@ -21504,164 +24034,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-169",
-						0
-					],
-					"destination": [
-						"obj-26",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
+						"obj-80",
 						47
-					],
-					"destination": [
-						"obj-170",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-170",
-						0
-					],
-					"destination": [
-						"obj-171",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-171",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-171",
-						0
-					],
-					"destination": [
-						"obj-27",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-171",
-						0
-					],
-					"destination": [
-						"obj-26",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						48
-					],
-					"destination": [
-						"obj-172",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-172",
-						0
-					],
-					"destination": [
-						"obj-173",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-173",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						49
-					],
-					"destination": [
-						"obj-174",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-174",
-						0
-					],
-					"destination": [
-						"obj-175",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-175",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-175",
-						0
-					],
-					"destination": [
-						"obj-21",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						50
 					],
 					"destination": [
 						"obj-176",
@@ -21708,11 +24082,155 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-177",
+						0
+					],
+					"destination": [
+						"obj-27",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						48
+					],
+					"destination": [
+						"obj-178",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-178",
+						0
+					],
+					"destination": [
+						"obj-179",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-179",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						49
+					],
+					"destination": [
+						"obj-180",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-180",
+						0
+					],
+					"destination": [
+						"obj-181",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-181",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-181",
+						0
+					],
+					"destination": [
+						"obj-21",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						50
+					],
+					"destination": [
+						"obj-182",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-182",
+						0
+					],
+					"destination": [
+						"obj-183",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-183",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-183",
+						0
+					],
+					"destination": [
+						"obj-29",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
 						51
 					],
 					"destination": [
-						"obj-178",
+						"obj-184",
 						0
 					]
 				}
@@ -21720,11 +24238,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-178",
+						"obj-184",
 						0
 					],
 					"destination": [
-						"obj-179",
+						"obj-185",
 						0
 					]
 				}
@@ -21732,7 +24250,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-179",
+						"obj-185",
 						0
 					],
 					"destination": [
@@ -21744,11 +24262,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						52
 					],
 					"destination": [
-						"obj-180",
+						"obj-186",
 						0
 					]
 				}
@@ -21756,11 +24274,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-180",
+						"obj-186",
 						0
 					],
 					"destination": [
-						"obj-181",
+						"obj-187",
 						0
 					]
 				}
@@ -21768,7 +24286,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-181",
+						"obj-187",
 						0
 					],
 					"destination": [
@@ -21780,7 +24298,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-181",
+						"obj-187",
 						0
 					],
 					"destination": [
@@ -21792,11 +24310,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						53
 					],
 					"destination": [
-						"obj-182",
+						"obj-188",
 						0
 					]
 				}
@@ -21804,11 +24322,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-182",
+						"obj-188",
 						0
 					],
 					"destination": [
-						"obj-183",
+						"obj-189",
 						0
 					]
 				}
@@ -21816,7 +24334,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-183",
+						"obj-189",
 						0
 					],
 					"destination": [
@@ -21828,11 +24346,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						54
 					],
 					"destination": [
-						"obj-184",
+						"obj-190",
 						0
 					]
 				}
@@ -21840,11 +24358,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-184",
+						"obj-190",
 						0
 					],
 					"destination": [
-						"obj-185",
+						"obj-191",
 						0
 					]
 				}
@@ -21852,7 +24370,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-185",
+						"obj-191",
 						0
 					],
 					"destination": [
@@ -21864,7 +24382,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-185",
+						"obj-191",
 						0
 					],
 					"destination": [
@@ -21876,7 +24394,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-185",
+						"obj-191",
 						0
 					],
 					"destination": [
@@ -21888,7 +24406,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-185",
+						"obj-191",
 						0
 					],
 					"destination": [
@@ -21900,11 +24418,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						55
 					],
 					"destination": [
-						"obj-186",
+						"obj-192",
 						0
 					]
 				}
@@ -21912,11 +24430,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-186",
+						"obj-192",
 						0
 					],
 					"destination": [
-						"obj-187",
+						"obj-193",
 						0
 					]
 				}
@@ -21924,7 +24442,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-187",
+						"obj-193",
 						0
 					],
 					"destination": [
@@ -21936,7 +24454,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-187",
+						"obj-193",
 						0
 					],
 					"destination": [
@@ -21948,7 +24466,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-187",
+						"obj-193",
 						0
 					],
 					"destination": [
@@ -21960,7 +24478,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-187",
+						"obj-193",
 						0
 					],
 					"destination": [
@@ -21972,11 +24490,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						56
 					],
 					"destination": [
-						"obj-188",
+						"obj-194",
 						0
 					]
 				}
@@ -21984,11 +24502,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-188",
+						"obj-194",
 						0
 					],
 					"destination": [
-						"obj-189",
+						"obj-195",
 						0
 					]
 				}
@@ -21996,7 +24514,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-189",
+						"obj-195",
 						0
 					],
 					"destination": [
@@ -22008,7 +24526,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-189",
+						"obj-195",
 						0
 					],
 					"destination": [
@@ -22020,7 +24538,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-189",
+						"obj-195",
 						0
 					],
 					"destination": [
@@ -22032,7 +24550,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-189",
+						"obj-195",
 						0
 					],
 					"destination": [
@@ -22044,11 +24562,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						57
 					],
 					"destination": [
-						"obj-190",
+						"obj-196",
 						0
 					]
 				}
@@ -22056,11 +24574,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-190",
+						"obj-196",
 						0
 					],
 					"destination": [
-						"obj-191",
+						"obj-197",
 						0
 					]
 				}
@@ -22068,7 +24586,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-191",
+						"obj-197",
 						0
 					],
 					"destination": [
@@ -22080,11 +24598,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-191",
+						"obj-197",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -22092,11 +24610,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						58
 					],
 					"destination": [
-						"obj-192",
+						"obj-198",
 						0
 					]
 				}
@@ -22104,11 +24622,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-192",
+						"obj-198",
 						0
 					],
 					"destination": [
-						"obj-193",
+						"obj-199",
 						0
 					]
 				}
@@ -22116,7 +24634,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-193",
+						"obj-199",
 						0
 					],
 					"destination": [
@@ -22128,11 +24646,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-193",
+						"obj-199",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -22140,11 +24658,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						59
 					],
 					"destination": [
-						"obj-194",
+						"obj-200",
 						0
 					]
 				}
@@ -22152,11 +24670,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-194",
+						"obj-200",
 						0
 					],
 					"destination": [
-						"obj-195",
+						"obj-201",
 						0
 					]
 				}
@@ -22164,7 +24682,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-195",
+						"obj-201",
 						0
 					],
 					"destination": [
@@ -22176,11 +24694,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-195",
+						"obj-201",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -22188,11 +24706,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						60
 					],
 					"destination": [
-						"obj-196",
+						"obj-202",
 						0
 					]
 				}
@@ -22200,11 +24718,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-196",
+						"obj-202",
 						0
 					],
 					"destination": [
-						"obj-197",
+						"obj-203",
 						0
 					]
 				}
@@ -22212,7 +24730,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-197",
+						"obj-203",
 						0
 					],
 					"destination": [
@@ -22224,11 +24742,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-197",
+						"obj-203",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -22236,11 +24754,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						61
 					],
 					"destination": [
-						"obj-198",
+						"obj-204",
 						0
 					]
 				}
@@ -22248,11 +24766,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-198",
+						"obj-204",
 						0
 					],
 					"destination": [
-						"obj-199",
+						"obj-205",
 						0
 					]
 				}
@@ -22260,7 +24778,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-199",
+						"obj-205",
 						0
 					],
 					"destination": [
@@ -22272,11 +24790,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-199",
+						"obj-205",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -22284,11 +24802,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						62
 					],
 					"destination": [
-						"obj-200",
+						"obj-206",
 						0
 					]
 				}
@@ -22296,11 +24814,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-200",
+						"obj-206",
 						0
 					],
 					"destination": [
-						"obj-201",
+						"obj-207",
 						0
 					]
 				}
@@ -22308,7 +24826,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-201",
+						"obj-207",
 						0
 					],
 					"destination": [
@@ -22320,11 +24838,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-201",
+						"obj-207",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -22332,11 +24850,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						63
 					],
 					"destination": [
-						"obj-202",
+						"obj-208",
 						0
 					]
 				}
@@ -22344,11 +24862,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-202",
+						"obj-208",
 						0
 					],
 					"destination": [
-						"obj-203",
+						"obj-209",
 						0
 					]
 				}
@@ -22356,7 +24874,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-203",
+						"obj-209",
 						0
 					],
 					"destination": [
@@ -22368,11 +24886,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-203",
+						"obj-209",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -22380,11 +24898,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						64
 					],
 					"destination": [
-						"obj-204",
+						"obj-210",
 						0
 					]
 				}
@@ -22392,11 +24910,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-204",
+						"obj-210",
 						0
 					],
 					"destination": [
-						"obj-205",
+						"obj-211",
 						0
 					]
 				}
@@ -22404,7 +24922,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-205",
+						"obj-211",
 						0
 					],
 					"destination": [
@@ -22416,11 +24934,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-205",
+						"obj-211",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -22428,11 +24946,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						65
 					],
 					"destination": [
-						"obj-206",
+						"obj-212",
 						0
 					]
 				}
@@ -22440,11 +24958,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-206",
+						"obj-212",
 						0
 					],
 					"destination": [
-						"obj-207",
+						"obj-213",
 						0
 					]
 				}
@@ -22452,7 +24970,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-207",
+						"obj-213",
 						0
 					],
 					"destination": [
@@ -22464,11 +24982,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-207",
+						"obj-213",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -22476,11 +24994,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						66
 					],
 					"destination": [
-						"obj-208",
+						"obj-214",
 						0
 					]
 				}
@@ -22488,11 +25006,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-208",
+						"obj-214",
 						0
 					],
 					"destination": [
-						"obj-209",
+						"obj-215",
 						0
 					]
 				}
@@ -22500,7 +25018,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-209",
+						"obj-215",
 						0
 					],
 					"destination": [
@@ -22512,11 +25030,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-209",
+						"obj-215",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -22524,11 +25042,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						67
 					],
 					"destination": [
-						"obj-210",
+						"obj-216",
 						0
 					]
 				}
@@ -22536,11 +25054,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-210",
+						"obj-216",
 						0
 					],
 					"destination": [
-						"obj-211",
+						"obj-217",
 						0
 					]
 				}
@@ -22548,7 +25066,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-211",
+						"obj-217",
 						0
 					],
 					"destination": [
@@ -22560,11 +25078,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-211",
+						"obj-217",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -22572,11 +25090,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						68
 					],
 					"destination": [
-						"obj-212",
+						"obj-218",
 						0
 					]
 				}
@@ -22584,11 +25102,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-212",
+						"obj-218",
 						0
 					],
 					"destination": [
-						"obj-213",
+						"obj-219",
 						0
 					]
 				}
@@ -22596,7 +25114,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-213",
+						"obj-219",
 						0
 					],
 					"destination": [
@@ -22608,11 +25126,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-213",
+						"obj-219",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -22620,11 +25138,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						69
 					],
 					"destination": [
-						"obj-214",
+						"obj-220",
 						0
 					]
 				}
@@ -22632,11 +25150,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-214",
+						"obj-220",
 						0
 					],
 					"destination": [
-						"obj-215",
+						"obj-221",
 						0
 					]
 				}
@@ -22644,7 +25162,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-215",
+						"obj-221",
 						0
 					],
 					"destination": [
@@ -22656,11 +25174,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-215",
+						"obj-221",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -22668,11 +25186,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						70
 					],
 					"destination": [
-						"obj-216",
+						"obj-222",
 						0
 					]
 				}
@@ -22680,11 +25198,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-216",
+						"obj-222",
 						0
 					],
 					"destination": [
-						"obj-217",
+						"obj-223",
 						0
 					]
 				}
@@ -22692,7 +25210,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-217",
+						"obj-223",
 						0
 					],
 					"destination": [
@@ -22704,11 +25222,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-217",
+						"obj-223",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -22716,11 +25234,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						71
 					],
 					"destination": [
-						"obj-218",
+						"obj-224",
 						0
 					]
 				}
@@ -22728,11 +25246,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-218",
+						"obj-224",
 						0
 					],
 					"destination": [
-						"obj-219",
+						"obj-225",
 						0
 					]
 				}
@@ -22740,7 +25258,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-219",
+						"obj-225",
 						0
 					],
 					"destination": [
@@ -22752,11 +25270,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-219",
+						"obj-225",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -22764,11 +25282,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						72
 					],
 					"destination": [
-						"obj-220",
+						"obj-226",
 						0
 					]
 				}
@@ -22776,11 +25294,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-220",
+						"obj-226",
 						0
 					],
 					"destination": [
-						"obj-221",
+						"obj-227",
 						0
 					]
 				}
@@ -22788,7 +25306,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-221",
+						"obj-227",
 						0
 					],
 					"destination": [
@@ -22800,11 +25318,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-221",
+						"obj-227",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -22812,11 +25330,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						73
 					],
 					"destination": [
-						"obj-222",
+						"obj-228",
 						0
 					]
 				}
@@ -22824,11 +25342,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-222",
+						"obj-228",
 						0
 					],
 					"destination": [
-						"obj-223",
+						"obj-229",
 						0
 					]
 				}
@@ -22836,7 +25354,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-223",
+						"obj-229",
 						0
 					],
 					"destination": [
@@ -22848,11 +25366,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-223",
+						"obj-229",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -22860,11 +25378,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						74
 					],
 					"destination": [
-						"obj-224",
+						"obj-230",
 						0
 					]
 				}
@@ -22872,11 +25390,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-224",
+						"obj-230",
 						0
 					],
 					"destination": [
-						"obj-225",
+						"obj-231",
 						0
 					]
 				}
@@ -22884,7 +25402,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-225",
+						"obj-231",
 						0
 					],
 					"destination": [
@@ -22896,11 +25414,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-225",
+						"obj-231",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -22908,11 +25426,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						75
 					],
 					"destination": [
-						"obj-226",
+						"obj-232",
 						0
 					]
 				}
@@ -22920,11 +25438,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-226",
+						"obj-232",
 						0
 					],
 					"destination": [
-						"obj-227",
+						"obj-233",
 						0
 					]
 				}
@@ -22932,7 +25450,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-227",
+						"obj-233",
 						0
 					],
 					"destination": [
@@ -22944,11 +25462,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-227",
+						"obj-233",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -22956,11 +25474,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						76
 					],
 					"destination": [
-						"obj-228",
+						"obj-234",
 						0
 					]
 				}
@@ -22968,11 +25486,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-228",
+						"obj-234",
 						0
 					],
 					"destination": [
-						"obj-229",
+						"obj-235",
 						0
 					]
 				}
@@ -22980,7 +25498,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-229",
+						"obj-235",
 						0
 					],
 					"destination": [
@@ -22992,11 +25510,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-229",
+						"obj-235",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -23004,11 +25522,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						77
 					],
 					"destination": [
-						"obj-230",
+						"obj-236",
 						0
 					]
 				}
@@ -23016,11 +25534,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-230",
+						"obj-236",
 						0
 					],
 					"destination": [
-						"obj-231",
+						"obj-237",
 						0
 					]
 				}
@@ -23028,7 +25546,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-231",
+						"obj-237",
 						0
 					],
 					"destination": [
@@ -23040,11 +25558,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-231",
+						"obj-237",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -23052,11 +25570,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						78
 					],
 					"destination": [
-						"obj-232",
+						"obj-238",
 						0
 					]
 				}
@@ -23064,11 +25582,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-232",
+						"obj-238",
 						0
 					],
 					"destination": [
-						"obj-233",
+						"obj-239",
 						0
 					]
 				}
@@ -23076,7 +25594,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-233",
+						"obj-239",
 						0
 					],
 					"destination": [
@@ -23088,11 +25606,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-233",
+						"obj-239",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -23100,11 +25618,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						79
 					],
 					"destination": [
-						"obj-234",
+						"obj-240",
 						0
 					]
 				}
@@ -23112,11 +25630,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-234",
+						"obj-240",
 						0
 					],
 					"destination": [
-						"obj-235",
+						"obj-241",
 						0
 					]
 				}
@@ -23124,7 +25642,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-235",
+						"obj-241",
 						0
 					],
 					"destination": [
@@ -23136,11 +25654,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-235",
+						"obj-241",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -23148,11 +25666,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						80
 					],
 					"destination": [
-						"obj-236",
+						"obj-242",
 						0
 					]
 				}
@@ -23160,11 +25678,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-236",
+						"obj-242",
 						0
 					],
 					"destination": [
-						"obj-237",
+						"obj-243",
 						0
 					]
 				}
@@ -23172,7 +25690,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-237",
+						"obj-243",
 						0
 					],
 					"destination": [
@@ -23184,11 +25702,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-237",
+						"obj-243",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -23196,11 +25714,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						81
 					],
 					"destination": [
-						"obj-238",
+						"obj-244",
 						0
 					]
 				}
@@ -23208,11 +25726,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-238",
+						"obj-244",
 						0
 					],
 					"destination": [
-						"obj-239",
+						"obj-245",
 						0
 					]
 				}
@@ -23220,7 +25738,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-239",
+						"obj-245",
 						0
 					],
 					"destination": [
@@ -23232,11 +25750,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-239",
+						"obj-245",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -23244,11 +25762,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						82
 					],
 					"destination": [
-						"obj-240",
+						"obj-246",
 						0
 					]
 				}
@@ -23256,11 +25774,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-240",
+						"obj-246",
 						0
 					],
 					"destination": [
-						"obj-241",
+						"obj-247",
 						0
 					]
 				}
@@ -23268,7 +25786,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-241",
+						"obj-247",
 						0
 					],
 					"destination": [
@@ -23280,11 +25798,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-241",
+						"obj-247",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -23292,11 +25810,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						83
 					],
 					"destination": [
-						"obj-242",
+						"obj-248",
 						0
 					]
 				}
@@ -23304,11 +25822,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-242",
+						"obj-248",
 						0
 					],
 					"destination": [
-						"obj-243",
+						"obj-249",
 						0
 					]
 				}
@@ -23316,7 +25834,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-243",
+						"obj-249",
 						0
 					],
 					"destination": [
@@ -23328,11 +25846,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-243",
+						"obj-249",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -23340,11 +25858,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						84
 					],
 					"destination": [
-						"obj-244",
+						"obj-250",
 						0
 					]
 				}
@@ -23352,11 +25870,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-244",
+						"obj-250",
 						0
 					],
 					"destination": [
-						"obj-245",
+						"obj-251",
 						0
 					]
 				}
@@ -23364,7 +25882,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-245",
+						"obj-251",
 						0
 					],
 					"destination": [
@@ -23376,11 +25894,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-245",
+						"obj-251",
 						0
 					],
 					"destination": [
-						"obj-30",
+						"obj-31",
 						0
 					]
 				}
@@ -23388,152 +25906,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						85
-					],
-					"destination": [
-						"obj-246",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-246",
-						0
-					],
-					"destination": [
-						"obj-247",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-247",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-247",
-						0
-					],
-					"destination": [
-						"obj-30",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						86
-					],
-					"destination": [
-						"obj-248",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-248",
-						0
-					],
-					"destination": [
-						"obj-249",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-249",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-249",
-						0
-					],
-					"destination": [
-						"obj-30",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						87
-					],
-					"destination": [
-						"obj-250",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-250",
-						0
-					],
-					"destination": [
-						"obj-251",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-251",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-251",
-						0
-					],
-					"destination": [
-						"obj-21",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						88
 					],
 					"destination": [
 						"obj-252",
@@ -23556,11 +25930,155 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-253",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-253",
+						0
+					],
+					"destination": [
+						"obj-31",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						86
+					],
+					"destination": [
+						"obj-254",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-254",
+						0
+					],
+					"destination": [
+						"obj-255",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-255",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-255",
+						0
+					],
+					"destination": [
+						"obj-31",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						87
+					],
+					"destination": [
+						"obj-256",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-256",
+						0
+					],
+					"destination": [
+						"obj-257",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-257",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-257",
+						0
+					],
+					"destination": [
+						"obj-21",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						88
+					],
+					"destination": [
+						"obj-258",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-258",
+						0
+					],
+					"destination": [
+						"obj-259",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
 						89
 					],
 					"destination": [
-						"obj-254",
+						"obj-260",
 						0
 					]
 				}
@@ -23568,11 +26086,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-254",
+						"obj-260",
 						0
 					],
 					"destination": [
-						"obj-255",
+						"obj-261",
 						0
 					]
 				}
@@ -23580,7 +26098,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-255",
+						"obj-261",
 						0
 					],
 					"destination": [
@@ -23592,7 +26110,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-255",
+						"obj-261",
 						0
 					],
 					"destination": [
@@ -23604,11 +26122,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						90
 					],
 					"destination": [
-						"obj-256",
+						"obj-262",
 						0
 					]
 				}
@@ -23616,11 +26134,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-256",
+						"obj-262",
 						0
 					],
 					"destination": [
-						"obj-257",
+						"obj-263",
 						0
 					]
 				}
@@ -23628,7 +26146,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-257",
+						"obj-263",
 						0
 					],
 					"destination": [
@@ -23640,7 +26158,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-257",
+						"obj-263",
 						0
 					],
 					"destination": [
@@ -23652,11 +26170,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						91
 					],
 					"destination": [
-						"obj-258",
+						"obj-264",
 						0
 					]
 				}
@@ -23664,11 +26182,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-258",
+						"obj-264",
 						0
 					],
 					"destination": [
-						"obj-259",
+						"obj-265",
 						0
 					]
 				}
@@ -23676,7 +26194,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-259",
+						"obj-265",
 						0
 					],
 					"destination": [
@@ -23688,7 +26206,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-259",
+						"obj-265",
 						0
 					],
 					"destination": [
@@ -23700,11 +26218,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						92
 					],
 					"destination": [
-						"obj-260",
+						"obj-266",
 						0
 					]
 				}
@@ -23712,11 +26230,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-260",
+						"obj-266",
 						0
 					],
 					"destination": [
-						"obj-261",
+						"obj-267",
 						0
 					]
 				}
@@ -23724,7 +26242,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-261",
+						"obj-267",
 						0
 					],
 					"destination": [
@@ -23736,7 +26254,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-261",
+						"obj-267",
 						0
 					],
 					"destination": [
@@ -23748,11 +26266,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						93
 					],
 					"destination": [
-						"obj-262",
+						"obj-268",
 						0
 					]
 				}
@@ -23760,11 +26278,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-262",
+						"obj-268",
 						0
 					],
 					"destination": [
-						"obj-263",
+						"obj-269",
 						0
 					]
 				}
@@ -23772,7 +26290,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-263",
+						"obj-269",
 						0
 					],
 					"destination": [
@@ -23784,7 +26302,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-263",
+						"obj-269",
 						0
 					],
 					"destination": [
@@ -23796,11 +26314,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						94
 					],
 					"destination": [
-						"obj-264",
+						"obj-270",
 						0
 					]
 				}
@@ -23808,11 +26326,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-264",
+						"obj-270",
 						0
 					],
 					"destination": [
-						"obj-265",
+						"obj-271",
 						0
 					]
 				}
@@ -23820,7 +26338,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-265",
+						"obj-271",
 						0
 					],
 					"destination": [
@@ -23832,7 +26350,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-265",
+						"obj-271",
 						0
 					],
 					"destination": [
@@ -23844,11 +26362,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						95
 					],
 					"destination": [
-						"obj-266",
+						"obj-272",
 						0
 					]
 				}
@@ -23856,11 +26374,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-266",
+						"obj-272",
 						0
 					],
 					"destination": [
-						"obj-267",
+						"obj-273",
 						0
 					]
 				}
@@ -23868,7 +26386,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-267",
+						"obj-273",
 						0
 					],
 					"destination": [
@@ -23880,7 +26398,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-267",
+						"obj-273",
 						0
 					],
 					"destination": [
@@ -23892,11 +26410,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						96
 					],
 					"destination": [
-						"obj-268",
+						"obj-274",
 						0
 					]
 				}
@@ -23904,11 +26422,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-268",
+						"obj-274",
 						0
 					],
 					"destination": [
-						"obj-269",
+						"obj-275",
 						0
 					]
 				}
@@ -23916,7 +26434,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-269",
+						"obj-275",
 						0
 					],
 					"destination": [
@@ -23928,7 +26446,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-269",
+						"obj-275",
 						0
 					],
 					"destination": [
@@ -23940,11 +26458,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						97
 					],
 					"destination": [
-						"obj-270",
+						"obj-276",
 						0
 					]
 				}
@@ -23952,11 +26470,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-270",
+						"obj-276",
 						0
 					],
 					"destination": [
-						"obj-271",
+						"obj-277",
 						0
 					]
 				}
@@ -23964,7 +26482,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-271",
+						"obj-277",
 						0
 					],
 					"destination": [
@@ -23976,7 +26494,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-271",
+						"obj-277",
 						0
 					],
 					"destination": [
@@ -23988,11 +26506,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						98
 					],
 					"destination": [
-						"obj-272",
+						"obj-278",
 						0
 					]
 				}
@@ -24000,11 +26518,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-272",
+						"obj-278",
 						0
 					],
 					"destination": [
-						"obj-273",
+						"obj-279",
 						0
 					]
 				}
@@ -24012,7 +26530,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-273",
+						"obj-279",
 						0
 					],
 					"destination": [
@@ -24024,7 +26542,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-273",
+						"obj-279",
 						0
 					],
 					"destination": [
@@ -24036,11 +26554,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						99
 					],
 					"destination": [
-						"obj-274",
+						"obj-280",
 						0
 					]
 				}
@@ -24048,11 +26566,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-274",
+						"obj-280",
 						0
 					],
 					"destination": [
-						"obj-275",
+						"obj-281",
 						0
 					]
 				}
@@ -24060,7 +26578,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-275",
+						"obj-281",
 						0
 					],
 					"destination": [
@@ -24072,7 +26590,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-275",
+						"obj-281",
 						0
 					],
 					"destination": [
@@ -24084,11 +26602,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						100
 					],
 					"destination": [
-						"obj-276",
+						"obj-282",
 						0
 					]
 				}
@@ -24096,11 +26614,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-276",
+						"obj-282",
 						0
 					],
 					"destination": [
-						"obj-277",
+						"obj-283",
 						0
 					]
 				}
@@ -24108,7 +26626,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-277",
+						"obj-283",
 						0
 					],
 					"destination": [
@@ -24120,7 +26638,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-277",
+						"obj-283",
 						0
 					],
 					"destination": [
@@ -24132,11 +26650,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						101
 					],
 					"destination": [
-						"obj-278",
+						"obj-284",
 						0
 					]
 				}
@@ -24144,11 +26662,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-278",
+						"obj-284",
 						0
 					],
 					"destination": [
-						"obj-279",
+						"obj-285",
 						0
 					]
 				}
@@ -24156,7 +26674,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-279",
+						"obj-285",
 						0
 					],
 					"destination": [
@@ -24168,7 +26686,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-279",
+						"obj-285",
 						0
 					],
 					"destination": [
@@ -24180,11 +26698,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						102
 					],
 					"destination": [
-						"obj-280",
+						"obj-286",
 						0
 					]
 				}
@@ -24192,11 +26710,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-280",
+						"obj-286",
 						0
 					],
 					"destination": [
-						"obj-281",
+						"obj-287",
 						0
 					]
 				}
@@ -24204,7 +26722,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-281",
+						"obj-287",
 						0
 					],
 					"destination": [
@@ -24216,7 +26734,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-281",
+						"obj-287",
 						0
 					],
 					"destination": [
@@ -24228,11 +26746,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						103
 					],
 					"destination": [
-						"obj-282",
+						"obj-288",
 						0
 					]
 				}
@@ -24240,11 +26758,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-282",
+						"obj-288",
 						0
 					],
 					"destination": [
-						"obj-283",
+						"obj-289",
 						0
 					]
 				}
@@ -24252,7 +26770,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-283",
+						"obj-289",
 						0
 					],
 					"destination": [
@@ -24264,7 +26782,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-283",
+						"obj-289",
 						0
 					],
 					"destination": [
@@ -24276,11 +26794,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						104
 					],
 					"destination": [
-						"obj-284",
+						"obj-290",
 						0
 					]
 				}
@@ -24288,11 +26806,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-284",
+						"obj-290",
 						0
 					],
 					"destination": [
-						"obj-285",
+						"obj-291",
 						0
 					]
 				}
@@ -24300,7 +26818,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-285",
+						"obj-291",
 						0
 					],
 					"destination": [
@@ -24312,11 +26830,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-285",
+						"obj-291",
 						0
 					],
 					"destination": [
-						"obj-27",
+						"obj-28",
 						0
 					]
 				}
@@ -24324,11 +26842,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
+						"obj-80",
 						105
 					],
 					"destination": [
-						"obj-286",
+						"obj-292",
 						0
 					]
 				}
@@ -24336,11 +26854,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-286",
+						"obj-292",
 						0
 					],
 					"destination": [
-						"obj-287",
+						"obj-293",
 						0
 					]
 				}
@@ -24348,7 +26866,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-287",
+						"obj-293",
 						0
 					],
 					"destination": [
@@ -24360,7 +26878,19 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-287",
+						"obj-293",
+						0
+					],
+					"destination": [
+						"obj-28",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-293",
 						0
 					],
 					"destination": [
@@ -24372,7 +26902,3403 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-287",
+						"obj-80",
+						106
+					],
+					"destination": [
+						"obj-294",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-294",
+						0
+					],
+					"destination": [
+						"obj-295",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-295",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-295",
+						0
+					],
+					"destination": [
+						"obj-24",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-295",
+						0
+					],
+					"destination": [
+						"obj-22",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						107
+					],
+					"destination": [
+						"obj-296",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-296",
+						0
+					],
+					"destination": [
+						"obj-297",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-297",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-297",
+						0
+					],
+					"destination": [
+						"obj-24",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-297",
+						0
+					],
+					"destination": [
+						"obj-22",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						108
+					],
+					"destination": [
+						"obj-298",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-298",
+						0
+					],
+					"destination": [
+						"obj-299",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-299",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-299",
+						0
+					],
+					"destination": [
+						"obj-24",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-299",
+						0
+					],
+					"destination": [
+						"obj-22",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						109
+					],
+					"destination": [
+						"obj-300",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-300",
+						0
+					],
+					"destination": [
+						"obj-301",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-301",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-301",
+						0
+					],
+					"destination": [
+						"obj-21",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						110
+					],
+					"destination": [
+						"obj-302",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-302",
+						0
+					],
+					"destination": [
+						"obj-303",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-303",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-303",
+						0
+					],
+					"destination": [
+						"obj-24",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-303",
+						0
+					],
+					"destination": [
+						"obj-22",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-303",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						111
+					],
+					"destination": [
+						"obj-304",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-304",
+						0
+					],
+					"destination": [
+						"obj-305",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-305",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-305",
+						0
+					],
+					"destination": [
+						"obj-24",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-305",
+						0
+					],
+					"destination": [
+						"obj-22",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-305",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						112
+					],
+					"destination": [
+						"obj-306",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-306",
+						0
+					],
+					"destination": [
+						"obj-307",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-307",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-307",
+						0
+					],
+					"destination": [
+						"obj-24",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-307",
+						0
+					],
+					"destination": [
+						"obj-22",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						113
+					],
+					"destination": [
+						"obj-308",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-308",
+						0
+					],
+					"destination": [
+						"obj-309",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-309",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-309",
+						0
+					],
+					"destination": [
+						"obj-24",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-309",
+						0
+					],
+					"destination": [
+						"obj-22",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-309",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						114
+					],
+					"destination": [
+						"obj-310",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-310",
+						0
+					],
+					"destination": [
+						"obj-311",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-311",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-311",
+						0
+					],
+					"destination": [
+						"obj-24",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-311",
+						0
+					],
+					"destination": [
+						"obj-22",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-311",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						115
+					],
+					"destination": [
+						"obj-312",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-312",
+						0
+					],
+					"destination": [
+						"obj-313",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-313",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-313",
+						0
+					],
+					"destination": [
+						"obj-24",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-313",
+						0
+					],
+					"destination": [
+						"obj-22",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						116
+					],
+					"destination": [
+						"obj-314",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-314",
+						0
+					],
+					"destination": [
+						"obj-315",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-315",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-315",
+						0
+					],
+					"destination": [
+						"obj-24",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-315",
+						0
+					],
+					"destination": [
+						"obj-22",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-315",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						117
+					],
+					"destination": [
+						"obj-316",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-316",
+						0
+					],
+					"destination": [
+						"obj-317",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-317",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-317",
+						0
+					],
+					"destination": [
+						"obj-24",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-317",
+						0
+					],
+					"destination": [
+						"obj-22",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-317",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						118
+					],
+					"destination": [
+						"obj-318",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-318",
+						0
+					],
+					"destination": [
+						"obj-319",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-319",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-319",
+						0
+					],
+					"destination": [
+						"obj-24",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-319",
+						0
+					],
+					"destination": [
+						"obj-22",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						119
+					],
+					"destination": [
+						"obj-320",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-320",
+						0
+					],
+					"destination": [
+						"obj-321",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-321",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-321",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-321",
+						0
+					],
+					"destination": [
+						"obj-35",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						120
+					],
+					"destination": [
+						"obj-322",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-322",
+						0
+					],
+					"destination": [
+						"obj-323",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-323",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-323",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-323",
+						0
+					],
+					"destination": [
+						"obj-35",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						121
+					],
+					"destination": [
+						"obj-324",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-324",
+						0
+					],
+					"destination": [
+						"obj-325",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-325",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-325",
+						0
+					],
+					"destination": [
+						"obj-21",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						122
+					],
+					"destination": [
+						"obj-326",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-326",
+						0
+					],
+					"destination": [
+						"obj-327",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-327",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-327",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						123
+					],
+					"destination": [
+						"obj-328",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-328",
+						0
+					],
+					"destination": [
+						"obj-329",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-329",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-329",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						124
+					],
+					"destination": [
+						"obj-330",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-330",
+						0
+					],
+					"destination": [
+						"obj-331",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-331",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-331",
+						0
+					],
+					"destination": [
+						"obj-21",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						125
+					],
+					"destination": [
+						"obj-332",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-332",
+						0
+					],
+					"destination": [
+						"obj-333",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-333",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-333",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						126
+					],
+					"destination": [
+						"obj-334",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-334",
+						0
+					],
+					"destination": [
+						"obj-335",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-335",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-335",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						127
+					],
+					"destination": [
+						"obj-336",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-336",
+						0
+					],
+					"destination": [
+						"obj-337",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-337",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-337",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						128
+					],
+					"destination": [
+						"obj-338",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-338",
+						0
+					],
+					"destination": [
+						"obj-339",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-339",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-339",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						129
+					],
+					"destination": [
+						"obj-340",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-340",
+						0
+					],
+					"destination": [
+						"obj-341",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-341",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-341",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						130
+					],
+					"destination": [
+						"obj-342",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-342",
+						0
+					],
+					"destination": [
+						"obj-343",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-343",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-343",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						131
+					],
+					"destination": [
+						"obj-344",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-344",
+						0
+					],
+					"destination": [
+						"obj-345",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-345",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-345",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						132
+					],
+					"destination": [
+						"obj-346",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-346",
+						0
+					],
+					"destination": [
+						"obj-347",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-347",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-347",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						133
+					],
+					"destination": [
+						"obj-348",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-348",
+						0
+					],
+					"destination": [
+						"obj-349",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-349",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-349",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						134
+					],
+					"destination": [
+						"obj-350",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-350",
+						0
+					],
+					"destination": [
+						"obj-351",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-351",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-351",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						135
+					],
+					"destination": [
+						"obj-352",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-352",
+						0
+					],
+					"destination": [
+						"obj-353",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-353",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-353",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						136
+					],
+					"destination": [
+						"obj-354",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-354",
+						0
+					],
+					"destination": [
+						"obj-355",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-355",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-355",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						137
+					],
+					"destination": [
+						"obj-356",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-356",
+						0
+					],
+					"destination": [
+						"obj-357",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-357",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-357",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						138
+					],
+					"destination": [
+						"obj-358",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-358",
+						0
+					],
+					"destination": [
+						"obj-359",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-359",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-359",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						139
+					],
+					"destination": [
+						"obj-360",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-360",
+						0
+					],
+					"destination": [
+						"obj-361",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-361",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-361",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						140
+					],
+					"destination": [
+						"obj-362",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-362",
+						0
+					],
+					"destination": [
+						"obj-363",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-363",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-363",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						141
+					],
+					"destination": [
+						"obj-364",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-364",
+						0
+					],
+					"destination": [
+						"obj-365",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-365",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-365",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						142
+					],
+					"destination": [
+						"obj-366",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-366",
+						0
+					],
+					"destination": [
+						"obj-367",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-367",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-367",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						143
+					],
+					"destination": [
+						"obj-368",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-368",
+						0
+					],
+					"destination": [
+						"obj-369",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-369",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-369",
+						0
+					],
+					"destination": [
+						"obj-22",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						144
+					],
+					"destination": [
+						"obj-370",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-370",
+						0
+					],
+					"destination": [
+						"obj-371",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-371",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-371",
+						0
+					],
+					"destination": [
+						"obj-22",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						145
+					],
+					"destination": [
+						"obj-372",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-372",
+						0
+					],
+					"destination": [
+						"obj-373",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-373",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-373",
+						0
+					],
+					"destination": [
+						"obj-22",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						146
+					],
+					"destination": [
+						"obj-374",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-374",
+						0
+					],
+					"destination": [
+						"obj-375",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-375",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-375",
+						0
+					],
+					"destination": [
+						"obj-22",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						147
+					],
+					"destination": [
+						"obj-376",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-376",
+						0
+					],
+					"destination": [
+						"obj-377",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-377",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-377",
+						0
+					],
+					"destination": [
+						"obj-22",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						148
+					],
+					"destination": [
+						"obj-378",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-378",
+						0
+					],
+					"destination": [
+						"obj-379",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-379",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-379",
+						0
+					],
+					"destination": [
+						"obj-21",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						149
+					],
+					"destination": [
+						"obj-380",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-380",
+						0
+					],
+					"destination": [
+						"obj-381",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-381",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-381",
+						0
+					],
+					"destination": [
+						"obj-21",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						150
+					],
+					"destination": [
+						"obj-382",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-382",
+						0
+					],
+					"destination": [
+						"obj-383",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-383",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-383",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						151
+					],
+					"destination": [
+						"obj-384",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-384",
+						0
+					],
+					"destination": [
+						"obj-385",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-385",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-385",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						152
+					],
+					"destination": [
+						"obj-386",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-386",
+						0
+					],
+					"destination": [
+						"obj-387",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-387",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-387",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						153
+					],
+					"destination": [
+						"obj-388",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-388",
+						0
+					],
+					"destination": [
+						"obj-389",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-389",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-389",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						154
+					],
+					"destination": [
+						"obj-390",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-390",
+						0
+					],
+					"destination": [
+						"obj-391",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-391",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-391",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						155
+					],
+					"destination": [
+						"obj-392",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-392",
+						0
+					],
+					"destination": [
+						"obj-393",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-393",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-393",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						156
+					],
+					"destination": [
+						"obj-394",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-394",
+						0
+					],
+					"destination": [
+						"obj-395",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-395",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-395",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						157
+					],
+					"destination": [
+						"obj-396",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-396",
+						0
+					],
+					"destination": [
+						"obj-397",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-397",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-397",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						158
+					],
+					"destination": [
+						"obj-398",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-398",
+						0
+					],
+					"destination": [
+						"obj-399",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-399",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-399",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						159
+					],
+					"destination": [
+						"obj-400",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-400",
+						0
+					],
+					"destination": [
+						"obj-401",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-401",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-401",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						160
+					],
+					"destination": [
+						"obj-402",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-402",
+						0
+					],
+					"destination": [
+						"obj-403",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-403",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-403",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						161
+					],
+					"destination": [
+						"obj-404",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-404",
+						0
+					],
+					"destination": [
+						"obj-405",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-405",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-405",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						162
+					],
+					"destination": [
+						"obj-406",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-406",
+						0
+					],
+					"destination": [
+						"obj-407",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-407",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-407",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						163
+					],
+					"destination": [
+						"obj-408",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-408",
+						0
+					],
+					"destination": [
+						"obj-409",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-409",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-409",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						164
+					],
+					"destination": [
+						"obj-410",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-410",
+						0
+					],
+					"destination": [
+						"obj-411",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-411",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-411",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						165
+					],
+					"destination": [
+						"obj-412",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-412",
+						0
+					],
+					"destination": [
+						"obj-413",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-413",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-413",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						166
+					],
+					"destination": [
+						"obj-414",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-414",
+						0
+					],
+					"destination": [
+						"obj-415",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-415",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-415",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						167
+					],
+					"destination": [
+						"obj-416",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-416",
+						0
+					],
+					"destination": [
+						"obj-417",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-417",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-417",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						168
+					],
+					"destination": [
+						"obj-418",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-418",
+						0
+					],
+					"destination": [
+						"obj-419",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-419",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-419",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						169
+					],
+					"destination": [
+						"obj-420",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-420",
+						0
+					],
+					"destination": [
+						"obj-421",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-421",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-421",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						170
+					],
+					"destination": [
+						"obj-422",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-422",
+						0
+					],
+					"destination": [
+						"obj-423",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-423",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-423",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						171
+					],
+					"destination": [
+						"obj-424",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-424",
+						0
+					],
+					"destination": [
+						"obj-425",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-425",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-425",
 						0
 					],
 					"destination": [
@@ -24384,3371 +30310,911 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-74",
-						106
-					],
-					"destination": [
-						"obj-288",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-288",
-						0
-					],
-					"destination": [
-						"obj-289",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-289",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-289",
-						0
-					],
-					"destination": [
-						"obj-24",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-289",
-						0
-					],
-					"destination": [
-						"obj-22",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						107
-					],
-					"destination": [
-						"obj-290",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-290",
-						0
-					],
-					"destination": [
-						"obj-291",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-291",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-291",
-						0
-					],
-					"destination": [
-						"obj-24",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-291",
-						0
-					],
-					"destination": [
-						"obj-22",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						108
-					],
-					"destination": [
-						"obj-292",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-292",
-						0
-					],
-					"destination": [
-						"obj-293",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-293",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-293",
-						0
-					],
-					"destination": [
-						"obj-24",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-293",
-						0
-					],
-					"destination": [
-						"obj-22",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						109
-					],
-					"destination": [
-						"obj-294",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-294",
-						0
-					],
-					"destination": [
-						"obj-295",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-295",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-295",
-						0
-					],
-					"destination": [
-						"obj-21",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						110
-					],
-					"destination": [
-						"obj-296",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-296",
-						0
-					],
-					"destination": [
-						"obj-297",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-297",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-297",
-						0
-					],
-					"destination": [
-						"obj-24",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-297",
-						0
-					],
-					"destination": [
-						"obj-22",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-297",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						111
-					],
-					"destination": [
-						"obj-298",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-298",
-						0
-					],
-					"destination": [
-						"obj-299",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-299",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-299",
-						0
-					],
-					"destination": [
-						"obj-24",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-299",
-						0
-					],
-					"destination": [
-						"obj-22",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-299",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						112
-					],
-					"destination": [
-						"obj-300",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-300",
-						0
-					],
-					"destination": [
-						"obj-301",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-301",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-301",
-						0
-					],
-					"destination": [
-						"obj-24",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-301",
-						0
-					],
-					"destination": [
-						"obj-22",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						113
-					],
-					"destination": [
-						"obj-302",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-302",
-						0
-					],
-					"destination": [
-						"obj-303",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-303",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-303",
-						0
-					],
-					"destination": [
-						"obj-24",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-303",
-						0
-					],
-					"destination": [
-						"obj-22",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-303",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						114
-					],
-					"destination": [
-						"obj-304",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-304",
-						0
-					],
-					"destination": [
-						"obj-305",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-305",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-305",
-						0
-					],
-					"destination": [
-						"obj-24",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-305",
-						0
-					],
-					"destination": [
-						"obj-22",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-305",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						115
-					],
-					"destination": [
-						"obj-306",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-306",
-						0
-					],
-					"destination": [
-						"obj-307",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-307",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-307",
-						0
-					],
-					"destination": [
-						"obj-24",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-307",
-						0
-					],
-					"destination": [
-						"obj-22",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						116
-					],
-					"destination": [
-						"obj-308",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-308",
-						0
-					],
-					"destination": [
-						"obj-309",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-309",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-309",
-						0
-					],
-					"destination": [
-						"obj-24",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-309",
-						0
-					],
-					"destination": [
-						"obj-22",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-309",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						117
-					],
-					"destination": [
-						"obj-310",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-310",
-						0
-					],
-					"destination": [
-						"obj-311",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-311",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-311",
-						0
-					],
-					"destination": [
-						"obj-24",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-311",
-						0
-					],
-					"destination": [
-						"obj-22",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-311",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						118
-					],
-					"destination": [
-						"obj-312",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-312",
-						0
-					],
-					"destination": [
-						"obj-313",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-313",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-313",
-						0
-					],
-					"destination": [
-						"obj-24",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-313",
-						0
-					],
-					"destination": [
-						"obj-22",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						119
-					],
-					"destination": [
-						"obj-314",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-314",
-						0
-					],
-					"destination": [
-						"obj-315",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-315",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-315",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						120
-					],
-					"destination": [
-						"obj-316",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-316",
-						0
-					],
-					"destination": [
-						"obj-317",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-317",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-317",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						121
-					],
-					"destination": [
-						"obj-318",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-318",
-						0
-					],
-					"destination": [
-						"obj-319",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-319",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-319",
-						0
-					],
-					"destination": [
-						"obj-21",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						122
-					],
-					"destination": [
-						"obj-320",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-320",
-						0
-					],
-					"destination": [
-						"obj-321",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-321",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-321",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						123
-					],
-					"destination": [
-						"obj-322",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-322",
-						0
-					],
-					"destination": [
-						"obj-323",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-323",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-323",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						124
-					],
-					"destination": [
-						"obj-324",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-324",
-						0
-					],
-					"destination": [
-						"obj-325",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-325",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-325",
-						0
-					],
-					"destination": [
-						"obj-21",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						125
-					],
-					"destination": [
-						"obj-326",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-326",
-						0
-					],
-					"destination": [
-						"obj-327",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-327",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-327",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						126
-					],
-					"destination": [
-						"obj-328",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-328",
-						0
-					],
-					"destination": [
-						"obj-329",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-329",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-329",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						127
-					],
-					"destination": [
-						"obj-330",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-330",
-						0
-					],
-					"destination": [
-						"obj-331",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-331",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-331",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						128
-					],
-					"destination": [
-						"obj-332",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-332",
-						0
-					],
-					"destination": [
-						"obj-333",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-333",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-333",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						129
-					],
-					"destination": [
-						"obj-334",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-334",
-						0
-					],
-					"destination": [
-						"obj-335",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-335",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-335",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						130
-					],
-					"destination": [
-						"obj-336",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-336",
-						0
-					],
-					"destination": [
-						"obj-337",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-337",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-337",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						131
-					],
-					"destination": [
-						"obj-338",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-338",
-						0
-					],
-					"destination": [
-						"obj-339",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-339",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-339",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						132
-					],
-					"destination": [
-						"obj-340",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-340",
-						0
-					],
-					"destination": [
-						"obj-341",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-341",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-341",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						133
-					],
-					"destination": [
-						"obj-342",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-342",
-						0
-					],
-					"destination": [
-						"obj-343",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-343",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-343",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						134
-					],
-					"destination": [
-						"obj-344",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-344",
-						0
-					],
-					"destination": [
-						"obj-345",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-345",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-345",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						135
-					],
-					"destination": [
-						"obj-346",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-346",
-						0
-					],
-					"destination": [
-						"obj-347",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-347",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-347",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						136
-					],
-					"destination": [
-						"obj-348",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-348",
-						0
-					],
-					"destination": [
-						"obj-349",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-349",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-349",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						137
-					],
-					"destination": [
-						"obj-350",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-350",
-						0
-					],
-					"destination": [
-						"obj-351",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-351",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-351",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						138
-					],
-					"destination": [
-						"obj-352",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-352",
-						0
-					],
-					"destination": [
-						"obj-353",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-353",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-353",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						139
-					],
-					"destination": [
-						"obj-354",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-354",
-						0
-					],
-					"destination": [
-						"obj-355",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-355",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-355",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						140
-					],
-					"destination": [
-						"obj-356",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-356",
-						0
-					],
-					"destination": [
-						"obj-357",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-357",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-357",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						141
-					],
-					"destination": [
-						"obj-358",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-358",
-						0
-					],
-					"destination": [
-						"obj-359",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-359",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-359",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						142
-					],
-					"destination": [
-						"obj-360",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-360",
-						0
-					],
-					"destination": [
-						"obj-361",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-361",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-361",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						143
-					],
-					"destination": [
-						"obj-362",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-362",
-						0
-					],
-					"destination": [
-						"obj-363",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-363",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-363",
-						0
-					],
-					"destination": [
-						"obj-22",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						144
-					],
-					"destination": [
-						"obj-364",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-364",
-						0
-					],
-					"destination": [
-						"obj-365",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-365",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-365",
-						0
-					],
-					"destination": [
-						"obj-22",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						145
-					],
-					"destination": [
-						"obj-366",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-366",
-						0
-					],
-					"destination": [
-						"obj-367",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-367",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-367",
-						0
-					],
-					"destination": [
-						"obj-22",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						146
-					],
-					"destination": [
-						"obj-368",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-368",
-						0
-					],
-					"destination": [
-						"obj-369",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-369",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-369",
-						0
-					],
-					"destination": [
-						"obj-22",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						147
-					],
-					"destination": [
-						"obj-370",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-370",
-						0
-					],
-					"destination": [
-						"obj-371",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-371",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-371",
-						0
-					],
-					"destination": [
-						"obj-22",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						148
-					],
-					"destination": [
-						"obj-372",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-372",
-						0
-					],
-					"destination": [
-						"obj-373",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-373",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-373",
-						0
-					],
-					"destination": [
-						"obj-21",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						149
-					],
-					"destination": [
-						"obj-374",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-374",
-						0
-					],
-					"destination": [
-						"obj-375",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-375",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-375",
-						0
-					],
-					"destination": [
-						"obj-21",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						150
-					],
-					"destination": [
-						"obj-376",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-376",
-						0
-					],
-					"destination": [
-						"obj-377",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-377",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-377",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						151
-					],
-					"destination": [
-						"obj-378",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-378",
-						0
-					],
-					"destination": [
-						"obj-379",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-379",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-379",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						152
-					],
-					"destination": [
-						"obj-380",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-380",
-						0
-					],
-					"destination": [
-						"obj-381",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-381",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-381",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						153
-					],
-					"destination": [
-						"obj-382",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-382",
-						0
-					],
-					"destination": [
-						"obj-383",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-383",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-383",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						154
-					],
-					"destination": [
-						"obj-384",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-384",
-						0
-					],
-					"destination": [
-						"obj-385",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-385",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-385",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						155
-					],
-					"destination": [
-						"obj-386",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-386",
-						0
-					],
-					"destination": [
-						"obj-387",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-387",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-387",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						156
-					],
-					"destination": [
-						"obj-388",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-388",
-						0
-					],
-					"destination": [
-						"obj-389",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-389",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-389",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						157
-					],
-					"destination": [
-						"obj-390",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-390",
-						0
-					],
-					"destination": [
-						"obj-391",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-391",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-391",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						158
-					],
-					"destination": [
-						"obj-392",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-392",
-						0
-					],
-					"destination": [
-						"obj-393",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-393",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-393",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						159
-					],
-					"destination": [
-						"obj-394",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-394",
-						0
-					],
-					"destination": [
-						"obj-395",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-395",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-395",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						160
-					],
-					"destination": [
-						"obj-396",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-396",
-						0
-					],
-					"destination": [
-						"obj-397",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-397",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-397",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						161
-					],
-					"destination": [
-						"obj-398",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-398",
-						0
-					],
-					"destination": [
-						"obj-399",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-399",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-399",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						162
-					],
-					"destination": [
-						"obj-400",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-400",
-						0
-					],
-					"destination": [
-						"obj-401",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-401",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-401",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						163
-					],
-					"destination": [
-						"obj-402",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-402",
-						0
-					],
-					"destination": [
-						"obj-403",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-403",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-403",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						164
-					],
-					"destination": [
-						"obj-404",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-404",
-						0
-					],
-					"destination": [
-						"obj-405",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-405",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-405",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						165
-					],
-					"destination": [
-						"obj-406",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-406",
-						0
-					],
-					"destination": [
-						"obj-407",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-407",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-407",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						166
-					],
-					"destination": [
-						"obj-408",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-408",
-						0
-					],
-					"destination": [
-						"obj-409",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-409",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-409",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						167
-					],
-					"destination": [
-						"obj-410",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-410",
-						0
-					],
-					"destination": [
-						"obj-411",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-411",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-411",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						168
-					],
-					"destination": [
-						"obj-412",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-412",
-						0
-					],
-					"destination": [
-						"obj-413",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-413",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-413",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						169
-					],
-					"destination": [
-						"obj-414",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-414",
-						0
-					],
-					"destination": [
-						"obj-415",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-415",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-415",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-74",
-						170
-					],
-					"destination": [
-						"obj-416",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-416",
-						0
-					],
-					"destination": [
-						"obj-417",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-417",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-417",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-7",
-						1
-					],
-					"destination": [
-						"obj-76",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-7",
-						1
-					],
-					"destination": [
-						"obj-78",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-7",
-						1
-					],
-					"destination": [
 						"obj-80",
+						172
+					],
+					"destination": [
+						"obj-426",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-426",
+						0
+					],
+					"destination": [
+						"obj-427",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-427",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-427",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						173
+					],
+					"destination": [
+						"obj-428",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-428",
+						0
+					],
+					"destination": [
+						"obj-429",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-429",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-429",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						174
+					],
+					"destination": [
+						"obj-430",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-430",
+						0
+					],
+					"destination": [
+						"obj-431",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-431",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-431",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						175
+					],
+					"destination": [
+						"obj-432",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-432",
+						0
+					],
+					"destination": [
+						"obj-433",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-433",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-433",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						176
+					],
+					"destination": [
+						"obj-434",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-434",
+						0
+					],
+					"destination": [
+						"obj-435",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-435",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-435",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						177
+					],
+					"destination": [
+						"obj-436",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-436",
+						0
+					],
+					"destination": [
+						"obj-437",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-437",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-437",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						178
+					],
+					"destination": [
+						"obj-438",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-438",
+						0
+					],
+					"destination": [
+						"obj-439",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-439",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-439",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						179
+					],
+					"destination": [
+						"obj-440",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-440",
+						0
+					],
+					"destination": [
+						"obj-441",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-441",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-441",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						180
+					],
+					"destination": [
+						"obj-442",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-442",
+						0
+					],
+					"destination": [
+						"obj-443",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-443",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-443",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						181
+					],
+					"destination": [
+						"obj-444",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-444",
+						0
+					],
+					"destination": [
+						"obj-445",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-445",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-445",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						182
+					],
+					"destination": [
+						"obj-446",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-446",
+						0
+					],
+					"destination": [
+						"obj-447",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-447",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-447",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						183
+					],
+					"destination": [
+						"obj-448",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-448",
+						0
+					],
+					"destination": [
+						"obj-449",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-449",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-449",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						184
+					],
+					"destination": [
+						"obj-450",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-450",
+						0
+					],
+					"destination": [
+						"obj-451",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-451",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-451",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						185
+					],
+					"destination": [
+						"obj-452",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-452",
+						0
+					],
+					"destination": [
+						"obj-453",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-453",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-453",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						186
+					],
+					"destination": [
+						"obj-454",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-454",
+						0
+					],
+					"destination": [
+						"obj-455",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-455",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-455",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						187
+					],
+					"destination": [
+						"obj-456",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-456",
+						0
+					],
+					"destination": [
+						"obj-457",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-457",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-457",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						188
+					],
+					"destination": [
+						"obj-458",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-458",
+						0
+					],
+					"destination": [
+						"obj-459",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-459",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-459",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						189
+					],
+					"destination": [
+						"obj-460",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-460",
+						0
+					],
+					"destination": [
+						"obj-461",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-461",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-461",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						190
+					],
+					"destination": [
+						"obj-462",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-462",
+						0
+					],
+					"destination": [
+						"obj-463",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-463",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-463",
+						0
+					],
+					"destination": [
+						"obj-26",
 						0
 					]
 				}
@@ -29772,47 +33238,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-88",
-						0
-					],
-					"destination": [
-						"obj-418",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-418",
-						0
-					],
-					"destination": [
-						"obj-420",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-420",
-						0
-					],
-					"destination": [
-						"obj-419",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-418",
+						"obj-7",
 						1
 					],
 					"destination": [
-						"obj-421",
+						"obj-418",
 						0
 					]
 				}
@@ -29820,11 +33250,275 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-421",
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-420",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-422",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-424",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-426",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-428",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-430",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-432",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-434",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-436",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-438",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-440",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-442",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-444",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-446",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-448",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-450",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-452",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-454",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-456",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-458",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-460",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-462",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-94",
 						0
 					],
 					"destination": [
-						"obj-419",
+						"obj-464",
 						0
 					]
 				}
@@ -29832,11 +33526,59 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-418",
+						"obj-464",
+						0
+					],
+					"destination": [
+						"obj-466",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-466",
+						0
+					],
+					"destination": [
+						"obj-465",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-464",
+						1
+					],
+					"destination": [
+						"obj-467",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-467",
+						0
+					],
+					"destination": [
+						"obj-465",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-464",
 						2
 					],
 					"destination": [
-						"obj-422",
+						"obj-468",
 						0
 					]
 				}
@@ -29844,11 +33586,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-422",
+						"obj-468",
 						0
 					],
 					"destination": [
-						"obj-419",
+						"obj-465",
 						0
 					]
 				}
@@ -29856,11 +33598,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-418",
+						"obj-464",
 						3
 					],
 					"destination": [
-						"obj-423",
+						"obj-469",
 						0
 					]
 				}
@@ -29868,11 +33610,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-423",
+						"obj-469",
 						0
 					],
 					"destination": [
-						"obj-419",
+						"obj-465",
 						0
 					]
 				}
@@ -29880,11 +33622,47 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-34",
+						"obj-464",
+						4
+					],
+					"destination": [
+						"obj-470",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-470",
+						0
+					],
+					"destination": [
+						"obj-465",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
 						1
 					],
 					"destination": [
-						"obj-419",
+						"obj-465",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-37",
+						1
+					],
+					"destination": [
+						"obj-465",
 						0
 					]
 				}
@@ -29935,6 +33713,20 @@
 			},
 			{
 				"name": "sshaper.anchor.js",
+				"bootpath": ".",
+				"patcherrelativepath": ".",
+				"type": "TEXT",
+				"implicit": 1
+			},
+			{
+				"name": "sshaper.pad.js",
+				"bootpath": ".",
+				"patcherrelativepath": ".",
+				"type": "TEXT",
+				"implicit": 1
+			},
+			{
+				"name": "sshaper.keymenu.js",
 				"bootpath": ".",
 				"patcherrelativepath": ".",
 				"type": "TEXT",

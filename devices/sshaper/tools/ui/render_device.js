@@ -3,7 +3,7 @@
 // page's boxes as its [thispatcher] script does, paints each jsui view (fonts are stand-ins; shapes and places are the
 // views'), puts in the C++ displays' own SVGs from display_test, and draws what Live draws itself (the menus' values,
 // the A / D / S / R numbers, the meters). The see-through controls draw nothing.
-//   node render_device.js <Sshaper.maxpat> <display_test's out dir> <out.svg> <page 0..3> [view message ...]
+//   node render_device.js <Sshaper.maxpat> <display_test's out dir> <out.svg> <page 0..4> [view message ...]
 //   e.g. node render_device.js Sshaper/Sshaper.maxpat /tmp/dto /tmp/page0.svg 0 "list:pick 3"
 "use strict";
 const fs = require("fs");
@@ -26,7 +26,7 @@ function script(words) {
 // the page's own message ("script show a, script hide b, ...")
 const pageMsg = boxes.filter(b => b.maxclass === "message" && /^script show /.test(b.text || "")).find(b => {
     const shows = b.text.split(", ").filter(t => t.startsWith("script show ")).map(t => t.slice(12));
-    return shows.indexOf(["sh_show", "sh_follow", "sh_amp", "sh_edit"][page]) >= 0;
+    return shows.indexOf(["sh_show", "sh_follow", "sh_amp", "sh_edit", "sh_pad"][page]) >= 0;
 });
 for (const t of pageMsg.text.split(", ")) script(t.split(" "));
 const initial = {};   // each parameter's initial value, by its message name (the [prepend <name>] under it)

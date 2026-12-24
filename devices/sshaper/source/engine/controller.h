@@ -158,6 +158,12 @@ public:
     void setGlide(double s) { engine.glideS = (float)std::max(0.0, std::min(GLIDE_MAX_S, s)); }   // 22a: GLIDE, s
     void setMute(int l, bool on) { if (l < 1 || l >= NLANES) return; int m = engine.muteBits.load(); m = on ? (m | 1 << l) : (m & ~(1 << l)); engine.muteBits = m; }
     void setCurveAmt(double a) { engine.curveAmt = (float)std::max(-1.0, std::min(1.0, a)); }
+    // 24b, the PAD: the dot x, y (-1 .. 1), a lane's TURN (degrees), FOLLOW (0 .. 1), CURVE (-1 .. 1)
+    void setPad(double x, double y) { padX_ = std::max(-1.0, std::min(1.0, x)); padY_ = std::max(-1.0, std::min(1.0, y)); for (int l = 0; l < NLANES; l++) padLane(l); }
+    void setPadLane(int l, double turn, double follow, double curve) {
+        if (l < 0 || l >= NLANES) return;
+        padT_[l] = turn; padF_[l] = std::max(0.0, std::min(1.0, follow)); padC_[l] = std::max(-1.0, std::min(1.0, curve)); padLane(l);
+    }
     void setOffsetAll(double o) { engine.offAll = (float)std::max(0.0, std::min(1.0, o)); }
     void restart() { engine.restarts.fetch_add(1); }
     void setFmAmt(double a) { engine.fmAmt = (float)std::max(0.0, std::min(FM_AMT_MAX, a)); }   // (15b) FM STRENGTH, 0 .. 2
@@ -252,6 +258,8 @@ public:
     std::string moveInfo() const { char b[64]; std::snprintf(b, sizeof b, "%d moving", brain.movingAt(brain.cursor(), brain.mcursor(), brain.acursor())); return b; }
 
 private:
+    double padX_ = 0, padY_ = 0, padT_[NLANES] = {0, 120, 150, 30, 60, 90}, padF_[NLANES] = {1, 1, 1, 1, 1, 1}, padC_[NLANES] = {0, 0, 0, 0, 0, 0};   // (24b)
+    void padLane(int l) { engine.push[l] = padPush((float)padX_, (float)padY_, (float)padT_[l], (float)padF_[l], (float)padC_[l]); }
     double eq_[EQ_P] = {0, 0, 2, 0, 4, 0, 6, 0, 5, 0, EQ_Q0, EQ_Q0, EQ_Q0};
     Rng rng_{0x5EEDu};   // (12h: RANDOM COMMIT's gestures)
     bool batch_ = false; // (15d: inside randomCommits: the lines go to the engine once, at the end)

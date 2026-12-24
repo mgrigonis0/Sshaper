@@ -1,11 +1,24 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-24 local (released: 2026-12-24a)_
+_Last updated: 2026-12-24 local (released: 2026-12-24b)_
 
 ## Current state (2026-12-24, read this first in a new chat)
-- **Released:** 2026-12-24a (user 12-24 13:30 local: "build. but before building, check for logic errors, bugs, etc. if the
+- **Released:** 2026-12-24b, the second build of the same "build" (user 12-24 13:30): the PAD page, and two of the user's 22a
+  Live notes (12-23 10:46): KEY / SCALE's empty menus, KEY FOLLOW's missing fill.
+  - PAD (mockup `pages_v4/page_pad.png`; page 4): `sshaper.pad.js` + the parameters padx, pady (0 .. 100, 50 = the middle), per
+    lane <pre>turn / fol / pcv (end of PARAMS). Engine: `synth.h padPush` (share of the lane: curveT(|p|) x FOLLOW x 0.5, on
+    evenly past the line's end), `Engine::push` glided as the cursors, `pushed()` on top of positionOf, clamped to the lane's
+    ends; no push while a tool is held (a commit lands at the cursor, so that is what is heard). `ownPos / outPos` -> sshaper~
+    "padpos" -> the bars. In the middle bit-identical to no PAD. A lane with one point cannot move.
+  - Mine, not asked (tell the user if he questions them): a press jumps the dot there, a double-click = the middle; Reset lines
+    resets TURN only (as in the prototype); lines 53 px instead of 56 so the dot clears the names; names of lines at the same
+    TURN move apart; hover links shelf, row and line.
+  - KEY / SCALE: hidden parameters, `sshaper.keymenu.js` in front (as ANCHOR's). Cause of the empty lists: 22a made
+    live.menu's textcolor see-through and Live draws the open list in it.
+  - Next: the user's Live test of 24a + 24b (INSTALL.md).
+- **Before that, the same day:** 2026-12-24a (user 12-24 13:30 local: "build. but before building, check for logic errors, bugs, etc. if the
   check comes back good, then build"): the new look, mockups `/mnt/project-files/sshaper/mockups/pages_v4/` (NOTES.md there;
-  the tools' pictures: `tools_v13/`; how the pages work: `pages_v2/NOTES.md`). Agreed as two builds: this one, then the PAD.
+  the tools' pictures: `tools_v13/`; how the pages work: `pages_v2/NOTES.md`). Agreed as two builds: this one, then the PAD (24b).
   - Layout (`build_device.py`): icon strip 26 (`sshaper.header.js`: EDIT, FILTER, AMP, Undo, Reset; room at y 112 for PAD's
     icon), list 198 wide on the lane page / 96 on the others (`sshaper.list.js`: six shelves + the lane's tools), SPECTRUM 428 x 64
     and POINTS 428 x 105 as two boxes, pages 530 x 169, sound column 256 x 169. Dark pages x 122.6 .. 649.6, y 6.4 .. 162.6.
@@ -20,10 +33,6 @@ _Last updated: 2026-12-24 local (released: 2026-12-24a)_
   - User's look rules from this round: greys and the one blue (lit M stays amber); lane names never smaller than 6.2 bold;
     symmetric edges; a line between separate settings, none between boxes that work together; no hint texts for plain
     controls; no colour per lane.
-- **Next step: the PAD page (agreed, "build" given 12-24 13:30, second build):** `pages_v4/page_pad.png`, drawing in
-  `pages_v4/src/pages.py`, notes in its NOTES.md. X, Y, Reset lines; per lane TURN (deg), FOLLOW (0 .. 100 %), CURVE (-100 .. 100);
-  p = X cos(a) + Y sin(a), push = sign(p) * curveT(|p|, CURVE) * FOLLOW * 0.5 added to the lane's position. New parameters at the
-  end of PARAMS; page 4.
 - **Before that:** 2026-12-22a (user 12-21 22:40 local: "build"): everything agreed 12-21 after 21a (Known issues, the
   12-21 entries). Engine `synth.h`: `slopeOf / slopeStages` (12 / 24 / 48 = 1 / 2 / 4 stages; cutPow, filterQ
   2^(0.5 + 2 / stages) per stage, stagesGain); lane RANGE `rangeLo / rangeHi / rangeLoS / rangeHiS[NLANES]`,
@@ -85,7 +94,7 @@ _Last updated: 2026-12-24 local (released: 2026-12-24a)_
    `tools/tests/null_test.cpp` and compare after.
 5. Local checks (from `devices/sshaper`): `g++ -std=c++17 -O2 -Wall -Wextra -o et tools/tests/engine_test.cpp && ./et`
    (about 30 s), `g++ -std=c++17 -O2 -o dt tools/tests/display_test.cpp && ./dt /tmp`, `python3 tools/build_device.py`,
-   `node tools/ui/check_view.js Sshaper/sshaper.<view>.js` (header, sound, list, edit, follow, adsr, anchor). 15c: to look at
+   `node tools/ui/check_view.js Sshaper/sshaper.<view>.js` (header, sound, list, edit, follow, adsr, anchor, pad, keymenu). 15c: to look at
    a page as Live shows it: `node tools/ui/render_device.js Sshaper/Sshaper.maxpat <display_test out dir> out.svg <page 0..3>`.
 
 ## Agreed and not yet built

@@ -1,13 +1,13 @@
 // sshaper.header.js - the icon strip (jsui in the background layer; Max 8 / ES5: no let, const, arrows, classes or template
 // strings; plain ASCII). 24a (user 12-24, mockup pages_v4) it replaces the header: the box is 26 x 169 at the device's
 // (0, 0), the left panel's left end, the lanes' shelves right of it. Top to bottom: EDIT (three sliders), FILTER (a low
-// cut-off), AMP (level bars); at the foot Undo and Reset (clockwise, so the two differ). The open page's icon is blue; on
+// cut-off), AMP (level bars), PAD (a dot in a square; 24b); at the foot Undo and Reset (clockwise, so the two differ). The open page's icon is blue; on
 // a lane's page none is (the lane's shelf has the blue bar). The pages sit behind the hidden Page parameter (it echoes
 // back); Undo and Reset go to sshaper~. Reset (05a) needs two clicks: the first arms it (blue) for RESET_MS; a second
 // click inside that resets. The filter's reading is in the EQ's corner now (eq.h), ANCHOR's on KEY FOLLOW.
 // It repaints only when one of its values changes.
 //
-// in:  page <0..3> (a lane, FILTER, AMP, EDIT), canundo <0|1>
+// in:  page <0..4> (a lane, FILTER, AMP, EDIT, PAD), canundo <0|1>
 // out: "p page <i>" (to the hidden parameter), "undo", "reset"
 // Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
@@ -23,8 +23,8 @@ var C = { bg: hex("#19181a"), panel: hex("#1f1f20"), label: hex("#b7b7b8"), mid:
 // layout (1x, this box's own coordinates = the device's). tools/build_device.py checks W and H.
 var W = 26, H = 169;
 var ICON_X = 15.3;                                 // every icon's centre
-var FILTER = 1, AMP = 2, EDIT = 3;
-var PAGE_P = [EDIT, FILTER, AMP], PAGE_Y = [20.9, 51.4, 81.9], PAGE_H = 30.5;   // the pages' icons, each its whole share of the strip to click
+var FILTER = 1, AMP = 2, EDIT = 3, PAD = 4;
+var PAGE_P = [EDIT, FILTER, AMP, PAD], PAGE_Y = [20.9, 51.4, 81.9, 112.4], PAGE_H = 30.5;   // the pages' icons, each its whole share of the strip to click
 var UNDO_Y = 139, RESET_Y = 154.6, BTN_H = 15.4;
 var RESET_MS = 400;                                // HAND-PICKED (user 12-05: "a short amount of time"): the double-click window
 
@@ -60,6 +60,10 @@ function ampIcon(x, y, c) {
     var U = [3.2, 7.2, 9.4, 5.6, 2.4];
     for (var k = 0; k < 5; k++) rect(x - 5.35 + 2.4 * k, y - U[k] / 2, 1.1, U[k], c);
 }
+function padIcon(x, y, c) {
+    poly([[x - 4.3, y - 4.3], [x + 4.3, y - 4.3], [x + 4.3, y + 4.3], [x - 4.3, y + 4.3], [x - 4.3, y - 4.3]], c, 0.8);
+    dot(x + 1.3, y - 1.2, 1.6, c);
+}
 function undoIcon(x, y, c) {
     var q = [[x - 3.8, y - 1.4], [x + 1.2, y - 1.4]];
     for (var k = 1; k <= 16; k++) { var a = Math.PI / 2 - Math.PI * k / 16; q.push([x + 1.2 + 2.5 * Math.cos(a), y + 1.1 - 2.5 * Math.sin(a)]); }
@@ -74,7 +78,7 @@ function resetIcon(x, y, c) {   // once round, clockwise, its head on the right
     poly(q, c, 0.95);
     poly([[x + 10 * k, y - 8.4 * k], [x + 10 * k, y - 2 * k], [x + 3.6 * k, y - 2 * k]], c, 0.95);
 }
-var ICONS = [editIcon, filterIcon, ampIcon];
+var ICONS = [editIcon, filterIcon, ampIcon, padIcon];
 
 function paint() {
     rect(0, 0, W, H, C.bg);

@@ -87,6 +87,8 @@ struct t_shaper {
     double lenv[3][10];    // the layer envelopes (08a), as amp
     double cut[3][4];      // the layer cuts (08c): low Hz, high Hz, low slope, high slope (0 = 12, 1 = 24 dB per octave)
     double range[NLANES][4];   // (22a) each lane's RANGE, as the cuts
+    double pad[2], padl[NLANES][3];   // (24b) the PAD: X, Y (0 .. 100 %); each lane's TURN (degrees), FOLLOW (%), CURVE (%)
+    float lastPad[2 * NLANES];        // (24b) its bars as last sent
     // saving
     LaneMarks* lanes;      // [NLANES]: what the lines' markers and steps are (the line display tells us)
     Gather* gather;
@@ -136,6 +138,10 @@ static const char* LANE_CURVE[NLANES] = {"tcurve", "mcurve", "acurve", "rvcurve"
 static const char* LANE_RATE[NLANES] = {"tlr", "mlr", "alr", "rvlr", "vwlr", "svlr"};
 static const char* LANE_OFF[NLANES] = {"toff", "moff", "aoff", "rvoff", "vwoff", "svoff"};
 static const char* LANE_MUTE[NLANES] = {"", "mmute", "amute", "rvmute", "vwmute", "svmute"};
+// 24b: the PAD's per-lane TURN, FOLLOW, CURVE
+static const char* LANE_PAD[3][NLANES] = {{"tturn", "mturn", "aturn", "rvturn", "vwturn", "svturn"},
+                                          {"tfol", "mfol", "afol", "rvfol", "vwfol", "svfol"},
+                                          {"tpcv", "mpcv", "apcv", "rvpcv", "vwpcv", "svpcv"}};
 // 22a: each lane's RANGE (not TIMBRE): LO / HI Hz and their slopes (0 / 1 / 2 = 12 / 24 / 48 dB)
 static const char* LANE_PRE[NLANES] = {"", "m", "a", "rv", "vw", "sv"};
 static const char* ORDERN[NLANES] = {"order", "morder", "aorder", "rvorder", "vworder", "svorder"};
@@ -389,6 +395,20 @@ static void sh_q(t_shaper* x) {
         for (int l = 0; l < NLANES; l++) { if (on && std::fabs(p[l] - x->lastHeads[i][l]) > 0.002f) changed = true; x->lastHeads[i][l] = p[l]; }
         x->lastOn[i] = on;
     }
+    {   // 24b: the PAD's bars, each lane's own place and where the push puts it (0 .. 1), when one moved
+        const Engine& e = x->c->engine;
+        bool moved = false;
+        t_atom b[2 * NLANES];
+        for (int l = 0; l < NLANES; l++) for (int k = 0; k < 2; k++) {
+            const float v = (k ? e.outPos[l] : e.ownPos[l]).load();
+            if (std::fabs(v - x->lastPad[2 * l + k]) > 0.002f) moved = true;
+            atom_setfloat(b + 2 * l + k, v);
+        }
+        if (moved) {
+            for (int i = 0; i < 2 * NLANES; i++) x->lastPad[i] = (float)atom_getfloat(b + i);
+            outlet_anything(x->out[2], gensym("padpos"), 2 * NLANES, b);
+        }
+    }
     if (!changed) return;
     t_atom a[VOICES * NLANES];
     int n = 0;
@@ -581,6 +601,11 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         if (is(n, LANE_RATE[l])) { c.setLaneRate(l, f(0)); return; }
         if (is(n, LANE_OFF[l])) { c.setLaneOffset(l, f(0) / 100); return; }
         if (l > 0 && is(n, LANE_MUTE[l])) { c.setMute(l, f(0) > 0.5); return; }
+        for (int k = 0; k < 3; k++) if (is(n, LANE_PAD[k][l])) {   // (24b)
+            x->padl[l][k] = f(0);
+            c.setPadLane(l, x->padl[l][0], x->padl[l][1] / 100, x->padl[l][2] / 100);
+            return;
+        }
         if (l > 0 && !std::strncmp(n, LANE_PRE[l], std::strlen(LANE_PRE[l]))) {
             const char* r = n + std::strlen(LANE_PRE[l]);
             const int k = is(r, "rlo") ? 0 : is(r, "rhi") ? 1 : is(r, "rlos") ? 2 : is(r, "rhis") ? 3 : -1;
@@ -591,6 +616,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
             }
         }
     }
+    if (is(n, "padx") || is(n, "pady")) { x->pad[n[3] == 'y'] = f(0); c.setPad(x->pad[0] / 50 - 1, x->pad[1] / 50 - 1); return; }   // (24b) 50 %: the middle, no push
     if (is(n, "gcurve")) { c.setCurveAmt(f(0) / 100); return; }
     if (is(n, "glide")) { c.setGlide(f(0) / 1000); return; }   // 22a: GLIDE, ms (legato; chords note to note)
     if (is(n, "goff")) { c.setOffsetAll(f(0) / 100); return; }
@@ -679,7 +705,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         sendPlay(x); markDirty(x);
         return;
     }
-    if (is(n, "hello")) { sendInfo(x); return; }   // (the displays ask when they load)
+    if (is(n, "hello")) { for (float& v : x->lastPad) v = -1; sendInfo(x); return; }   // (the displays ask when they load)
     if (is(n, "init")) {
         if (x->initAt < 0) { x->initAt = nowMs(); x->asked = 0; stateTick(x); }
         return;
@@ -732,6 +758,9 @@ static void* sh_new(t_symbol*, long argc, t_atom* argv) {
     x->pulling = 0;
     for (int i = 0; i < 4; i++) x->tone[i] = 0;
     x->hp[0] = sh::HP_OFF; x->hp[1] = 0;
+    x->pad[0] = x->pad[1] = 50;
+    { static const double T[NLANES] = {0, 120, 150, 30, 60, 90}; for (int l = 0; l < NLANES; l++) { x->padl[l][0] = T[l]; x->padl[l][1] = 100; x->padl[l][2] = 0; } }
+    for (float& v : x->lastPad) v = -1;
     x->follow[0] = x->follow[1] = 100; x->follow[2] = 45;
     const double eq0[EQ_P] = {0, 0, 2, 0, 4, 0, 6, 0, 5, 0, EQ_Q0, EQ_Q0, EQ_Q0};
     for (int i = 0; i < EQ_P; i++) x->eq[i] = eq0[i];

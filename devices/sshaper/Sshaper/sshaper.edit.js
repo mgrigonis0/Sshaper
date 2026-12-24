@@ -21,7 +21,8 @@
 //      <0..2>, seq / setseq <lane> <a b t ...> (a lane's steps: their count),
 //      reset (the header's Reset); anything else is ignored
 // out: rcommit <bits> <n>, raction <bits> <n> (bit l = lane l: 0 TIMBRE, 1 VIBRATO, 2 AMP, 3 REVOICE, 4 VOWEL, 5 FM);
-//      p <mode | order name> <k> (GLOBAL: to the hidden parameters, which echo back), p <x>rlos | <x>rhis <0..2> (22a)
+//      p <mode | order name> <k> (GLOBAL: to the hidden parameters, which echo back), p <x>rlos | <x>rhis <0..2> (22a),
+//      keymenu open <0|1> (24b: a click on KEY or SCALE: sshaper.keymenu.js opens under it, or closes)
 // Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
 inlets = 1;
@@ -52,8 +53,8 @@ var GX = 454.6, GW = 68;                                             // the righ
 var ROLL_Y = [16.4, 54.4], ROLL_H = 16, CNT_W = 26;                   // each Roll's title line; the Roll and its count under it
 var GLOBAL_Y = 98.4, GSEG_Y = [103.4, 119.4], GSEG_H = 13;                 // GLOBAL: its word, the mode and ORDER rows
 var SEPS = [RX - 4.5, OX - 4.5, GRX - 4.5, LX - 4.5, DIV1];         // (24a) the lines; none inside LO + HI or KEY + SCALE, which work together
-// 22a: KEY and SCALE, each box MENU_W wide (2 apart), the word's room MENU_LW, then the value (drawn here) and the arrow;
-// the see-through live.menu over the rest takes the click (SCALE wider: "chrom")
+// 22a: KEY and SCALE, each box MENU_W wide (2 apart), the word's room MENU_LW, then the value and the arrow (SCALE wider:
+// "chrom"). 24b (user 12-23: Live's own menus opened empty): a click opens this device's own menu, sshaper.keymenu.js
 var MENU_W = [35, 48], MENU_LW = [16, 23];
 var CNT_PX = 80;                                                   // a count's drag: the whole x1 .. x64 in 80 px (HAND-PICKED)
 
@@ -137,8 +138,7 @@ function numbox(x, y, w, h, word, val, dimmed) {   // (the Live number box over 
     text(word, x + 4, y + h / 2 + 2.2, 5.6, dimmed ? C.dimmer : C.label, SANS, 0);
     text(val, x + w - 4, y + h / 2 + 2.4, 6.3, dimmed ? C.dimmer : C.text, MONO, 2);
 }
-// 22a (user 12-21: the KEY / SCALE value "isnt centered"): this view draws the value on the word's line and the arrow;
-// the see-through live.menu over it takes the click
+// 22a (user 12-21: the KEY / SCALE value "isnt centered"): this view draws the value on the word's line and the arrow
 function menuBox(x, y, w, h, word, val, lw) {
     rect(x, y, w, h, C.well); frame(x, y, w, h, C.track, 0.8);
     text(word, x + 4, y + h / 2 + 2.2, 5.6, C.label, SANS, 0);
@@ -251,6 +251,8 @@ function onclick(x, y) {
         outlet(0, "p", n, (clamp(Math.round(R[n]), 0, 2) + 1) % 3);
         return;
     }
+    r = ROW_LANE.indexOf(3);
+    for (k = 0; k < 2; k++) if (inR(x, y, [LX + k * (MENU_W[0] + 2), cellY(r), MENU_W[k], CH])) { outlet(0, "keymenu", "open", k); return; }   // (24b)
     for (k = 0; k < 2; k++) {
         if (inR(x, y, rollRect(k))) { roll(k); return; }
         if (inR(x, y, cntRect(k))) { drag = { k: k, x: x, y: y, f: countF(rollN[k]) }; return; }

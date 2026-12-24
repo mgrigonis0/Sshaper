@@ -1,6 +1,6 @@
 // sshaper.list.js - the lanes' shelves and a lane's tools (jsui in the background layer; Max 8 / ES5: no let, const,
 // arrows, classes or template strings; plain ASCII). 24a (user 12-23 .. 12-24, mockups pages_v4 and tools_v13): the box
-// is 198 x 169 at the device's (26, 0) while a lane's page is open; on FILTER, AMP and EDIT the page script makes it
+// is 198 x 169 at the device's (26, 0) while a lane's page is open; on FILTER, AMP, EDIT and PAD the page script makes it
 // NARROW_W wide, the shelves alone.
 //   the shelves (x 0.6 .. 93.6), six, TIMBRE REVOICE VOWEL FM, a gap, VIBRATO AMP: the name, the M (mute; not TIMBRE; lit
 //     amber while muted), the POS knob (a see-through Tiny live.dial over it; dim on Path / Seq, where it does
@@ -12,11 +12,12 @@
 //     picked tool does; light grey: the same in the others; dark grey: what it leaves alone. One tool is always picked
 //     (each lane keeps its own, and its amounts, until the device is loaded again or Reset); a press on the SPECTRUM uses it.
 //
-// in:  page <0..3> (a lane, FILTER, AMP, EDIT), mode, mmode, amode, rvmode, vwmode, svmode <0..2>, order, morder,
+// in:  page <0..4> (a lane, FILTER, AMP, EDIT, PAD), mode, mmode, amode, rvmode, vwmode, svmode <0..2>, order, morder,
 //      aorder, rvorder, vworder, svorder <0..2>, tpos, mpos, apos, rvpos, vwpos, svpos <0..100>, mmute, amute, rvmute,
-//      vwmute, svmute <0|1>, reset (Reset: the tools as at first); anything else is ignored
+//      vwmute, svmute <0|1>, reset (Reset: the tools as at first), hover <lane> (24b: a row of the PAD under the mouse; -1 none); anything else is ignored
 // out 0: focus <lane> (the points' view); out 1: tool <lane> <action> <amount> (the SPECTRUM); out 2: p page 0, p <x>mute
-//        <0|1>, p <mode name> <0..2>, p <order name> <0..2> (to the hidden parameters, which echo back)
+//        <0|1>, p <mode name> <0..2>, p <order name> <0..2> (to the hidden parameters, which echo back),
+//        hover <lane> (24b: the shelf under the mouse, -1 none: the PAD lights the lane too)
 // Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
 inlets = 1;
@@ -207,6 +208,7 @@ function pick(l) {
 function anything() {
     var a = arrayfromargs(arguments), name = messagename, i;
     if (name === "page") { page = Math.round(a[0]); drag = null; if (page === SOUND) sendTool(); mgraphics.redraw(); return; }
+    if (name === "hover") { i = Math.round(a[0]) < 0 ? -1 : ROW_LANE.indexOf(Math.round(a[0])); if (i !== hover) { hover = i; mgraphics.redraw(); } return; }
     if (name === "reset") { usual(); drag = null; sendTool(); mgraphics.redraw(); return; }
     if ((i = MODE_M.indexOf(name)) >= 0) { mode[i] = clamp(Math.round(a[0]), 0, 2); mgraphics.redraw(); return; }
     if ((i = ORDER_M.indexOf(name)) >= 0) { order[i] = clamp(Math.round(a[0]), 0, 2); mgraphics.redraw(); return; }
@@ -265,7 +267,8 @@ function ondblclick(x, y) {   // a tool: its usual amount again
     if (i >= 0) setAmount(lane, i, USUAL[lane][i]);
 }
 ondblclick.local = 1;
-function onidle(x, y) { var r = shelfAt(x, y); if (r !== hover) { hover = r; mgraphics.redraw(); } }
+function over(r) { if (r === hover) return; hover = r; outlet(2, "hover", r < 0 ? -1 : ROW_LANE[r]); mgraphics.redraw(); }
+function onidle(x, y) { over(shelfAt(x, y)); }
 onidle.local = 1;
-function onidleout() { if (hover >= 0) { hover = -1; mgraphics.redraw(); } }
+function onidleout() { over(-1); }
 onidleout.local = 1;

@@ -85,6 +85,7 @@ function paint() {
 function slider(word, v, lo, y, dec) {   // a value slider: its mark, its word, its value (the Live slider over it)
     var e = SX + 1 + (SW - 3) * (v - lo) / (100 - lo), uw = measure("%", 5, MONO);
     rect(SX, y, SW, SH, C.well);
+    if (v > lo) { col(C.accent, 0.25); mgraphics.rectangle(SX + 1, y + 1, e - SX - 1, SH - 2); mgraphics.fill(); }   // (24b, user 12-23: its fill was missing)
     frame(SX, y, SW, SH, C.track, 0.8);
     rect(e, y + 11, 1.4, 2.4, C.text);
     text(word, SX + 4, y + 9.5, 6.2, C.label, SANS, 0);

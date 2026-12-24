@@ -2674,8 +2674,75 @@ static void test22a() {
     }
 }
 
+// 24b (user 12-23, 12-24): the PAD: one dot pushes every lane from its own place; in the middle nothing changes
+static void test24b() {
+    CHECK(padPush(0, 0, 77, 1, 0.5f) == 0, "the dot in the middle: no push");
+    CHECK(std::fabs(padPush(1, 0, 0, 1, 0) - 0.5) < 1e-6 && std::fabs(padPush(0, 1, 90, 1, 0) - 0.5) < 1e-6 && std::fabs(padPush(1, 0, 180, 1, 0) + 0.5) < 1e-6
+          && std::fabs(padPush(1, 0, 90, 1, 0)) < 1e-6, "at a line's end half the lane, on its other half the other way, square on to it nothing");
+    CHECK(std::fabs(padPush(1, 0, 0, 0.4f, 0) - 0.2) < 1e-6 && padPush(1, 1, 30, 0, 0) == 0, "FOLLOW scales it; 0: the lane stays");
+    CHECK(std::fabs(padPush(0.5f, 0, 0, 1, 0.5f) - 0.125) < 1e-5 && std::fabs(padPush(-0.5f, 0, 0, 1, -0.5f) + 0.375) < 1e-5, "CURVE: slow then fast, or fast then slow, the same both ways");
+    {   // no jump where a line's end is passed (the square's corners)
+        double worst = 0; float last = 0;
+        for (int i = 0; i <= 2000; i++) { const float u = i / 2000.f, p = padPush(u, u, 45, 1, 0.6f); worst = std::max(worst, (double)std::fabs(p - last)); last = p; }
+        CHECK(worst < 0.004 && last > 0.7, "even up to the corners (biggest step %.4f, corner %.2f)", worst, last);
+    }
+    // each lane where it goes, in Drag and on a Path; the dot back in the middle: exactly the sound without the PAD
+    auto play = [](int how, float* at, float* own) {   // 0 never touched, 1 the dot in the middle with lines turned, 2 pushed, 3 pushed then back, 4 far past the end
+        Run rd(9);
+        Controller& c = rd.c;
+        richSound(c, false);
+        c.randomCommits(63, 4);
+        PlayData pd; LanePlay& lp = pd.lane[AMPL];
+        lp.mode = ROADM; lp.nroad = 2; lp.road[0] = 0; lp.road[1] = 2; lp.roadBeats[0] = 4;
+        c.setPlay(pd);
+        c.setCursor(TIMBRE, 1); c.setCursor(3, 1);
+        if (how == 1) { for (int l = 0; l < NLANES; l++) c.setPadLane(l, 40 * l, 0.7, 0.3); c.setPad(0, 0); }
+        if (how >= 2) { for (int l = 0; l < NLANES; l++) c.setPadLane(l, l == 3 ? 180 : 0, l == 4 ? 0 : 1, 0); c.setPad(how == 4 ? 1 : 0.4, how == 4 ? 1 : 0); }
+        if (how == 4) for (int l = 0; l < NLANES; l++) c.setPadLane(l, 45, 1, 0);
+        rd.play(0.3);
+        if (how == 3) { c.setPad(0, 0); rd.play(0.3); }
+        rd.out.clear();
+        c.engine.noteOn(45, 100); rd.play(1.0);
+        const Engine& e = c.engine;
+        const float p[NLANES] = {e.voicePos[0], e.voiceMPos[0], e.voiceAPos[0], e.voiceSPos[0][0], e.voiceSPos[1][0], e.voiceSPos[2][0]};
+        for (int l = 0; l < NLANES; l++) { const int n = c.brain.countOf(l); at[l] = n > 1 ? p[l] / (n - 1) : 0; own[l] = e.ownPos[l]; if (std::fabs(e.outPos[l] - at[l]) > 1e-4) at[l] = -9; }
+        return rd.out;
+    };
+    float a0[NLANES], o0[NLANES], a1[NLANES], o1[NLANES], a2[NLANES], o2[NLANES], a3[NLANES], o3[NLANES], a4[NLANES], o4[NLANES];
+    const auto s0 = play(0, a0, o0), s1 = play(1, a1, o1), s2 = play(2, a2, o2), s4 = play(4, a4, o4);
+    play(3, a3, o3);
+    std::printf("  24b PAD: TIMBRE %.3f -> %.3f, AMP on its Path %.3f -> %.3f, REVOICE (turned over) %.3f -> %.3f, VOWEL (FOLLOW 0) %.3f -> %.3f\n", o2[0], a2[0], o2[2], a2[2], o2[3], a2[3], o2[4], a2[4]);
+    CHECK(s0 == s1, "the dot in the middle: bit for bit the sound without the PAD, however the lines stand");
+    bool same = true, back = true, own = true, in = true;
+    for (int l = 0; l < NLANES; l++) {
+        const float want = std::max(0.f, std::min(1.f, o0[l] + (l == 4 ? 0.f : l == 3 ? -0.2f : 0.2f)));
+        if (std::fabs(a2[l] - want) > 1e-3) same = false;
+        if (std::fabs(a3[l] - a0[l]) > 1e-3) back = false;
+        if (std::fabs(o2[l] - o0[l]) > 1e-3) own = false;
+        if (!(a4[l] >= 0 && a4[l] <= 1)) in = false;
+    }
+    CHECK(same, "every lane pushed 0.2 of itself from its own place, and it stops at the lane's ends");
+    CHECK(own && o2[2] > 0.1, "the lanes' own movement runs on under the push");
+    CHECK(back, "the dot back in the middle: every lane where it was");
+    CHECK(in && finite(s4) && peakOf(s4) <= 1.0, "the dot in the corner: every lane inside its ends, the sound in range");
+    CHECK(s2 != s0, "the push is heard");
+    {   // held: the dot swept across in jumps of a mouse's or automation's size: no click (as the Drag cursor glides)
+        Run rd(9);
+        Controller& c = rd.c;
+        for (int i = 0; i < 4; i++) { c.pull(SOUND, ARC2, 1, 1); c.release(); }
+        c.setCursor(TIMBRE, 1); c.setPadLane(TIMBRE, 0, 1, 0);
+        c.engine.noteOn(33, 100); rd.play(0.5);
+        const size_t from = rd.out.size();
+        for (int k = 0; k < 40; k++) { c.setPad(std::sin(k * 0.4), 0); rd.play(0.02); }
+        const size_t to = rd.out.size();
+        const double still = clickRatio(rd.out, from / 2, from), moving = clickRatio(rd.out, from, to);
+        std::printf("  24b PAD swept on a held note: spikes %.1f (still %.1f)\n", moving, still);
+        CHECK(moving < std::max(12.0, 3 * still), "no clicks as the dot moves");
+    }
+}
+
 int main(int argc, char** argv) {
-    if (argc > 1 && std::string(argv[1]) == "fm") { test15bFm(); test15c(); test15d(); test15e(); test21a(); test22a(); std::printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails ? 1 : 0; }   // (one test: engine_test fm)
+    if (argc > 1 && std::string(argv[1]) == "fm") { test15bFm(); test15c(); test15d(); test15e(); test21a(); test22a(); test24b(); std::printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails ? 1 : 0; }   // (one test: engine_test fm)
     testModel();
     testPlans();
     testCircles();
@@ -2717,6 +2784,7 @@ int main(int argc, char** argv) {
     test15e();
     test21a();
     test22a();
+    test24b();
     if (argc > 1) render(argv[1]);
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails ? 1 : 0;
