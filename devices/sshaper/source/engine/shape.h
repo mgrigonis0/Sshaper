@@ -58,11 +58,12 @@ struct ShapeLines { std::vector<ShapeTable> line[NSHAPE]; };   // what the audio
 struct ShapePreview { int line = -1; ShapeTable t; };           // a held SHAPE pull: what that line plays meanwhile
 
 // a line at position p (0 .. n-1): the two points around it, glided
-inline void shapeAt(const std::vector<ShapeTable>& L, float p, ShapeTable& out) {
+// (ring, 25a: a closed one: n - 1 .. n goes from the last point back to the first)
+inline void shapeAt(const std::vector<ShapeTable>& L, float p, ShapeTable& out, bool ring = false) {
     if (L.empty()) { out = ShapeTable(); return; }
     const int n = (int)L.size();
-    p = std::max(0.f, std::min(p, (float)(n - 1)));
-    const int a = std::min(n - 1, (int)p), b = std::min(n - 1, a + 1);
+    p = std::max(0.f, std::min(p, (float)(ring ? n : n - 1)));
+    const int a = std::min(n - 1, (int)p), b = a + 1 < n ? a + 1 : (ring ? 0 : n - 1);
     const float t = p - a;
     for (int i = 0; i < SH_N; i++) out.v[i] = L[a].v[i] + (L[b].v[i] - L[a].v[i]) * t;
     // FM: per carrier the pairs of both points, each by its share (a pair on both sides glides its depth)

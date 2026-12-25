@@ -213,11 +213,14 @@ public:
         }
     }
 
+    // 25a: the PAD's Loop: every line gets its closing way too; true when that changed
+    bool setLoop(bool on) { if (on == loop_) return false; loop_ = on; return true; }
     std::unique_ptr<LineData> makeLine() const {
         auto L = std::make_unique<LineData>();
         L->n = count();
         if (L->n == 1) L->segs.push_back(buildPlan(commits_[0], commits_[0], ROAD, fadeLen_, 1));
         for (int i = 0; i + 1 < L->n; i++) L->segs.push_back(buildPlan(commits_[i], commits_[i + 1], ROAD, fadeLen_, (uint32_t)i + 1));
+        if (loop_ && L->n > 1) L->segs.push_back(buildPlan(commits_[L->n - 1], commits_[0], ROAD, fadeLen_, (uint32_t)L->n));   // (25a: the ring's closing way)
         return L;
     }
     // 10a: a movement line's points played on every timbre of ts (pulls.h). What the audio thread gets is small: the
@@ -226,12 +229,12 @@ public:
     std::unique_ptr<MoveLineData> makeMoveLineOf(const std::vector<MovePoint>& pts, const std::vector<Timbre>& ts, bool amp,
                                                  std::map<std::pair<uint64_t, uint64_t>, std::vector<MovePlan>>* rows = nullptr) const {
         auto L = std::make_unique<MoveLineData>();
-        L->n = (int)pts.size(); L->nsegs = std::max(1, L->n - 1); L->nt = (int)ts.size();
+        L->n = (int)pts.size(); L->nsegs = loop_ && L->n > 1 ? L->n : std::max(1, L->n - 1); L->nt = (int)ts.size();
         const Timbre U = unionOf(ts, pts);
         const TimbreView VU(U);
         const std::vector<MoveState> su = statesOn(pts, VU, amp);
-        L->base = planRow(su, su, nullptr);
-        const uint64_t pk = rows ? hashPoints(pts) : 0;
+        L->base = planRow(su, su, nullptr, loop_);
+        const uint64_t pk = rows ? hashPoints(pts) ^ (loop_ ? 0x9E3779B97F4A7C15ull : 0) : 0;
         std::map<std::pair<uint64_t, uint64_t>, std::vector<MovePlan>> kept;
         std::map<uint64_t, std::shared_ptr<TimbreView>> views;
         L->segs.reserve((size_t)L->nt * L->nsegs);
@@ -250,7 +253,7 @@ public:
                 pv = v != views_.end() ? v->second : std::make_shared<TimbreView>(T, true);
                 views[tk] = pv;
             } else pv = std::make_shared<TimbreView>(T);
-            const std::vector<MovePlan> row = planRow(statesOn(pts, *pv, amp), su, pv.get());
+            const std::vector<MovePlan> row = planRow(statesOn(pts, *pv, amp), su, pv.get(), loop_);
             L->segs.insert(L->segs.end(), row.begin(), row.end());
             if (rows) kept[key] = row;
         }
@@ -355,11 +358,11 @@ public:
     // a row of plans, one per gap of the line (one point: a plan from it to itself). V: the states are on a timbre, and
     // only its tones whose movement differs from the base's (su, every pull on its own tones) go in (a tone still there
     // but moving in the base: a still entry)
-    static std::vector<MovePlan> planRow(const std::vector<MoveState>& st, const std::vector<MoveState>& su, const TimbreView* V) {
+    static std::vector<MovePlan> planRow(const std::vector<MoveState>& st, const std::vector<MoveState>& su, const TimbreView* V, bool ring = false) {   // (ring, 25a: and from the last back to the first)
         std::vector<MovePlan> row;
         const int n = (int)st.size();
-        for (int i = 0; i == 0 || i + 1 < n; i++) {
-            const int j = i, k = n == 1 ? 0 : i + 1;
+        for (int i = 0; i == 0 || i + 1 < n || (ring && i < n); i++) {
+            const int j = i, k = i + 1 < n ? i + 1 : 0;
             if (!V) { row.push_back(buildMovePlan(st[j], st[k])); continue; }
             auto same = [](const Wob* a, const Wob* b) {
                 if (!a || !b) return !a && !b;
@@ -1027,6 +1030,7 @@ private:
     mutable HoldCache hc_;                   // the base's movement on every timbre, for this hold's previews
     mutable std::map<std::pair<uint64_t, uint64_t>, std::vector<MovePlan>> rowsM_, rowsA_;   // the lines' rows made before
     mutable std::map<uint64_t, std::shared_ptr<TimbreView>> views_;   // each committed timbre's view, its pulls' matchings kept
+    bool loop_ = false;                      // (25a) the PAD's Loop
     std::vector<int> hist_;                  // which line each commit went on, in order (for undo)
     std::unique_ptr<Before> before_;         // the lines a reroll replaced (until the next commit)
     double cursorT_ = 0, cursorM_ = 0, cursorA_ = 0, dealtT_ = -1, dealtM_ = -1, dealtA_ = -1, fadeLen_ = 0.4;   // agreed: fade length default 40 %

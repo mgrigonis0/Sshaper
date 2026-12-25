@@ -2,7 +2,7 @@
 // (12-11: "peaking sometimes at 70%"): chords of the heaviest moving sound (PITCH MOD and AMP drift, EQ, filter and its
 // envelope) where each chord starts while the last still rings out (1 s release). Reports the mean and the worst
 // buffers as % of the buffer's own time (128 / 48 kHz = 2.67 ms), the number Live's CPU meter shows.
-//   g++ -std=c++17 -O2 -o cpu_bench tools/tests/cpu_bench.cpp && ./cpu_bench [reps] [scenes] [glide 0/1] [shimmer ct]
+//   g++ -std=c++17 -O2 -o cpu_bench tools/tests/cpu_bench.cpp && ./cpu_bench [reps] [scenes] [glide 0/1] [shimmer ct] [memory s]
 // (12c: scene 2, the same chords of a still sound: what SHIMMER costs where nothing else moves)
 #define main engine_test_main
 #include "engine_test.cpp"
@@ -14,6 +14,7 @@ struct Stats { double mean = 0, p99 = 0, worst = 0; };
 
 static bool g_glide = true;
 static double g_shim = 0;   // (12c) SHIMMER, cents (argv 4)
+static double g_mem = 0;    // (25a) MEMORY, seconds (argv 5; REVOICE on a road too, so tones leave their pitches)
 static Stats bench(int scene) {
     Run run(77);
     Controller& c = run.c;
@@ -28,8 +29,9 @@ static Stats bench(int scene) {
         for (int k = 0; k < 2; k++) { c.pull(SOUND, ADD, 0.5, 1); c.release(); }
         PlayData pd; LanePlay& lp = pd.lane[TIMBRE]; lp.mode = ROADM; lp.nroad = 2; lp.road[0] = 0; lp.road[1] = c.brain.count() - 1;
         lp.roadBeats[0] = 4; lp.roadBeats[1] = 4;
+        if (g_mem > 0) { c.shapePull(0, REVOICE, 0.3, 0, 1, 1); c.shapeRelease(); LanePlay& rv = pd.lane[3]; rv = lp; rv.road[1] = c.brain.countOf(3) - 1; c.setMemory(g_mem); }
         c.setPlay(pd);
-    }
+    } else c.setMemory(g_mem);
     const int chords[3][4] = {{36, 43, 48, 52}, {41, 48, 53, 57}, {43, 50, 55, 59}};
     float L[BUF], R[BUF];
     std::vector<double> t;
@@ -59,6 +61,7 @@ int main(int argc, char** argv) {
     const int reps = argc > 1 ? std::atoi(argv[1]) : 5, scenes = argc > 2 ? std::atoi(argv[2]) : 2;   // (callgrind: 1 1)
     if (argc > 3) g_glide = std::atoi(argv[3]) != 0;   // (0: gliding voices every block, as before 12a)
     if (argc > 4) g_shim = std::atof(argv[4]);         // (12c: SHIMMER, cents)
+    if (argc > 5) g_mem = std::atof(argv[5]);          // (25a: MEMORY, seconds)
     const char* names[3] = {"chords, every tone moving", "the same on a TIMBRE road", "chords, a still sound (12c)"};
     for (int scene = 0; scene < scenes; scene++) {
         Stats best; best.mean = best.p99 = best.worst = 1e9;

@@ -32,9 +32,10 @@ static int fails = 0;
 constexpr double SR = 48000;
 
 struct Run {
-    Controller c;
+    std::unique_ptr<Controller> own;   // (on the heap: a test with many of them would run out of stack)
+    Controller& c;
     std::vector<float> out, outR;   // (11a: the right side too)
-    explicit Run(uint64_t seed) : c(seed) { c.engine.prepare(SR); }
+    explicit Run(uint64_t seed) : own(new Controller(seed)), c(*own) { c.engine.prepare(SR); }
     void play(double seconds) {
         const int n = (int)(seconds * SR);
         float L[256], R[256];
@@ -353,7 +354,7 @@ static double pitchTogether(Run& run, double& depth) {   // the tones' pitch mot
     return pairs ? corr / pairs : 0;
 }
 // 05c (the user's 05b report: "at some point it stopped adding", and pruning did not help): a voice plays the
-// loudest MAXS sines of a big sound, so a loud new tone always sounds
+// loudest MAX_SINES sines of a big sound, so a loud new tone always sounds
 static void testBigSound() {
     Run run(7);
     Controller& c = run.c;
@@ -366,7 +367,7 @@ static void testBigSound() {
         for (const Block& b : t.blocks) if (b.layer != NOISE) s.push_back({b.db, b.id});
         std::sort(s.begin(), s.end(), [](const std::pair<double, uint32_t>& a, const std::pair<double, uint32_t>& b) { return a.first > b.first; });
         const Voice& v = c.engine.voice(0);
-        int top = std::min((int)s.size(), MAXS - 16), missing = 0;
+        int top = std::min((int)s.size(), MAX_SINES - 16), missing = 0;
         for (int i = 0; i < top; i++) { bool has = false; for (int j = 0; j < v.ns; j++) if (v.skey[j] == s[i].second) has = true; if (!has) missing++; }
         std::printf("  big sound, %s: %d sines in the sound, %d playing; %d of the loudest %d without an oscillator\n", what, (int)s.size(), v.ns, missing, top);
         CHECK(missing == 0, "%s: every one of the loudest sines plays (%d missing)", what, missing);
@@ -1945,24 +1946,22 @@ static void testNoteFree() {
     CHECK(before > 0.95 && free0 < 0.9 && free70 < 0.9 && lock > 0.95,
           "each note its own place on the AMP drift; SYNC 100 %% locks the notes again (%.2f / %.2f / %.2f / %.2f)", before, free0, free70, lock);
 }
-// 12c (user 12-12: "layer cuts follow note too"): a cut set in Hz holds for the anchor note and moves with the note by EQ
-// FOLLOW: A3's fundamental is cut as A2's (the anchor) with EQ FOLLOW 100 %, by its own Hz with 0 %
-static float cutOf2(bool follow, double eqFol, int note) {
+// 25a (user 12-25 00:35, "hi lo - good"): a layer cut stands at its own Hz, whatever the note and EQ FOLLOW (12c moved it with the note)
+static float cutOf2(double eqFol, int note) {
     Run r(52);
     rich(r.c);
     r.c.setCut(HARM, false, 400, 24);
     r.c.setEqFollow(eqFol);
-    r.c.engine.cutFollow = follow;
     r.c.engine.noteOn(note, 100); r.play(0.1);
     const Voice& v = r.c.engine.voice(0);
     for (int i = 0; i < v.ns; i++) if (v.sseen[i] && v.skey[i] == 1) return v.scut[i];
     return -1;
 }
-static void testCutFollow() {
-    const float a2 = cutOf2(true, 1, 45), a3 = cutOf2(true, 1, 57), a3fixed = cutOf2(true, 0, 57), a3old = cutOf2(false, 1, 57);
-    std::printf("  12c: a 400 Hz low cut on the fundamental: A2 %.3f, A3 %.3f following, %.3f with EQ FOLLOW 0, %.3f as before\n", a2, a3, a3fixed, a3old);
-    CHECK(a2 > 0 && std::fabs(a3 - a2) < 1e-4 && a3fixed > 4 * a2 && std::fabs(a3old - a3fixed) < 1e-4,
-          "the layer cuts follow the note by EQ FOLLOW (%.3f / %.3f / %.3f / %.3f)", a2, a3, a3fixed, a3old);
+static void testCutHz() {
+    const double want2 = cutGain(110, 400, 24, 20000, 12), want3 = cutGain(220, 400, 24, 20000, 12);
+    const float a2 = cutOf2(1, 45), a3 = cutOf2(1, 57), a3f = cutOf2(0, 57);
+    std::printf("  25a: a 400 Hz low cut on the fundamental: A2 %.4f, A3 %.4f (EQ FOLLOW 0: %.4f)\n", a2, a3, a3f);
+    CHECK(std::fabs(a2 - want2) < 1e-4 && std::fabs(a3 - want3) < 1e-4 && a3 == a3f, "the layer cuts stand at their Hz (%.4f / %.4f, %.4f / %.4f)", a2, want2, a3, want3);
 }
 
 // 09c (user 12-09: "not hit instantly, even though attack is 0"): a new note's tones start at their levels, the AMP
@@ -2620,45 +2619,46 @@ static void test22a() {
         Controller d(1); d.setRange(TIMBRE, 500, 1000, 12, 12);
         CHECK(d.engine.rangeLo[TIMBRE].load() == (float)CUT_LO_OFF, "TIMBRE has no RANGE");
     }
-    {   // GLIDE: legato, one note: the voice takes the new note over and slides; let go first: no slide
+    {   // GLIDE (25a: polyphonic portamento): the new key is a voice of its own that slides in; the held one sounds on; let go first: no slide
         Run rd(5);
         Controller& c = rd.c;
         c.pull(SOUND, ARC2, 1, 1); c.release();
         c.setGlide(0.2);
+        auto glideOf = [&](int note) { for (int i = 0; i < VOICES; i++) if (c.engine.voiceHeld(i) && c.engine.voiceNote(i) == note) return c.engine.voiceGlide(i); return 99.f; };
         c.engine.noteOn(45, 100); rd.play(0.1);
+        const float first = glideOf(45);
         c.engine.noteOn(57, 100); rd.play(0.1);
-        int held = 0, vi = -1;
-        for (int i = 0; i < VOICES; i++) if (c.engine.voiceHeld(i)) { held++; vi = i; }
-        const float mid = vi >= 0 ? c.engine.voiceGlide(vi) : 99;
-        const int took = vi >= 0 ? c.engine.voiceNote(vi) : -1;
+        const float mid = glideOf(57), kept = glideOf(45);
         rd.play(0.15);
-        const float end = vi >= 0 ? c.engine.voiceGlide(vi) : 99;
-        c.engine.noteOff(57); c.engine.noteOff(45); rd.play(0.5);
+        const float end = glideOf(57);
+        c.engine.noteOn(50, 100); rd.play(0.1);
+        const float third = glideOf(50);   // (from the A3 played last, not from the A2)
+        c.engine.noteOn(62, 100); rd.play(0.005);
+        const float mids = glideOf(62);    // (from where the third note is on its way: 53.5)
+        for (int n : {45, 57, 50, 62}) c.engine.noteOff(n);
+        rd.play(0.5);
         c.engine.noteOn(50, 100); rd.play(0.05);
-        float fresh = 99; for (int i = 0; i < VOICES; i++) if (c.engine.voiceHeld(i)) fresh = c.engine.voiceGlide(i);
-        std::printf("  22a GLIDE 200 ms, A2 -> A3 held over: %d held (note %d), %.2f st halfway, %.2f at the end; a note alone: %.2f\n", held, took, mid, end, fresh);
-        CHECK(held == 1 && took == 57 && std::fabs(mid + 6) < 0.6 && end == 0, "GLIDE: the held voice slides to the new note, evenly");
+        const float fresh = glideOf(50);
+        std::printf("  25a GLIDE 200 ms, A2 -> A3 -> D3 -> D4 held over: first %.2f, second %.2f st halfway, %.2f at the end, the held one %.2f; third %.2f; fourth from %.2f; a note alone %.2f\n", first, mid, end, kept, third, mids, fresh);
+        CHECK(first == 0 && kept == 0 && std::fabs(mid + 6) < 0.6 && end == 0 && std::fabs(third - 3.5) < 0.5 && std::fabs(mids + 8.5) < 0.7, "GLIDE: each key its own voice, sliding in from the note before; held notes stay");
         CHECK(fresh == 0, "GLIDE is legato only");
+        CHECK(clickRatio(rd.out, 0, rd.out.size()) < 6 && finite(rd.out), "no clicks (%.1f)", clickRatio(rd.out, 0, rd.out.size()));
     }
-    {   // a chord to a chord, low to high; an extra new note from the nearest old one; an extra old one stops
+    {   // a chord over a held chord: each new note from the nearest of the last chord; all of them sound
         Run rd(5);
         Controller& c = rd.c;
         c.pull(SOUND, ARC2, 1, 1); c.release();
         c.setGlide(0.5);
         c.engine.noteOn(48, 100); c.engine.noteOn(55, 100); rd.play(0.1);
         c.engine.noteOn(62, 100); c.engine.noteOn(50, 100); c.engine.noteOn(53, 100); rd.play(0.05);   // (out of order)
-        float g[3] = {99, 99, 99}; int n = 0;
+        float g[5] = {99, 99, 99, 99, 99}; int n = 0;
+        const int want[5] = {50, 53, 62, 48, 55};
         for (int i = 0; i < VOICES; i++) if (c.engine.voiceHeld(i)) {
-            const int k = c.engine.voiceNote(i) == 50 ? 0 : c.engine.voiceNote(i) == 53 ? 1 : c.engine.voiceNote(i) == 62 ? 2 : -1;
-            if (k >= 0) g[k] = c.engine.voiceGlide(i) / 0.95f;   // (a block or two into the slide)
+            for (int k = 0; k < 5; k++) if (c.engine.voiceNote(i) == want[k]) g[k] = c.engine.voiceGlide(i) / 0.95f;   // (a block or two into the slide)
             n++;
         }
-        std::printf("  22a chord 48 55 -> 50 53 62: %d held, slides %+.1f %+.1f %+.1f st\n", n, g[0], g[1], g[2]);
-        CHECK(n == 3 && std::fabs(g[0] + 2) < 0.3 && std::fabs(g[1] - 2) < 0.3 && std::fabs(g[2] + 7) < 0.6, "chords glide note to note, low to high; the extra from the nearest");
-        rd.play(0.05);
-        c.engine.noteOn(60, 100); rd.play(0.05);   // (one note over a held chord of three: the lowest takes it, the other two stop)
-        int h2 = 0; for (int i = 0; i < VOICES; i++) h2 += c.engine.voiceHeld(i);
-        CHECK(h2 == 1, "an old chord's extra notes stop (%d held)", h2);
+        std::printf("  25a chord 48 55 + 50 53 62: %d held, slides %+.1f %+.1f %+.1f st, the held ones %.1f %.1f\n", n, g[0], g[1], g[2], g[3], g[4]);
+        CHECK(n == 5 && std::fabs(g[0] + 2) < 0.4 && std::fabs(g[1] - 2) < 0.4 && std::fabs(g[2] + 7) < 0.7 && g[3] == 0 && g[4] == 0, "a chord slides in from the chord before, each note from the nearest");
     }
     {   // a note inside a control block sounds from the block's next sample
         Controller c(5); c.engine.prepare(48000);
@@ -2741,7 +2741,176 @@ static void test24b() {
     }
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// 25a (user 12-25): layer levels to silence, FUND's mute, FM through the cuts, CURVE on Drag, the PAD's Loop, VELOCITY, MEMORY
+static double toneAt(const std::vector<float>& x, double hz, double t0, double t1) {   // the level of one frequency (Hann window)
+    const size_t a = (size_t)(t0 * SR), b = std::min(x.size(), (size_t)(t1 * SR));
+    double re = 0, im = 0, w = 0;
+    for (size_t i = a; i < b; i++) { const double h = 0.5 - 0.5 * std::cos(2 * M_PI * (i - a) / (b - a)), p = 2 * M_PI * hz * i / SR; re += h * x[i] * std::cos(p); im += h * x[i] * std::sin(p); w += h; }
+    return 2 * std::sqrt(re * re + im * im) / w;
+}
+static double dB(double a) { return 20 * std::log10(std::max(1e-12, a)); }
+static void test25aLevels() {
+    auto levels = [](double harm, double inh, double noise, bool fund, int layer) {
+        Run r(77); richSound(r.c, false);
+        r.c.engine.harmDb = (float)harm; r.c.engine.inhDb = (float)inh; r.c.engine.noiseDb = (float)noise; r.c.setFundMute(fund);
+        r.c.engine.noteOn(45, 100); r.play(0.4);
+        const Voice& v = r.c.engine.voice(0);
+        double e = 0;
+        if (layer == NOISE) { for (int i = 0; i < v.nn; i++) e += v.namp[i]; return e; }
+        for (int i = 0; i < v.ns; i++) if ((layer < 0) ? v.skey[i] == 1 : (v.slay[i] == layer && v.skey[i] != 1)) e += v.samp[i];
+        return e;
+    };
+    CHECK(levels(0, 0, 0, false, HARM) > 0 && levels(0, 0, 0, false, INH) > 0 && levels(0, 0, 0, false, NOISE) > 0, "the scene has every layer");
+    CHECK(levels(-70, 0, 0, false, HARM) < 1e-6 && levels(-70, 0, 0, false, -1) > 0.01, "HARMONIC at its bottom: the overtones silent, the fundamental stays");
+    CHECK(levels(0, -70, 0, false, INH) < 1e-6 && levels(0, 0, -70, false, NOISE) < 1e-6, "INHARMONIC and NOISE at their bottoms are silent");
+    CHECK(levels(0, 0, 0, true, -1) < 1e-6 && std::fabs(levels(0, 0, 0, true, HARM) / levels(0, 0, 0, false, HARM) - 1) < 1e-3, "FUND's mute: the fundamental alone");
+    // everything off: silence
+    Run r(77); richSound(r.c, true);
+    r.c.engine.harmDb = r.c.engine.inhDb = r.c.engine.noiseDb = -70; r.c.setFundMute(true);
+    r.c.engine.noteOn(45, 100); r.play(0.5);
+    CHECK(peakOf(r.out) < 1e-5, "all of them off: silence (%.2g)", peakOf(r.out));
+}
+// FM: the fundamental and a few overtones, side tones all over; HARMONIC's cuts act on them as on any tone
+static std::vector<float> fmCutRun(double lo, double hi, double slope, bool fund = false) {
+    Run r(12); Controller& c = r.c;
+    for (int i = 0; i < 3; i++) { c.pull(SOUND, ADD, 0.5, 1); c.release(); }
+    c.shapePull(0, FM, 0.1, 0, 1, 0.8); c.shapeRelease();
+    c.engine.inhDb = c.engine.noiseDb = -70;
+    c.setCut(HARM, false, lo, slope); c.setCut(HARM, true, hi, slope); c.setFundMute(fund);
+    c.engine.noteOn(45, 100); r.play(1.0);
+    return r.out;
+}
+static void test25aFmCuts() {
+    const auto open = fmCutRun(20, 20000, 24), cut = fmCutRun(20, 1000, 24), low = fmCutRun(1000, 20000, 24);
+    double above0 = 0, above1 = 0, below0 = 0, below1 = 0;
+    for (int k = 30; k <= 60; k++) { above0 += std::pow(toneAt(open, 110.0 * k, 0.4, 0.9), 2); above1 += std::pow(toneAt(cut, 110.0 * k, 0.4, 0.9), 2); }
+    for (int k = 1; k <= 3; k++) { below0 += std::pow(toneAt(open, 110.0 * k, 0.4, 0.9), 2); below1 += std::pow(toneAt(low, 110.0 * k, 0.4, 0.9), 2); }
+    std::printf("  25a FM through HARMONIC's cuts: HI 1 kHz: 3.3 .. 6.6 kHz %.1f -> %.1f dB; LO 1 kHz: 110 .. 330 Hz %.1f -> %.1f dB\n", dB(std::sqrt(above0)), dB(std::sqrt(above1)), dB(std::sqrt(below0)), dB(std::sqrt(below1)));
+    CHECK(above0 > 1e-9 && dB(std::sqrt(above1 / above0)) < -38 && dB(std::sqrt(below1 / below0)) < -38, "FM's side tones are cut too");
+    // the cut switched on and swept while it sounds: no click, no blow-up
+    Run r(12); Controller& c = r.c;
+    for (int i = 0; i < 3; i++) { c.pull(SOUND, ADD, 0.5, 1); c.release(); }
+    c.shapePull(0, FM, 0.1, 0, 1, 0.3); c.shapeRelease();
+    c.engine.noteOn(33, 100); r.play(0.3);
+    const double before = clickRatio(r.out, SR / 10, r.out.size());
+    c.setCut(HARM, true, 15000, 48); r.play(0.1);
+    for (int i = 0; i < 60; i++) { c.setCut(HARM, true, 15000 * std::pow(0.93, i), 48); r.play(0.01); }
+    c.setCut(HARM, true, 20000, 48); r.play(0.2);
+    CHECK(finite(r.out) && peakOf(r.out) < 1.01 && clickRatio(r.out, SR / 10, r.out.size()) < std::max(6.0, 3 * before), "a cut moved under FM: no click (%.1f, before %.1f)", clickRatio(r.out, SR / 10, r.out.size()), before);
+}
+static void test25aPad() {
+    // CURVE on Drag: the place on its way between two points is eased, the points themselves stay
+    auto at = [](double cur, double curve) {
+        Run r(9); Controller& c = r.c; richSound(c, false); c.randomCommits(63, 4);
+        c.setLaneCurve(TIMBRE, curve); c.setCurveAmt(1); c.setCursor(TIMBRE, cur);
+        c.engine.noteOn(45, 100); r.play(0.3);
+        return std::make_pair(c.engine.voicePos[0].load(), c.engine.ownPos[0].load());
+    };
+    CHECK(std::fabs(at(1.5, 0.6).first - (1 + curveT(0.5f, 0.6f))) < 0.01 && std::fabs(at(2, 0.6).first - 2) < 1e-4 && std::fabs(at(1.5, 0).first - 1.5) < 1e-4, "CURVE eases a Drag lane between its points (%.3f)", at(1.5, 0.6).first);
+    // Loop: past the last point it glides on into the first; Stop: it stands at the end
+    auto loop = [](bool on, float push, int wantWrap) {
+        Run r(9); Controller& c = r.c; richSound(c, true); c.randomCommits(63, 4);
+        const int n = c.brain.countOf(TIMBRE);
+        c.setPadLoop(on);
+        for (int l = 0; l < NLANES; l++) c.setPadLane(l, 0, 1, 0);
+        c.setCursor(TIMBRE, n - 1); c.setPad(push, 0);
+        c.engine.noteOn(45, 100); r.play(0.3);
+        const Voice& v = c.engine.voice(0);
+        CHECK(!on || c.engine.wrapPos[0].load() == wantWrap, "the way past an end is told (%d)", c.engine.wrapPos[0].load());
+        CHECK(finite(r.out) && peakOf(r.out) > 1e-3, "it sounds");
+        return std::make_pair(v.pos[0], (float)n);
+    };
+    const auto stop = loop(false, 0.5f, 0), in = loop(true, 0.5f, 1);
+    float want = in.second - 1 + 0.25f * in.second; want -= in.second * std::floor(want / in.second);
+    CHECK(stop.first == stop.second - 1, "Stop: the lane stands at its end (%.2f)", stop.first);
+    CHECK(std::fabs(in.first - want) < 0.02, "Loop: on around into the first point (%.2f, want %.2f)", in.first, want);
+    // the seam: from the last point into the first with no jump, every lane, and the ring's end is the first point's sound
+    Run r(9); Controller& c = r.c; richSound(c, false); c.randomCommits(63, 4); c.setPadLoop(true);
+    for (int l = 0; l < NLANES; l++) { c.setPadLane(l, 0, 1, 0); c.setCursor(l, 0); }
+    c.engine.noteOn(33, 100); r.play(0.4);
+    const size_t from = r.out.size();
+    for (int i = 0; i <= 200; i++) { c.setPad(i / 100.0 - 1, 0); r.play(0.02); }
+    CHECK(finite(r.out) && peakOf(r.out, from) < 1.01, "around the ring and back: sound");
+    { const auto l = c.brain.makeLine(); CHECK((int)l->segs.size() == l->n, "the timbre line has its closing way"); }
+    { const auto m = c.brain.makeMoveLine(); CHECK(m->n < 2 || m->nsegs == m->n, "the movement line has its closing way"); }
+    c.setPadLoop(false);
+    { const auto l = c.brain.makeLine(); CHECK((int)l->segs.size() == std::max(1, l->n - 1), "Stop: without it again"); }
+    // the dot back in the middle: exactly the sound without the PAD, in Loop too
+    auto mid = [](bool on) { Run q(9); richSound(q.c, true); q.c.randomCommits(63, 4); q.c.setPadLoop(on); q.c.setCursor(TIMBRE, 1); q.c.engine.noteOn(45, 100); q.play(0.5); return q.out; };
+    const auto a = mid(false), b = mid(true);
+    double d = 0; for (size_t i = 0; i < a.size(); i++) d = std::max(d, (double)std::fabs(a[i] - b[i]));
+    CHECK(d < 1e-6, "Loop alone changes nothing (%.2g)", d);
+}
+static void test25aVelocity() {
+    auto level = [](double lev, int vel) { Run r(5); Controller& c = r.c; c.pull(SOUND, ARC2, 1, 1); c.release(); c.setVelocity(lev, 0, 0); c.engine.noteOn(45, vel); r.play(0.5); return rmsOf(r.out); };
+    CHECK(std::fabs(level(1, 64) / level(1, 127) - 64 / 127.0) < 0.01 && std::fabs(level(0, 20) / level(0, 127) - 1) < 1e-3 && std::fabs(level(0.5, 1) / level(0.5, 127) - (0.5 + 0.5 / 127)) < 0.01, "LEVEL: how much of the level velocity sets");
+    auto cutoff = [](double amt, int vel) { Run r(5); Controller& c = r.c; rich(c); c.setVelocity(0, amt, 0); c.setFilter(1, 0); c.setFilterEnv(3, 0.001, 0.1, 3, 0.3); c.engine.noteOn(45, vel); r.play(0.5);
+        const Voice& v = c.engine.voice(0); double e = 0; for (int i = 0; i < v.ns; i++) e += v.samp[i]; return e; };
+    const double hard = cutoff(1, 127), soft = cutoff(1, 10), none = cutoff(0, 10), nsoft = cutoff(-1, 1), nhard = cutoff(-1, 127);
+    std::printf("  25a VELOCITY on the filter envelope: hard %.3f, soft %.3f, off %.3f; turned over: soft %.3f, hard %.3f\n", hard, soft, none, nsoft, nhard);
+    CHECK(std::fabs(hard / none - 1) < 1e-3 && soft < 0.8 * hard && std::fabs(nsoft / none - 1) < 0.05 && nhard < 0.8 * nsoft, "FILTER ENV: velocity scales the envelope, below 0 turned over");
+    auto fm = [](double amt, int vel) { Run r(5); Controller& c = r.c; rich(c); c.shapePull(0, FM, 0.1, 0, 1, 0.8); c.shapeRelease(); c.setVelocity(0, 0, amt); c.engine.noteOn(45, vel); r.play(0.2);
+        const Voice& v = c.engine.voice(0); double e = 0; for (int i = 0; i < v.nfc; i++) for (int q = 0; q < v.fmc[i].k; q++) e += v.fmc[i].I[q]; return e; };
+    CHECK(fm(0, 127) > 0 && std::fabs(fm(1, 64) / fm(0, 64) - 64 / 127.0) < 0.01 && std::fabs(fm(-1, 64) / fm(0, 64) - 63 / 127.0) < 0.01, "FM: velocity scales its depth");
+}
+// MEMORY: a Seq over the lanes; the tones a step takes away ring on
+static void test25aMemory() {
+    auto seq = [](double mem, int lane, std::vector<int>* rings) {
+        Run r(9); Controller& c = r.c; richSound(c, false); c.randomCommits(63, 4);
+        PlayData pd; LanePlay& lp = pd.lane[lane]; lp.mode = SEQ; lp.order = UP; lp.nsteps = 4; for (int i = 0; i < 4; i++) lp.steps[i] = {(float)(i % 3), -1, 1};
+        c.setPlay(pd); c.setMemory(mem);
+        for (int k = 0; k < 4; k++) { c.setCursor(lane, k % 3); if (k == 0) c.engine.noteOn(45, 100); r.play(0.25); if (rings) rings->push_back(c.engine.voice(0).nringing); }
+        c.engine.noteOff(45); r.play(1.0);
+        CHECK(finite(r.out) && peakOf(r.out) <= 1.0, "it holds (%.2f)", peakOf(r.out));
+        return r.out;
+    };
+    for (int lane = 0; lane < NLANES; lane++) { const auto a = seq(0, lane, nullptr), b = seq(0.04, lane, nullptr); CHECK(a == b, "MEMORY off is off (lane %d)", lane); }
+    // one tone taken away by a timbre step: it falls by 60 dB in the time set, or holds until the key is let go
+    auto fall = [](double mem) {
+        Run r(4); Controller& c = r.c;
+        for (int i = 0; i < 4; i++) { c.pull(SOUND, ADD, 0.5, 1); c.release(); }
+        c.setCursor(TIMBRE, 0); c.setMemory(mem);
+        std::vector<double> e;
+        c.setCursor(TIMBRE, std::min(4, c.brain.countOf(TIMBRE) - 1)); c.engine.noteOn(45, 127); r.play(0.5);
+        auto total = [&] { const Voice& v = c.engine.voice(0); double s = 0; for (int i = 0; i < v.ns; i++) if (v.skey[i] != 1) s += v.samp[i]; return s; };
+        e.push_back(total());
+        c.setCursor(TIMBRE, 0); r.play(0.1); e.push_back(total()); r.play(0.4); e.push_back(total()); r.play(0.6); e.push_back(total());
+        c.engine.noteOff(45); r.play(2);
+        int left = 0; for (int i = 0; i < VOICES; i++) left += c.engine.voice(i).sounding;
+        CHECK(left == 0, "the key let go: the note ends");
+        c.engine.noteOn(45, 127); r.play(0.2); e.push_back(total());
+        return e;
+    };
+    const auto f0 = fall(0), f1 = fall(1), fh = fall(21);
+    std::printf("  25a MEMORY: the overtones' level before a step, then 0.1, 0.5, 1.1 s after: off %.4f %.4f %.4f; 1 s %.4f %.4f %.4f; hold %.4f %.4f %.4f; a new note %.4f\n", f0[0], f0[1], f0[2], f1[0], f1[1], f1[2], fh[0], fh[1], fh[3], fh[4]);
+    CHECK(f0[1] < 0.02 * f0[0] && std::fabs(dB(f1[2] / f1[1]) + 24) < 4 && std::fabs(f1[1] / f1[0] - 0.5) < 0.1, "a taken-away tone rings on over the time set");
+    CHECK(std::fabs(fh[3] / fh[0] - 1) < 0.02 && std::fabs(fh[4] - f0[4]) < 1e-3 + 0.02 * f0[4], "hold: it stays until the key is let go; a new note starts fresh");
+    // REVOICE moves tones: the old pitch stays where it was (no slide), the new one is there too
+    {
+        Run r(4); Controller& c = r.c;
+        for (int i = 0; i < 4; i++) { c.pull(SOUND, ADD, 0.5, 1); c.release(); }
+        c.setMemory(2); c.engine.noteOn(45, 127); r.play(0.4);
+        std::vector<float> old; { const Voice& w = c.engine.voice(0); old.assign(w.scur, w.scur + w.ns); }
+        c.shapePull(0, REVOICE, 0.3, 0, 1, 1); c.shapeRelease(); r.play(0.3);
+        const Voice& v = c.engine.voice(0);
+        int ghosts = 0, off = 0; for (int i = 0; i < v.ns; i++) if (!v.sseen[i] && v.sM[i] > 0 && v.samp[i] > 1e-4f) { ghosts++; bool was = false; for (float x : old) was |= std::fabs(v.scur[i] / x - 1) < 0.002f; if (!was) off++; }
+        std::printf("  25a MEMORY with REVOICE: %d tones ring on at their old pitches, %d of them elsewhere\n", ghosts, off);
+        CHECK(off == 0, "a tone REVOICE moved rings on where it was");
+        CHECK(clickRatio(r.out, SR / 5, r.out.size()) < 12, "without a click (%.1f)", clickRatio(r.out, SR / 5, r.out.size()));
+    }
+    // the worst case: the biggest sounds, every lane stepping fast, long MEMORY, eight notes: the lists hold
+    Run r(77); Controller& c = r.c; richSound(c, true); c.randomCommits(63, 6); c.setMemory(8);
+    for (int n = 0; n < 8; n++) c.engine.noteOn(33 + 4 * n, 100);
+    int most = 0, slots = 0; g_allocs = 0;
+    for (int k = 0; k < 60; k++) { for (int l = 0; l < NLANES; l++) c.setCursor(l, (k * (l + 1)) % 4); r.play(0.04); for (int i = 0; i < 8; i++) { most = std::max(most, (int)c.engine.voice(i).nringing); slots = std::max(slots, c.engine.voice(i).ns); } }
+    std::printf("  25a MEMORY at its heaviest: %d tones ringing on in a voice, %d slots of %d\n", most, slots, MAXS);
+    CHECK(finite(r.out) && peakOf(r.out) <= 1.0 && most <= RING_MAX && slots <= MAXS && g_allocs == 0, "MEMORY holds");
+}
+static void test25a() { test25aLevels(); test25aFmCuts(); test25aPad(); test25aVelocity(); test25aMemory(); }
+
 int main(int argc, char** argv) {
+    if (argc > 1 && std::string(argv[1]) == "25") { testCutHz(); test22a(); test24b(); test25a(); std::printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails ? 1 : 0; }   // (engine_test 25: the newest)
     if (argc > 1 && std::string(argv[1]) == "fm") { test15bFm(); test15c(); test15d(); test15e(); test21a(); test22a(); test24b(); std::printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails ? 1 : 0; }   // (one test: engine_test fm)
     testModel();
     testPlans();
@@ -2770,7 +2939,7 @@ int main(int argc, char** argv) {
     testRoadOrder();
     testCuts();
     testNoteFree();
-    testCutFollow();
+    testCutHz();
     testHalveControl();
     test11a();
     test12c();
@@ -2785,6 +2954,7 @@ int main(int argc, char** argv) {
     test21a();
     test22a();
     test24b();
+    test25a();
     if (argc > 1) render(argv[1]);
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails ? 1 : 0;

@@ -164,6 +164,14 @@ public:
         if (l < 0 || l >= NLANES) return;
         padT_[l] = turn; padF_[l] = std::max(0.0, std::min(1.0, follow)); padC_[l] = std::max(-1.0, std::min(1.0, curve)); padLane(l);
     }
+    void setPadLoop(bool on) {   // (25a) Loop: the lines with their closing way first, then the PAD may use it
+        if (brain.setLoop(on)) { engine.send(SET_LINE, brain.makeLine().release()); engine.send(SET_MLINE, brain.makeMoveLine().release()); engine.send(SET_ALINE, brain.makeAmpLine().release()); }
+        engine.padLoop = on ? 1 : 0;
+    }
+    // 25a: VELOCITY: LEVEL (0 .. 1), FILTER ENV and FM (-1 .. 1); MEMORY (s: under MEM_MIN off, over MEM_HOLD hold); FUND's mute
+    void setVelocity(double level, double fenv, double fm) { engine.velLevel = (float)level; engine.velFenv = (float)fenv; engine.velFmAmt = (float)fm; }
+    void setMemory(double s) { engine.memS = (float)std::max(0.0, s); }
+    void setFundMute(bool on) { engine.fundMute = on ? 1 : 0; }
     void setOffsetAll(double o) { engine.offAll = (float)std::max(0.0, std::min(1.0, o)); }
     void restart() { engine.restarts.fetch_add(1); }
     void setFmAmt(double a) { engine.fmAmt = (float)std::max(0.0, std::min(FM_AMT_MAX, a)); }   // (15b) FM STRENGTH, 0 .. 2

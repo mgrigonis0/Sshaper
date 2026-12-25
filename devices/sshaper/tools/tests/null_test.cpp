@@ -16,7 +16,7 @@
 
 static constexpr double DIFF_MAX_DB = -60;   // HAND-PICKED: the difference at least 60 dB under the scene (rms)
 
-static void exact(Run& r) { r.c.engine.halveControl = false; r.c.engine.noteFree = false; r.c.engine.cutFollow = false; }   // (12c: the two sound changes off too)
+static void exact(Run& r) { r.c.engine.halveControl = false; r.c.engine.noteFree = false; }   // (12c: the sound change off too)
 static std::vector<float> both(const Run& r) { std::vector<float> x = r.out; x.insert(x.end(), r.outR.begin(), r.outR.end()); return x; }   // (15f: both sides)
 static std::vector<float> scene(int k) {
     switch (k) {
