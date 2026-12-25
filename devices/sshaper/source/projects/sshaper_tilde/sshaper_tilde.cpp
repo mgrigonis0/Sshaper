@@ -64,6 +64,8 @@ constexpr double LATE_MS = 10000;             // HAND-PICKED: a saved state arri
 constexpr double SAVE_AFTER_MS = 10000;       // 12h (user 12-13): save after 10 s of quiet (was 1.5 s): each save is an undo step in Live
 constexpr int MAX_PARTIALS = 256;             // HAND-PICKED: the EQ display's faint partials (o, dB pairs)
 
+typedef std::vector<std::pair<int, LaneMarks>> LaneSet;   // lanes with their roads and steps (one Undo's: 25a, RANDOM ACTION edits several)
+
 struct t_shaper {
     t_pxobject ob;
     Controller* c;
@@ -112,7 +114,7 @@ struct t_shaper {
     std::map<std::string, double>* params;     // every parameter's value as it last came in
     std::map<std::string, double>* resetParams;   // before the last Reset (with resetLanes; Undo straight after)
     LaneMarks* resetLanes;                     // [NLANES]
-    std::vector<std::pair<int, LaneMarks>>* clears;   // the lanes cleared by a double-click, in order (Undo)
+    std::vector<LaneSet>* clears;              // the lanes' roads and steps before each edit of them, in order (Undo)
     std::vector<double>* lastLive;     // (08b) the live partials last sent to the EQ display
     bool liveShown;                    // (08b) the displays show live partials (else the sound at the cursor)
     std::vector<double>* lastShown;    // (25a) the sound at the cursor as last sent
@@ -559,7 +561,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         if (!c.undo()) return;
         if (what == HIST_DEL) {                // 15e: a deleted point back, and its lane's road and steps as they were
             if (!x->clears->empty()) {
-                putLane(x, x->clears->back().first, x->clears->back().second);
+                for (const auto& k : x->clears->back()) putLane(x, k.first, k.second);
                 x->clears->pop_back();
                 sendPlay(x);
             }
@@ -571,7 +573,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
             }
         } else if (c.brain.lastLine() == CLEARED) {   // a lane cleared by a double-click: its road or steps come back
             if (!x->clears->empty()) {
-                putLane(x, x->clears->back().first, x->clears->back().second);
+                for (const auto& k : x->clears->back()) putLane(x, k.first, k.second);
                 x->clears->pop_back();
                 sendPlay(x);
             }
@@ -599,7 +601,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         const int l = std::max(0, std::min(NLANES - 1, (int)f(0))), k = (int)f(1);
         const LaneMarks before = x->lanes[l];
         if (!c.deletePoint(l, k)) return;
-        x->clears->push_back({l, before});   // (in the clears' order, as HIST_DEL is in the undo order)
+        x->clears->push_back({{l, before}});   // (in the clears' order, as HIST_DEL is in the undo order)
         putLane(x, l, laneWithout(before, k));   // (before the new count reaches the line: nothing for it to trim)
         sendPlay(x); sendInfo(x); markDirty(x);
         return;
@@ -608,10 +610,10 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         // road / step edit by the mouse, once a press, not only a double-click's clear)
         const int l = std::max(0, std::min(NLANES - 1, (int)f(0)));
         const LaneMarks& now = x->lanes[l];
-        if (!x->clears->empty() && !c.brain.history().empty() && c.brain.history().back() == HIST_CLEAR && x->clears->back().first == l
-            && x->clears->back().second.marks == now.marks && x->clears->back().second.legs == now.legs && x->clears->back().second.steps == now.steps)
+        if (!x->clears->empty() && !c.brain.history().empty() && c.brain.history().back() == HIST_CLEAR && x->clears->back().size() == 1 && x->clears->back()[0].first == l
+            && x->clears->back()[0].second.marks == now.marks && x->clears->back()[0].second.legs == now.legs && x->clears->back()[0].second.steps == now.steps)
             return;   // (a double-click: its first press already kept this, one Undo brings it back)
-        x->clears->push_back({l, now});
+        x->clears->push_back({{l, now}});
         c.brain.markClear();
         sendCanUndo(x);
         return;
@@ -678,6 +680,12 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         return;
     }
     if (is(n, "raction")) {   // 12h, RANDOM ACTION: the lines make the roads and steps (they send them back as road / seq)
+        LaneSet before;   // (25a: one Undo takes them all back)
+        for (int l = 0; l < NLANES; l++) if ((int)f(0) >> l & 1) before.push_back({l, x->lanes[l]});
+        if (before.empty()) return;
+        x->clears->push_back(before);
+        c.brain.markClear();
+        sendCanUndo(x);
         t_atom a[2]; atom_setlong(a, (long)f(0)); atom_setlong(a + 1, std::max(1L, std::min((long)RANDOM_N_MAX, argc >= 2 ? (long)f(1) : 1L)));
         outlet_anything(x->out[2], gensym("raction"), 2, a);
         return;
@@ -824,7 +832,7 @@ static void* sh_new(t_symbol*, long argc, t_atom* argv) {
     x->params = new std::map<std::string, double>();
     x->resetParams = new std::map<std::string, double>();
     x->resetLanes = new LaneMarks[NLANES];
-    x->clears = new std::vector<std::pair<int, LaneMarks>>();
+    x->clears = new std::vector<LaneSet>();
     x->q = qelem_new(x, (method)sh_q);
     x->clock = clock_new(x, (method)sh_tick);
     clock_fdelay(x->clock, 50.);

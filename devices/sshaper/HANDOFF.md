@@ -1,9 +1,22 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-24 local (released: 2026-12-24b)_
+_Last updated: 2026-12-25 local (released: 2026-12-25a)_
 
-## Current state (2026-12-24, read this first in a new chat)
-- **Released:** 2026-12-24b, the second build of the same "build" (user 12-24 13:30): the PAD page, and two of the user's 22a
+## Current state (2026-12-25, read this first in a new chat)
+- **Released:** 2026-12-25a (user 12-25 02:41 local: "I think we can build for now. remember to check for errors, bugs"): everything in
+  "Next step"'s notes of 12-24 / 12-25 (mockup next_v5). NOT tested in Live yet: INSTALL.md "This build".
+  - Engine: cuts at exact Hz and on FM's side tones (`CutFilter`, `fmCut_`); levels to `LEVEL_OFF`, `fundMute`; CURVE on Drag; Loop (`padLoop`, a
+    closing segment in every line, `wrapPos`); portamento (`startNote`, `prevP_`); VELOCITY (`velLevel`, `velFenv`, `velFmAmt`,
+    `velShare`); MEMORY (`ring()`, `memS`, `MEM_MIN` off, `MEM_HOLD` hold): what a lane takes away rings on, at most RING_MAX tones a voice.
+  - SPECTRUM: `Controller::soundNow` (nothing sounding) and `Engine::readLive` (a note sounding), message `shown`; the tools aim at the committed tone.
+  - Undo: `source/engine/hand.h`: [mousestate] tells a hand from automation; one move = one HIST_PARAM in the brain's order; the
+    wrapper puts the controls and cursors back. RANDOM ACTION: all its lanes in one Undo (it had none). A Reset under later moves is
+    undone after them. Not covered: typed values, MIDI controllers (they look like automation), the page, the tools' amounts, RANDOM's switches.
+  - Cmd+Z on a save: state format 8 has a sum over the list (`stateIntact`); once a save of ours exists, another whole save in the stores is
+    loaded; parts of two saves wait 10 s for the rest, then the stores are written anew.
+  - Found on the way and fixed: a RANDOM batch's marks came back from a set as TIMBRE commits (Undo after a reload took one too many away).
+  - New test: `tools/tests/wrapper_test.cpp` runs sshaper~ itself against a stand-in for Max (`fakemax/`) and Live's undo; in CI.
+- **Before that:** 2026-12-24b, the second build of the same "build" (user 12-24 13:30): the PAD page, and two of the user's 22a
   Live notes (12-23 10:46): KEY / SCALE's empty menus, KEY FOLLOW's missing fill.
   - PAD (mockup `pages_v4/page_pad.png`; page 4): `sshaper.pad.js` + the parameters padx, pady (0 .. 100, 50 = the middle), per
     lane <pre>turn / fol / pcv (end of PARAMS). Engine: `synth.h padPush` (share of the lane: curveT(|p|) x FOLLOW x 0.5, on
@@ -592,7 +605,7 @@ circle, MOVEMENT for the movement circle) that notes play from (drag, road, sequ
   - SYNC 0 .. 100 % (Live parameter range 0 .. 100, was 0 .. 70; `SYNC_MAX`): up to 70 % as before (a note's tones move
     together); from 70 to 100 % the notes' places shrink to 0 and the shared PITCH MOD curve becomes one song curve
     (`gphAll_`): at 100 % every note follows the song's one timing.
-  - The layer cuts follow the note by EQ FOLLOW (`Engine::cutFollow`): the Hz set is where the cut sits for the anchor
+  - (UNTIL 25a, now exact Hz) The layer cuts follow the note by EQ FOLLOW (`Engine::cutFollow`): the Hz set is where the cut sits for the anchor
     note; another note's cut sits at Hz x (note / anchor)^EQ FOLLOW, like the filter and the high-pass.
   Measured (`testNoteFree`, `testCutFollow`): the same tones in two notes in step 1.00 before, 0.70 now at SYNC 0 and
   70 %, 1.00 at 100 %; a 400 Hz low cut on A3's fundamental as on A2's with EQ FOLLOW 100 % (0.006 both), 0.091 with
@@ -861,6 +874,8 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   crossing so it can't click. AMP rhythms and PITCH MOD seconds: closed, no change.
 
 ## Next step
+The user's Live test of 2026-12-25a (INSTALL.md "This build", points 1 .. 5 first). User 12-25 03:02 local: an optimisation run of the whole
+device in its own thread, starting from the released 25a. The notes below (12-24, 12-25) are built unless they say otherwise. Older:
 The user's Live test of 2026-12-22a (INSTALL.md "This build"). Then what is left of 2026-12-21a's. Then the user's Live test of 2026-12-15e (INSTALL.md: Live's CPU meter with SHIMMER on, and the 15e UI items). Then the
 user's Live test of 2026-12-15c (the redesign, INSTALL.md). To confirm in Live (not measurable here): the list's POS
 knobs as Live's Tiny dial (15 x 15, no number); the live.meter~ colours and orientation; the tool column's hover marker

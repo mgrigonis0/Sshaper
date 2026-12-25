@@ -38,6 +38,7 @@ struct Live {
     void got(int o, const std::string& s, const std::vector<t_atom>& a) {
         if (o == 6) { steps.push_back({s, par[s], -1, {}}); par[s] = a[0].num; say(s, {par[s]}); }
         if (o == 3 && s == "canundo") can = (int)a[0].num;
+        if (o == 2 && s == "raction") for (int l = 0; l < NLANES; l++) if ((int)a[0].num >> l & 1) { say("road", {(double)l, 0, 2, 1}); say("seq", {(double)l, 0, 1, 2}); }   // (the lines' answer)
         if (o == 5) {
             const int k = (int)a[0].num;
             if (s == "statelist") { steps.push_back({"", 0, k, store[k]}); store[k].clear(); for (size_t i = 1; i < a.size(); i++) store[k].push_back(a[i].num); }
@@ -76,6 +77,11 @@ static void testHand() {
     L.press("undo"); CHECK(L.par["gain"] == 0 && L.points() == 2, "GAIN back (%g)", L.par["gain"]);
     L.press("undo"); CHECK(L.points() == 1 && L.par["harm"] == -20, "the point gone");
     L.press("undo"); CHECK(L.par["harm"] == 0 && L.can == 0, "HARMONIC back, nothing left (%g, %d)", L.par["harm"], L.can);
+    // RANDOM ACTION: every lane it gave a road and a step, in one Undo
+    L.commit(); L.say("mouse", {1}); L.say("raction", {5, 3}); L.say("mouse", {0}); L.wait(400);
+    CHECK(L.x->lanes[0].marks.size() == 2 && L.x->lanes[2].steps.size() == 3 && L.x->lanes[1].marks.empty(), "RANDOM ACTION on two lanes");
+    L.press("undo"); CHECK(L.x->lanes[0].marks.empty() && L.x->lanes[2].steps.empty() && L.points() == 2, "back in one Undo");
+    L.press("undo"); CHECK(L.points() == 1 && L.can == 0, "then the point");
     // automation is no hand: alone, and while the mouse holds another knob
     for (int i = 0; i < 30; i++) { fake::now += 40; L.set("eqfr", i / 40.); }
     CHECK(L.can == 0, "automation is not undone");

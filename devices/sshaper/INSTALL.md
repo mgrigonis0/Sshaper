@@ -7,10 +7,37 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-24b`, `sshaper.line: 2026-12-24b`, `sshaper.eq: 2026-12-24b`,
-`sshaper.show: 2026-12-24b` and `patch 2026-12-24b`.
+The Max window should print `sshaper~ 2026-12-25a`, `sshaper.line: 2026-12-25a`, `sshaper.eq: 2026-12-25a`,
+`sshaper.show: 2026-12-25a` and `patch 2026-12-25a`.
 
-## This build (2026-12-24b): what to check
+## This build (2026-12-25a): what to check
+Everything agreed on 2026-12-24 and 25. Use a fresh copy of Sshaper.amxd: the device is now 950 wide.
+Only Live can show these, please try them first:
+1. **Undo** (Sshaper's button): turn a few knobs, drag a point, commit, move the PAD's dot, Reset lines, GLOBAL, RANDOM ACTION. Each
+   press takes back the last thing you did, one at a time and in order. Automation must not end up in it. (Values typed on the
+   keyboard or turned by a MIDI controller can't be told from automation: they are not in it.)
+2. **Cmd+Z / Redo**: after a commit wait about 12 seconds (the device saves), then Cmd+Z: the point goes, Redo brings it back. A save
+   can be two steps in Live; then it takes two presses. Whatever you did after the last save (up to 10 s) goes with it.
+   A knob's Cmd+Z puts the knob back and leaves Sshaper's own Undo list too.
+3. **KEY and SCALE** on EDIT open their own small menu now (they opened a script), and the values sit level with their words.
+4. **INHARMONIC FADE** on EDIT moves.
+5. **CPU** with MEMORY up: about the same as before while it is off; a few % more on fast Paths with it on (measured here, not in Live).
+
+The rest:
+6. PAD: **Stop | Loop** (Loop: a lane pushed past its end goes on into its other end, no jump); **TURN** goes round without end.
+7. POINTS: at the top, a hollow box is the lane's own place, the solid blue one what plays (PAD, CURVE), a blue line between.
+8. The tools' amounts: a click on a picture jumps there, a drag goes on; the fill shows how much. The PAD's new dot.
+9. CURVE works on Drag too.
+10. TONE: HARMONIC, INHARMONIC and NOISE go down to -inf (HARMONIC: the overtones only); FUND's **M** mutes the fundamental alone.
+    HI and LO sit at exactly the Hz they read, on every note (they followed the note before), and FM no longer gets past them.
+11. **GLIDE**: every key keeps its own voice and slides in from the note before; no note is swallowed in a chord.
+12. **SPECTRUM** draws the sound as it plays: REVOICE, VOWEL, FM, levels, cuts, filter; with room under the note.
+13. **VELOCITY**: LEVEL (0 % = every key equally loud), FILTER ENV and FM (below 0 a harder key gives less).
+14. **MEMORY** (OUT): what TIMBRE, REVOICE, VOWEL and FM leave behind rings on for that long; at the top it holds until you let go.
+    AMP and VIBRATO are left alone.
+15. Look: six columns TONE, LANES, MOTION, VELOCITY, VOICE, OUT; every M the size of the 12 dB box; EDIT's RANDOM and GLOBAL on the lanes' rows.
+
+## 2026-12-24b: what to check
 The PAD page and two fixes from your 22a notes. It holds everything of 2026-12-24a too (the list below). Use a fresh copy of
 Sshaper.amxd.
 1. PAD (the dot in a square, under AMP's icon): first give the lanes some points (EDIT, RANDOM COMMIT). Hold a chord and
@@ -214,6 +241,7 @@ Then 12c's list.
    own (before, every note dipped and swelled together with the song's beat).
 2. SYNC now goes to 100 %. Up to 70 % it works as before inside each note; from 70 to 100 % the notes come together,
    and at 100 % they all move in step again.
+(Since 2026-12-25a the cuts stay at the Hz they read; what follows was so until then.)
 3. AMP page: set a layer's LO or HI cut, then play high and low notes: the cut moves with the note (fully at EQ FOLLOW
    100 %, not at 0 %). The Hz you set is where it sits for the anchor note.
 Then 12b's list.

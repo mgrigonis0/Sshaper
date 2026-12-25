@@ -7,7 +7,7 @@ Same generator design as Tshaper's and Fshaper's tools/build_device.py (proven i
 Notes:    midiin -> midiparse -> [prepend note] -> sshaper~ (velocity 0 = off). Chords: 8 voices.
 Tempo:    live.path live_set -> live.observer tempo -> [prepend tempo] -> sshaper~ (roads are tempo-synced).
 Signal:   sshaper~ (outlets 0, 1) -> plugout~ (and the output meter)
-Layout:   24a (user 12-23 .. 12-24, mockup pages_v4), 908 x 169, on every page: the icon strip (jsui sshaper.header.js:
+Layout:   24a (user 12-23 .. 12-24, mockup pages_v4; 25a: next_v5, the VELOCITY column), 950 x 169, on every page: the icon strip (jsui sshaper.header.js:
           EDIT, FILTER, AMP, PAD, Undo, Reset), the lanes' shelves (jsui sshaper.list.js) and, on the right, the sound column
           (jsui sshaper.sound.js). Between them the page. A lane's (page 0): its tools (the list's box, wider), the
           SPECTRUM strip (sshaper.show: a press with the picked tool) over its POINTS (sshaper.line, solo). FILTER: KEY
@@ -17,6 +17,8 @@ Layout:   24a (user 12-23 .. 12-24, mockup pages_v4), 908 x 169, on every page: 
           one dot that pushes every lane, each lane's TURN, FOLLOW, CURVE (jsui sshaper.pad.js). The hidden
           Page parameter shows one page: [thispatcher] script show / hide by varname. No two boxes of a page overlap,
           and with the strip and the sound column each page tiles the device (checked below).
+Undo:     Sshaper's button (sshaper.header.js "undo"); [mousestate] -> [prepend mouse] -> sshaper~, so that it knows a hand on a
+          control from automation (source/engine/hand.h).
 Displays: sshaper.show, sshaper.line and sshaper.eq are C++ UI objects (source/display/); their messages go to
           sshaper~ (outlets 2..6 answer them). "p <name> <v>" from any display goes to that hidden Live parameter.
 Controls: every knob, slider, tab, menu and A / D / S / R box is a real Live control, see-through apart from what it
@@ -298,7 +300,7 @@ wire(listv, 2, lsroute, 0)
 wire(lsroute, 1, padv, 0)                         # (24b: hover, the shelf under the mouse: the PAD lights its lane)
 pdroute = obj("route p live", (450, 1300, 80, 22), ins=2, outs=3)
 wire(padv, 0, pdroute, 0); wire(pdroute, 1, eng, 0); wire(pdroute, 2, listv, 0)   # (25a: live, a TURN while it is dragged)
-#   # (24b: the dot, Reset lines; hover: the PAD's lane lights its shelf)
+# (24b: the dot, Reset lines; hover: the PAD's lane lights its shelf)
 padsel = obj("route padpos", (300, 500, 80, 22), ins=2, outs=2)
 padpre = obj("prepend padpos", (300, 530, 90, 22))
 wire(eng, 4, padsel, 0); wire(padsel, 0, padpre, 0); wire(padpre, 0, padv, 0)   # (24b: the PAD's bars, from the engine)
@@ -308,7 +310,7 @@ mouse = obj("mousestate", (40, 330, 80, 22), ins=1, outs=5, outtypes=["int"] * 5
 pmouse = obj("prepend mouse", (40, 360, 90, 22))
 wire(mouse, 0, pmouse, 0); wire(pmouse, 0, eng, 0)
 edroute = obj("route p keymenu", (450, 1060, 90, 22), ins=2, outs=3)   # (21a, EDIT: GLOBAL's modes / ORDERs; rcommit / raction to sshaper~)
-wire(edv, 0, edroute, 0); wire(edroute, 2, eng, 0); wire(edroute, 1, kmenu, 0)   # (24b: keymenu open <k>)
+wire(edv, 0, edroute, 0); wire(edroute, 2, eng, 0); wire(edroute, 1, kmenu, 0)   # (keymenu menuat <k>)
 scroute = obj("route p", (1200, 410, 60, 22), ins=2, outs=2)   # (21a: TONE's slope boxes)
 wire(sndc, 0, scroute, 0)
 hroute = obj("route p", (1050, 260, 60, 22), ins=2, outs=2)
@@ -534,8 +536,7 @@ PARAMS += [("gcurve", "Curve Amount", "Curve Amt", 0, -100, 100, 100, 5, 1.0, No
            ("goff", "Offset", "Offset", 0, 0, 100, 0, 5, 1.0, None)]
 # 22a (user 12-21, mockup tabs_v4): each lane's RANGE but TIMBRE's (user 22:46: "timbre doesnt need an extra cutoff"):
 # LO / HI fixed Hz (20 Hz / 20 kHz: off, the engine's CUT_LO_OFF / CUT_HI_OFF; user 20:07: they start there, 12 dB),
-# their slopes 12 / 24 / 48 dB (hidden: EDIT's slope boxes set them). GLIDE (user 19:55 .. 20:07): 0 .. 2 s, legato,
-# chords note to note; its travel curved as Live's time knobs (200 ms at the middle: GLIDE_EXP). Old sets: off
+# their slopes 12 / 24 / 48 dB (hidden: EDIT's slope boxes set them). GLIDE (user 19:55 .. 20:07; 25a: polyphonic portamento): 0 .. 2 s; its travel curved as Live's time knobs (200 ms at the middle: GLIDE_EXP). Old sets: off
 RANGE_NAMES = []
 for pre, longp in LANE_LONG[1:]:
     PARAMS += [(pre + "rlo", f"{longp} Range Low", f"{pre.upper()} Rng Lo", 0, 20, 20000, 20, 3, CUT_EXP, None),
