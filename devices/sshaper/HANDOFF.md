@@ -937,7 +937,9 @@ live.menus inside their slot boxes; the SPECTRUM always showing the sound at the
   - User 12-25 02:15 "slides are bad. just rings on": MEMORY = one knob in time (off, 0.1 .. 20 s, top = hold until key-up), per note, on
     TIMBRE / REVOICE / VOWEL / FM; AMP and VIBRATO alone; a moved tone's old pitch rings on under the new. Measure its CPU before the build.
   - User 12-25 02:39 on next_v4: "ok, let velocity stay there for now"; asked if the columns' order is logical. Suggested (mockups/next_v5/
-    column_order.png, src/sshaper.sound.js over next_v4): TONE, VELOCITY, LANES, MOTION, VOICE, OUT. Waiting for his answer.
+    column_order.png, src/sshaper.sound.js over next_v4): TONE, VELOCITY, LANES, MOTION, VOICE, OUT. His pick, 02:40: VELOCITY between
+    MOTION and VOICE: TONE, LANES, MOTION, VELOCITY, VOICE, OUT (that is what next_v5/src/sshaper.sound.js holds now). The look is settled
+    unless he adds to it; the switches quiet (A) as drawn, he was told so. WAITING FOR THE WORD "build".
   - User 12-25 02:33 on next_v3: the space beside M 1.5 x wider; VELOCITY on EDIT "looks like a duct tape fill, it lacks logical uniformity" (he did not
     pick A or B). Drawn in /mnt/project-files/sshaper/mockups/next_v4/ (src/): VELOCITY a field of three dials between VOICE and OUT (LEVEL,
     FILTER ENV, FM), on every page; EDIT's right side only RANDOM and GLOBAL, on the lanes' own rows; the device 950 wide (908 + 38.4 the
