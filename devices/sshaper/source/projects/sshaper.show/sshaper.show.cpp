@@ -1,6 +1,6 @@
 // sshaper.show (15c: the redesign's SPECTRUM strip; 09a's show-case before it): a Max UI object; source/display/show.h
 // draws it and reads the mouse, this is only the Max side.
-//   in:  tones <f dB layer width flags ...> (sshaper~: the sound at the cursor, and at a press with its candidates),
+//   in:  shown <f dB layer width flags octaves ...> (sshaper~: the sound as played, and at a press with its candidates),
 //        tool <lane> <action> <amount> (the tool column, sshaper.tool.js; lane -1: none armed)
 //   out: sweep <circle> <arc> <from> <to> <strength> <along>, msweep <circle> <arc> <from> <to> <speed> <strength> <along>,
 //        ssweep <wheel> <arc> <from> <to> <strength> <along>, release <circle>, cancel, redeal <circle> (to sshaper~)
@@ -58,7 +58,7 @@ static void shs_mouseup(t_shshow* x, t_object*, t_pt, long) { redraw(x, x->view-
 
 static void shs_anything(t_shshow* x, t_symbol* s, long argc, t_atom* argv) {
     const char* m = s->s_name;
-    if (!std::strcmp(m, "tones")) {
+    if (!std::strcmp(m, "shown")) {
         std::vector<double> v((size_t)argc);
         for (long i = 0; i < argc; i++) v[(size_t)i] = atom_getfloat(argv + i);
         x->view->setTones(v.data(), (int)argc);
@@ -88,7 +88,7 @@ static void* shs_new(t_symbol*, long argc, t_atom* argv) {
 static void shs_free(t_shshow* x) { jbox_free(&x->box); delete x->view; delete x->sink; }
 
 static void shs_assist(t_shshow*, void*, long m, long, char* s) {
-    std::snprintf(s, 256, "%s", m == ASSIST_INLET ? "tones <...> (sshaper~), tool <lane action amount> (the tool column)" : "sweep / msweep / ssweep / release / cancel / redeal (to sshaper~)");
+    std::snprintf(s, 256, "%s", m == ASSIST_INLET ? "shown <...> (sshaper~), tool <lane action amount> (the tool column)" : "sweep / msweep / ssweep / release / cancel / redeal (to sshaper~)");
 }
 
 void ext_main(void*) {

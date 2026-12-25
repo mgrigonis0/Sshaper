@@ -869,7 +869,7 @@ int main(int argc, char** argv) {
         }
         v.setTool(0, 0, 0.7);
         CHECK(v.mouseDown(v.xOf(0.5), 20) && sk.log.back().rfind("sweep 0 0.50 0.50", 0) == 0, "TIMBRE ADD: a sweep aimed where pressed (%s)", sk.log.back().c_str());
-        v.mouseDrag(v.xOf(0.5) + 0.2 * (W - 16), 13);
+        v.mouseDrag(v.xOf(0.7), 13);
         CHECK(sk.log.back().rfind("sweep 0 0.30 0.70", 0) == 0 && v.str > 0.9, "sideways widens both ways, up is stronger (%s)", sk.log.back().c_str());
         v.mouseDrag(v.xOf(0.5) + 2 * W, 20);
         CHECK(v.lo() >= 0 && v.hi() <= 1, "the band stays inside the strip");
@@ -890,8 +890,11 @@ int main(int argc, char** argv) {
         }
         v.setTool(5, 1, 0.5); v.mouseDown(200, 20); v.mouseUp();
         CHECK(sk.log[sk.log.size() - 2].rfind("ssweep 1 2 ", 0) == 0, "FM LESS: a SHAPE take-away sweep (%s)", sk.log[sk.log.size() - 2].c_str());
-        const double tn[] = {0.0, 0, 0, 0, 8, 1.0 / 7, -6, 0, 0, 2, 0.4, -20, 2, 0.3, 4};
-        v.setTones(tn, 15);
+        const double tn[] = {0.0, 0, 0, 0, 8, 0, 1.0 / 7, -6, 0, 0, 2, 1.4, 0.4, -20, 2, 0.3, 4, 2.8, -1, -12, 0, 0, 16, -1.2};
+        v.setTones(tn, 24);
+        CHECK(v.tones.size() == 4 && std::fabs(v.xOfOct(v.tones[1].o) - v.xOf(0.2)) < 1e-3 && v.tones[3].o < 0 && v.xOfOct(-2) == shd::ShowView::PAD && std::fabs(v.xOf(1) - (W - shd::ShowView::PAD)) < 1e-9, "25a: tones stand where they sound, with room under the note");
+        CHECK(v.fOf(20) == 0 && std::fabs(v.fOf(v.xOf(0.37)) - 0.37) < 1e-9, "a tool aims from the note up");
+        { shd::Gesture q; q.on = q.aimed = q.out = true; q.lo = 0; q.hi = 1; q.str = 1; CHECK(q.picks(v.tones[1]) == false && (q.arc = 2, q.picks(v.tones[1])) && !q.picks(v.tones[3]), "an FM side tone is nothing to pick"); }
         v.setTool(0, 2, 0.4); v.mouseDown(v.xOf(0.3), 15);
         { SvgPainter pp; v.paint(pp); save(dir + "/display_spectrum.svg", "<g transform=\"translate(0.6,6.4)\">" + pp.o.str() + "</g>", shd::ShowView::BOX_W, shd::ShowView::BOX_H); }
         v.mouseUp();

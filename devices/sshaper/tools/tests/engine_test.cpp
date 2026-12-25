@@ -2907,9 +2907,45 @@ static void test25aMemory() {
     std::printf("  25a MEMORY at its heaviest: %d tones ringing on in a voice, %d slots of %d\n", most, slots, MAXS);
     CHECK(finite(r.out) && peakOf(r.out) <= 1.0 && most <= RING_MAX && slots <= MAXS && g_allocs == 0, "MEMORY holds");
 }
-static void test25a() { test25aLevels(); test25aFmCuts(); test25aPad(); test25aVelocity(); test25aMemory(); }
+// the SPECTRUM's picture of the sound (Controller::soundNow) against what the engine plays (readLive)
+static void test25aShown() {
+    double worst = 0; int missing = 0, all = 0;
+    for (int how = 0; how < 9; how++) {
+        Run r(40 + how); Controller& c = r.c; richSound(c, false);
+        c.engine.lSus[0] = c.engine.lSus[1] = c.engine.lSus[2] = 1; c.setAmpEnv(0, 0, 0, 0.1);
+        if (how == 1 || how == 8) { c.shapePull(0, REVOICE, 0.5, 0, 1, 1); c.shapeRelease(); c.setKey(3); c.setScale(2); }
+        if (how == 2 || how == 8) { c.shapePull(0, VOWEL, 0.5, 0, 1, 1); c.shapeRelease(); c.setVowAmt(how == 8 ? -0.5 : 1.3); }
+        if (how == 3) { c.setTone(-6, -70, -12); c.setFundMute(true); }
+        if (how == 4 || how == 8) { c.setCut(HARM, true, 900, 24); c.setCut(INH, false, 700, 48); }
+        if (how == 5 || how == 8) { const auto eq = eq8({0, 3, 2, 4, 4, -5, 6, -4}); c.setEq(eq.data()); c.setFilter(2, 0.5); c.setFilterEnv(1, 0, 1, 0, 0.5, 0.1, 0, 0, 0, 0); c.setEqFollow(0.3); c.setHighpass(-0.5, 24); }
+        if (how == 6) { c.setPitch(5); c.setFollow(0.4, 0.7, 45); }
+        if (how == 7) { c.shapePull(0, FM, 0.1, 0, 1, 0.5); c.shapeRelease(); }
+        c.setVelocity(1, 0.5, -0.5);
+        c.engine.noteOn(52, 100); r.play(0.8);
+        std::vector<double> live, still, info; int note = -1;
+        CHECK(c.engine.readLive(live, note, &info) && note == 52, "the live tones");
+        c.soundNow(52, still);
+        double e = 0;
+        // every tone the note plays over -40 dB is in the picture, at its place and level
+        for (size_t i = 0; i + 1 < live.size(); i += 2) {
+            if (live[i + 1] < -40) continue;
+            all++;
+            double best = 99;
+            for (size_t j = 0; j + 5 < still.size(); j += 6) if (std::fabs(still[j + 5] - live[i]) < 0.02) best = std::min(best, std::fabs(still[j + 1] - live[i + 1]));
+            if (best > 3) missing++; else e = std::max(e, best);
+        }
+        worst = std::max(worst, e);
+        std::printf("  25a the SPECTRUM, scene %d: %d tones shown, %d played; levels within %.1f dB; %d not matched\n", how, (int)still.size() / 6, (int)live.size() / 2, e, missing);
+    }
+    CHECK(missing * 500 <= all && worst < 1.5, "the SPECTRUM shows what is played (%d of %d not matched)", missing, all);
+    Run r(9); richSound(r.c, true); r.c.randomCommits(63, 6);
+    const auto t0 = std::chrono::steady_clock::now(); std::vector<double> v; for (int i = 0; i < 50; i++) r.c.soundNow(45, v);
+    std::printf("  25a the picture takes %.2f ms\n", std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() * 1000 / 50);
+}
+static void test25a() { test25aShown(); test25aLevels(); test25aFmCuts(); test25aPad(); test25aVelocity(); test25aMemory(); }
 
 int main(int argc, char** argv) {
+    if (argc > 1 && std::string(argv[1]) == "shown") { test25aShown(); return fails ? 1 : 0; }
     if (argc > 1 && std::string(argv[1]) == "25") { testCutHz(); test22a(); test24b(); test25a(); std::printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails ? 1 : 0; }   // (engine_test 25: the newest)
     if (argc > 1 && std::string(argv[1]) == "fm") { test15bFm(); test15c(); test15d(); test15e(); test21a(); test22a(); test24b(); std::printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails ? 1 : 0; }   // (one test: engine_test fm)
     testModel();

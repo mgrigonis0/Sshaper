@@ -13,8 +13,12 @@
 //   - let go above the zone: the pull is kept (a new point on the lane)
 // A press with no tool armed does nothing. The band never runs past the strip's ends (user 12-15).
 //
-// in:  tones <f dB layer width flags ...> (tones.h, from sshaper~: the sound at the cursor, and at a press with its
-//      candidates), tool <lane> <action> <amount> (from the tool column; lane -1: none armed)
+// 25a (user 12-25: "the spectrum does not show REVOICE, VOWEL, FM"): the sound as it is played: every tone where it sounds and
+// as loud as it sounds (REVOICE, VOWEL, FM's side tones, the levels, cuts, EQ and filter; while a note sounds its own tones,
+// moving), with UNDER octaves of room under the note for what FM and REVOICE put there. A tool's band aims at the tones as
+// committed (f).
+// in:  shown <f dB layer width flags octaves ...> (tones.h, from sshaper~: the sound at the cursor, a sounding note's tones,
+//      and at a press the sound with its candidates), tool <lane> <action> <amount> (from the tool column; lane -1: none armed)
 // out (ShowSink): sweep / msweep / ssweep (as the wheels sent them), release, cancel, redeal <circle>
 #pragma once
 #include "draw.h"
@@ -67,6 +71,7 @@ public:
     // ground round the strip are drawn here too
     static constexpr double BOX_W = 428, BOX_H = 64, OX = 0.6, OY = 6.4;
     static constexpr double PAD = 8;                  // the spectrum's ends inside the strip (the band stops there)
+    static constexpr double UNDER = 2;                // (25a) HAND-PICKED: octaves shown under the note
     static constexpr double FLOOR_DB = -48;           // HAND-PICKED (as 09a's show-case): a bar's foot; 0 dB fills the height
     static constexpr double ZT = H * 0.75;            // agreed (12-15: "1/4 of the whole lane's height"): the zone's top
     static constexpr double TOP = 14;                 // the bars' top (under the label line); full strength here
@@ -79,11 +84,13 @@ public:
     double x0 = 0, fAim = 0, hw = 0, str = 0;
 
     explicit ShowView(ShowSink* s = nullptr) : s_(s) {}
-    void setTones(const double* a, int n) { readTones(tones, a, n); }
+    void setTones(const double* a, int n) { readShown(tones, a, n); }
     void setTool(int l, int a, double amt) { if (held) return; lane = l; act = a; amount = std::max(0.0, std::min(1.0, amt)); }
 
-    double xOf(double f) const { return PAD + (W - 2 * PAD) * f; }
-    double fOf(double x) const { return std::max(0.0, std::min(1.0, (x - PAD) / (W - 2 * PAD))); }
+    static constexpr double OCT_W = (W - 2 * PAD) / (TOP_OCT + UNDER);   // an octave's width
+    double xOfOct(double o) const { return PAD + OCT_W * (o + UNDER); }
+    double xOf(double f) const { return xOfOct(f * TOP_OCT); }
+    double fOf(double x) const { return std::max(0.0, std::min(1.0, ((x - PAD) / OCT_W - UNDER) / TOP_OCT)); }
     double strengthAt(double y) const { return std::max(0.0, std::min(1.0, (ZT - 3 - y) / (ZT - 3 - TOP))); }
 
     // ---- the mouse (true: repaint)
@@ -104,7 +111,7 @@ public:
             below = false; roll++;
             if (s_ && lane < 3) s_->redeal(lane == 0 ? 0 : 1);
         }
-        hw = std::fabs(x - x0) / (W - 2 * PAD);
+        hw = std::fabs(x - x0) / (OCT_W * TOP_OCT);
         str = strengthAt(y);
         send();
         return true;
@@ -162,16 +169,16 @@ public:
         }
         const Gesture& G = g.on && !below ? g : idle_;
         for (const ToneDot& t : tones) {
-            if (t.f > 1.0001f) continue;
+            if (t.o > TOP_OCT + 0.001f || t.o < -UNDER) continue;
             const bool cand = t.cand(), pick = G.picks(t);
             if (cand && (!G.on || G.kind != 0 || G.arc == 2 || !G.inBand(t))) continue;   // (candidates: only the band's)
-            const double full = hb * std::max(0.0, (t.db - FLOOR_DB) / -FLOOR_DB), sh = std::max(0.0, std::min(1.0, G.share(t)));
-            const double x = xOf(t.f), h = full * sh;
+            const double full = hb * std::max(0.0, std::min(1.0, (t.db - FLOOR_DB) / -FLOOR_DB)), sh = std::max(0.0, std::min(1.0, G.share(t)));
+            const double x = xOfOct(t.o), h = full * sh;
             const bool moving = t.wob() || t.drift();
             const Col& c = pick ? C::accent : moving ? C::accent : C::label;
             const double ca = pick ? 1 : moving ? 0.6 : 0.8;
             if (t.noise()) {
-                const double hw2 = std::max(1.5, (W - 2 * PAD) * t.w / TOP_OCT / 2);
+                const double hw2 = std::max(1.5, std::min(OCT_W * t.w / 2, std::min(x - PAD, W - PAD - x)));
                 if (cand) hill(x, hw2, full, b, nullptr, &C::accent, 0.45, true);
                 if (h > 0.2) { hill(x, hw2, h, b, &c, nullptr, 0.22 * ca, false); hill(x, hw2, h, b, nullptr, &c, 0.8 * ca, false); }
             } else {

@@ -255,10 +255,140 @@ public:
         brain.setFadeLen(share);
         engine.send(SET_LINE, brain.makeLine().release());
     }
-    void setPlay(const PlayData& p) { engine.send(SET_PLAY, new PlayData(p)); }
+    void setPlay(const PlayData& p) { play_ = p; engine.send(SET_PLAY, new PlayData(p)); }
     void collect() { engine.collect(); }
     // a saved state put back (state.h)
     void restored() { sendLines(-1); }
+
+    // 25a (user 12-25: "the spectrum does not show REVOICE, VOWEL, FM"): the sound at the lanes' places as a note plays it,
+    // worked out here for when nothing sounds (while a note sounds the engine's own tones are shown: Engine::readLive):
+    // REVOICE (snapped to the SCALE), VOWEL with its make-up, FM's side tones, the layers' levels, FUND's mute, the cuts, the
+    // EQ, the high-pass, the filter where its envelope rests at a key's usual velocity, STRENGTHs, RANGEs, mutes, the PAD.
+    // Per tone 6 numbers: its place on the axis the tools aim at (0 .. 1, SWEEP_TOP octaves; the tone as committed), dB against
+    // the fundamental, layer, a band's width (octaves), flags (4 moving, 8 the fundamental, 16 an FM side tone: nothing to
+    // pick), octaves over the note as played. extra: the held pull's candidates are the wrapper's to add
+    static constexpr int SHOWN = 6, SHOWN_MAX = 900;
+    static constexpr float SHOW_VEL = 100 / 127.f;   // HAND-PICKED: the velocity the picture stands for
+    double playedPlace(int l) const {   // where the lane's own Drag place plays (its CURVE, the PAD); a Path's or Seq's own: its cursor
+        const int n = brain.countOf(l);
+        double p = brain.cursorOf(l);
+        const bool drag = play_.lane[std::min(l, NLANES - 1)].mode == DRAG;
+        const double c = std::max(-1.0, std::min(1.0, (double)engine.laneCurveOf(l) * engine.curveAmt.load()));
+        if (drag && c != 0) { const double k = std::floor(p); p = k + curveT((float)(p - k), (float)c); }
+        const double push = engine.push[l].load();
+        if (n < 2 || push == 0) return p;
+        if (!engine.padLoop.load()) return std::max(0.0, std::min(n - 1.0, p + push * (n - 1)));
+        double q = p + push * n; q -= std::floor(q / n) * n;
+        return q > n - 1 ? (q - (n - 1) < 0.5 ? n - 1 : 0) : q;   // (on the ring's closing way: the nearer end)
+    }
+    void soundNow(int note, std::vector<double>& out) const {
+        out.clear();
+        const Engine& e = engine;
+        const Timbre t = brain.at(playedPlace(TIMBRE));
+        const int mute = e.muteBits.load();
+        ShapeTable sh[NSHAPE];
+        for (int l = 0; l < NSHAPE; l++) if (!(mute >> (3 + l) & 1)) shapeAt(brain.shapes(l), (float)playedPlace(3 + l), sh[l]);
+        // (REVOICE between two points: each end snapped, then glided, as the engine)
+        ShapeTable ra, rb; float rt = 0;
+        if (!(mute >> (3 + REVOICE) & 1)) {
+            const auto& R = brain.shapes(REVOICE);
+            if (!R.empty()) { const double p = playedPlace(3 + REVOICE); const int a = std::max(0, std::min((int)R.size() - 1, (int)p)), b = std::min((int)R.size() - 1, a + 1); ra = R[(size_t)a]; rb = R[(size_t)b]; rt = (float)(p - a); }
+        }
+        const std::vector<uint32_t> mv = brain.movingIds(t, playedPlace(MOTION), playedPlace(AMPL), !(mute >> 1 & 1) && e.moveAmount.load() > 0, !(mute >> 2 & 1) && e.moveAmount.load() > 0);
+        auto range = [&](int l, double hz) { return cutGain(hz, e.rangeLo[l].load(), e.rangeLoS[l].load(), e.rangeHi[l].load(), e.rangeHiS[l].load()); };
+        const double refHz = 440.0 * std::pow(2.0, (note - 69) / 12.0), noteHz = refHz * std::exp2(e.pitchSt.load() / 12.0), anc = std::max(8.f, e.anchorHz.load());
+        const double base[3] = {noteHz, anc * std::pow(noteHz / anc, (double)e.followInh.load()), anc * std::pow(noteHz / anc, (double)e.followNoise.load())};
+        const double eqShift = (1 - std::max(0.f, std::min(1.f, e.eqFollow.load()))) * std::log2(noteHz / anc), top = 0.45 * e.sampleRate();
+        const bool filterOn = e.filterOct.load() < (float)FILTER_OFF - 1e-3f, hpOn = e.hpOct.load() > (float)HP_OFF + 1e-3f;
+        const double fc = e.filterOct.load() + e.fHold.load() * Engine::velShare(e.velFenv.load(), SHOW_VEL);
+        const float vowK = e.vowAmt.load();
+        const bool vow = !zeroTable(sh[VOWEL]);
+        const int key = e.keyRoot.load(), scale = e.scaleIdx.load();
+        struct T { const Block* b; double hz, amp, own, cut, lv; };   // (own: without VOWEL)
+        std::vector<T> v;
+        double wa = 0, wn = 0, fund = 0, h234 = 0;
+        // (a voice plays its loudest MAX_SINES sines and MAX_BANDS bands: plan.h keepLoudest)
+        double least[2] = {-1e9, -1e9};
+        for (int k = 0; k < 2; k++) {
+            std::vector<double> lv;
+            for (const Block& b : t.blocks) if ((b.layer == NOISE) == (k == 1) && b.id != 1) lv.push_back(b.db);
+            const size_t most = k ? (size_t)MAX_BANDS : (size_t)MAX_SINES - 1;
+            if (lv.size() > most) { std::nth_element(lv.begin(), lv.begin() + (long)most, lv.end(), [](double a, double b) { return a > b; }); least[k] = lv[most]; }
+        }
+        for (const Block& b : t.blocks) {
+            if (b.id != 1 && b.db <= least[b.layer == NOISE]) continue;
+            double hz = base[b.layer] * b.ratio * std::exp2(b.cents / 1200.0);
+            const int n = (int)std::lround(b.ratio);
+            if (b.layer == HARM && b.id != 1 && n >= 2 && n <= SH_N && (ra.v[n - 1] != 0 || rb.v[n - 1] != 0)) {
+                float x = ra.v[n - 1], y = rb.v[n - 1];
+                const double from = 12 * std::log2(hz / 440.0) + 69;
+                if (scale > 0) { x = snapMove(from, x, key, scale); y = snapMove(from, y, key, scale); }
+                hz *= std::exp2((x + (y - x) * rt) * range(3 + REVOICE, hz) / 12.0);
+            }
+            if (hz >= top || hz < 10) continue;
+            const double o = std::log2(hz / noteHz) + eqShift;
+            double db = b.db + (haveEq_ ? Engine::eqDb(o, eq_) : 0);
+            if (filterOn) db += Engine::filterDb((float)(o - fc), std::max(0.f, std::min(1.f, e.filterRes.load())), e.filterSlope.load());
+            if (hpOn) db += Engine::hpDb((float)(o - e.hpOct.load()), e.hpSlope.load());
+            double vd = vow ? vowelDb(sh[VOWEL], hz) * range(3 + VOWEL, hz) : 0;
+            if (vow && vowK != 1.f) vd = vowK >= 0 ? vd * vowK : (-VOW_DB - vd) * -vowK;
+            T x; x.b = &b; x.hz = hz;
+            x.own = std::pow(10.0, db / 20) * (b.layer == INH ? Engine::levelGain(e.inhDb.load()) : b.layer == NOISE ? Engine::levelGain(e.noiseDb.load()) : 1.f);
+            x.amp = x.own * std::pow(10.0, vd / 20);
+            wa += x.amp * x.amp; wn += vd < 0 ? x.own * x.own : x.amp * x.amp;
+            x.lv = b.layer != HARM ? 1 : b.id == 1 ? (e.fundMute.load() ? 0 : 1) : Engine::levelGain(e.harmDb.load());
+            x.cut = cutGain(hz, e.cutLo[b.layer].load(), e.cutLoS[b.layer].load(), e.cutHi[b.layer].load(), e.cutHiS[b.layer].load()) * x.lv;
+            v.push_back(x);
+        }
+        const double mk = vow && wa > 1e-12 && wn > wa ? std::min(std::sqrt(wn / wa), std::pow(10.0, VOW_MAKEUP_DB * std::max(1.f, std::fabs(vowK)) / 20)) : 1;
+        double fa = 0;
+        for (T& x : v) {
+            if (x.b->id == 1) { fund = x.own * mk; fa = x.amp * mk; }
+            else if (x.b->layer == HARM && x.b->ratio > 1.5 && x.b->ratio < 4.5) h234 += x.amp * x.amp * mk * mk;
+        }
+        double duck = 1;   // (the fundamental steps back for the overtones that imply it, as the engine's)
+        if (fa > 1e-6 && h234 > 0) { const double q = 10 * std::log10(h234 / (fa * fa)); if (q > MF_FROM) duck = std::pow(10.0, -std::min(MF_MAX, (q - MF_FROM) * MF_PER) / 20); }
+        const double cap = fund * std::pow(10.0, -DOMINANCE_DB / 20);
+        const T* at[SH_N + 1] = {};
+        double peak = 1;
+        for (T& x : v) {
+            x.amp *= mk;
+            if (x.b->id != 1 && x.b->layer != NOISE) x.amp = std::min(x.amp, cap);
+            if (x.b->id == 1) x.amp *= duck;
+            peak = std::max(peak, x.amp * x.cut);
+            const int n = (int)std::lround(x.b->ratio);
+            if (x.b->layer == HARM && n >= 1 && n <= SH_N) at[n] = &x;
+        }
+        auto dbOf = [&](double a) { return 20 * std::log10(std::max(1e-6, a / peak)); };
+        std::vector<Engine::SidePair> sp;
+        std::vector<double> side, info;
+        const double fmA = std::max(0.f, std::min((float)FM_AMT_MAX, e.fmAmt.load())) * Engine::velShare(e.velFmAmt.load(), SHOW_VEL);
+        auto put = [&](double f, double db, int layer, double w, int flags, double o) {
+            if ((int)out.size() >= SHOWN_MAX * SHOWN || db < -60) return;
+            out.push_back(std::round(f * 1e4) / 1e4); out.push_back(std::round(db * 10) / 10); out.push_back(layer);
+            out.push_back(std::round(w * 1e3) / 1e3); out.push_back(flags); out.push_back(std::round(o * 1e3) / 1e3);
+        };
+        for (const T& x : v) {
+            const int n = (int)std::lround(x.b->ratio);
+            double own = 1;
+            if (x.b->layer == HARM && x.b->id != 1 && n >= 2 && n <= SH_N) for (int q = 0; q < FM_GLIDE; q++) {
+                const int m = sh[FM].fm[n - 1][q];
+                const double I = m ? sh[FM].fd[n - 1][q] * fmA * range(3 + FM, x.hz) : 0;
+                if (I < 1e-3) continue;
+                int mm = 0;   // (its modulator, or the nearest harmonic there)
+                for (int d = 0; d < SH_N && !mm; d++) { if (m - d >= 1 && at[m - d]) mm = m - d; else if (m + d <= SH_N && at[m + d]) mm = m + d; }
+                if (!mm) continue;
+                own *= std::fabs(Engine::besselJ(0, I));
+                sp.push_back({x.hz / refHz, at[mm]->hz / refHz, I, dbOf(x.amp * x.lv)});
+            }
+            double w = 0;
+            if (x.b->layer == NOISE) { const double bw = std::max(1.0, x.b->width * noiseMaxWidth(x.hz)); w = std::log2((x.hz + bw / 2) / std::max(1.0, x.hz - bw / 2)); }
+            const bool moves = std::find(mv.begin(), mv.end(), x.b->id) != mv.end();
+            put(std::log2(std::max(1.0, x.b->ratio)) / SWEEP_TOP, dbOf(x.amp * x.cut * own), x.b->layer, w, (moves ? 4 : 0) | (x.b->id == 1 ? 8 : 0), std::log2(x.hz / refHz));
+        }
+        e.sideTones(sp, refHz, side, &info);
+        for (size_t i = 0; i + 1 < side.size(); i += 2) put(0, side[i + 1], HARM, 0, 16, side[i]);
+    }
 
     // the header readouts
     std::string soundInfo() const { char b[64]; std::snprintf(b, sizeof b, "%d blocks", brain.blocksAt(brain.cursor())); return b; }
@@ -266,6 +396,7 @@ public:
     std::string moveInfo() const { char b[64]; std::snprintf(b, sizeof b, "%d moving", brain.movingAt(brain.cursor(), brain.mcursor(), brain.acursor())); return b; }
 
 private:
+    PlayData play_;   // (25a: as last sent, for soundNow)
     double padX_ = 0, padY_ = 0, padT_[NLANES] = {0, 120, 150, 30, 60, 90}, padF_[NLANES] = {1, 1, 1, 1, 1, 1}, padC_[NLANES] = {0, 0, 0, 0, 0, 0};   // (24b)
     void padLane(int l) { engine.push[l] = padPush((float)padX_, (float)padY_, (float)padT_[l], (float)padF_[l], (float)padC_[l]); }
     double eq_[EQ_P] = {0, 0, 2, 0, 4, 0, 6, 0, 5, 0, EQ_Q0, EQ_Q0, EQ_Q0};

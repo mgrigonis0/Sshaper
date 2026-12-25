@@ -25,7 +25,7 @@
 //   load <k> <chunk...>                a store's value (pattr k; also its echo of our own save)
 // Outlets: 0 left audio, 1 right audio, 2 the sound circle, 3 the movement circle, 4 the lines, 5 the header,
 //   6 the EQ display, 7 the stores, 8 the parameters (<name> <value>: Reset and its Undo)
-//   (circles: deal <m0 m1 m2>, kmap <arc k0 .. k100>, info <text>, tones <f dB layer width flags ...> (09a, at a sweep's press); lines: line <lane> <n> <cursor>, heads <t m ...>, setroad, setseq;
+//   (circles: deal <m0 m1 m2>, kmap <arc k0 .. k100>, info <text>, shown <f dB layer width flags octaves ...> (25a: the sound as played, for the SPECTRUM); lines: line <lane> <n> <cursor>, heads <t m ...>, setroad, setseq;
 //    header: canundo <0|1>, note <midi>; EQ: note <midi>, partials <o dB ...>; stores: getstate <k>, statelist <k> ...)
 //   08a: three lanes (0 timbre, 1 movement, 2 AMP); heads are triples (t m a ...)
 //   12h: six lanes (3 REVOICE, 4 VOWEL, 5 FM); heads are sixes
@@ -107,7 +107,10 @@ struct t_shaper {
     LaneMarks* resetLanes;                     // [NLANES]
     std::vector<std::pair<int, LaneMarks>>* clears;   // the lanes cleared by a double-click, in order (Undo)
     std::vector<double>* lastLive;     // (08b) the live partials last sent to the EQ display
-    bool liveShown;                    // (08b) the display shows live partials (else the sound at the cursor)
+    bool liveShown;                    // (08b) the displays show live partials (else the sound at the cursor)
+    std::vector<double>* lastShown;    // (25a) the sound at the cursor as last sent
+    bool shownOld;                     // (25a) something changed since
+    int lastNote;                      // (25a) the note played last (the picture stands for it)
 };
 
 static t_class* s_class = nullptr;
@@ -173,18 +176,17 @@ static void sendLine(t_shaper* x, int lane) {
     outlet_anything(x->out[2], gensym("line"), 3, l);
 }
 
-static void sendShapeTones(t_shaper* x, int wheel);
-// the sound at the timbre cursor, for the EQ display: each block's octave over the note and its level
+// 25a: the sound as a note plays it (controller.h soundNow), for the note played last: to the SPECTRUM, and its places and
+// levels to the EQ display. A sounding note's own tones lead (sendLive); a held pull keeps the picture of its press
 static void sendPartials(t_shaper* x) {
-    if (!x->c->brain.holding() && !x->c->brain.shapeHolding()) sendShapeTones(x, 0);   // 15c: the SPECTRUM strip always shows the sound at the cursor
-    if (x->liveShown) return;   // (08b: a note sounds: the live partials lead)
-    const Timbre t = x->c->brain.at(x->c->brain.cursor());
-    std::vector<double> v;
-    for (const Block& b : t.blocks) {
-        if ((int)v.size() >= MAX_PARTIALS * 2) break;
-        v.push_back(std::log2(std::max(1e-3, b.ratio)) + b.cents / 1200.0);
-        v.push_back(b.db);
-    }
+    x->shownOld = false;
+    if (x->c->brain.holding() || x->c->brain.shapeHolding() || x->liveShown) return;
+    std::vector<double> s, v;
+    x->c->soundNow(x->lastNote, s);
+    if (s == *x->lastShown) return;
+    *x->lastShown = s;
+    outList(x->out[0], "shown", s);
+    for (size_t i = 0; i + 5 < s.size() && (int)v.size() < MAX_PARTIALS * 2; i += 6) { v.push_back(s[i + 5]); v.push_back(s[i + 1]); }
     outList(x->out[4], "partials", v);
 }
 
@@ -196,47 +198,21 @@ static void sendCanUndo(t_shaper* x) {
     outlet_anything(x->out[3], gensym("canundo"), 1, &a);
 }
 
-// 09a: at a sweep's press, the tones the wheel and the show-case draw: "tones <f db layer width flags>..." to the held
-// circle: f the place round the sweep ring (octaves over the note / SWEEP_TOP), its level, its layer, a noise band's
-// width in octaves, flags 1 a candidate (SOUND ADD's new rolls, BLEND's new sound), 2 wobbling, 4 drifting (AMP),
-// 8 the fundamental
-static void sendTones(t_shaper* x, int kind) {
+// at a tool's press: the sound (25a: as played), and for TIMBRE's tools the candidates (flag 1: ADD's new rolls, BLEND's
+// new sound) at their own places (09a)
+static void sendPress(t_shaper* x, bool candidates) {
     const Brain& b = x->c->brain;
     std::vector<double> v;
-    const int MOST = 600;   // HAND-PICKED: enough for any sound plus a pool (5 numbers each)
-    auto put = [&](const Block& k, int flags) {
-        if ((int)v.size() >= MOST * 5) return;
-        const double hz = REF_HZ * k.ratio;
-        double w = 0;
-        if (k.layer == NOISE) { const double bw = std::max(1.0, k.width * noiseMaxWidth(hz)); w = std::log2((hz + bw / 2) / std::max(1.0, hz - bw / 2)); }
-        v.push_back(std::round(std::log2(std::max(1.0, k.ratio)) / SWEEP_TOP * 1e4) / 1e4);
-        v.push_back(std::round(k.db * 10) / 10);
-        v.push_back((int)k.layer);
-        v.push_back(std::round(w * 1e3) / 1e3);
-        v.push_back(flags);
-    };
-    const Timbre& t = b.base();
-    for (const Block& k : t.blocks) {
-        int fl = k.id == 1 ? 8 : 0;
-        if (const Wob* w = b.baseMove().find(k.id)) if (w->moving()) fl |= 2;
-        if (const Wob* w = b.baseAmp().find(k.id)) if (w->moving()) fl |= 4;
-        put(k, fl);
-    }
-    if (kind == 0) if (const std::vector<Block>* cand = b.sweepCandidates())
-        for (const Block& k : *cand) if (k.id != 1 && !t.find(k.id)) put(k, 1);
-    outList(x->out[kind], "tones", v);
-}
-
-// 12h: at a SHAPE wheel's press, the sound at the TIMBRE cursor as the sweep view's dots (to the wheel held: 0 left, 1 right)
-static void sendShapeTones(t_shaper* x, int wheel) {
-    std::vector<double> v;
-    const Timbre t = x->c->brain.at(x->c->brain.cursor());
-    for (const Block& k : t.blocks) {
-        if ((int)v.size() >= 600 * 5) break;
-        v.push_back(std::round(std::log2(std::max(1.0, k.ratio)) / SWEEP_TOP * 1e4) / 1e4);
-        v.push_back(std::round(k.db * 10) / 10); v.push_back((int)k.layer); v.push_back(0); v.push_back(k.id == 1 ? 8 : 0);
-    }
-    outList(x->out[wheel == 0 ? 0 : 1], "tones", v);
+    x->c->soundNow(x->lastNote, v);
+    if (candidates) if (const std::vector<Block>* cand = b.sweepCandidates())
+        for (const Block& k : *cand) if (k.id != 1 && !b.base().find(k.id) && (int)v.size() < 2 * Controller::SHOWN_MAX * Controller::SHOWN) {
+            const double hz = REF_HZ * k.ratio, o = std::log2(std::max(1.0, k.ratio));
+            double w = 0;
+            if (k.layer == NOISE) { const double bw = std::max(1.0, k.width * noiseMaxWidth(hz)); w = std::log2((hz + bw / 2) / std::max(1.0, hz - bw / 2)); }
+            for (double q : {o / SWEEP_TOP, k.db, (double)k.layer, w, 1.0, o}) v.push_back(std::round(q * 1e4) / 1e4);
+        }
+    x->lastShown->clear(); x->lastLive->clear();   // (after the press, the picture is sent anew)
+    outList(x->out[0], "shown", v);
 }
 
 static void sendInfo(t_shaper* x) {
@@ -370,15 +346,21 @@ static void loadChunk(t_shaper* x, long argc, t_atom* argv) {
 // the live partials (08b): what the newest note plays, to the EQ display when it changed (a frame gate: 0.1 dB, 0.005
 // octaves; HAND-PICKED); when nothing sounds, the sound at the cursor again
 static void sendLive(t_shaper* x) {
-    std::vector<double> v;
+    std::vector<double> v, info;
     int note = -1;
-    if (!x->c->engine.readLive(v, note)) return;   // (written just now: next tick)
-    if (note < 0) { if (x->liveShown) { x->liveShown = false; x->lastLive->clear(); sendPartials(x); } return; }
+    if (!x->c->engine.readLive(v, note, &info)) return;   // (written just now: next tick)
+    if (note < 0) { if (x->liveShown) { x->liveShown = false; x->lastLive->clear(); x->lastShown->clear(); x->shownOld = true; } return; }
     const std::vector<double>& o = *x->lastLive;
     bool changed = !x->liveShown || o.size() != v.size();
     for (size_t i = 0; !changed && i < v.size(); i++) changed = std::fabs(v[i] - o[i]) > (i % 2 ? 0.1 : 0.005);
     if (!changed) return;
     x->liveShown = true; *x->lastLive = v;
+    if (!x->c->brain.holding() && !x->c->brain.shapeHolding()) {   // 25a: the SPECTRUM too (a held pull keeps its press's picture)
+        std::vector<double> s;
+        for (size_t i = 0, j = 0; i + 1 < v.size() && j + 2 < info.size(); i += 2, j += 3)
+            for (double q : {-1.0, std::round(v[i + 1] * 10) / 10, info[j], std::round(info[j + 1] * 1e3) / 1e3, info[j + 2] > 0 ? 4.0 : 0.0, std::round(v[i] * 1e3) / 1e3}) s.push_back(q);
+        outList(x->out[0], "shown", s);
+    }
     outList(x->out[4], "partials", v);
 }
 
@@ -386,6 +368,7 @@ static void sh_q(t_shaper* x) {
     x->c->collect();
     stateTick(x);
     sendLive(x);
+    if (x->shownOld) sendPartials(x);   // (25a: something changed what is heard: once a tick at most)
     bool changed = false;
     for (int i = 0; i < VOICES; i++) {
         const int on = x->c->engine.voiceOn[i].load();
@@ -437,12 +420,14 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         if (p < 0 || p > 127) return;
         if (v > 0) {
             c.engine.noteOn(p, v);
+            x->lastNote = p;
             t_atom a; atom_setlong(&a, p);
             outlet_anything(x->out[3], gensym("note"), 1, &a);
             outlet_anything(x->out[4], gensym("note"), 1, &a);
         } else c.engine.noteOff(p);
         return;
     }
+    x->shownOld = true;   // (25a: whatever comes in may change the picture; it is sent only if it did)
     if (is(n, "tempo")) { if (f(0) > 1) c.engine.bpm = (float)f(0); return; }
     for (int l = 0; l < NLANES; l++) {   // (08a: each line its own mode and order; 12h: six lanes)
         if (is(n, MODEN[l])) { x->play->lane[l].mode = std::max(0, std::min(2, (int)f(0))); sendPlay(x); return; }
@@ -474,7 +459,6 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         c.setCursor(lane, std::max(0.0, std::min(100.0, f(0))) / 100 * std::max(0, cnt - 1));
         sendLine(x, lane);
         if (lane >= 3) return;   // (12h: a SHAPE lane)
-        if (lane == 0) sendPartials(x);
         t_atom a; atom_setsym(&a, gensym((lane == 0 ? c.soundInfo() : c.moveInfo()).c_str()));
         outlet_anything(x->out[lane == 0 ? 0 : 1], gensym("info"), 1, &a);
         // (12h, user 12-13: a POS move, by hand or automation, saves nothing: it goes with the next real change)
@@ -630,7 +614,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         const bool was = c.brain.shapeHolding();
         const int arc = std::max(0, std::min(NSHAPE - 1, (int)f(1)));
         c.shapePull((int)f(0), arc, f(5), f(2), f(3), f(4));
-        if (!was) sendShapeTones(x, (int)f(0));
+        if (!was) sendPress(x, false);
         const int mask = 8 << arc;   // (the ghost point on the SHAPE lane a release would commit to)
         if (mask != x->pulling) { x->pulling = mask; t_atom a; atom_setlong(&a, mask); outlet_anything(x->out[2], gensym("pulling"), 1, &a); }
         return;
@@ -660,7 +644,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     if (is(n, "sweep")) {   // 08b: SOUND's SWEEP: arc, the band from .. to, strength
         const bool was = c.brain.holding();
         c.sweep((int)f(1), f(2), f(3), f(4), argc > 5 ? f(5) : -1);   // (11b: the press's place along the arc)
-        if (!was) sendTones(x, 0);   // (09a: the press's tones, for the wheel and the show-case)
+        if (!was) sendPress(x, true);
         if (x->pulling != 1) { x->pulling = 1; t_atom a; atom_setlong(&a, 1); outlet_anything(x->out[2], gensym("pulling"), 1, &a); }
         return;
     }
@@ -668,7 +652,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         const bool was = c.brain.holding();
         const int arc = (int)f(1);
         c.msweep(arc, f(2), f(3), f(4), f(5), argc > 6 ? f(6) : -1);   // (CALM's amount)
-        if (!was) sendTones(x, 1);
+        if (!was) sendPress(x, false);
         const int mask = arc == ADD ? 2 : arc == ARC2 ? 4 : 6;   // (the ghost point on the line(s) a release would commit to)
         if (mask != x->pulling) { x->pulling = mask; t_atom a; atom_setlong(&a, mask); outlet_anything(x->out[2], gensym("pulling"), 1, &a); }
         return;
@@ -684,7 +668,6 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         c.setCursor(lane, f(1));
         sendLine(x, lane);
         if (lane >= 3) { markDirty(x); return; }   // (12h: a SHAPE lane)
-        if (lane == 0) sendPartials(x);
         t_atom a; atom_setsym(&a, gensym((lane == 0 ? c.soundInfo() : c.moveInfo()).c_str()));
         outlet_anything(x->out[lane == 0 ? 0 : 1], gensym("info"), 1, &a);
         markDirty(x);
@@ -705,7 +688,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         sendPlay(x); markDirty(x);
         return;
     }
-    if (is(n, "hello")) { for (float& v : x->lastPad) v = -1; sendInfo(x); return; }   // (the displays ask when they load)
+    if (is(n, "hello")) { x->lastShown->clear(); for (float& v : x->lastPad) v = -1; sendInfo(x); return; }   // (the displays ask when they load)
     if (is(n, "init")) {
         if (x->initAt < 0) { x->initAt = nowMs(); x->asked = 0; stateTick(x); }
         return;
@@ -774,7 +757,7 @@ static void* sh_new(t_symbol*, long argc, t_atom* argv) {
     x->lanes = new LaneMarks[NLANES];
     x->gather = new Gather();
     x->lastSaved = new std::vector<double>();
-    x->lastLive = new std::vector<double>(); x->liveShown = false;
+    x->lastLive = new std::vector<double>(); x->liveShown = false; x->lastShown = new std::vector<double>(); x->shownOld = false; x->lastNote = 45;
     x->written = new std::vector<double>[STORES];
     x->saveId = (double)(1 + (seed >> 8) % 16000000);   // (under 2^24: exact as a 32-bit float)
     x->initAt = -1; x->asked = 0; x->decided = false; x->dirty = false; x->dirtyAt = 0;
@@ -799,7 +782,7 @@ static void sh_free(t_shaper* x) {
     delete x->play;
     delete[] x->lanes;
     delete x->gather;
-    delete x->lastSaved; delete x->lastLive;
+    delete x->lastSaved; delete x->lastLive; delete x->lastShown;
     delete[] x->written;
     delete x->defaults; delete x->params; delete x->resetParams; delete[] x->resetLanes; delete x->clears;
     delete[] x->bufL; delete[] x->bufR;

@@ -697,6 +697,9 @@ public:
         for (int k = 0; k < 60; k++) { s += t; t *= -(x * x / 4) / ((k + 1.0) * (k + 1 + n)); if (std::fabs(t) < 1e-12 && k > x) break; }
         return s;
     }
+    static float velShare(float a, float vel) { a = std::max(-1.f, std::min(1.f, a)); return a >= 0 ? 1 - a + a * vel : 1 + a * vel; }
+    double sampleRate() const { return sr_; }
+    float laneCurveOf(int l) const { return l == 3 ? rvCurve.load() : laneCurve[l].load(); }
     int leaked() const { return leaked_; }
     const Voice& voice(int i) const { return voices_[i]; }
 
@@ -740,6 +743,8 @@ public:
     }
     // 11a: the high-pass at x octaves over its cutoff: one (12 dB/oct) or two (24) Butterworth two-pole stages,
     // |H|^2 = r^4 / (1 + r^4) a stage, r = 2^x (no resonance); eq.h draws the same
+    // 25a: a layer or master level in dB as a gain (LEVEL_OFF or less: silence)
+    static float levelGain(float db) { return db <= (float)LEVEL_OFF ? 0.f : std::exp2(std::min(24.f, db) * 0.16609640f); }
     static float hpDb(float x, float slope = 12) {
         const float m = 1 + std::exp2(-4 * std::max(-14.f, x));
         return -10 * std::log10(m) * (float)slopeStages(slope);
@@ -860,7 +865,7 @@ private:
             for (int i = 0; i < v->nn; i++) loud = std::max(loud, v->namp[i]);
             Voice* w = const_cast<Voice*>(v);
             w->livePeak = std::max(w->livePeak, loud * env);
-            const float ref = std::max(1e-9f, w->livePeak);
+            const float ref = std::max(1.f, w->livePeak);   // (25a: 0 dB: the fundamental's own level, or the loudest over it: a tone turned down shows lower)
             int nf = 0;
             for (int f = 0; f < v->nfc; f++) {
                 const int c = slotOf[v->fmc[f].c];
@@ -994,7 +999,6 @@ private:
     }
     // 25a, VELOCITY: LEVEL's gain; how much of an amount a key's velocity leaves (FILTER ENV, FM; below 0 turned over)
     float velGain(float vel) const { const float a = std::max(0.f, std::min(1.f, velLevel.load())); return 1 - a + a * vel; }
-    static float velShare(float a, float vel) { a = std::max(-1.f, std::min(1.f, a)); return a >= 0 ? 1 - a + a * vel : 1 + a * vel; }
     void stopNote(int note) {
         for (Voice& v : voices_) if (v.held && v.note == note) release(v);
     }
@@ -1481,11 +1485,10 @@ private:
         // 11a (user 12-10: "yes, make sync global"): SYNC is one live value; a point's own "together" is no longer heard
         const float glue = std::max(0.f, std::min((float)TOGETHER_MAX, syncAmt.load()));   // (12c: past it, SYNC locks the notes)
         // (25a, user 12-25: "hi lo - good": a cut stands at its own Hz whatever the note; 12c moved it with the note)
-        auto levelOf = [](float db) { return db <= (float)LEVEL_OFF ? 0.f : std::exp2(std::min(24.f, db) * 0.16609640f); };
-        const float inhG = levelOf(this->inhDb.load()), noiseG = levelOf(this->noiseDb.load());   // (25a: the bottom is silence)
+        const float inhG = levelGain(this->inhDb.load()), noiseG = levelGain(this->noiseDb.load());   // (25a: the bottom is silence)
         // 12d: HARMONIC, a plain output level for harmonics 2 and up (the fundamental is never touched): applied with the
         // layer envelope and the cuts, so the dominance cap, the level keeper and the missing fundamental do not see it
-        const float harmG = levelOf(this->harmDb.load());
+        const float harmG = levelGain(this->harmDb.load());
         const float fundG = fundMute.load() ? 0.f : 1.f;   // (25a: FUND's mute: the fundamental alone, as an output level too)
         // 11b (user 12-11: "I expect a 10ct randomised to be heard pretty clearly when triggering a note"): DRIFT detunes the
         // whole note by one random amount, -DRIFT .. +DRIFT, new each note (11a gave each tone its own, which mostly cancelled

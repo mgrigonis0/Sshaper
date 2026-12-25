@@ -920,6 +920,16 @@ public:
         }
         return n;
     }
+    // 25a (the SPECTRUM): the tones that move at these places: VIBRATO's and AMP's (either: moving, by id)
+    std::vector<uint32_t> movingIds(const Timbre& t, double pM, double pA, bool m, bool a) const {
+        std::vector<uint32_t> v;
+        const MoveState sm = m ? res(pointM(pM), t, false) : MoveState(), sa = a ? res(pointA(pA), t, true) : MoveState();
+        for (const Block& b : t.blocks) {
+            const Wob* w = sm.find(b.id); const Wob* d = sa.find(b.id);
+            if ((w && w->moving()) || (d && d->moving())) v.push_back(b.id);
+        }
+        return v;
+    }
     const Timbre& base() const { return baseT_; }
     const std::vector<Block>& addDeal() const { return add_; }
 

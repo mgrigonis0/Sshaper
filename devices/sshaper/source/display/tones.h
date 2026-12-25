@@ -19,7 +19,8 @@
 namespace shd {
 
 struct ToneDot {
-    float f = 0, db = 0, w = 0;
+    float f = 0, db = 0, w = 0;      // (f < 0: a tone no tool can aim at: FM's side tones, the tones of a sounding note)
+    float o = 0;                     // (25a) where it sounds, octaves over the note (REVOICE and VIBRATO move it off f)
     int layer = 0, flags = 0;
     bool cand() const { return flags & 1; }
     bool wob() const { return flags & 2; }
@@ -33,7 +34,16 @@ inline void readTones(std::vector<ToneDot>& v, const double* a, int n) {
     v.clear();
     for (int i = 0; i + 4 < n; i += 5) {
         ToneDot t;
-        t.f = (float)a[i]; t.db = (float)a[i + 1]; t.layer = (int)a[i + 2]; t.w = (float)a[i + 3]; t.flags = (int)a[i + 4];
+        t.f = (float)a[i]; t.db = (float)a[i + 1]; t.layer = (int)a[i + 2]; t.w = (float)a[i + 3]; t.flags = (int)a[i + 4]; t.o = 7 * t.f;
+        v.push_back(t);
+    }
+}
+// 25a: the SPECTRUM's message: 6 numbers a tone, the last where it sounds (octaves over the note; controller.h soundNow)
+inline void readShown(std::vector<ToneDot>& v, const double* a, int n) {
+    v.clear();
+    for (int i = 0; i + 5 < n; i += 6) {
+        ToneDot t;
+        t.f = (float)a[i]; t.db = (float)a[i + 1]; t.layer = (int)a[i + 2]; t.w = (float)a[i + 3]; t.flags = (int)a[i + 4]; t.o = (float)a[i + 5];
         v.push_back(t);
     }
 }
