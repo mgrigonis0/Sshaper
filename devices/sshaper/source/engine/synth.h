@@ -1541,8 +1541,9 @@ private:
         for (int i = 0; i < n; i++) {
             T.ext[i] = exp2Fast((T.wd[i] + T.eqD[i]) * K);
             T.lane[i] = v.lay.gain[i] * exp2Fast((T.lane[i] + T.vdb[i]) * K);
-            T.mv[i] = exp2Fast(std::max(-60.f, std::min(24.f, T.wd[i])) * K);
         }
+        if (v.shpAny[FM] || v.nfm) for (int i = 0; i < n; i++) T.mv[i] = exp2Fast(std::max(-60.f, std::min(24.f, T.wd[i])) * K);   // (FM's depths follow it)
+        else for (int i = 0; i < n; i++) T.mv[i] = 1;
         if (filterOn) for (int i = 0; i < n; i++) {   // (filterGain)
             const float x = T.o[i] - fc, r2 = exp2Fast(2 * std::min(x, 14.f)), m = (1 - r2) * (1 - r2) + r2 * iq2;
             T.ext[i] *= x < -8 ? 1.f : stagesGain(m, two);
@@ -1950,6 +1951,20 @@ private:
         }
         return falls;
     }
+    // the angle a sample of n tones moves to r x their ratio: a small change turns last block's (cos, sin) by the difference
+    // (its series, exact in double far past float); a big one works them out afresh
+    __attribute__((noinline)) static void turnAll(int n, double r, const float* __restrict cur, const float* __restrict go, double* __restrict sw,
+                                                  double* __restrict c_, double* __restrict s_, float* __restrict oc, float* __restrict os) {
+        double dw[MAXS];
+        for (int i = 0; i < n; i++) dw[i] = go[i] > 0 ? r * cur[i] - sw[i] : 0.0;
+        for (int i = 0; i < n; i++) {
+            const double d = dw[i], d2 = d * d, cd = 1 - d2 * (0.5 - d2 * (1.0 / 24)), sd = d * (1 - d2 * (1.0 / 6 - d2 * (1.0 / 120)));
+            const double c = c_[i] * cd - s_[i] * sd, s = s_[i] * cd + c_[i] * sd;
+            c_[i] = c; s_[i] = s; sw[i] = go[i] > 0 ? r * cur[i] : sw[i];
+        }
+        for (int i = 0; i < n; i++) if (!(std::fabs(dw[i]) < 1e-3)) { c_[i] = std::cos(sw[i]); s_[i] = std::sin(sw[i]); }
+        for (int i = 0; i < n; i++) { oc[i] = go[i] > 0 ? (float)c_[i] : oc[i]; os[i] = go[i] > 0 ? (float)s_[i] : os[i]; }
+    }
     // the fundamental's ducking and the oscillators' coefficients (every block: they glide)
     void finish(Voice& v, double noteHz) {
         const float fundAmp = v.fundRaw;
@@ -1984,35 +1999,21 @@ private:
         // CPU (08c): a small change turns last block's (cos, sin) by the difference (its series, exact in double far past
         // float); a big one (a new tone, a jump) works them out afresh
         // coefficients: the ratio glides (its own 5 ms), so a jump of the plan or the wobble is no click
-        // (CPU, 25b: worked out packed, the small turns 4 at a time; the rare big ones one by one)
+        // (CPU, 25b: every tone at once; a settled one keeps its coefficients (SHIMMER's copies always move), and the rare big
+        // turns (a new tone, a jump) are worked out afresh one by one)
         {
-            int id[MAXS], n = 0;
-            double w[MAXS], c0[MAXS], s0[MAXS], dw[MAXS];
+            const int n = v.ns;
+            const float ks = kSmooth_;
+            float go[MAXS];   // (1: this tone's coefficients are made again)
+            for (int i = 0; i < n; i++) go[i] = v.sseen[i] ? 1.f : 0.f;
+            for (int i = 0; i < n; i++) {
+                const float to = v.scur[i] + (v.sratio[i] - v.scur[i]) * ks, c = go[i] > 0 ? to : v.scur[i];
+                go[i] = cp || c != v.scurUsed[i] ? go[i] : 0.f;
+                v.scur[i] = c; v.scurUsed[i] = go[i] > 0 ? c : v.scurUsed[i];
+            }
             const double wk = 2 * kPi * noteHz / sr_;   // (double: a float pitch drifts the phase)
-            for (int i = 0; i < v.ns; i++) {
-                if (!v.sseen[i]) continue;
-                v.scur[i] += (v.sratio[i] - v.scur[i]) * kSmooth_;
-                if (!cp && v.scur[i] == v.scurUsed[i]) continue;   // (settled: the same coefficients; SHIMMER's copies move)
-                v.scurUsed[i] = v.scur[i];
-                id[n++] = i;
-            }
-            for (int side = 0; side < (cp ? 2 : 1); side++) {
-                double* sw = side ? v.sw2 : v.sw; double* sc = side ? v.swc2_ : v.swc_; double* ss = side ? v.sws2_ : v.sws_;
-                float* oc = side ? v.sc2 : v.sc; float* os = side ? v.ss2 : v.ss;
-                const double r = wk * (side ? rB : rA);
-                for (int j = 0; j < n; j++) { const int i = id[j]; w[j] = r * v.scur[i]; dw[j] = w[j] - sw[i]; c0[j] = sc[i]; s0[j] = ss[i]; }
-                double cn[MAXS], sn[MAXS];
-                for (int j = 0; j < n; j++) {
-                    const double d2 = dw[j] * dw[j], cd = 1 - d2 * (0.5 - d2 * (1.0 / 24)), sd = dw[j] * (1 - d2 * (1.0 / 6 - d2 * (1.0 / 120)));
-                    cn[j] = c0[j] * cd - s0[j] * sd; sn[j] = s0[j] * cd + c0[j] * sd;
-                }
-                for (int j = 0; j < n; j++) {
-                    const int i = id[j];
-                    if (!(std::fabs(dw[j]) < 1e-3)) { cn[j] = std::cos(w[j]); sn[j] = std::sin(w[j]); }
-                    sw[i] = w[j]; sc[i] = cn[j]; ss[i] = sn[j];
-                    oc[i] = (float)cn[j]; os[i] = (float)sn[j];
-                }
-            }
+            turnAll(n, wk * rA, v.scur, go, v.sw, v.swc_, v.sws_, v.sc, v.ss);
+            if (cp) turnAll(n, wk * rB, v.scur, go, v.sw2, v.swc2_, v.sws2_, v.sc2, v.ss2);
         }
         for (int i = 0; i < v.nn; i++) {
             if (!v.nseen[i]) continue;
