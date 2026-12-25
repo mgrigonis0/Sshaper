@@ -7,10 +7,23 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-25b`, `sshaper.line: 2026-12-25b`, `sshaper.eq: 2026-12-25b`,
-`sshaper.show: 2026-12-25b` and `patch 2026-12-25b`.
+The Max window should print `sshaper~ 2026-12-26a`, `sshaper.line: 2026-12-26a`, `sshaper.eq: 2026-12-26a`,
+`sshaper.show: 2026-12-26a` and `patch 2026-12-26a`.
 
-## This build (2026-12-25b): what to check
+## This build (2026-12-26a): what to check
+LENGTH for Seq lanes, and the PAD's dimmed lines. Use a fresh copy of Sshaper.amxd.
+1. **LENGTH** (EDIT, beside OFFSET): on a Seq lane with more than 4 steps, drag LENGTH from "all" to 4: the same 4 repeat, from OFFSET's step. Up,
+   down and random stay inside them. Try typing a number in the box too. 0 reads "all".
+2. **POINTS**: the steps that play are blue, the others grey. Seq plays steps in the order you added them, so the ones that repeat can lie apart.
+3. **OFFSET** stays on its step: add or take out a step on that lane: the same ones play on; Undo puts both back. If the lane's OFFSET is automated in
+   Live, such an edit overrides the automation until you re-enable it.
+4. **GLOBAL's LENGTH** (beside the GLOBAL title): drag up for more, on every lane at once, heard while you drag; one Undo takes it back;
+   a double-click: all. It reads "-" when the lanes differ.
+5. **EDIT's narrower boxes** (CURVE, OFFSET, LENGTH, commit / action, the right column): every word and number clear of the other, and each answers a drag.
+6. **PAD**: TIMBRE's and FM's lines as bright as the others, also while the dot is dragged.
+7. An older set sounds as before.
+
+## 2026-12-25b: what to check
 RE-BLEND, overtones in key, REVOICE's stand-ins, the two console errors of 25a, and the lighter sound engine. Use a fresh copy of
 Sshaper.amxd. A set saved with this build does not open in 25a, so keep a copy of the sets you care about.
 Only Live can show these, please try them first:

@@ -1,9 +1,27 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-25 local (released: 2026-12-25b)_
+_Last updated: 2026-12-26 local (released: 2026-12-26a)_
 
-## Current state (2026-12-25, read this first in a new chat)
-- **Released:** 2026-12-25b (user 12-25 19:14 local: "1. let's try. 2. yes. this logic is very necessary all throughout. 3. yes. if nothing else
+## Current state (2026-12-26, read this first in a new chat)
+- **Released:** 2026-12-26a (user 12-26 01:06 local: "offset stays on the step, yes, thats good. build"). NOT tested in Live yet: INSTALL.md "This build".
+  - **LENGTH, the steps that repeat** (user 12-25: "limit wouldn't actually be limit, but length. say 64 possible steps, but length of
+    four would just repeat the same 4"; on GLOBAL's place: "sure, let's keep it there for now"). Mockup: `mockups/length_v1/`.
+    - Parameters `tlen` .. `svlen` (0 .. 64, 0 = all, at the end of PARAMS; old sets: all). `source/engine/seq.h` counts the steps for the engine, POINTS and the
+      wrapper: from OFFSET's step (the lane's plus the global), around the lane's end; up / down / random stay inside.
+    - OFFSET stays on its step when steps are added or taken out (`seqKeep`, the wrapper's `keepStep`; user 12-26: "offset stays on
+      the step, yes, thats good"). It is still a share: the wrapper sets Live's OFFSET once after such an edit, so an OFFSET automated in Live gets overridden there. Undo puts both back.
+    - EDIT: LENGTH beside OFFSET; GLOBAL's LENGTH is the view's own drag (up = more, 3 px a step HAND-PICKED, double-click = all; "-" when the lanes differ):
+      "live" while dragged, the six parameters on letting go, one Undo. OFFSET, CURVE, the switches and the right column are narrower.
+    - POINTS: the steps left out are grey. Seq plays steps in the order they were added, so the ones that repeat need not be neighbours.
+    - Checked: engine / display / wrapper tests, check_view, build_device, the Max wrappers' syntax (with stand-ins for Apple's headers), null test
+      bit-identical with LENGTH at all. NOT seen in Max.
+  - **THE PAD'S DIM LINES** (user 12-25: "yes, fix dimmed line"):
+    Only `sshaper.pad.js`: `thin` / `onPixel`.
+    A line exactly flat or upright on a pixel's edge was smeared over two pixels at about a quarter strength each (read from his screenshot): the thin
+    blue lines to TIMBRE's and FM's places, those lanes' own lines, their dashed halves most. Now each is moved by at most a quarter of a unit onto a
+    pixel; the dashes there are 0.42 wide instead of 0.35, so as strong as the slanted ones. Slanted lines unchanged. check_view and build_device pass.
+    NOT seen in Max.
+- **Before that:** 2026-12-25b (user 12-25 19:14 local: "1. let's try. 2. yes. this logic is very necessary all throughout. 3. yes. if nothing else
   open - build"). NOT tested in Live yet: INSTALL.md "This build".
   - **RE-BLEND**, the middle tool of all six lanes (on TIMBRE in BLEND's place; the old BLEND, arc ARC2, is still in the engine, no button). As much as
     before, rolled anew; the AMOUNT = how much of what is there changes (15 .. 100 %, TIMBRE 10 .. 100 %; BLEND's "richness" is gone); the strength
@@ -896,26 +914,7 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   crossing so it can't click. AMP rhythms and PITCH MOD seconds: closed, no change.
 
 ## Next step
-- **LENGTH: READY FOR THE NEXT BUILD, not pushed (user 12-25: "limit wouldn't actually be limit, but length. say 64 possible steps, but length of
-  four would just repeat the same 4"; on GLOBAL's place: "sure, let's keep it there for now"; no "build" yet):** on top of the PAD line fix below, both in
-  `/mnt/project-files/sshaper/handoff/sshaper-length-after-25b.bundle` (branch `length`, from fc9dd56; it replaces the pad-lines bundle). Mockup: `mockups/length_v1/`.
-  - Parameters `tlen` .. `svlen` (0 .. 64, 0 = all, at the end of PARAMS; old sets: all). `source/engine/seq.h` counts the steps for the engine, POINTS and the
-    wrapper: from OFFSET's step (the lane's plus the global), around the lane's end; up / down / random stay inside.
-  - OFFSET stays on its step when steps are added or taken out (`seqKeep`, the wrapper's `keepStep`; the coordinator's go, NOT confirmed by the user: tell
-    him). It is still a share: the wrapper sets Live's OFFSET once after such an edit, so an OFFSET automated in Live gets overridden there. Undo puts both back.
-  - EDIT: LENGTH beside OFFSET; GLOBAL's LENGTH is the view's own drag (up = more, 3 px a step HAND-PICKED, double-click = all; "-" when the lanes differ):
-    "live" while dragged, the six parameters on letting go, one Undo. OFFSET, CURVE, the switches and the right column are narrower.
-  - POINTS: the steps left out are grey. Seq plays steps in the order they were added, so the ones that repeat need not be neighbours.
-  - Checked: engine / display / wrapper tests, check_view, build_device, the Max wrappers' syntax (with stand-ins for Apple's headers), null test
-    bit-identical with LENGTH at all. NOT seen in Max. For INSTALL.md: "LENGTH: 4 on a Seq lane with more steps: the same 4 repeat, the rest grey; add a step:
-    the same 4 still; GLOBAL's LENGTH dragged: every lane, one Undo; double-click: all; type a number in a lane's box; an older set sounds as before".
-- **READY FOR THE NEXT BUILD, not pushed (user 12-25, on the PAD's dim TIMBRE line: "yes, fix dimmed line"; no "build" yet):** one commit on top of
-  25b (fc9dd56), `/mnt/project-files/sshaper/handoff/sshaper-pad-lines-after-25b.bundle` (branch `pad-lines`: `git fetch <bundle> pad-lines`, then
-  cherry-pick its first commit, "Sshaper: the PAD's flat and upright lines..."; the second is this note). Only `sshaper.pad.js`: `thin` / `onPixel`.
-  A line exactly flat or upright on a pixel's edge was smeared over two pixels at about a quarter strength each (read from his screenshot): the thin
-  blue lines to TIMBRE's and FM's places, those lanes' own lines, their dashed halves most. Now each is moved by at most a quarter of a unit onto a
-  pixel; the dashes there are 0.42 wide instead of 0.35, so as strong as the slanted ones. Slanted lines unchanged. check_view and build_device pass.
-  NOT seen in Max: add to INSTALL.md's checks "PAD: TIMBRE's and FM's lines as bright as the others, also while the dot is dragged".
+The user's Live test of 2026-12-26a (INSTALL.md "This build"). Then what is left of 25b's:
 The user's Live test of 2026-12-25b (INSTALL.md "This build", points 1 .. 5 first). Then what is left of 25a's:
 The user's Live test of 2026-12-25a (INSTALL.md "This build", points 1 .. 5 first). User 12-25 03:02 local: an optimisation run of the whole
 device in its own thread, starting from the released 25a. The notes below (12-24, 12-25) are built unless they say otherwise. Older:
