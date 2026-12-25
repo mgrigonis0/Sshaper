@@ -123,7 +123,11 @@ static void shl_anything(t_shline* x, t_symbol* s, long argc, t_atom* argv) {
     else if (!std::strcmp(m, "raction") && argc >= 1) { for (int k = std::max(1, std::min(64, argc >= 2 ? L(1) : 1)); k-- > 0;) x->view->randomAction(L(0)); }   // (12h; 15d: xN)
     else if (!std::strcmp(m, "fade") && argc >= 1) x->view->setFade(atom_getfloat(argv));
     else if (laneParam(m, POSS) >= 0 && argc >= 1) x->view->setPos(laneParam(m, POSS), atom_getfloat(argv));   // (11a)
-    else if (!std::strcmp(m, "heads")) {
+    else if (!std::strcmp(m, "padpos")) {   // (25a: each lane's own place, what plays, round an end)
+        double v[18]; const int n = (int)std::min(18L, argc);
+        for (int i = 0; i < n; i++) v[i] = atom_getfloat(argv + i);
+        if (!x->view->setPlaces(v, n)) return;
+    } else if (!std::strcmp(m, "heads")) {
         std::vector<double> h;
         for (long i = 0; i < argc; i++) h.push_back(atom_getfloat(argv + i));
         x->view->setHeads(h);

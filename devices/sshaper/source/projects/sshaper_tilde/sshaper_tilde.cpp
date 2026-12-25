@@ -22,6 +22,8 @@
 //   12h: ssweep <wheel> <arc> <from> <to> <strength> <along> (a SHAPE wheel, sshaper.circle), the SHAPE lanes' rvmode
 //   vwmode svmode, rvorder vworder svorder, rvpos vwpos svpos (lanes 3, 4, 5: REVOICE, VOWEL, FM), skey, sscale,
 //   pitch; rcommit <lanes> (RANDOM COMMIT: bits 0 .. 5), raction <lanes> (RANDOM ACTION: passed on to the lines)
+//   25a: padloop <0|1> (the PAD's Stop / Loop), fmute <0|1> (FUND's mute), mem <s> (MEMORY), vlev vfenv vfm <%> (VELOCITY),
+//   mouse <0|1> (the mouse button, anywhere: a hand's moves on the controls are told from automation by it: hand.h, Undo)
 //   load <k> <chunk...>                a store's value (pattr k; also its echo of our own save)
 // Outlets: 0 left audio, 1 right audio, 2 the sound circle, 3 the movement circle, 4 the lines, 5 the header,
 //   6 the EQ display, 7 the stores, 8 the parameters (<name> <value>: Reset and its Undo)
@@ -33,12 +35,14 @@
 // main thread. A 40 ms clock sets a qelem that frees used plans, sends the notes' positions (only when they move),
 // and runs the saving (RULEBOOK "Saving in the Live set"): on load it asks at 0, 300 and 800 ms, calls it a new
 // device after 1.5 s (a late saved state still wins within 10 s), saves nothing before that, saves 1.5 s after the
-// last change, writes only the stores whose part changed and recognises its own save coming back.
+// last change, writes only the stores whose part changed and recognises its own save coming back. 25a: an older save
+// coming back later (Live's own Cmd+Z took a save back, or Redo) is loaded too, once the stores hold one whole save.
 #include "ext.h"
 #include "ext_obex.h"
 #include "z_dsp.h"
 
 #include "../../engine/controller.h"
+#include "../../engine/hand.h"
 #include "../../engine/state.h"
 #include "../../engine/version.h"
 #include "../../display/line.h"
@@ -88,7 +92,8 @@ struct t_shaper {
     double cut[3][4];      // the layer cuts (08c): low Hz, high Hz, low slope, high slope (0 = 12, 1 = 24 dB per octave)
     double range[NLANES][4];   // (22a) each lane's RANGE, as the cuts
     double pad[2], padl[NLANES][3];   // (24b) the PAD: X, Y (0 .. 100 %); each lane's TURN (degrees), FOLLOW (%), CURVE (%)
-    float lastPad[2 * NLANES];        // (24b) its bars as last sent
+    double vel[3];                    // (25a) VELOCITY: LEVEL, FILTER ENV, FM (%)
+    float lastPad[3 * NLANES];        // (24b) its bars as last sent
     // saving
     LaneMarks* lanes;      // [NLANES]: what the lines' markers and steps are (the line display tells us)
     Gather* gather;
@@ -100,7 +105,9 @@ struct t_shaper {
     bool decided;          // the load is over (restored or a new device): saving may start
     bool dirty;
     double dirtyAt;
+    bool torn;             // (25a) the stores hold parts of two saves (Live's Cmd+Z, one store at a time): written anew unless the rest follows
     // Reset and Undo (05a)
+    Hand* hand;                                // (25a) the hand's moves on the controls and the points, for Undo
     std::map<std::string, double>* defaults;   // every parameter's default but the page's (the generator sends them)
     std::map<std::string, double>* params;     // every parameter's value as it last came in
     std::map<std::string, double>* resetParams;   // before the last Reset (with resetLanes; Undo straight after)
@@ -165,6 +172,9 @@ static void syncPos(t_shaper* x, int lane) {
     t_atom a; atom_setfloat(&a, pct);
     outlet_anything(x->out[6], gensym(POSN[lane]), 1, &a);
 }
+
+// where a POS knob puts its lane (0 .. 100 % of it)
+static double placeOf(t_shaper* x, int lane, double pct) { return std::max(0.0, std::min(100.0, pct)) / 100 * std::max(0, x->c->brain.countOf(lane) - 1); }
 
 static void sendLine(t_shaper* x, int lane) {
     Controller& c = *x->c;
@@ -274,12 +284,13 @@ static void putLane(t_shaper* x, int l, const LaneMarks& L) {
 }
 
 // parameters out to Live's (they echo back here, to the displays and the views)
-static void sendParams(t_shaper* x, const std::map<std::string, double>& v) {
+static void sendParams(t_shaper* x, const std::map<std::string, double>& v, bool pos = false) {
     for (const auto& kv : v) {
-        if (kv.first == "page" || isPos(kv.first)) continue;   // (12h: POS never set from here)
+        if (kv.first == "page" || (isPos(kv.first) && !pos)) continue;   // (12h: POS never set from here; 25a: but by the Undo of a turn of it)
         // 12h (user 12-13): only the controls that differ (each set from here is a step in Live's undo history)
         const auto it = x->params->find(kv.first);
         if (it != x->params->end() && std::fabs(it->second - kv.second) <= 1e-6 * std::max(1.0, std::fabs(kv.second))) continue;
+        x->hand->expect(kv.first, nowMs());   // (25a: its echo is no hand's move)
         t_atom a; atom_setfloat(&a, kv.second);
         outlet_anything(x->out[6], gensym(kv.first.c_str()), 1, &a);
     }
@@ -290,7 +301,8 @@ static void save(t_shaper* x) {
     x->dirty = false;
     size_t span[2] = {0, 0};
     std::vector<double> v = encodeState(x->c->brain, x->lanes, span);
-    if (v == *x->lastSaved) return;
+    if (v == *x->lastSaved && !x->torn) return;
+    x->torn = false;
     const std::vector<std::vector<double>> parts = splitState2(v, span[0], span[1], (int)x->saveId);   // (12h: few stores a save)
     if (parts.empty()) { object_warn((t_object*)x, "the memory lines are too long to save (%ld numbers); the last save stays", (long)v.size()); return; }
     *x->lastSaved = v;
@@ -304,8 +316,11 @@ static void save(t_shaper* x) {
 static void restore(t_shaper* x, const std::vector<double>& whole) {
     Controller& c = *x->c;
     LaneMarks L[NLANES];
+    if (c.brain.holding() || c.brain.shapeHolding()) c.cancelHold();
     if (!decodeState(whole, c.brain, L)) { object_warn((t_object*)x, "a saved state this build can't read: starting new"); return; }
     c.restored();
+    x->torn = false;
+    x->hand->clear();   // (the saved undo order holds no hand's moves)
     *x->lastSaved = whole;
     x->decided = true;
     x->dirty = false;
@@ -335,9 +350,14 @@ static void loadChunk(t_shaper* x, long argc, t_atom* argv) {
     for (long i = 1; i < argc; i++) chunk[(size_t)(i - 1)] = atom_getfloat(argv + i);
     if (k >= 0 && k < STORES) x->written[k] = chunk;   // (what the store holds, ours or not)
     std::vector<double> whole;
-    if (!x->gather->take(k, chunk, whole)) return;
-    if (whole == *x->lastSaved) return;                // our own save coming back
-    if (x->initAt < 0 || nowMs() - x->initAt > LATE_MS) return;
+    // 25a (user 12-25: "waht if I press cmd z out of habit?" .. "let's try it"): once there is a save of ours, another whole
+    // one here is Live's Cmd+Z (or Redo) on it: the device follows. Parts of two saves wait for the rest; if it does not
+    // come, the next save writes the stores anew (a Live set saved then would hold neither)
+    const bool ours = x->decided && !x->lastSaved->empty();
+    if (!x->gather->take(k, chunk, whole)) { if (ours && k >= 0 && k < STORES) { x->torn = true; markDirty(x); } return; }
+    if (whole == *x->lastSaved) { x->torn = false; return; }   // our own save coming back
+    if (ours && !stateIntact(whole)) { x->torn = true; markDirty(x); return; }
+    if (x->initAt < 0 || (!ours && nowMs() - x->initAt > LATE_MS)) return;
     x->saveId = chunk[1];
     restore(x, whole);
 }
@@ -367,6 +387,7 @@ static void sendLive(t_shaper* x) {
 static void sh_q(t_shaper* x) {
     x->c->collect();
     stateTick(x);
+    if (x->hand->tick(nowMs(), x->c->brain.handNewest()) == Hand::GONE) { x->c->brain.unmarkHand(); sendCanUndo(x); }
     sendLive(x);
     if (x->shownOld) sendPartials(x);   // (25a: something changed what is heard: once a tick at most)
     bool changed = false;
@@ -381,15 +402,15 @@ static void sh_q(t_shaper* x) {
     {   // 24b: the PAD's bars, each lane's own place and where the push puts it (0 .. 1), when one moved
         const Engine& e = x->c->engine;
         bool moved = false;
-        t_atom b[2 * NLANES];
-        for (int l = 0; l < NLANES; l++) for (int k = 0; k < 2; k++) {
-            const float v = (k ? e.outPos[l] : e.ownPos[l]).load();
-            if (std::fabs(v - x->lastPad[2 * l + k]) > 0.002f) moved = true;
-            atom_setfloat(b + 2 * l + k, v);
+        t_atom b[3 * NLANES];   // (25a: and whether Loop carried it round an end)
+        for (int l = 0; l < NLANES; l++) for (int k = 0; k < 3; k++) {
+            const float v = k == 2 ? (float)e.wrapPos[l].load() : (k ? e.outPos[l] : e.ownPos[l]).load();
+            if (std::fabs(v - x->lastPad[3 * l + k]) > 0.002f) moved = true;
+            atom_setfloat(b + 3 * l + k, v);
         }
         if (moved) {
-            for (int i = 0; i < 2 * NLANES; i++) x->lastPad[i] = (float)atom_getfloat(b + i);
-            outlet_anything(x->out[2], gensym("padpos"), 2 * NLANES, b);
+            for (int i = 0; i < 3 * NLANES; i++) x->lastPad[i] = (float)atom_getfloat(b + i);
+            outlet_anything(x->out[2], gensym("padpos"), 3 * NLANES, b);
         }
     }
     if (!changed) return;
@@ -409,7 +430,19 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     auto f = [&](int i) { return i < argc ? atom_getfloat(argv + i) : 0.0; };
     auto ints = [&](long from) { std::vector<int> v; for (long i = from; i < argc; i++) v.push_back((int)std::lround(atom_getfloat(argv + i))); return v; };
     static const char* EQN[EQ_P] = {"eqlo", "eqlg", "eq1o", "eq1g", "eq2o", "eq2g", "eqho", "eqhg", "eq3o", "eq3g", "eq1q", "eq2q", "eq3q"};
-    if (argc >= 1 && x->defaults->count(n)) (*x->params)[n] = f(0);   // (every parameter's value, for Reset)
+    if (argc >= 1 && x->defaults->count(n)) {   // (every parameter's value, for Reset)
+        const auto old = x->params->find(n);
+        if (old != x->params->end() && x->decided) {   // 25a: a hand's move, for Undo (hand.h)
+            int lane = -1;
+            double cur = 0, to = 0;
+            for (int l = 0; l < NLANES; l++) if (is(n, POSN[l])) { lane = l; cur = c.brain.cursorOf(l); to = placeOf(x, l, f(0)); }
+            const Hand::What w = x->hand->param(n, old->second, f(0), nowMs(), c.brain.handNewest(), lane, cur, to);
+            if (w == Hand::BEGUN) c.brain.markHand();
+            if (w == Hand::GONE) c.brain.unmarkHand();
+            if (w != Hand::NOTHING) sendCanUndo(x);
+        }
+        (*x->params)[n] = f(0);
+    }
     static const char* FEN[10] = {"fes", "fea", "fep", "fed", "feh", "fer", "fee", "fca", "fcd", "fcr"};
     static const char* AMN[10] = {"ai", "aa", "ap", "ad", "as", "ar", "ae", "aca", "acd", "acr"};
     static const char* LEN[3][10] = {{"hi", "ha", "hp", "hd", "hs", "hr", "he", "hca", "hcd", "hcr"},
@@ -455,8 +488,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         return;
     }
     for (int lane = 0; lane < NLANES; lane++) if (is(n, POSN[lane])) {   // (11a) a lane's POSITION knob: its Drag cursor
-        const int cnt = c.brain.countOf(lane);
-        c.setCursor(lane, std::max(0.0, std::min(100.0, f(0))) / 100 * std::max(0, cnt - 1));
+        c.setCursor(lane, placeOf(x, lane, f(0)));
         sendLine(x, lane);
         if (lane >= 3) return;   // (12h: a SHAPE lane)
         t_atom a; atom_setsym(&a, gensym((lane == 0 ? c.soundInfo() : c.moveInfo()).c_str()));
@@ -514,7 +546,15 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
             if (atom_gettype(argv + i) == A_SYM) (*x->defaults)[atom_getsym(argv + i)->s_name] = atom_getfloat(argv + i + 1);
         return;
     }
+    if (is(n, "mouse")) {   // 25a: a hand on a control, or automation (hand.h)
+        const Hand::What w = x->hand->mouse(f(0) > 0.5, nowMs(), c.brain.handNewest());
+        if (w == Hand::GONE || (w == Hand::BEGUN && x->hand->alsoGone())) c.brain.unmarkHand();
+        if (w == Hand::BEGUN) c.brain.markHand();
+        if (w != Hand::NOTHING) sendCanUndo(x);
+        return;
+    }
     if (is(n, "undo")) {
+        if (x->hand->close(c.brain.handNewest()) == Hand::GONE) c.brain.unmarkHand();
         const int what = c.brain.undoWhat();
         if (!c.undo()) return;
         if (what == HIST_DEL) {                // 15e: a deleted point back, and its lane's road and steps as they were
@@ -522,6 +562,12 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
                 putLane(x, x->clears->back().first, x->clears->back().second);
                 x->clears->pop_back();
                 sendPlay(x);
+            }
+        } else if (what == HIST_PARAM) {       // 25a: a hand's move: the controls and the lanes' places as they were
+            Hand::Move m;
+            if (x->hand->take(m)) {
+                sendParams(x, m.was, true);
+                for (const auto& k : m.cursor) c.setCursor(k.first, k.second);
             }
         } else if (c.brain.lastLine() == CLEARED) {   // a lane cleared by a double-click: its road or steps come back
             if (!x->clears->empty()) {
@@ -538,6 +584,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         return;
     }
     if (is(n, "reset") || is(n, "reroll")) {
+        if (x->hand->close(c.brain.handNewest()) == Hand::GONE) c.brain.unmarkHand();
         *x->resetParams = *x->params;
         for (int l = 0; l < NLANES; l++) x->resetLanes[l] = x->lanes[l];
         c.reroll();
@@ -601,8 +648,15 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         }
     }
     if (is(n, "padx") || is(n, "pady")) { x->pad[n[3] == 'y'] = f(0); c.setPad(x->pad[0] / 50 - 1, x->pad[1] / 50 - 1); return; }   // (24b) 50 %: the middle, no push
+    if (is(n, "padloop")) { c.setPadLoop(f(0) > 0.5); return; }   // 25a: the PAD's Stop / Loop
+    if (is(n, "fmute")) { c.setFundMute(f(0) > 0.5); return; }     // 25a: FUND's mute
+    if (is(n, "mem")) { c.setMemory(f(0)); return; }               // 25a: MEMORY, s (synth.h MEM_MIN, MEM_HOLD)
+    for (int k = 0; k < 3; k++) {                                  // 25a: VELOCITY: LEVEL, FILTER ENV, FM, %
+        static const char* VELN[3] = {"vlev", "vfenv", "vfm"};
+        if (is(n, VELN[k])) { x->vel[k] = f(0); c.setVelocity(x->vel[0] / 100, x->vel[1] / 100, x->vel[2] / 100); return; }
+    }
     if (is(n, "gcurve")) { c.setCurveAmt(f(0) / 100); return; }
-    if (is(n, "glide")) { c.setGlide(f(0) / 1000); return; }   // 22a: GLIDE, ms (legato; chords note to note)
+    if (is(n, "glide")) { c.setGlide(f(0) / 1000); return; }   // 22a: GLIDE, ms (25a: each held note glides to the nearest new one)
     if (is(n, "goff")) { c.setOffsetAll(f(0) / 100); return; }
     if (is(n, "restart")) { if (f(0) > 0.5) c.restart(); return; }
     if (is(n, "vowamt")) { c.setVowAmt(f(0) / 100); return; }  // 15c: VOWEL STRENGTH -200 .. 200 %
@@ -665,7 +719,9 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     }
     if (is(n, "cursor")) {
         const int lane = std::max(0, std::min(NLANES - 1, (int)f(0)));
+        const double from = c.brain.cursorOf(lane);
         c.setCursor(lane, f(1));
+        if (x->decided && x->hand->cursor(lane, from, c.brain.cursorOf(lane), nowMs()) == Hand::BEGUN) { c.brain.markHand(); sendCanUndo(x); }   // (25a: Undo)
         sendLine(x, lane);
         if (lane >= 3) { markDirty(x); return; }   // (12h: a SHAPE lane)
         t_atom a; atom_setsym(&a, gensym((lane == 0 ? c.soundInfo() : c.moveInfo()).c_str()));
@@ -753,6 +809,7 @@ static void* sh_new(t_symbol*, long argc, t_atom* argv) {
     for (int i = 0; i < 10; i++) { x->fenv[i] = fe0[i]; x->amp[i] = am0[i]; for (int l = 0; l < 3; l++) x->lenv[l][i] = le0[i]; }
     for (int l = 0; l < NLANES; l++) { x->range[l][0] = sh::CUT_LO_OFF; x->range[l][1] = sh::CUT_HI_OFF; x->range[l][2] = x->range[l][3] = 0; }
     for (int l = 0; l < 3; l++) { x->cut[l][0] = sh::CUT_LO_OFF; x->cut[l][1] = sh::CUT_HI_OFF; x->cut[l][2] = 0; x->cut[l][3] = 0; }
+    x->vel[0] = 100; x->vel[1] = x->vel[2] = 0;
     x->feamt = 0;   // (08b: AMOUNT starts at 0)
     x->lanes = new LaneMarks[NLANES];
     x->gather = new Gather();
@@ -761,6 +818,8 @@ static void* sh_new(t_symbol*, long argc, t_atom* argv) {
     x->written = new std::vector<double>[STORES];
     x->saveId = (double)(1 + (seed >> 8) % 16000000);   // (under 2^24: exact as a 32-bit float)
     x->initAt = -1; x->asked = 0; x->decided = false; x->dirty = false; x->dirtyAt = 0;
+    x->torn = false;
+    x->hand = new Hand();
     x->defaults = new std::map<std::string, double>();
     x->params = new std::map<std::string, double>();
     x->resetParams = new std::map<std::string, double>();
@@ -784,6 +843,7 @@ static void sh_free(t_shaper* x) {
     delete x->gather;
     delete x->lastSaved; delete x->lastLive; delete x->lastShown;
     delete[] x->written;
+    delete x->hand;
     delete x->defaults; delete x->params; delete x->resetParams; delete[] x->resetLanes; delete x->clears;
     delete[] x->bufL; delete[] x->bufR;
 }

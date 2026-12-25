@@ -2942,7 +2942,28 @@ static void test25aShown() {
     const auto t0 = std::chrono::steady_clock::now(); std::vector<double> v; for (int i = 0; i < 50; i++) r.c.soundNow(45, v);
     std::printf("  25a the picture takes %.2f ms\n", std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() * 1000 / 50);
 }
-static void test25a() { test25aShown(); test25aLevels(); test25aFmCuts(); test25aPad(); test25aVelocity(); test25aMemory(); }
+static void test25aState() {   // format 8: the sum, a batch's marks, a set of the build before
+    Controller c(77);
+    c.randomCommits(1, 5);
+    c.brain.markHand();
+    LaneMarks L[NLANES], M[NLANES];
+    size_t sp[2] = {0, 0};
+    std::vector<double> v = encodeState(c.brain, L, sp);
+    CHECK(stateIntact(v), "a whole save is known as one");
+    std::vector<double> w = v; w[w.size() / 2] += 1; CHECK(!stateIntact(w), "a changed one is not");
+    CHECK(v[sp[0] - 1] == c.brain.count(), "the span starts at the first TIMBRE commit");
+    const std::vector<std::vector<double>> parts = splitState2(v, sp[0], sp[1], 9);
+    Gather g; std::vector<double> back; bool whole = false;
+    for (int k = 0; k < STORES; k++) whole = g.take(k, parts[(size_t)k], back);
+    CHECK(whole && stateIntact(back), "and after the stores");
+    const int n = c.brain.count();
+    Brain b(5);
+    CHECK(decodeState(v, b, M) && b.count() == n && b.undo() && b.count() == 1, "a batch undone at once after a reload too (%d -> %d)", n, b.count());
+    std::vector<double> old = v; old.erase(old.begin() + 2, old.begin() + 4); old[1] = 7;
+    Brain o(6); CHECK(decodeState(old, o, M) && o.count() == n && !stateIntact(old), "a format 7 set opens");
+    CHECK(c.brain.undoWhat() == HIST_PARAM && c.brain.undo() && c.brain.count() == n && c.brain.undo() && c.brain.count() == 1 && !c.brain.canUndo(), "a hand's move, then the batch");
+}
+static void test25a() { test25aState(); test25aShown(); test25aLevels(); test25aFmCuts(); test25aPad(); test25aVelocity(); test25aMemory(); }
 
 int main(int argc, char** argv) {
     if (argc > 1 && std::string(argv[1]) == "shown") { test25aShown(); return fails ? 1 : 0; }

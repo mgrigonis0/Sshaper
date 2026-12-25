@@ -1,6 +1,6 @@
 // sshaper.follow.js - the FILTER page's left column (build 08a; 15d, mockup redesign_v5: KEY FOLLOW; jsui in the
 // background layer; Max 8 / ES5: no let, const, arrows, classes or template strings; plain ASCII). 24a (mockup pages_v4): the box is
-// 94 x 169 at the device's (122, 0), between the lanes' shelves and the EQ; its content from (0.6, 6.4) to y 162.6:
+// 94 x 169 at the device's (126, 0), between the lanes' shelves and the EQ; its content from (0.6, 6.4) to y 162.6:
 //   | KEY FOLLOW
 //   [EQ         100.0 %]   EQ FOLLOW (05a: how far the EQ curve and the filter slide with the note): a value slider; the
 //                          Live slider lies over it, see-through (a click selects it for automation; tools/build_device.py)

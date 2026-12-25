@@ -1,7 +1,7 @@
 // sshaper.adsr.js - the A / D / S / R strip under an envelope display (build 08a, mockup v21; jsui in the background
 // layer; Max 8 / ES5: no let, const, arrows, classes or template strings; plain ASCII). Two boxes use it:
 //   FILTER page  139 x 34 at the device's (513, 135) (24a), under the FILTER envelope (sshaper.eq kind 1): one envelope
-//   AMP page     530 x 34 at (122, 135) (24a), under the four envelopes (sshaper.eq kind 2): HARMONIC, INHARMONIC, NOISE, AMP
+//   AMP page     530 x 34 at (126, 135) (24a), under the four envelopes (sshaper.eq kind 2): HARMONIC, INHARMONIC, NOISE, AMP
 //                (21a, user 12-16: the layers' cuts moved to the sound column's TONE; every pair on the same two rows)
 // Which one it is comes from its width (mgraphics.size). Each envelope's well runs on from the display above (its last
 // 26 px), with four boxes in two rows:   [A  5 ms ] [D 300 ms]

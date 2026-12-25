@@ -66,8 +66,8 @@ inline std::string amountWord(int l, int a, double u) {
 
 class ShowView {
 public:
-    static constexpr double W = 425, H = 56;          // the strip (24a: device x 224.6 .. 649.6, y 6.4 .. 62.4)
-    // the box round it (device 224, 0): the wrapper moves the drawing and the mouse by OX, OY; the panel and the device's
+    static constexpr double W = 425, H = 56;          // the strip (24a: device x 228.6 .. 653.6, y 6.4 .. 62.4)
+    // the box round it (device 228, 0): the wrapper moves the drawing and the mouse by OX, OY; the panel and the device's
     // ground round the strip are drawn here too
     static constexpr double BOX_W = 428, BOX_H = 64, OX = 0.6, OY = 6.4;
     static constexpr double PAD = 8;                  // the spectrum's ends inside the strip (the band stops there)

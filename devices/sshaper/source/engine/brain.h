@@ -81,6 +81,7 @@ constexpr int HIST_CALM = 4;    // in the undo order (08a): a CALM, one point on
 constexpr int UNDO_RESET = 5;   // undoWhat(): an Undo would bring back the lines a Reset replaced
 constexpr int HIST_GROUP = 6, HIST_GROUP_END = 7;
 constexpr int HIST_DEL = 8;   // 15e (user 12-15 23:31, mockup v6): a point deleted on POINTS; Undo puts it back (dels_)   // 15d (user 12-15: "yes, all at once"): RANDOM's xN commits, one Undo takes the batch
+constexpr int HIST_PARAM = 9;   // 25a: a hand's move on the controls or the points (hand.h keeps what it was)
 constexpr int HIST_SHAPE = 10;  // 12h: in the undo order and lastLine(): a commit on SHAPE line l is HIST_SHAPE + l
 constexpr int NLANES = 6;       // 12h: the lanes (TIMBRE, PITCH MOD, AMP on BODY; REVOICE, VOWEL, SIEVE on SHAPE)
 
@@ -655,7 +656,7 @@ public:
 
     // undo: the last commit, on whichever line it went (an undo straight after a reroll brings the old lines back)
     bool undo() {
-        if (!hist_.empty() && hist_.back() == HIST_CLEAR) {   // a lane's clear: the wrapper puts its road or steps back
+        if (!hist_.empty() && (hist_.back() == HIST_CLEAR || hist_.back() == HIST_PARAM)) {   // a lane's clear, a hand's move: the wrapper puts it back
             hist_.pop_back();
             lastLine_ = CLEARED;
             return true;
@@ -718,12 +719,16 @@ public:
         hist_.push_back(HIST_GROUP_END);
     }
     bool canUndo() const { return !hist_.empty() || (bool)before_; }
-    // what an undo would take away: TIMBRE / MOTION / AMPL / HIST_CALM / HIST_CLEAR, -1 nothing, UNDO_RESET a reroll
-    int undoWhat() const { return before_ ? UNDO_RESET : (hist_.empty() ? -1 : hist_.back()); }   // (15d: HIST_GROUP_END a batch)
+    // what an undo would take away: TIMBRE / MOTION / AMPL / HIST_CALM / HIST_CLEAR / HIST_PARAM, -1 nothing, UNDO_RESET a reroll
+    int undoWhat() const { return before_ && hist_.empty() ? UNDO_RESET : (hist_.empty() ? -1 : hist_.back()); }   // (25a: what came after a Reset goes first)   // (15d: HIST_GROUP_END a batch)
 
     // a lane's road or steps cleared by a double-click (build 05a, user 12-05: Undo brings them back; the wrapper keeps
     // what was cleared, this keeps its place in the undo order)
     void markClear() { hist_.push_back(HIST_CLEAR); }
+    // 25a: a hand's move began (hand.h keeps it), or is gone again
+    void markHand() { hist_.push_back(HIST_PARAM); }
+    bool handNewest() const { return !hist_.empty() && hist_.back() == HIST_PARAM; }
+    void unmarkHand() { if (handNewest()) hist_.pop_back(); }
     // 15e (mockup v6): point k of lane l deleted (0 TIMBRE, 1 MOTION, 2 AMPL, 3 .. 5 the SHAPE lines); a lane's last
     // point stays. Its Drag cursor keeps its point (one lower past k). Undo puts it back in its place
     bool deletePoint(int l, int k) {

@@ -72,7 +72,7 @@ inline double filterCurve(double x, double res, double slope = 12) {
 class EqView {
 public:
     // the boxes (build_device.py checks): kind 0 the EQ, 1 the FILTER envelope, 2 the AMP page
-    // 24a (mockup pages_v4): the boxes start at the device's top: EQ (216, 0), the FILTER envelope (513, 0), AMP (122, 0);
+    // 24a (mockup pages_v4): the boxes start at the device's top: EQ (220, 0), the FILTER envelope (517, 0), AMP (126, 0);
     // the panel from PAN0 to PAN1, the page's dark field from PG0 to PG1 (the envelopes' last 27.6 px are the A / D / S / R
     // strip's, from y 135); the page ends PAGE_R before the box, where the panel shows
     static constexpr double EQ_W = 297, EQ_H = 169, FENV_W = 139, ENV_H = 135, AMP_W = 530;   // (22a: FILTER's divider on the master AMP's: 513.35)

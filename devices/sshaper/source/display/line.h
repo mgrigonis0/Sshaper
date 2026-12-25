@@ -138,6 +138,18 @@ public:
         focusOf_[set] = focus; set = s; lane = lanes_ + off(); posV = posAll_ + off(); focus = focusOf_[s];
         press_ = hover_ = act_ = hov_ = pop_ = -1; grab_ = NONE; dragging_ = false; backVersion++;
     }
+    // 25a: each lane's place (0 .. 1 of it) before and after the PAD's push and the CURVE, and whether Loop carried it round an end
+    // (1 past the last point, -1 past the first); < 0: not told yet
+    double own[NALL] = {-1, -1, -1, -1, -1, -1}, out[NALL] = {-1, -1, -1, -1, -1, -1};
+    int wrap[NALL] = {0, 0, 0, 0, 0, 0};
+    bool setPlaces(const double* a, int n) {   // own, out, wrap x lanes; true: the lane shown changed (repaint)
+        bool shown = false;
+        for (int l = 0; l < NALL && 3 * l + 2 < n; l++) {
+            if ((own[l] != a[3 * l] || out[l] != a[3 * l + 1] || wrap[l] != (int)a[3 * l + 2]) && l == focus + off()) shown = true;
+            own[l] = a[3 * l]; out[l] = a[3 * l + 1]; wrap[l] = (int)a[3 * l + 2];
+        }
+        return shown;
+    }
     int pulling = 0;                    // the lanes a pull would commit to (bits 0 .. 5), for the ghost point
     double fadeV = 40;
     double posAll_[NALL] = {0, 0, 0, 0, 0, 0};   // (11a) the POSITION knobs, 0 .. 100 (12h: every lane's)
@@ -148,8 +160,8 @@ public:
     // 15c (the redesign, mockup redesign_v3): one lane alone in a w x h box (its mode and ORDER are in the tool column,
     // the lanes' list picks it: setFocusG); the line from 14 px in at both ends, the legs' rows above it
     bool solo = false;
-    static constexpr double SOLO_W = 425, SOLO_H = 97.8;   // (24a: device x 224.6 .. 649.6, y 64.8 .. 162.6)
-    // the box round it (device 224, 64): the wrapper moves the drawing and the mouse by SOLO_OX, SOLO_OY; the panel (to y
+    static constexpr double SOLO_W = 425, SOLO_H = 97.8;   // (24a: device x 228.6 .. 653.6, y 64.8 .. 162.6)
+    // the box round it (device 228, 64): the wrapper moves the drawing and the mouse by SOLO_OX, SOLO_OY; the panel (to y
     // 165) and the device's ground under it are drawn here too
     static constexpr double SOLO_BOX_W = 428, SOLO_BOX_H = 105, SOLO_OX = 0.6, SOLO_OY = 0.8;
     void setSolo(double w, double h) {
@@ -868,8 +880,10 @@ private:
             const Lane& L = lane[l];
             const double y0 = top(l), ly = LY(l), f = l == focus;
             // the cursor: where this line's sound comes from in Drag, and what the circles shape
+            // (25a: alone, in Drag, the markers below say it)
             const double cx = xOf(l, L.cur);
-            d_.col(C::accent); d_.P->newPath(); d_.P->moveTo(cx - 3, y0 + 1.5); d_.P->lineTo(cx + 3, y0 + 1.5); d_.P->lineTo(cx, y0 + 5.5); d_.P->closePath(); d_.P->fill();
+            const bool marks = solo && f && own[l + off()] >= 0;
+            if (!(marks && L.mode == 0)) { d_.col(C::accent); d_.P->newPath(); d_.P->moveTo(cx - 3, y0 + 1.5); d_.P->lineTo(cx + 3, y0 + 1.5); d_.P->lineTo(cx, y0 + 5.5); d_.P->closePath(); d_.P->fill(); }
             if (f && act_ == l && L.mode == 2 && press_ >= 0 && hover_ >= 0 && hover_ != press_) {
                 // 21a (user 12-16, mockup edit_v9): the short road being drawn, an arrow along the lane's top over every
                 // leg, dotted drops to its two points
@@ -878,6 +892,7 @@ private:
                 d_.line(xa, yy, xb, yy, C::accent, 1.6, 1);
                 d_.col(C::accent); d_.P->newPath(); d_.P->moveTo(xb, yy); d_.P->lineTo(xb - sd * 3.5, yy - 2.5); d_.P->lineTo(xb - sd * 3.5, yy + 2.5); d_.P->closePath(); d_.P->fill();
             }
+            if (marks) { places(l, L); continue; }
             for (double hd : L.heads) {
                 const double x = xOf(l, hd);
                 if (f) {
@@ -906,6 +921,23 @@ private:
                 d_.text(TIME_T[t], popX_ + 6, y + 7, 6.5, t == popCur_ ? C::bg : C::text, MONOF, 0);
             }
         }
+    }
+    // 25a (user 12-25, mockup next_v5): where the lane is, on every mode, at the thin lines' top (clear of the points, the rings and
+    // the x row): a hollow box its own place, a solid blue one what plays (the PAD's push, the CURVE; one a sounding voice),
+    // a blue line from the one to the other (with Loop round the lane's ends)
+    void places(int l, const Lane& L) {
+        const int g = l + off();
+        const double end = std::max(1, L.n - 1), a = xOf(l, L.mode == 0 ? L.cur : own[g] * end), b = xOf(l, out[g] * end), ly = LY(l), w = 5.4, h = 11, ym = 12.5, yt = ym + h / 2;
+        std::vector<double> xs;
+        for (double hd : L.heads) { const double x = xOf(l, hd); bool same = false; for (double o : xs) same = same || std::fabs(o - x) < 1; if (!same) xs.push_back(x); }
+        if (xs.empty()) xs.push_back(b);
+        if (std::fabs(a - b) > 0.5 || wrap[g]) {
+            if (wrap[g]) { d_.line(a, ym, wrap[g] > 0 ? X1 : X0, ym, C::accent, 1.4); d_.line(wrap[g] > 0 ? X0 : X1, ym, b, ym, C::accent, 1.4); }
+            else d_.line(a, ym, b, ym, C::accent, 1.4);
+            d_.line(a, yt, a, ly, C::label, 0.8, 0.45);
+            d_.box(a - w / 2, ym - h / 2, w, h, 0, C::well); d_.frame(a - w / 2, ym - h / 2, w, h, 0, C::label, 1, 0.9);
+        }
+        for (double x : xs) { d_.line(x, yt, x, ly, C::text, 1.2); d_.box(x - w / 2, ym - h / 2, w, h, 0, C::accent); }
     }
     // the leg under the mouse (08b, mockup v22): its row tinted, the leg in white, a red x on its tag (a click takes it
     // out); the other legs of its group: their rows outlined, so the shares show; on its tag: the tag lit (a click

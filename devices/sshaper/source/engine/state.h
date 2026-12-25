@@ -20,7 +20,9 @@
 //   hold HIST_SHAPE + line too.
 //   (format 7, 15b: FM in SIEVE's place) per FM point: k, (carrier n, modulator, depth) x k. A format 6 set's SIEVE
 //   points are read and emptied (SIEVE is gone; its lane keeps its points as FM points without FM)
-// The undo order keeps no lane clears (what they cleared is not saved): an undo after a reload skips them.
+//   (format 8, 25a) after FORMAT, before ids-next: the sum of every other number (hi, lo: stateSum), so that stores of two
+//   different saves put together are known for what they are (Live's Cmd+Z takes the stores back one at a time)
+// The undo order keeps no lane clears and no hand's moves (what they were is not saved): an undo after a reload skips them.
 // Each store holds: CHUNK_MAGIC, save id, its index, how many stores this save uses, then its part of the list.
 // Numbers may come back as 32-bit floats: whole numbers above 2^24 are split in two (hi * 4096 + lo).
 #pragma once
@@ -28,12 +30,13 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <vector>
 
 namespace sh {
 
 constexpr double STATE_MAGIC = 5150, CHUNK_MAGIC = 5151;
-constexpr int STATE_FORMAT = 7;
+constexpr int STATE_FORMAT = 8;
 constexpr int STORES = 8;          // pattrs in the device
 constexpr int STORE_MAX = 29000;   // numbers each (RULEBOOK: under 30000)
 
@@ -69,10 +72,29 @@ inline void putId(std::vector<double>& v, uint32_t x) { v.push_back((double)(x >
 inline void put32(std::vector<double>& v, uint32_t x) { v.push_back((double)(x >> 16)); v.push_back((double)(x & 65535)); }
 inline float f32(double x) { return (float)x; }
 
+// 25a (format 8): the sum over the list as 32-bit floats (as the stores give it back), but the sum's own two numbers
+constexpr size_t SUM_AT = 2;
+inline uint32_t stateSum(const std::vector<double>& v) {
+    uint32_t h = 2166136261u;
+    for (size_t i = 0; i < v.size(); i++) {
+        if (i == SUM_AT || i == SUM_AT + 1) continue;
+        const float f = v[i] == 0 ? 0.f : (float)v[i];
+        uint32_t u;
+        std::memcpy(&u, &f, 4);
+        for (int k = 0; k < 4; k++) { h ^= (u >> (8 * k)) & 255u; h *= 16777619u; }
+    }
+    return h;
+}
+// the list is one whole save, not parts of two
+inline bool stateIntact(const std::vector<double>& v) {
+    return v.size() > SUM_AT + 2 && v[0] == STATE_MAGIC && v[1] >= 8 && stateSum(v) == (uint32_t)std::lround(v[SUM_AT]) * 65536u + (uint32_t)std::lround(v[SUM_AT + 1]);
+}
+
 // span (12h): where the timbre commits sit in the list ([0] first number of the first commit, [1] one past the last)
 inline std::vector<double> encodeState(const Brain& b, const LaneMarks* lanes, size_t* span = nullptr) {
     std::vector<double> v;
     v.push_back(STATE_MAGIC); v.push_back(STATE_FORMAT);
+    put32(v, 0);   // (the sum, at the end)
     putId(v, b.idsNext());
     v.push_back(f32(b.cursor())); v.push_back(f32(b.mcursor()));
     std::vector<int> hist;
@@ -145,6 +167,8 @@ inline std::vector<double> encodeState(const Brain& b, const LaneMarks* lanes, s
         v.push_back(k);
         for (int n = 0; n < SH_N; n++) for (int q = 0; q < FM_GLIDE; q++) if (t.fm[n][q]) { v.push_back(n); v.push_back(t.fm[n][q]); v.push_back(f32(t.fd[n][q])); }
     }
+    const uint32_t sum = stateSum(v);
+    v[SUM_AT] = (double)(sum >> 16); v[SUM_AT + 1] = (double)(sum & 65535);
     return v;
 }
 
@@ -159,12 +183,14 @@ inline bool decodeState(const std::vector<double>& v, Brain& b, LaneMarks* lanes
     if (num() != STATE_MAGIC) return false;
     const int fmt = (int)std::lround(num());
     if (fmt < 1) return false;
+    if (fmt >= 8) u32();   // (the sum: stateIntact, for the caller)
     const uint32_t next = id();
     const double cT = num(), cM = num();
     std::vector<int> hist(cnt(1e6));
     for (int& h : hist) {
         const int x = (int)std::lround(num());
-        h = x == MOTION ? MOTION : (fmt >= 3 && (x == AMPL || x == HIST_CALM)) ? x : (fmt >= 6 && x >= HIST_SHAPE && x < HIST_SHAPE + NSHAPE) ? x : TIMBRE;
+        h = x == MOTION ? MOTION : (fmt >= 3 && (x == AMPL || x == HIST_CALM)) ? x : (fmt >= 6 && x >= HIST_SHAPE && x < HIST_SHAPE + NSHAPE) ? x
+            : (fmt >= 7 && (x == HIST_GROUP || x == HIST_GROUP_END)) ? x : TIMBRE;   // (25a: a batch's marks too: they came back as TIMBRE commits)
     }
     std::vector<Timbre> ts(cnt(1e5));
     for (Timbre& t : ts) {

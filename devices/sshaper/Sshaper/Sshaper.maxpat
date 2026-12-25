@@ -18,7 +18,7 @@
 		"openrect": [
 			0.0,
 			0.0,
-			908.0,
+			950.0,
 			169.0
 		],
 		"bglocked": 0,
@@ -38,7 +38,7 @@
 		"boxanimatetime": 200,
 		"enablehscroll": 1,
 		"enablevscroll": 1,
-		"devicewidth": 908.0,
+		"devicewidth": 950.0,
 		"description": "Sshaper",
 		"digest": "",
 		"tags": "",
@@ -71,7 +71,7 @@
 					"parameter_enable": 0,
 					"varname": "sh_hdr",
 					"border": 0,
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how the lane goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE: a key played while another is held slides in from the note before) and its RANDOM switches; RANDOM: COMMIT's Roll gives each lane whose switch is on a random picker stroke, ACTION's a random Path or Seq action, as many as the count beside it (x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, down to silence, its HI and LO cut and their 12 / 24 / 48 dB slopes; FUND's M mutes the fundamental alone), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VELOCITY (how much a key's velocity sets the LEVEL, the FILTER ENV and FM; below 0 soft keys get the most), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE; MEMORY: how long the tones a lane takes away or moves ring on, the top: until the key is let go; GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out; Stop: a lane pushed past its last point stands there, Loop: it goes on into its first. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"background": 1
 				}
@@ -85,7 +85,7 @@
 					"patching_rect": [
 						1200.0,
 						230.0,
-						256.0,
+						294.0,
 						169.0
 					],
 					"outlettype": [
@@ -93,16 +93,16 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						652.0,
+						656.0,
 						0.0,
-						256.0,
+						294.0,
 						169.0
 					],
 					"filename": "sshaper.sound.js",
 					"parameter_enable": 0,
 					"varname": "sh_sound",
 					"border": 0,
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how the lane goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE: a key played while another is held slides in from the note before) and its RANDOM switches; RANDOM: COMMIT's Roll gives each lane whose switch is on a random picker stroke, ACTION's a random Path or Seq action, as many as the count beside it (x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, down to silence, its HI and LO cut and their 12 / 24 / 48 dB slopes; FUND's M mutes the fundamental alone), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VELOCITY (how much a key's velocity sets the LEVEL, the FILTER ENV and FM; below 0 soft keys get the most), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE; MEMORY: how long the tones a lane takes away or moves ring on, the top: until the key is let go; GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out; Stop: a lane pushed past its last point stands there, Loop: it goes on into its first. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"background": 1
 				}
@@ -116,7 +116,7 @@
 					"patching_rect": [
 						380.0,
 						520.0,
-						198.0,
+						202.0,
 						169.0
 					],
 					"outlettype": [
@@ -128,11 +128,11 @@
 					"presentation_rect": [
 						26.0,
 						0.0,
-						198.0,
+						202.0,
 						169.0
 					],
 					"varname": "sh_list",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how the lane goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE: a key played while another is held slides in from the note before) and its RANDOM switches; RANDOM: COMMIT's Roll gives each lane whose switch is on a random picker stroke, ACTION's a random Path or Seq action, as many as the count beside it (x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, down to silence, its HI and LO cut and their 12 / 24 / 48 dB slopes; FUND's M mutes the fundamental alone), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VELOCITY (how much a key's velocity sets the LEVEL, the FILTER ENV and FM; below 0 soft keys get the most), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE; MEMORY: how long the tones a lane takes away or moves ring on, the top: until the key is let go; GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out; Stop: a lane pushed past its last point stands there, Loop: it goes on into its first. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"filename": "sshaper.list.js",
 					"parameter_enable": 0,
@@ -157,13 +157,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						122.0,
+						126.0,
 						0.0,
 						530.0,
 						169.0
 					],
 					"varname": "sh_edit",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how the lane goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE: a key played while another is held slides in from the note before) and its RANDOM switches; RANDOM: COMMIT's Roll gives each lane whose switch is on a random picker stroke, ACTION's a random Path or Seq action, as many as the count beside it (x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, down to silence, its HI and LO cut and their 12 / 24 / 48 dB slopes; FUND's M mutes the fundamental alone), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VELOCITY (how much a key's velocity sets the LEVEL, the FILTER ENV and FM; below 0 soft keys get the most), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE; MEMORY: how long the tones a lane takes away or moves ring on, the top: until the key is let go; GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out; Stop: a lane pushed past its last point stands there, Loop: it goes on into its first. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"filename": "sshaper.edit.js",
@@ -189,13 +189,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						122.0,
+						126.0,
 						0.0,
 						530.0,
 						169.0
 					],
 					"varname": "sh_pad",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how the lane goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE: a key played while another is held slides in from the note before) and its RANDOM switches; RANDOM: COMMIT's Roll gives each lane whose switch is on a random picker stroke, ACTION's a random Path or Seq action, as many as the count beside it (x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, down to silence, its HI and LO cut and their 12 / 24 / 48 dB slopes; FUND's M mutes the fundamental alone), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VELOCITY (how much a key's velocity sets the LEVEL, the FILTER ENV and FM; below 0 soft keys get the most), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE; MEMORY: how long the tones a lane takes away or moves ring on, the top: until the key is let go; GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out; Stop: a lane pushed past its last point stands there, Loop: it goes on into its first. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"filename": "sshaper.pad.js",
@@ -221,13 +221,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						122.0,
+						126.0,
 						0.0,
 						94.0,
 						169.0
 					],
 					"varname": "sh_follow",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how the lane goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE: a key played while another is held slides in from the note before) and its RANDOM switches; RANDOM: COMMIT's Roll gives each lane whose switch is on a random picker stroke, ACTION's a random Path or Seq action, as many as the count beside it (x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, down to silence, its HI and LO cut and their 12 / 24 / 48 dB slopes; FUND's M mutes the fundamental alone), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VELOCITY (how much a key's velocity sets the LEVEL, the FILTER ENV and FM; below 0 soft keys get the most), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE; MEMORY: how long the tones a lane takes away or moves ring on, the top: until the key is let go; GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out; Stop: a lane pushed past its last point stands there, Loop: it goes on into its first. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"filename": "sshaper.follow.js",
@@ -253,13 +253,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						513.0,
+						517.0,
 						135.0,
 						139.0,
 						34.0
 					],
 					"varname": "sh_fstrip",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how the lane goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE: a key played while another is held slides in from the note before) and its RANDOM switches; RANDOM: COMMIT's Roll gives each lane whose switch is on a random picker stroke, ACTION's a random Path or Seq action, as many as the count beside it (x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, down to silence, its HI and LO cut and their 12 / 24 / 48 dB slopes; FUND's M mutes the fundamental alone), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VELOCITY (how much a key's velocity sets the LEVEL, the FILTER ENV and FM; below 0 soft keys get the most), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE; MEMORY: how long the tones a lane takes away or moves ring on, the top: until the key is let go; GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out; Stop: a lane pushed past its last point stands there, Loop: it goes on into its first. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"filename": "sshaper.adsr.js",
@@ -285,13 +285,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						122.0,
+						126.0,
 						135.0,
 						530.0,
 						34.0
 					],
 					"varname": "sh_astrip",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how the lane goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE: a key played while another is held slides in from the note before) and its RANDOM switches; RANDOM: COMMIT's Roll gives each lane whose switch is on a random picker stroke, ACTION's a random Path or Seq action, as many as the count beside it (x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, down to silence, its HI and LO cut and their 12 / 24 / 48 dB slopes; FUND's M mutes the fundamental alone), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VELOCITY (how much a key's velocity sets the LEVEL, the FILTER ENV and FM; below 0 soft keys get the most), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE; MEMORY: how long the tones a lane takes away or moves ring on, the top: until the key is let go; GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out; Stop: a lane pushed past its last point stands there, Loop: it goes on into its first. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"filename": "sshaper.adsr.js",
@@ -677,13 +677,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						224.0,
+						228.0,
 						0.0,
 						428.0,
 						64.0
 					],
 					"varname": "sh_show",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how the lane goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE: a key played while another is held slides in from the note before) and its RANDOM switches; RANDOM: COMMIT's Roll gives each lane whose switch is on a random picker stroke, ACTION's a random Path or Seq action, as many as the count beside it (x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, down to silence, its HI and LO cut and their 12 / 24 / 48 dB slopes; FUND's M mutes the fundamental alone), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VELOCITY (how much a key's velocity sets the LEVEL, the FILTER ENV and FM; below 0 soft keys get the most), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE; MEMORY: how long the tones a lane takes away or moves ring on, the top: until the key is let go; GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out; Stop: a lane pushed past its last point stands there, Loop: it goes on into its first. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper"
 				}
 			},
@@ -704,13 +704,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						224.0,
+						228.0,
 						64.0,
 						428.0,
 						105.0
 					],
 					"varname": "sh_line",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how the lane goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE: a key played while another is held slides in from the note before) and its RANDOM switches; RANDOM: COMMIT's Roll gives each lane whose switch is on a random picker stroke, ACTION's a random Path or Seq action, as many as the count beside it (x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, down to silence, its HI and LO cut and their 12 / 24 / 48 dB slopes; FUND's M mutes the fundamental alone), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VELOCITY (how much a key's velocity sets the LEVEL, the FILTER ENV and FM; below 0 soft keys get the most), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE; MEMORY: how long the tones a lane takes away or moves ring on, the top: until the key is let go; GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out; Stop: a lane pushed past its last point stands there, Loop: it goes on into its first. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"solo": 1
 				}
@@ -732,13 +732,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						216.0,
+						220.0,
 						0.0,
 						297.0,
 						169.0
 					],
 					"varname": "sh_eq",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how the lane goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE: a key played while another is held slides in from the note before) and its RANDOM switches; RANDOM: COMMIT's Roll gives each lane whose switch is on a random picker stroke, ACTION's a random Path or Seq action, as many as the count beside it (x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, down to silence, its HI and LO cut and their 12 / 24 / 48 dB slopes; FUND's M mutes the fundamental alone), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VELOCITY (how much a key's velocity sets the LEVEL, the FILTER ENV and FM; below 0 soft keys get the most), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE; MEMORY: how long the tones a lane takes away or moves ring on, the top: until the key is let go; GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out; Stop: a lane pushed past its last point stands there, Loop: it goes on into its first. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"kind": 0
@@ -761,13 +761,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						513.0,
+						517.0,
 						0.0,
 						139.0,
 						135.0
 					],
 					"varname": "sh_fenv",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how the lane goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE: a key played while another is held slides in from the note before) and its RANDOM switches; RANDOM: COMMIT's Roll gives each lane whose switch is on a random picker stroke, ACTION's a random Path or Seq action, as many as the count beside it (x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, down to silence, its HI and LO cut and their 12 / 24 / 48 dB slopes; FUND's M mutes the fundamental alone), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VELOCITY (how much a key's velocity sets the LEVEL, the FILTER ENV and FM; below 0 soft keys get the most), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE; MEMORY: how long the tones a lane takes away or moves ring on, the top: until the key is let go; GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out; Stop: a lane pushed past its last point stands there, Loop: it goes on into its first. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"kind": 1
@@ -790,13 +790,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						122.0,
+						126.0,
 						0.0,
 						530.0,
 						135.0
 					],
 					"varname": "sh_amp",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how the lane goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE: a key played while another is held slides in from the note before) and its RANDOM switches; RANDOM: COMMIT's Roll gives each lane whose switch is on a random picker stroke, ACTION's a random Path or Seq action, as many as the count beside it (x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, down to silence, its HI and LO cut and their 12 / 24 / 48 dB slopes; FUND's M mutes the fundamental alone), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VELOCITY (how much a key's velocity sets the LEVEL, the FILTER ENV and FM; below 0 soft keys get the most), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE; MEMORY: how long the tones a lane takes away or moves ring on, the top: until the key is let go; GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out; Stop: a lane pushed past its last point stands there, Loop: it goes on into its first. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"hidden": 1,
 					"kind": 2
@@ -821,7 +821,7 @@
 					"text": "",
 					"presentation": 1,
 					"presentation_rect": [
-						127.6,
+						131.6,
 						81.4,
 						84.0,
 						14.0
@@ -891,7 +891,7 @@
 						0.0,
 						0
 					],
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how the lane goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE: a key played while another is held slides in from the note before) and its RANDOM switches; RANDOM: COMMIT's Roll gives each lane whose switch is on a random picker stroke, ACTION's a random Path or Seq action, as many as the count beside it (x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, down to silence, its HI and LO cut and their 12 / 24 / 48 dB slopes; FUND's M mutes the fundamental alone), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VELOCITY (how much a key's velocity sets the LEVEL, the FILTER ENV and FM; below 0 soft keys get the most), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE; MEMORY: how long the tones a lane takes away or moves ring on, the top: until the key is let go; GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out; Stop: a lane pushed past its last point stands there, Loop: it goes on into its first. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper"
 				}
 			},
@@ -950,13 +950,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						891.8,
+						933.8,
 						20.4,
 						3.9,
 						141.2
 					],
 					"varname": "sh_meter0",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how the lane goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE: a key played while another is held slides in from the note before) and its RANDOM switches; RANDOM: COMMIT's Roll gives each lane whose switch is on a random picker stroke, ACTION's a random Path or Seq action, as many as the count beside it (x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, down to silence, its HI and LO cut and their 12 / 24 / 48 dB slopes; FUND's M mutes the fundamental alone), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VELOCITY (how much a key's velocity sets the LEVEL, the FILTER ENV and FM; below 0 soft keys get the most), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE; MEMORY: how long the tones a lane takes away or moves ring on, the top: until the key is let go; GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out; Stop: a lane pushed past its last point stands there, Loop: it goes on into its first. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"bgcolor": [
 						0.06274509803921569,
@@ -1008,13 +1008,13 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						896.6999999999999,
+						938.6999999999999,
 						20.4,
 						3.9,
 						141.2
 					],
 					"varname": "sh_meter1",
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how the lane goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE: a key played while another is held slides in from the note before) and its RANDOM switches; RANDOM: COMMIT's Roll gives each lane whose switch is on a random picker stroke, ACTION's a random Path or Seq action, as many as the count beside it (x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, down to silence, its HI and LO cut and their 12 / 24 / 48 dB slopes; FUND's M mutes the fundamental alone), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VELOCITY (how much a key's velocity sets the LEVEL, the FILTER ENV and FM; below 0 soft keys get the most), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE; MEMORY: how long the tones a lane takes away or moves ring on, the top: until the key is let go; GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out; Stop: a lane pushed past its last point stands there, Loop: it goes on into its first. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper",
 					"bgcolor": [
 						0.06274509803921569,
@@ -1094,18 +1094,19 @@
 					"id": "obj-42",
 					"maxclass": "newobj",
 					"numinlets": 2,
-					"numoutlets": 2,
+					"numoutlets": 3,
 					"patching_rect": [
 						450.0,
 						1300.0,
-						60.0,
+						80.0,
 						22.0
 					],
 					"outlettype": [
 						"",
+						"",
 						""
 					],
-					"text": "route p"
+					"text": "route p live"
 				}
 			},
 			{
@@ -1149,6 +1150,46 @@
 				"box": {
 					"id": "obj-45",
 					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 5,
+					"patching_rect": [
+						40.0,
+						330.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						"int",
+						"int",
+						"int",
+						"int",
+						"int"
+					],
+					"text": "mousestate"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-46",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						40.0,
+						360.0,
+						90.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend mouse"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-47",
+					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 3,
 					"patching_rect": [
@@ -1167,7 +1208,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-46",
+					"id": "obj-48",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -1186,7 +1227,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-47",
+					"id": "obj-49",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -1205,7 +1246,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-48",
+					"id": "obj-50",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -1224,7 +1265,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-49",
+					"id": "obj-51",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -1243,7 +1284,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-50",
+					"id": "obj-52",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -1262,7 +1303,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-51",
+					"id": "obj-53",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -1281,7 +1322,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-52",
+					"id": "obj-54",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -1300,7 +1341,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-53",
+					"id": "obj-55",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 3,
@@ -1320,7 +1361,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-54",
+					"id": "obj-56",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 9,
@@ -1346,7 +1387,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-55",
+					"id": "obj-57",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 9,
@@ -1372,7 +1413,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-56",
+					"id": "obj-58",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1390,7 +1431,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-57",
+					"id": "obj-59",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1428,7 +1469,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-58",
+					"id": "obj-60",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1446,7 +1487,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-59",
+					"id": "obj-61",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1464,7 +1505,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-60",
+					"id": "obj-62",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1502,7 +1543,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-61",
+					"id": "obj-63",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1520,7 +1561,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-62",
+					"id": "obj-64",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1538,7 +1579,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-63",
+					"id": "obj-65",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1576,7 +1617,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-64",
+					"id": "obj-66",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1594,7 +1635,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-65",
+					"id": "obj-67",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1612,7 +1653,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-66",
+					"id": "obj-68",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1650,7 +1691,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-67",
+					"id": "obj-69",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1668,7 +1709,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-68",
+					"id": "obj-70",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1686,7 +1727,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-69",
+					"id": "obj-71",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1724,7 +1765,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-70",
+					"id": "obj-72",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1742,7 +1783,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-71",
+					"id": "obj-73",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1760,7 +1801,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-72",
+					"id": "obj-74",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1798,7 +1839,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-73",
+					"id": "obj-75",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1816,7 +1857,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-74",
+					"id": "obj-76",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1834,7 +1875,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-75",
+					"id": "obj-77",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1872,7 +1913,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-76",
+					"id": "obj-78",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1890,7 +1931,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-77",
+					"id": "obj-79",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1908,7 +1949,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-78",
+					"id": "obj-80",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1946,7 +1987,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-79",
+					"id": "obj-81",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1964,10 +2005,10 @@
 			},
 			{
 				"box": {
-					"id": "obj-80",
+					"id": "obj-82",
 					"maxclass": "newobj",
 					"numinlets": 2,
-					"numoutlets": 192,
+					"numoutlets": 198,
 					"patching_rect": [
 						40.0,
 						760.0,
@@ -2166,14 +2207,20 @@
 						"",
 						"",
 						"",
+						"",
+						"",
+						"",
+						"",
+						"",
+						"",
 						""
 					],
-					"text": "route mode order fade inh noise mmode page finh fnoise anchor eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eqfo eqfr fes fea fed feh fer aa ad as ar mamt fep fee fca fcd fcr ai ap ae aca acd acr eq3o eq3g eq1q eq2q eq3q eqfol fslope spread sync feamt adrift gain speed amode morder aorder hi ha hp hd hs hr he hca hcd hcr ji ja jp jd js jr je jca jcd jcr ni na np nd ns nr ne nca ncd ncr rate smode hlc hhc hlcs hhcs jlc jhc jlcs jhcs nlc nhc nlcs nhcs harm drift width hpo hps tpos mpos apos shim rvmode rvorder rvpos vwmode vworder vwpos svmode svorder svpos skey sscale pitch fmamt vowamt lrate rvcurve tcurve mcurve acurve vwcurve svcurve tlr mlr alr rvlr vwlr svlr toff moff aoff rvoff vwoff svoff mmute amute rvmute vwmute svmute gcurve goff mrlo mrhi mrlos mrhis arlo arhi arlos arhis rvrlo rvrhi rvrlos rvrhis vwrlo vwrhi vwrlos vwrhis svrlo svrhi svrlos svrhis glide padx pady tturn tfol tpcv mturn mfol mpcv aturn afol apcv rvturn rvfol rvpcv vwturn vwfol vwpcv svturn svfol svpcv"
+					"text": "route mode order fade inh noise mmode page finh fnoise anchor eqlo eqlg eq1o eq1g eq2o eq2g eqho eqhg eqfo eqfr fes fea fed feh fer aa ad as ar mamt fep fee fca fcd fcr ai ap ae aca acd acr eq3o eq3g eq1q eq2q eq3q eqfol fslope spread sync feamt adrift gain speed amode morder aorder hi ha hp hd hs hr he hca hcd hcr ji ja jp jd js jr je jca jcd jcr ni na np nd ns nr ne nca ncd ncr rate smode hlc hhc hlcs hhcs jlc jhc jlcs jhcs nlc nhc nlcs nhcs harm drift width hpo hps tpos mpos apos shim rvmode rvorder rvpos vwmode vworder vwpos svmode svorder svpos skey sscale pitch fmamt vowamt lrate rvcurve tcurve mcurve acurve vwcurve svcurve tlr mlr alr rvlr vwlr svlr toff moff aoff rvoff vwoff svoff mmute amute rvmute vwmute svmute gcurve goff mrlo mrhi mrlos mrhis arlo arhi arlos arhis rvrlo rvrhi rvrlos rvrhis vwrlo vwrhi vwrlos vwrhis svrlo svrhi svrlos svrhis glide padx pady tturn tfol tpcv mturn mfol mpcv aturn afol apcv rvturn rvfol rvpcv vwturn vwfol vwpcv svturn svfol svpcv padloop fmute mem vlev vfenv vfm"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-81",
+					"id": "obj-83",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -2186,12 +2233,12 @@
 					"outlettype": [
 						""
 					],
-					"text": "defaults mode 0 order 0 fade 40 inh 0 noise 0 mmode 0 finh 100 fnoise 100 anchor 45 eqlo 0 eqlg 0 eq1o 2 eq1g 0 eq2o 4 eq2g 0 eqho 6 eqhg 0 eqfo 7.09 eqfr 0 fes 0 fea 5 fed 600 feh 0.85 fer 200 aa 1 ad 300 as 0 ar 80 mamt 100 fep 1 fee 0 fca 0 fcd 0 fcr 0 ai -60 ap 0 ae -60 aca 0 acd 0 acr 0 eq3o 5 eq3g 0 eq1q 0.83 eq2q 0.83 eq3q 0.83 eqfol 100 fslope 0 spread 1 sync 0 feamt 0 adrift 12 gain 0 speed 0.14 amode 0 morder 0 aorder 0 hi -60 ha 0 hp 0 hd 300 hs 0 hr 2000 he -60 hca 0 hcd 0 hcr 0 ji -60 ja 0 jp 0 jd 300 js 0 jr 2000 je -60 jca 0 jcd 0 jcr 0 ni -60 na 0 np 0 nd 300 ns 0 nr 2000 ne -60 nca 0 ncd 0 ncr 0 rate 1 hlc 20 hhc 20000 hlcs 0 hhcs 0 jlc 20 jhc 20000 jlcs 0 jhcs 0 nlc 20 nhc 20000 nlcs 0 nhcs 0 harm 0 drift 0 width 0 hpo -2 hps 0 tpos 0 mpos 0 apos 0 shim 0 rvmode 0 rvorder 0 rvpos 0 vwmode 0 vworder 0 vwpos 0 svmode 0 svorder 0 svpos 0 skey 0 sscale 0 pitch 0 fmamt 100 vowamt 100 lrate 1 rvcurve 0 tcurve 0 mcurve 0 acurve 0 vwcurve 0 svcurve 0 tlr 1 mlr 1 alr 1 rvlr 1 vwlr 1 svlr 1 toff 0 moff 0 aoff 0 rvoff 0 vwoff 0 svoff 0 mmute 0 amute 0 rvmute 0 vwmute 0 svmute 0 gcurve 100 goff 0 mrlo 20 mrhi 20000 mrlos 0 mrhis 0 arlo 20 arhi 20000 arlos 0 arhis 0 rvrlo 20 rvrhi 20000 rvrlos 0 rvrhis 0 vwrlo 20 vwrhi 20000 vwrlos 0 vwrhis 0 svrlo 20 svrhi 20000 svrlos 0 svrhis 0 glide 0 padx 50 pady 50 tturn 0 tfol 100 tpcv 0 mturn 120 mfol 100 mpcv 0 aturn 150 afol 100 apcv 0 rvturn 30 rvfol 100 rvpcv 0 vwturn 60 vwfol 100 vwpcv 0 svturn 90 svfol 100 svpcv 0"
+					"text": "defaults mode 0 order 0 fade 40 inh 0 noise 0 mmode 0 finh 100 fnoise 100 anchor 45 eqlo 0 eqlg 0 eq1o 2 eq1g 0 eq2o 4 eq2g 0 eqho 6 eqhg 0 eqfo 7.09 eqfr 0 fes 0 fea 5 fed 600 feh 0.85 fer 200 aa 1 ad 300 as 0 ar 80 mamt 100 fep 1 fee 0 fca 0 fcd 0 fcr 0 ai -60 ap 0 ae -60 aca 0 acd 0 acr 0 eq3o 5 eq3g 0 eq1q 0.83 eq2q 0.83 eq3q 0.83 eqfol 100 fslope 0 spread 1 sync 0 feamt 0 adrift 12 gain 0 speed 0.14 amode 0 morder 0 aorder 0 hi -60 ha 0 hp 0 hd 300 hs 0 hr 2000 he -60 hca 0 hcd 0 hcr 0 ji -60 ja 0 jp 0 jd 300 js 0 jr 2000 je -60 jca 0 jcd 0 jcr 0 ni -60 na 0 np 0 nd 300 ns 0 nr 2000 ne -60 nca 0 ncd 0 ncr 0 rate 1 hlc 20 hhc 20000 hlcs 0 hhcs 0 jlc 20 jhc 20000 jlcs 0 jhcs 0 nlc 20 nhc 20000 nlcs 0 nhcs 0 harm 0 drift 0 width 0 hpo -2 hps 0 tpos 0 mpos 0 apos 0 shim 0 rvmode 0 rvorder 0 rvpos 0 vwmode 0 vworder 0 vwpos 0 svmode 0 svorder 0 svpos 0 skey 0 sscale 0 pitch 0 fmamt 100 vowamt 100 lrate 1 rvcurve 0 tcurve 0 mcurve 0 acurve 0 vwcurve 0 svcurve 0 tlr 1 mlr 1 alr 1 rvlr 1 vwlr 1 svlr 1 toff 0 moff 0 aoff 0 rvoff 0 vwoff 0 svoff 0 mmute 0 amute 0 rvmute 0 vwmute 0 svmute 0 gcurve 100 goff 0 mrlo 20 mrhi 20000 mrlos 0 mrhis 0 arlo 20 arhi 20000 arlos 0 arhis 0 rvrlo 20 rvrhi 20000 rvrlos 0 rvrhis 0 vwrlo 20 vwrhi 20000 vwrlos 0 vwrhis 0 svrlo 20 svrhi 20000 svrlos 0 svrhis 0 glide 0 padx 50 pady 50 tturn 0 tfol 100 tpcv 0 mturn 120 mfol 100 mpcv 0 aturn 150 afol 100 apcv 0 rvturn 30 rvfol 100 rvpcv 0 vwturn 60 vwfol 100 vwpcv 0 svturn 90 svfol 100 svpcv 0 padloop 0 fmute 0 mem 0 vlev 100 vfenv 0 vfm 0"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-82",
+					"id": "obj-84",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -2230,7 +2277,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-83",
+					"id": "obj-85",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2248,7 +2295,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-84",
+					"id": "obj-86",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -2287,7 +2334,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-85",
+					"id": "obj-87",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2305,7 +2352,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-86",
+					"id": "obj-88",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -2337,7 +2384,7 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						393.6,
+						397.6,
 						11.0,
 						85.0,
 						15.0
@@ -2393,7 +2440,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-87",
+					"id": "obj-89",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2411,7 +2458,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-88",
+					"id": "obj-90",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -2432,154 +2479,20 @@
 							"parameter_longname": "Inharmonic",
 							"parameter_shortname": "Inharmonic",
 							"parameter_type": 0,
-							"parameter_mmin": -24,
+							"parameter_mmin": -70,
 							"parameter_mmax": 12,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 4,
 							"parameter_initial": [
 								0
-							]
+							],
+							"parameter_exponent": 0.3902
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						660.9,
+						664.9,
 						79.14999999999999,
-						30.0,
-						36.0
-					],
-					"appearance": 0,
-					"activedialcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"dialcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activefgdialcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"fgdialcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activeneedlecolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"needlecolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"panelcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"color": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"triangle": 0,
-					"showname": 0,
-					"shownumber": 1
-				}
-			},
-			{
-				"box": {
-					"id": "obj-89",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						310.0,
-						1355.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend inh"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-90",
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						400.0,
-						1300.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "Noise",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Noise",
-							"parameter_shortname": "Noise",
-							"parameter_type": 0,
-							"parameter_mmin": -24,
-							"parameter_mmax": 12,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 4,
-							"parameter_initial": [
-								0
-							]
-						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						660.9,
-						126.55,
 						30.0,
 						36.0
 					],
@@ -2668,6 +2581,142 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
+						310.0,
+						1355.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend inh"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-92",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						400.0,
+						1300.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "Noise",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Noise",
+							"parameter_shortname": "Noise",
+							"parameter_type": 0,
+							"parameter_mmin": -70,
+							"parameter_mmax": 12,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 4,
+							"parameter_initial": [
+								0
+							],
+							"parameter_exponent": 0.3902
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						664.9,
+						126.55,
+						30.0,
+						36.0
+					],
+					"appearance": 0,
+					"activedialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"dialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activefgdialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"fgdialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeneedlecolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"needlecolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"panelcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"color": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"triangle": 0,
+					"showname": 0,
+					"shownumber": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-93",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
 						400.0,
 						1355.0,
 						80.0,
@@ -2681,7 +2730,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-92",
+					"id": "obj-94",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -2720,7 +2769,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-93",
+					"id": "obj-95",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2738,7 +2787,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-94",
+					"id": "obj-96",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -2780,7 +2829,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-95",
+					"id": "obj-97",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2798,7 +2847,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-96",
+					"id": "obj-98",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -2830,114 +2879,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						127.6,
+						131.6,
 						43.4,
-						84.0,
-						14.0
-					],
-					"showname": 0,
-					"shownumber": 0,
-					"relative": 0,
-					"slidercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"trioncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tribordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"modulationcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"orientation": 1,
-					"hidden": 1
-				}
-			},
-			{
-				"box": {
-					"id": "obj-97",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						670.0,
-						1355.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend finh"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-98",
-					"maxclass": "live.slider",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						760.0,
-						1300.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_fnoise",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Noise Follow",
-							"parameter_shortname": "Nse Follow",
-							"parameter_type": 0,
-							"parameter_mmin": 5,
-							"parameter_mmax": 100,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 5,
-							"parameter_initial": [
-								100
-							]
-						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						127.6,
-						62.4,
 						84.0,
 						14.0
 					],
@@ -2997,6 +2940,112 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
+						670.0,
+						1355.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend finh"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-100",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						760.0,
+						1300.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_fnoise",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Noise Follow",
+							"parameter_shortname": "Nse Follow",
+							"parameter_type": 0,
+							"parameter_mmin": 5,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								100
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						131.6,
+						62.4,
+						84.0,
+						14.0
+					],
+					"showname": 0,
+					"shownumber": 0,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"orientation": 1,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-101",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
 						760.0,
 						1355.0,
 						80.0,
@@ -3010,7 +3059,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-100",
+					"id": "obj-102",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3044,7 +3093,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-101",
+					"id": "obj-103",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3062,7 +3111,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-102",
+					"id": "obj-104",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3096,7 +3145,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-103",
+					"id": "obj-105",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3114,7 +3163,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-104",
+					"id": "obj-106",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3148,7 +3197,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-105",
+					"id": "obj-107",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3166,7 +3215,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-106",
+					"id": "obj-108",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3200,7 +3249,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-107",
+					"id": "obj-109",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3218,7 +3267,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-108",
+					"id": "obj-110",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3252,7 +3301,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-109",
+					"id": "obj-111",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3270,7 +3319,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-110",
+					"id": "obj-112",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3304,7 +3353,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-111",
+					"id": "obj-113",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3322,7 +3371,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-112",
+					"id": "obj-114",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3356,7 +3405,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-113",
+					"id": "obj-115",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3374,7 +3423,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-114",
+					"id": "obj-116",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3408,7 +3457,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-115",
+					"id": "obj-117",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3426,7 +3475,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-116",
+					"id": "obj-118",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3460,7 +3509,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-117",
+					"id": "obj-119",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3478,7 +3527,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-118",
+					"id": "obj-120",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3512,7 +3561,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-119",
+					"id": "obj-121",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3530,7 +3579,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-120",
+					"id": "obj-122",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3564,7 +3613,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-121",
+					"id": "obj-123",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3582,7 +3631,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-122",
+					"id": "obj-124",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3616,7 +3665,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-123",
+					"id": "obj-125",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3634,7 +3683,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-124",
+					"id": "obj-126",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3668,145 +3717,7 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						522.6,
-						136.4,
-						55.5,
-						9.0
-					],
-					"appearance": 0,
-					"activebgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activeslidercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.9372549019607843,
-						0.9333333333333333,
-						0.9372549019607843,
-						1.0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdbgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"inactivelcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"fontname": "Menlo",
-					"fontsize": 6.0,
-					"textjustification": 2,
-					"hidden": 1
-				}
-			},
-			{
-				"box": {
-					"id": "obj-125",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						490.0,
-						1465.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend fea"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-126",
-					"maxclass": "live.numbox",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						580.0,
-						1410.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_fed",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Fenv Decay",
-							"parameter_shortname": "FE Dec",
-							"parameter_type": 0,
-							"parameter_mmin": 0,
-							"parameter_mmax": 10000,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 9,
-							"parameter_initial": [
-								600
-							],
-							"parameter_exponent": 3.5,
-							"parameter_units": "%.0f ms"
-						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						583.1,
+						526.6,
 						136.4,
 						55.5,
 						9.0
@@ -3897,7 +3808,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						580.0,
+						490.0,
 						1465.0,
 						80.0,
 						22.0
@@ -3905,7 +3816,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend fed"
+					"text": "prepend fea"
 				}
 			},
 			{
@@ -3915,7 +3826,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						670.0,
+						580.0,
 						1410.0,
 						44.0,
 						48.0
@@ -3924,26 +3835,28 @@
 						"",
 						"float"
 					],
-					"varname": "sh_feh",
+					"varname": "sh_fed",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Fenv Sustain",
-							"parameter_shortname": "FE Sus",
+							"parameter_longname": "Fenv Decay",
+							"parameter_shortname": "FE Dec",
 							"parameter_type": 0,
-							"parameter_mmin": -1,
-							"parameter_mmax": 1,
+							"parameter_mmin": 0,
+							"parameter_mmax": 10000,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 1,
+							"parameter_unitstyle": 9,
 							"parameter_initial": [
-								0.85
-							]
+								600
+							],
+							"parameter_exponent": 3.5,
+							"parameter_units": "%.0f ms"
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						522.6,
-						148.8,
+						587.1,
+						136.4,
 						55.5,
 						9.0
 					],
@@ -4033,7 +3946,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						670.0,
+						580.0,
 						1465.0,
 						80.0,
 						22.0
@@ -4041,7 +3954,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend feh"
+					"text": "prepend fed"
 				}
 			},
 			{
@@ -4051,7 +3964,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						760.0,
+						670.0,
 						1410.0,
 						44.0,
 						48.0
@@ -4060,27 +3973,25 @@
 						"",
 						"float"
 					],
-					"varname": "sh_fer",
+					"varname": "sh_feh",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Fenv Release",
-							"parameter_shortname": "FE Rel",
+							"parameter_longname": "Fenv Sustain",
+							"parameter_shortname": "FE Sus",
 							"parameter_type": 0,
-							"parameter_mmin": 0,
-							"parameter_mmax": 10000,
+							"parameter_mmin": -1,
+							"parameter_mmax": 1,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 9,
+							"parameter_unitstyle": 1,
 							"parameter_initial": [
-								200
-							],
-							"parameter_exponent": 3.5,
-							"parameter_units": "%.0f ms"
+								0.85
+							]
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						583.1,
+						526.6,
 						148.8,
 						55.5,
 						9.0
@@ -4171,7 +4082,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						760.0,
+						670.0,
 						1465.0,
 						80.0,
 						22.0
@@ -4179,7 +4090,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend fer"
+					"text": "prepend feh"
 				}
 			},
 			{
@@ -4189,7 +4100,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						850.0,
+						760.0,
 						1410.0,
 						44.0,
 						48.0
@@ -4198,19 +4109,19 @@
 						"",
 						"float"
 					],
-					"varname": "sh_aa",
+					"varname": "sh_fer",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Amp Attack",
-							"parameter_shortname": "Amp Att",
+							"parameter_longname": "Fenv Release",
+							"parameter_shortname": "FE Rel",
 							"parameter_type": 0,
 							"parameter_mmin": 0,
 							"parameter_mmax": 10000,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 9,
 							"parameter_initial": [
-								1
+								200
 							],
 							"parameter_exponent": 3.5,
 							"parameter_units": "%.0f ms"
@@ -4218,9 +4129,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						527.35,
-						136.4,
-						53.125,
+						587.1,
+						148.8,
+						55.5,
 						9.0
 					],
 					"appearance": 0,
@@ -4309,7 +4220,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						850.0,
+						760.0,
 						1465.0,
 						80.0,
 						22.0
@@ -4317,7 +4228,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend aa"
+					"text": "prepend fer"
 				}
 			},
 			{
@@ -4327,7 +4238,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						940.0,
+						850.0,
 						1410.0,
 						44.0,
 						48.0
@@ -4336,19 +4247,19 @@
 						"",
 						"float"
 					],
-					"varname": "sh_ad",
+					"varname": "sh_aa",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Amp Decay",
-							"parameter_shortname": "Amp Dec",
+							"parameter_longname": "Amp Attack",
+							"parameter_shortname": "Amp Att",
 							"parameter_type": 0,
 							"parameter_mmin": 0,
 							"parameter_mmax": 10000,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 9,
 							"parameter_initial": [
-								300
+								1
 							],
 							"parameter_exponent": 3.5,
 							"parameter_units": "%.0f ms"
@@ -4356,7 +4267,7 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						585.475,
+						531.35,
 						136.4,
 						53.125,
 						9.0
@@ -4447,7 +4358,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						940.0,
+						850.0,
 						1465.0,
 						80.0,
 						22.0
@@ -4455,7 +4366,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend ad"
+					"text": "prepend aa"
 				}
 			},
 			{
@@ -4465,7 +4376,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1030.0,
+						940.0,
 						1410.0,
 						44.0,
 						48.0
@@ -4474,26 +4385,28 @@
 						"",
 						"float"
 					],
-					"varname": "sh_as",
+					"varname": "sh_ad",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Amp Sustain",
-							"parameter_shortname": "Amp Sus",
+							"parameter_longname": "Amp Decay",
+							"parameter_shortname": "Amp Dec",
 							"parameter_type": 0,
-							"parameter_mmin": -60,
-							"parameter_mmax": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 10000,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 4,
+							"parameter_unitstyle": 9,
 							"parameter_initial": [
-								0
-							]
+								300
+							],
+							"parameter_exponent": 3.5,
+							"parameter_units": "%.0f ms"
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						527.35,
-						148.8,
+						589.475,
+						136.4,
 						53.125,
 						9.0
 					],
@@ -4583,7 +4496,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1030.0,
+						940.0,
 						1465.0,
 						80.0,
 						22.0
@@ -4591,7 +4504,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend as"
+					"text": "prepend ad"
 				}
 			},
 			{
@@ -4601,7 +4514,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1120.0,
+						1030.0,
 						1410.0,
 						44.0,
 						48.0
@@ -4610,27 +4523,25 @@
 						"",
 						"float"
 					],
-					"varname": "sh_ar",
+					"varname": "sh_as",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Amp Release",
-							"parameter_shortname": "Amp Rel",
+							"parameter_longname": "Amp Sustain",
+							"parameter_shortname": "Amp Sus",
 							"parameter_type": 0,
-							"parameter_mmin": 0,
-							"parameter_mmax": 10000,
+							"parameter_mmin": -60,
+							"parameter_mmax": 0,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 9,
+							"parameter_unitstyle": 4,
 							"parameter_initial": [
-								80
-							],
-							"parameter_exponent": 3.5,
-							"parameter_units": "%.0f ms"
+								0
+							]
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						585.475,
+						531.35,
 						148.8,
 						53.125,
 						9.0
@@ -4721,6 +4632,144 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
+						1030.0,
+						1465.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend as"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-140",
+					"maxclass": "live.numbox",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1120.0,
+						1410.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_ar",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Amp Release",
+							"parameter_shortname": "Amp Rel",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 10000,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								80
+							],
+							"parameter_exponent": 3.5,
+							"parameter_units": "%.0f ms"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						589.475,
+						148.8,
+						53.125,
+						9.0
+					],
+					"appearance": 0,
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeslidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.9372549019607843,
+						0.9333333333333333,
+						0.9372549019607843,
+						1.0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdbgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"inactivelcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"fontname": "Menlo",
+					"fontsize": 6.0,
+					"textjustification": 2,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-141",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
 						1120.0,
 						1465.0,
 						80.0,
@@ -4734,7 +4783,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-140",
+					"id": "obj-142",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -4766,7 +4815,7 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						778.9,
+						782.5,
 						31.75,
 						30.0,
 						36.0
@@ -4851,7 +4900,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-141",
+					"id": "obj-143",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4869,7 +4918,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-142",
+					"id": "obj-144",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -4903,7 +4952,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-143",
+					"id": "obj-145",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4921,7 +4970,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-144",
+					"id": "obj-146",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -4955,7 +5004,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-145",
+					"id": "obj-147",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4973,7 +5022,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-146",
+					"id": "obj-148",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5007,7 +5056,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-147",
+					"id": "obj-149",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5025,7 +5074,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-148",
+					"id": "obj-150",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5059,7 +5108,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-149",
+					"id": "obj-151",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5077,7 +5126,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-150",
+					"id": "obj-152",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5111,7 +5160,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-151",
+					"id": "obj-153",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5129,7 +5178,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-152",
+					"id": "obj-154",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5163,7 +5212,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-153",
+					"id": "obj-155",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5181,7 +5230,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-154",
+					"id": "obj-156",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5215,7 +5264,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-155",
+					"id": "obj-157",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5233,7 +5282,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-156",
+					"id": "obj-158",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5267,7 +5316,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-157",
+					"id": "obj-159",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5285,7 +5334,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-158",
+					"id": "obj-160",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5319,7 +5368,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-159",
+					"id": "obj-161",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5337,7 +5386,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-160",
+					"id": "obj-162",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5371,7 +5420,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-161",
+					"id": "obj-163",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5389,7 +5438,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-162",
+					"id": "obj-164",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5423,7 +5472,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-163",
+					"id": "obj-165",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5441,7 +5490,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-164",
+					"id": "obj-166",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5475,7 +5524,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-165",
+					"id": "obj-167",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5493,7 +5542,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-166",
+					"id": "obj-168",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5527,7 +5576,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-167",
+					"id": "obj-169",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5545,7 +5594,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-168",
+					"id": "obj-170",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5579,7 +5628,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-169",
+					"id": "obj-171",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5597,7 +5646,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-170",
+					"id": "obj-172",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5631,7 +5680,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-171",
+					"id": "obj-173",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5649,7 +5698,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-172",
+					"id": "obj-174",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5683,7 +5732,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-173",
+					"id": "obj-175",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5701,7 +5750,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-174",
+					"id": "obj-176",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5733,7 +5782,7 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						127.6,
+						131.6,
 						24.4,
 						84.0,
 						14.0
@@ -5789,7 +5838,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-175",
+					"id": "obj-177",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5807,7 +5856,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-176",
+					"id": "obj-178",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5846,7 +5895,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-177",
+					"id": "obj-179",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5864,7 +5913,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-178",
+					"id": "obj-180",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5898,7 +5947,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-179",
+					"id": "obj-181",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5916,7 +5965,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-180",
+					"id": "obj-182",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5948,7 +5997,7 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						778.9,
+						782.5,
 						126.55,
 						30.0,
 						36.0
@@ -6033,7 +6082,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-181",
+					"id": "obj-183",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6051,7 +6100,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-182",
+					"id": "obj-184",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6085,7 +6134,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-183",
+					"id": "obj-185",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6103,7 +6152,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-184",
+					"id": "obj-186",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6137,7 +6186,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-185",
+					"id": "obj-187",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6155,7 +6204,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-186",
+					"id": "obj-188",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6188,7 +6237,7 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						855.7,
+						897.7,
 						126.55,
 						30.0,
 						36.0
@@ -6273,7 +6322,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-187",
+					"id": "obj-189",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6291,7 +6340,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-188",
+					"id": "obj-190",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6325,7 +6374,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-189",
+					"id": "obj-191",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6343,7 +6392,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-190",
+					"id": "obj-192",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6382,7 +6431,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-191",
+					"id": "obj-193",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6400,7 +6449,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-192",
+					"id": "obj-194",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6439,7 +6488,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-193",
+					"id": "obj-195",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6457,7 +6506,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-194",
+					"id": "obj-196",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6496,7 +6545,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-195",
+					"id": "obj-197",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6514,7 +6563,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-196",
+					"id": "obj-198",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6548,7 +6597,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-197",
+					"id": "obj-199",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6566,7 +6615,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-198",
+					"id": "obj-200",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6600,7 +6649,7 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						131.6,
+						135.6,
 						136.4,
 						53.125,
 						9.0
@@ -6686,7 +6735,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-199",
+					"id": "obj-201",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6704,7 +6753,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-200",
+					"id": "obj-202",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6738,7 +6787,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-201",
+					"id": "obj-203",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6756,7 +6805,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-202",
+					"id": "obj-204",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6790,144 +6839,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						189.725,
+						193.725,
 						136.4,
-						53.125,
-						9.0
-					],
-					"appearance": 0,
-					"activebgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activeslidercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.9372549019607843,
-						0.9333333333333333,
-						0.9372549019607843,
-						1.0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdbgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"inactivelcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"fontname": "Menlo",
-					"fontsize": 6.0,
-					"textjustification": 2,
-					"hidden": 1
-				}
-			},
-			{
-				"box": {
-					"id": "obj-203",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						1120.0,
-						1685.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend hd"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-204",
-					"maxclass": "live.numbox",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						1210.0,
-						1630.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_hs",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Harm Sustain",
-							"parameter_shortname": "H Sus",
-							"parameter_type": 0,
-							"parameter_mmin": -60,
-							"parameter_mmax": 0,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 4,
-							"parameter_initial": [
-								0
-							]
-						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						131.6,
-						148.8,
 						53.125,
 						9.0
 					],
@@ -7017,7 +6930,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1210.0,
+						1120.0,
 						1685.0,
 						80.0,
 						22.0
@@ -7025,7 +6938,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend hs"
+					"text": "prepend hd"
 				}
 			},
 			{
@@ -7035,7 +6948,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1300.0,
+						1210.0,
 						1630.0,
 						44.0,
 						48.0
@@ -7044,27 +6957,25 @@
 						"",
 						"float"
 					],
-					"varname": "sh_hr",
+					"varname": "sh_hs",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Harm Release",
-							"parameter_shortname": "H Rel",
+							"parameter_longname": "Harm Sustain",
+							"parameter_shortname": "H Sus",
 							"parameter_type": 0,
-							"parameter_mmin": 0,
-							"parameter_mmax": 10000,
+							"parameter_mmin": -60,
+							"parameter_mmax": 0,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 9,
+							"parameter_unitstyle": 4,
 							"parameter_initial": [
-								2000
-							],
-							"parameter_exponent": 3.5,
-							"parameter_units": "%.0f ms"
+								0
+							]
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						189.725,
+						135.6,
 						148.8,
 						53.125,
 						9.0
@@ -7155,6 +7066,144 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
+						1210.0,
+						1685.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend hs"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-208",
+					"maxclass": "live.numbox",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1300.0,
+						1630.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_hr",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Harm Release",
+							"parameter_shortname": "H Rel",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 10000,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								2000
+							],
+							"parameter_exponent": 3.5,
+							"parameter_units": "%.0f ms"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						193.725,
+						148.8,
+						53.125,
+						9.0
+					],
+					"appearance": 0,
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeslidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.9372549019607843,
+						0.9333333333333333,
+						0.9372549019607843,
+						1.0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdbgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"inactivelcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"fontname": "Menlo",
+					"fontsize": 6.0,
+					"textjustification": 2,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-209",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
 						1300.0,
 						1685.0,
 						80.0,
@@ -7168,7 +7217,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-208",
+					"id": "obj-210",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7202,7 +7251,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-209",
+					"id": "obj-211",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7220,7 +7269,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-210",
+					"id": "obj-212",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7254,7 +7303,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-211",
+					"id": "obj-213",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7272,7 +7321,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-212",
+					"id": "obj-214",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7306,7 +7355,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-213",
+					"id": "obj-215",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7324,7 +7373,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-214",
+					"id": "obj-216",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7358,7 +7407,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-215",
+					"id": "obj-217",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7376,7 +7425,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-216",
+					"id": "obj-218",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7410,7 +7459,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-217",
+					"id": "obj-219",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7428,7 +7477,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-218",
+					"id": "obj-220",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7462,7 +7511,7 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						258.85,
+						262.85,
 						136.4,
 						53.125,
 						9.0
@@ -7548,7 +7597,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-219",
+					"id": "obj-221",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7566,7 +7615,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-220",
+					"id": "obj-222",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7600,7 +7649,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-221",
+					"id": "obj-223",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7618,7 +7667,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-222",
+					"id": "obj-224",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7652,144 +7701,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						316.975,
+						320.975,
 						136.4,
-						53.125,
-						9.0
-					],
-					"appearance": 0,
-					"activebgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activeslidercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.9372549019607843,
-						0.9333333333333333,
-						0.9372549019607843,
-						1.0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdbgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"inactivelcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"fontname": "Menlo",
-					"fontsize": 6.0,
-					"textjustification": 2,
-					"hidden": 1
-				}
-			},
-			{
-				"box": {
-					"id": "obj-223",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						580.0,
-						1795.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend jd"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-224",
-					"maxclass": "live.numbox",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						670.0,
-						1740.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_js",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Inh Sustain",
-							"parameter_shortname": "I Sus",
-							"parameter_type": 0,
-							"parameter_mmin": -60,
-							"parameter_mmax": 0,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 4,
-							"parameter_initial": [
-								0
-							]
-						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						258.85,
-						148.8,
 						53.125,
 						9.0
 					],
@@ -7879,7 +7792,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						670.0,
+						580.0,
 						1795.0,
 						80.0,
 						22.0
@@ -7887,7 +7800,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend js"
+					"text": "prepend jd"
 				}
 			},
 			{
@@ -7897,7 +7810,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						760.0,
+						670.0,
 						1740.0,
 						44.0,
 						48.0
@@ -7906,27 +7819,25 @@
 						"",
 						"float"
 					],
-					"varname": "sh_jr",
+					"varname": "sh_js",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Inh Release",
-							"parameter_shortname": "I Rel",
+							"parameter_longname": "Inh Sustain",
+							"parameter_shortname": "I Sus",
 							"parameter_type": 0,
-							"parameter_mmin": 0,
-							"parameter_mmax": 10000,
+							"parameter_mmin": -60,
+							"parameter_mmax": 0,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 9,
+							"parameter_unitstyle": 4,
 							"parameter_initial": [
-								2000
-							],
-							"parameter_exponent": 3.5,
-							"parameter_units": "%.0f ms"
+								0
+							]
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						316.975,
+						262.85,
 						148.8,
 						53.125,
 						9.0
@@ -8017,6 +7928,144 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
+						670.0,
+						1795.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend js"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-228",
+					"maxclass": "live.numbox",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						760.0,
+						1740.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_jr",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Inh Release",
+							"parameter_shortname": "I Rel",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 10000,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								2000
+							],
+							"parameter_exponent": 3.5,
+							"parameter_units": "%.0f ms"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						320.975,
+						148.8,
+						53.125,
+						9.0
+					],
+					"appearance": 0,
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeslidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.9372549019607843,
+						0.9333333333333333,
+						0.9372549019607843,
+						1.0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdbgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"inactivelcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"fontname": "Menlo",
+					"fontsize": 6.0,
+					"textjustification": 2,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-229",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
 						760.0,
 						1795.0,
 						80.0,
@@ -8030,7 +8079,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-228",
+					"id": "obj-230",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8064,7 +8113,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-229",
+					"id": "obj-231",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8082,7 +8131,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-230",
+					"id": "obj-232",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8116,7 +8165,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-231",
+					"id": "obj-233",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8134,7 +8183,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-232",
+					"id": "obj-234",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8168,7 +8217,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-233",
+					"id": "obj-235",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8186,7 +8235,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-234",
+					"id": "obj-236",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8220,7 +8269,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-235",
+					"id": "obj-237",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8238,7 +8287,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-236",
+					"id": "obj-238",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8272,7 +8321,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-237",
+					"id": "obj-239",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8290,7 +8339,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-238",
+					"id": "obj-240",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8324,7 +8373,7 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						386.1,
+						390.1,
 						136.4,
 						53.125,
 						9.0
@@ -8410,7 +8459,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-239",
+					"id": "obj-241",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8428,7 +8477,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-240",
+					"id": "obj-242",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8462,7 +8511,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-241",
+					"id": "obj-243",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8480,7 +8529,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-242",
+					"id": "obj-244",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8514,144 +8563,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						444.225,
+						448.225,
 						136.4,
-						53.125,
-						9.0
-					],
-					"appearance": 0,
-					"activebgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activeslidercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.9372549019607843,
-						0.9333333333333333,
-						0.9372549019607843,
-						1.0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdbgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"inactivelcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"fontname": "Menlo",
-					"fontsize": 6.0,
-					"textjustification": 2,
-					"hidden": 1
-				}
-			},
-			{
-				"box": {
-					"id": "obj-243",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						40.0,
-						1905.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend nd"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-244",
-					"maxclass": "live.numbox",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						130.0,
-						1850.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_ns",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Noise Sustain",
-							"parameter_shortname": "N Sus",
-							"parameter_type": 0,
-							"parameter_mmin": -60,
-							"parameter_mmax": 0,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 4,
-							"parameter_initial": [
-								0
-							]
-						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						386.1,
-						148.8,
 						53.125,
 						9.0
 					],
@@ -8741,7 +8654,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						130.0,
+						40.0,
 						1905.0,
 						80.0,
 						22.0
@@ -8749,7 +8662,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend ns"
+					"text": "prepend nd"
 				}
 			},
 			{
@@ -8759,7 +8672,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						220.0,
+						130.0,
 						1850.0,
 						44.0,
 						48.0
@@ -8768,27 +8681,25 @@
 						"",
 						"float"
 					],
-					"varname": "sh_nr",
+					"varname": "sh_ns",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Noise Release",
-							"parameter_shortname": "N Rel",
+							"parameter_longname": "Noise Sustain",
+							"parameter_shortname": "N Sus",
 							"parameter_type": 0,
-							"parameter_mmin": 0,
-							"parameter_mmax": 10000,
+							"parameter_mmin": -60,
+							"parameter_mmax": 0,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 9,
+							"parameter_unitstyle": 4,
 							"parameter_initial": [
-								2000
-							],
-							"parameter_exponent": 3.5,
-							"parameter_units": "%.0f ms"
+								0
+							]
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						444.225,
+						390.1,
 						148.8,
 						53.125,
 						9.0
@@ -8879,6 +8790,144 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
+						130.0,
+						1905.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend ns"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-248",
+					"maxclass": "live.numbox",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						220.0,
+						1850.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_nr",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Noise Release",
+							"parameter_shortname": "N Rel",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 10000,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								2000
+							],
+							"parameter_exponent": 3.5,
+							"parameter_units": "%.0f ms"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						448.225,
+						148.8,
+						53.125,
+						9.0
+					],
+					"appearance": 0,
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeslidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.9372549019607843,
+						0.9333333333333333,
+						0.9372549019607843,
+						1.0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdbgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"inactivelcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"fontname": "Menlo",
+					"fontsize": 6.0,
+					"textjustification": 2,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-249",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
 						220.0,
 						1905.0,
 						80.0,
@@ -8892,7 +8941,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-248",
+					"id": "obj-250",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8926,7 +8975,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-249",
+					"id": "obj-251",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8944,7 +8993,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-250",
+					"id": "obj-252",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8978,7 +9027,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-251",
+					"id": "obj-253",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8996,7 +9045,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-252",
+					"id": "obj-254",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -9030,7 +9079,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-253",
+					"id": "obj-255",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -9048,7 +9097,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-254",
+					"id": "obj-256",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -9082,7 +9131,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-255",
+					"id": "obj-257",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -9100,7 +9149,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-256",
+					"id": "obj-258",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -9133,7 +9182,7 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						778.9,
+						782.5,
 						79.14999999999999,
 						30.0,
 						36.0
@@ -9218,7 +9267,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-257",
+					"id": "obj-259",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -9236,7 +9285,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-258",
+					"id": "obj-260",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -9274,7 +9323,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-259",
+					"id": "obj-261",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -9292,7 +9341,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-260",
+					"id": "obj-262",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -9326,142 +9375,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						692.9,
+						696.7,
 						45.5,
-						28.0,
-						11.0
-					],
-					"appearance": 0,
-					"activebgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activeslidercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdbgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"inactivelcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					]
-				}
-			},
-			{
-				"box": {
-					"id": "obj-261",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						850.0,
-						1905.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend hlc"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-262",
-					"maxclass": "live.numbox",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						940.0,
-						1850.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_hhc",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Harm High Cut",
-							"parameter_shortname": "H Hi Cut",
-							"parameter_type": 0,
-							"parameter_mmin": 20,
-							"parameter_mmax": 20000,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 9,
-							"parameter_initial": [
-								20000
-							],
-							"parameter_exponent": 3.0,
-							"parameter_units": "%.0f"
-						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						692.9,
-						33.1,
 						28.0,
 						11.0
 					],
@@ -9547,7 +9462,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						940.0,
+						850.0,
 						1905.0,
 						80.0,
 						22.0
@@ -9555,131 +9470,17 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend hhc"
+					"text": "prepend hlc"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-264",
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						1030.0,
-						1850.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_hlcs",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Harm Low Cut Slope",
-							"parameter_shortname": "H Lo Slope",
-							"parameter_type": 2,
-							"parameter_mmin": 0,
-							"parameter_mmax": 2,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 0,
-							"parameter_initial": [
-								0
-							],
-							"parameter_enum": [
-								"12 dB",
-								"24 dB",
-								"48 dB"
-							]
-						}
-					}
-				}
-			},
-			{
-				"box": {
-					"id": "obj-265",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						1030.0,
-						1905.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend hlcs"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-266",
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						1120.0,
-						1850.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_hhcs",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Harm High Cut Slope",
-							"parameter_shortname": "H Hi Slope",
-							"parameter_type": 2,
-							"parameter_mmin": 0,
-							"parameter_mmax": 2,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 0,
-							"parameter_initial": [
-								0
-							],
-							"parameter_enum": [
-								"12 dB",
-								"24 dB",
-								"48 dB"
-							]
-						}
-					}
-				}
-			},
-			{
-				"box": {
-					"id": "obj-267",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						1120.0,
-						1905.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend hhcs"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-268",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1210.0,
+						940.0,
 						1850.0,
 						44.0,
 						48.0
@@ -9688,19 +9489,19 @@
 						"",
 						"float"
 					],
-					"varname": "sh_jlc",
+					"varname": "sh_hhc",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Inh Low Cut",
-							"parameter_shortname": "I Lo Cut",
+							"parameter_longname": "Harm High Cut",
+							"parameter_shortname": "H Hi Cut",
 							"parameter_type": 0,
 							"parameter_mmin": 20,
 							"parameter_mmax": 20000,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 9,
 							"parameter_initial": [
-								20
+								20000
 							],
 							"parameter_exponent": 3.0,
 							"parameter_units": "%.0f"
@@ -9708,8 +9509,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						692.9,
-						92.9,
+						696.7,
+						33.1,
 						28.0,
 						11.0
 					],
@@ -9790,12 +9591,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-269",
+					"id": "obj-265",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1210.0,
+						940.0,
 						1905.0,
 						80.0,
 						22.0
@@ -9803,7 +9604,121 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend jlc"
+					"text": "prepend hhc"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-266",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1030.0,
+						1850.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_hlcs",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Harm Low Cut Slope",
+							"parameter_shortname": "H Lo Slope",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB",
+								"48 dB"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-267",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1030.0,
+						1905.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend hlcs"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-268",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1120.0,
+						1850.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_hhcs",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Harm High Cut Slope",
+							"parameter_shortname": "H Hi Slope",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB",
+								"48 dB"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-269",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1120.0,
+						1905.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend hhcs"
 				}
 			},
 			{
@@ -9813,7 +9728,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1300.0,
+						1210.0,
 						1850.0,
 						44.0,
 						48.0
@@ -9822,19 +9737,19 @@
 						"",
 						"float"
 					],
-					"varname": "sh_jhc",
+					"varname": "sh_jlc",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Inh High Cut",
-							"parameter_shortname": "I Hi Cut",
+							"parameter_longname": "Inh Low Cut",
+							"parameter_shortname": "I Lo Cut",
 							"parameter_type": 0,
 							"parameter_mmin": 20,
 							"parameter_mmax": 20000,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 9,
 							"parameter_initial": [
-								20000
+								20
 							],
 							"parameter_exponent": 3.0,
 							"parameter_units": "%.0f"
@@ -9842,8 +9757,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						692.9,
-						80.5,
+						696.7,
+						92.9,
 						28.0,
 						11.0
 					],
@@ -9929,7 +9844,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1300.0,
+						1210.0,
 						1905.0,
 						80.0,
 						22.0
@@ -9937,17 +9852,17 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend jhc"
+					"text": "prepend jlc"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-272",
-					"maxclass": "live.dial",
+					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1390.0,
+						1300.0,
 						1850.0,
 						44.0,
 						48.0
@@ -9956,133 +9871,19 @@
 						"",
 						"float"
 					],
-					"varname": "sh_jlcs",
+					"varname": "sh_jhc",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Inh Low Cut Slope",
-							"parameter_shortname": "I Lo Slope",
-							"parameter_type": 2,
-							"parameter_mmin": 0,
-							"parameter_mmax": 2,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 0,
-							"parameter_initial": [
-								0
-							],
-							"parameter_enum": [
-								"12 dB",
-								"24 dB",
-								"48 dB"
-							]
-						}
-					}
-				}
-			},
-			{
-				"box": {
-					"id": "obj-273",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						1390.0,
-						1905.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend jlcs"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-274",
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						40.0,
-						1960.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_jhcs",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Inh High Cut Slope",
-							"parameter_shortname": "I Hi Slope",
-							"parameter_type": 2,
-							"parameter_mmin": 0,
-							"parameter_mmax": 2,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 0,
-							"parameter_initial": [
-								0
-							],
-							"parameter_enum": [
-								"12 dB",
-								"24 dB",
-								"48 dB"
-							]
-						}
-					}
-				}
-			},
-			{
-				"box": {
-					"id": "obj-275",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						40.0,
-						2015.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend jhcs"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-276",
-					"maxclass": "live.numbox",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						130.0,
-						1960.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_nlc",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Noise Low Cut",
-							"parameter_shortname": "N Lo Cut",
+							"parameter_longname": "Inh High Cut",
+							"parameter_shortname": "I Hi Cut",
 							"parameter_type": 0,
 							"parameter_mmin": 20,
 							"parameter_mmax": 20000,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 9,
 							"parameter_initial": [
-								20
+								20000
 							],
 							"parameter_exponent": 3.0,
 							"parameter_units": "%.0f"
@@ -10090,8 +9891,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						692.9,
-						140.3,
+						696.7,
+						80.5,
 						28.0,
 						11.0
 					],
@@ -10172,12 +9973,126 @@
 			},
 			{
 				"box": {
+					"id": "obj-273",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1300.0,
+						1905.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend jhc"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-274",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1390.0,
+						1850.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_jlcs",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Inh Low Cut Slope",
+							"parameter_shortname": "I Lo Slope",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB",
+								"48 dB"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-275",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1390.0,
+						1905.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend jlcs"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-276",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						40.0,
+						1960.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_jhcs",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Inh High Cut Slope",
+							"parameter_shortname": "I Hi Slope",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB",
+								"48 dB"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
 					"id": "obj-277",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						130.0,
+						40.0,
 						2015.0,
 						80.0,
 						22.0
@@ -10185,7 +10100,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend nlc"
+					"text": "prepend jhcs"
 				}
 			},
 			{
@@ -10195,7 +10110,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						220.0,
+						130.0,
 						1960.0,
 						44.0,
 						48.0
@@ -10204,19 +10119,19 @@
 						"",
 						"float"
 					],
-					"varname": "sh_nhc",
+					"varname": "sh_nlc",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Noise High Cut",
-							"parameter_shortname": "N Hi Cut",
+							"parameter_longname": "Noise Low Cut",
+							"parameter_shortname": "N Lo Cut",
 							"parameter_type": 0,
 							"parameter_mmin": 20,
 							"parameter_mmax": 20000,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 9,
 							"parameter_initial": [
-								20000
+								20
 							],
 							"parameter_exponent": 3.0,
 							"parameter_units": "%.0f"
@@ -10224,8 +10139,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						692.9,
-						127.9,
+						696.7,
+						140.3,
 						28.0,
 						11.0
 					],
@@ -10311,6 +10226,140 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
+						130.0,
+						2015.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend nlc"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-280",
+					"maxclass": "live.numbox",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						220.0,
+						1960.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_nhc",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Noise High Cut",
+							"parameter_shortname": "N Hi Cut",
+							"parameter_type": 0,
+							"parameter_mmin": 20,
+							"parameter_mmax": 20000,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								20000
+							],
+							"parameter_exponent": 3.0,
+							"parameter_units": "%.0f"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						696.7,
+						127.9,
+						28.0,
+						11.0
+					],
+					"appearance": 0,
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeslidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdbgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"inactivelcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-281",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
 						220.0,
 						2015.0,
 						80.0,
@@ -10324,7 +10373,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-280",
+					"id": "obj-282",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -10363,7 +10412,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-281",
+					"id": "obj-283",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -10381,7 +10430,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-282",
+					"id": "obj-284",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -10420,7 +10469,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-283",
+					"id": "obj-285",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -10438,7 +10487,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-284",
+					"id": "obj-286",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -10459,155 +10508,19 @@
 							"parameter_longname": "Harmonic",
 							"parameter_shortname": "Harmonic",
 							"parameter_type": 0,
-							"parameter_mmin": -24,
+							"parameter_mmin": -70,
 							"parameter_mmax": 12,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 4,
 							"parameter_initial": [
 								0
-							]
-						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						660.9,
-						31.75,
-						30.0,
-						36.0
-					],
-					"appearance": 0,
-					"activedialcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"dialcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activefgdialcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"fgdialcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activeneedlecolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"needlecolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"panelcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"color": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"triangle": 0,
-					"showname": 0,
-					"shownumber": 1
-				}
-			},
-			{
-				"box": {
-					"id": "obj-285",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						490.0,
-						2015.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend harm"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-286",
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						580.0,
-						1960.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_drift",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Drift",
-							"parameter_shortname": "Drift",
-							"parameter_type": 0,
-							"parameter_mmin": 0,
-							"parameter_mmax": 50,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 9,
-							"parameter_initial": [
-								0
 							],
-							"parameter_exponent": 1.7565,
-							"parameter_units": "%.1f ct"
+							"parameter_exponent": 0.3902
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						817.3,
+						664.9,
 						31.75,
 						30.0,
 						36.0
@@ -10697,7 +10610,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						580.0,
+						490.0,
 						2015.0,
 						80.0,
 						22.0
@@ -10705,7 +10618,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend drift"
+					"text": "prepend harm"
 				}
 			},
 			{
@@ -10715,7 +10628,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						670.0,
+						580.0,
 						1960.0,
 						44.0,
 						48.0
@@ -10724,26 +10637,28 @@
 						"",
 						"float"
 					],
-					"varname": "sh_width",
+					"varname": "sh_drift",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Width",
-							"parameter_shortname": "Width",
+							"parameter_longname": "Drift",
+							"parameter_shortname": "Drift",
 							"parameter_type": 0,
 							"parameter_mmin": 0,
-							"parameter_mmax": 100,
+							"parameter_mmax": 50,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 5,
+							"parameter_unitstyle": 9,
 							"parameter_initial": [
 								0
-							]
+							],
+							"parameter_exponent": 1.7565,
+							"parameter_units": "%.1f ct"
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						817.3,
-						79.14999999999999,
+						859.3,
+						31.75,
 						30.0,
 						36.0
 					],
@@ -10832,7 +10747,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						670.0,
+						580.0,
 						2015.0,
 						80.0,
 						22.0
@@ -10840,7 +10755,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend width"
+					"text": "prepend drift"
 				}
 			},
 			{
@@ -10850,7 +10765,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						760.0,
+						670.0,
 						1960.0,
 						44.0,
 						48.0
@@ -10859,121 +10774,12 @@
 						"",
 						"float"
 					],
-					"varname": "sh_hpo",
+					"varname": "sh_width",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "High-pass",
-							"parameter_shortname": "High-pass",
-							"parameter_type": 0,
-							"parameter_mmin": -2,
-							"parameter_mmax": 10,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 1,
-							"parameter_initial": [
-								-2
-							]
-						}
-					}
-				}
-			},
-			{
-				"box": {
-					"id": "obj-291",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						760.0,
-						2015.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend hpo"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-292",
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						850.0,
-						1960.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_hps",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "High-pass Slope",
-							"parameter_shortname": "HP Slope",
-							"parameter_type": 2,
-							"parameter_mmin": 0,
-							"parameter_mmax": 2,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 0,
-							"parameter_initial": [
-								0
-							],
-							"parameter_enum": [
-								"12 dB",
-								"24 dB",
-								"48 dB"
-							]
-						}
-					}
-				}
-			},
-			{
-				"box": {
-					"id": "obj-293",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						850.0,
-						2015.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend hps"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-294",
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						940.0,
-						1960.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_tpos",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Timbre Position",
-							"parameter_shortname": "T Pos",
+							"parameter_longname": "Width",
+							"parameter_shortname": "Width",
 							"parameter_type": 0,
 							"parameter_mmin": 0,
 							"parameter_mmax": 100,
@@ -10986,12 +10792,12 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						74.1,
-						11.5,
-						15.0,
-						15.0
+						859.3,
+						79.14999999999999,
+						30.0,
+						36.0
 					],
-					"appearance": 1,
+					"appearance": 0,
 					"activedialcolor": [
 						0.0,
 						0.0,
@@ -11066,7 +10872,116 @@
 					],
 					"triangle": 0,
 					"showname": 0,
-					"shownumber": 0
+					"shownumber": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-291",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						670.0,
+						2015.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend width"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-292",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						760.0,
+						1960.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_hpo",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "High-pass",
+							"parameter_shortname": "High-pass",
+							"parameter_type": 0,
+							"parameter_mmin": -2,
+							"parameter_mmax": 10,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 1,
+							"parameter_initial": [
+								-2
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-293",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						760.0,
+						2015.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend hpo"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-294",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						850.0,
+						1960.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_hps",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "High-pass Slope",
+							"parameter_shortname": "HP Slope",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB",
+								"48 dB"
+							]
+						}
+					}
 				}
 			},
 			{
@@ -11076,7 +10991,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						940.0,
+						850.0,
 						2015.0,
 						80.0,
 						22.0
@@ -11084,7 +10999,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend tpos"
+					"text": "prepend hps"
 				}
 			},
 			{
@@ -11094,7 +11009,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1030.0,
+						940.0,
 						1960.0,
 						44.0,
 						48.0
@@ -11103,12 +11018,12 @@
 						"",
 						"float"
 					],
-					"varname": "sh_mpos",
+					"varname": "sh_tpos",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Pitch Mod Position",
-							"parameter_shortname": "PM Pos",
+							"parameter_longname": "Timbre Position",
+							"parameter_shortname": "T Pos",
 							"parameter_type": 0,
 							"parameter_mmin": 0,
 							"parameter_mmax": 100,
@@ -11121,8 +11036,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						74.1,
-						117.8,
+						80.1,
+						11.5,
 						15.0,
 						15.0
 					],
@@ -11211,7 +11126,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1030.0,
+						940.0,
 						2015.0,
 						80.0,
 						22.0
@@ -11219,7 +11134,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend mpos"
+					"text": "prepend tpos"
 				}
 			},
 			{
@@ -11229,7 +11144,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1120.0,
+						1030.0,
 						1960.0,
 						44.0,
 						48.0
@@ -11238,12 +11153,12 @@
 						"",
 						"float"
 					],
-					"varname": "sh_apos",
+					"varname": "sh_mpos",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Amp Position",
-							"parameter_shortname": "Amp Pos",
+							"parameter_longname": "Pitch Mod Position",
+							"parameter_shortname": "PM Pos",
 							"parameter_type": 0,
 							"parameter_mmin": 0,
 							"parameter_mmax": 100,
@@ -11256,8 +11171,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						74.1,
-						143.5,
+						80.1,
+						117.8,
 						15.0,
 						15.0
 					],
@@ -11346,6 +11261,141 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
+						1030.0,
+						2015.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend mpos"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-300",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1120.0,
+						1960.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_apos",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Amp Position",
+							"parameter_shortname": "Amp Pos",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						80.1,
+						143.5,
+						15.0,
+						15.0
+					],
+					"appearance": 1,
+					"activedialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"dialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activefgdialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"fgdialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeneedlecolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"needlecolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"panelcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"color": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"triangle": 0,
+					"showname": 0,
+					"shownumber": 0
+				}
+			},
+			{
+				"box": {
+					"id": "obj-301",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
 						1120.0,
 						2015.0,
 						80.0,
@@ -11359,7 +11409,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-300",
+					"id": "obj-302",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -11393,7 +11443,7 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						817.3,
+						859.3,
 						126.55,
 						30.0,
 						36.0
@@ -11478,7 +11528,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-301",
+					"id": "obj-303",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -11496,7 +11546,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-302",
+					"id": "obj-304",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -11535,7 +11585,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-303",
+					"id": "obj-305",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -11553,7 +11603,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-304",
+					"id": "obj-306",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -11592,7 +11642,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-305",
+					"id": "obj-307",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -11610,7 +11660,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-306",
+					"id": "obj-308",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -11642,7 +11692,7 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						74.1,
+						80.1,
 						37.2,
 						15.0,
 						15.0
@@ -11727,7 +11777,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-307",
+					"id": "obj-309",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -11745,7 +11795,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-308",
+					"id": "obj-310",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -11784,7 +11834,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-309",
+					"id": "obj-311",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -11802,7 +11852,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-310",
+					"id": "obj-312",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -11841,7 +11891,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-311",
+					"id": "obj-313",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -11859,7 +11909,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-312",
+					"id": "obj-314",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -11891,7 +11941,7 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						74.1,
+						80.1,
 						62.89999999999999,
 						15.0,
 						15.0
@@ -11976,7 +12026,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-313",
+					"id": "obj-315",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -11994,7 +12044,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-314",
+					"id": "obj-316",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -12033,7 +12083,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-315",
+					"id": "obj-317",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -12051,7 +12101,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-316",
+					"id": "obj-318",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -12090,7 +12140,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-317",
+					"id": "obj-319",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -12108,7 +12158,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-318",
+					"id": "obj-320",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -12140,7 +12190,7 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						74.1,
+						80.1,
 						88.6,
 						15.0,
 						15.0
@@ -12225,7 +12275,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-319",
+					"id": "obj-321",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -12243,7 +12293,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-320",
+					"id": "obj-322",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -12291,7 +12341,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-321",
+					"id": "obj-323",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -12309,7 +12359,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-322",
+					"id": "obj-324",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -12353,7 +12403,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-323",
+					"id": "obj-325",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -12371,7 +12421,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-324",
+					"id": "obj-326",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -12404,7 +12454,7 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						855.7,
+						897.7,
 						31.75,
 						30.0,
 						36.0
@@ -12489,7 +12539,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-325",
+					"id": "obj-327",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -12507,7 +12557,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-326",
+					"id": "obj-328",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -12539,114 +12589,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						393.6,
+						397.6,
 						88.1,
-						85.0,
-						15.0
-					],
-					"showname": 0,
-					"shownumber": 1,
-					"relative": 0,
-					"slidercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"trioncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tribordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"modulationcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"orientation": 1,
-					"hidden": 1
-				}
-			},
-			{
-				"box": {
-					"id": "obj-327",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						940.0,
-						2125.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend fmamt"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-328",
-					"maxclass": "live.slider",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						1030.0,
-						2070.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_vowamt",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Vowel Strength",
-							"parameter_shortname": "Vow Str",
-							"parameter_type": 0,
-							"parameter_mmin": -200,
-							"parameter_mmax": 200,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 5,
-							"parameter_initial": [
-								100
-							]
-						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						393.6,
-						62.4,
 						85.0,
 						15.0
 					],
@@ -12706,6 +12650,112 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
+						940.0,
+						2125.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend fmamt"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-330",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1030.0,
+						2070.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_vowamt",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Vowel Strength",
+							"parameter_shortname": "Vow Str",
+							"parameter_type": 0,
+							"parameter_mmin": -200,
+							"parameter_mmax": 200,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								100
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						397.6,
+						62.4,
+						85.0,
+						15.0
+					],
+					"showname": 0,
+					"shownumber": 1,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"orientation": 1,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-331",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
 						1030.0,
 						2125.0,
 						80.0,
@@ -12719,7 +12769,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-330",
+					"id": "obj-332",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -12752,7 +12802,7 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						740.5,
+						744.1,
 						31.75,
 						30.0,
 						36.0
@@ -12837,7 +12887,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-331",
+					"id": "obj-333",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -12855,7 +12905,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-332",
+					"id": "obj-334",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -12887,114 +12937,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						127.6,
+						131.6,
 						36.7,
-						60.0,
-						15.0
-					],
-					"showname": 0,
-					"shownumber": 1,
-					"relative": 0,
-					"slidercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"trioncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tribordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"modulationcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"orientation": 1,
-					"hidden": 1
-				}
-			},
-			{
-				"box": {
-					"id": "obj-333",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						1210.0,
-						2125.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend rvcurve"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-334",
-					"maxclass": "live.slider",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						1300.0,
-						2070.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_tcurve",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Timbre Curve",
-							"parameter_shortname": "T Curve",
-							"parameter_type": 0,
-							"parameter_mmin": -100,
-							"parameter_mmax": 100,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 5,
-							"parameter_initial": [
-								0
-							]
-						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						127.6,
-						11.0,
 						60.0,
 						15.0
 					],
@@ -13054,7 +12998,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1300.0,
+						1210.0,
 						2125.0,
 						80.0,
 						22.0
@@ -13062,7 +13006,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend tcurve"
+					"text": "prepend rvcurve"
 				}
 			},
 			{
@@ -13072,7 +13016,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1390.0,
+						1300.0,
 						2070.0,
 						44.0,
 						48.0
@@ -13081,12 +13025,12 @@
 						"",
 						"float"
 					],
-					"varname": "sh_mcurve",
+					"varname": "sh_tcurve",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Pitch Mod Curve",
-							"parameter_shortname": "M Curve",
+							"parameter_longname": "Timbre Curve",
+							"parameter_shortname": "T Curve",
 							"parameter_type": 0,
 							"parameter_mmin": -100,
 							"parameter_mmax": 100,
@@ -13099,8 +13043,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						127.6,
-						117.3,
+						131.6,
+						11.0,
 						60.0,
 						15.0
 					],
@@ -13160,7 +13104,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1390.0,
+						1300.0,
 						2125.0,
 						80.0,
 						22.0
@@ -13168,7 +13112,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend mcurve"
+					"text": "prepend tcurve"
 				}
 			},
 			{
@@ -13178,8 +13122,8 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						40.0,
-						2180.0,
+						1390.0,
+						2070.0,
 						44.0,
 						48.0
 					],
@@ -13187,12 +13131,12 @@
 						"",
 						"float"
 					],
-					"varname": "sh_acurve",
+					"varname": "sh_mcurve",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Amp Curve",
-							"parameter_shortname": "A Curve",
+							"parameter_longname": "Pitch Mod Curve",
+							"parameter_shortname": "M Curve",
 							"parameter_type": 0,
 							"parameter_mmin": -100,
 							"parameter_mmax": 100,
@@ -13205,8 +13149,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						127.6,
-						143.0,
+						131.6,
+						117.3,
 						60.0,
 						15.0
 					],
@@ -13266,15 +13210,15 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						40.0,
-						2235.0,
+						1390.0,
+						2125.0,
 						80.0,
 						22.0
 					],
 					"outlettype": [
 						""
 					],
-					"text": "prepend acurve"
+					"text": "prepend mcurve"
 				}
 			},
 			{
@@ -13284,7 +13228,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						130.0,
+						40.0,
 						2180.0,
 						44.0,
 						48.0
@@ -13293,12 +13237,12 @@
 						"",
 						"float"
 					],
-					"varname": "sh_vwcurve",
+					"varname": "sh_acurve",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Vowel Curve",
-							"parameter_shortname": "VW Curve",
+							"parameter_longname": "Amp Curve",
+							"parameter_shortname": "A Curve",
 							"parameter_type": 0,
 							"parameter_mmin": -100,
 							"parameter_mmax": 100,
@@ -13311,8 +13255,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						127.6,
-						62.4,
+						131.6,
+						143.0,
 						60.0,
 						15.0
 					],
@@ -13372,7 +13316,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						130.0,
+						40.0,
 						2235.0,
 						80.0,
 						22.0
@@ -13380,7 +13324,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend vwcurve"
+					"text": "prepend acurve"
 				}
 			},
 			{
@@ -13390,7 +13334,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						220.0,
+						130.0,
 						2180.0,
 						44.0,
 						48.0
@@ -13399,12 +13343,12 @@
 						"",
 						"float"
 					],
-					"varname": "sh_svcurve",
+					"varname": "sh_vwcurve",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "FM Curve",
-							"parameter_shortname": "SV Curve",
+							"parameter_longname": "Vowel Curve",
+							"parameter_shortname": "VW Curve",
 							"parameter_type": 0,
 							"parameter_mmin": -100,
 							"parameter_mmax": 100,
@@ -13417,8 +13361,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						127.6,
-						88.1,
+						131.6,
+						62.4,
 						60.0,
 						15.0
 					],
@@ -13478,6 +13422,112 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
+						130.0,
+						2235.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend vwcurve"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-344",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						220.0,
+						2180.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_svcurve",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "FM Curve",
+							"parameter_shortname": "SV Curve",
+							"parameter_type": 0,
+							"parameter_mmin": -100,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						131.6,
+						88.1,
+						60.0,
+						15.0
+					],
+					"showname": 0,
+					"shownumber": 1,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"orientation": 1,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-345",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
 						220.0,
 						2235.0,
 						80.0,
@@ -13491,7 +13541,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-344",
+					"id": "obj-346",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -13524,142 +13574,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						196.6,
+						200.6,
 						11.0,
-						43.0,
-						15.0
-					],
-					"appearance": 0,
-					"activebgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activeslidercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdbgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"inactivelcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"box": {
-					"id": "obj-345",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						310.0,
-						2235.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend tlr"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-346",
-					"maxclass": "live.numbox",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						400.0,
-						2180.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_mlr",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Pitch Mod Rate",
-							"parameter_shortname": "M Rate",
-							"parameter_type": 0,
-							"parameter_mmin": 0.0625,
-							"parameter_mmax": 16,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 1,
-							"parameter_initial": [
-								1
-							],
-							"parameter_exponent": 4.0875
-						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						196.6,
-						117.3,
 						43.0,
 						15.0
 					],
@@ -13746,7 +13662,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						400.0,
+						310.0,
 						2235.0,
 						80.0,
 						22.0
@@ -13754,7 +13670,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend mlr"
+					"text": "prepend tlr"
 				}
 			},
 			{
@@ -13764,7 +13680,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						490.0,
+						400.0,
 						2180.0,
 						44.0,
 						48.0
@@ -13773,12 +13689,12 @@
 						"",
 						"float"
 					],
-					"varname": "sh_alr",
+					"varname": "sh_mlr",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Amp Rate",
-							"parameter_shortname": "A Rate",
+							"parameter_longname": "Pitch Mod Rate",
+							"parameter_shortname": "M Rate",
 							"parameter_type": 0,
 							"parameter_mmin": 0.0625,
 							"parameter_mmax": 16,
@@ -13792,8 +13708,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						196.6,
-						143.0,
+						200.6,
+						117.3,
 						43.0,
 						15.0
 					],
@@ -13880,7 +13796,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						490.0,
+						400.0,
 						2235.0,
 						80.0,
 						22.0
@@ -13888,7 +13804,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend alr"
+					"text": "prepend mlr"
 				}
 			},
 			{
@@ -13898,7 +13814,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						580.0,
+						490.0,
 						2180.0,
 						44.0,
 						48.0
@@ -13907,12 +13823,12 @@
 						"",
 						"float"
 					],
-					"varname": "sh_rvlr",
+					"varname": "sh_alr",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Revoice Rate",
-							"parameter_shortname": "RV Rate",
+							"parameter_longname": "Amp Rate",
+							"parameter_shortname": "A Rate",
 							"parameter_type": 0,
 							"parameter_mmin": 0.0625,
 							"parameter_mmax": 16,
@@ -13926,8 +13842,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						196.6,
-						36.7,
+						200.6,
+						143.0,
 						43.0,
 						15.0
 					],
@@ -14014,7 +13930,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						580.0,
+						490.0,
 						2235.0,
 						80.0,
 						22.0
@@ -14022,7 +13938,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend rvlr"
+					"text": "prepend alr"
 				}
 			},
 			{
@@ -14032,7 +13948,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						670.0,
+						580.0,
 						2180.0,
 						44.0,
 						48.0
@@ -14041,12 +13957,12 @@
 						"",
 						"float"
 					],
-					"varname": "sh_vwlr",
+					"varname": "sh_rvlr",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Vowel Rate",
-							"parameter_shortname": "VW Rate",
+							"parameter_longname": "Revoice Rate",
+							"parameter_shortname": "RV Rate",
 							"parameter_type": 0,
 							"parameter_mmin": 0.0625,
 							"parameter_mmax": 16,
@@ -14060,8 +13976,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						196.6,
-						62.4,
+						200.6,
+						36.7,
 						43.0,
 						15.0
 					],
@@ -14148,7 +14064,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						670.0,
+						580.0,
 						2235.0,
 						80.0,
 						22.0
@@ -14156,7 +14072,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend vwlr"
+					"text": "prepend rvlr"
 				}
 			},
 			{
@@ -14166,7 +14082,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						760.0,
+						670.0,
 						2180.0,
 						44.0,
 						48.0
@@ -14175,12 +14091,12 @@
 						"",
 						"float"
 					],
-					"varname": "sh_svlr",
+					"varname": "sh_vwlr",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "FM Rate",
-							"parameter_shortname": "SV Rate",
+							"parameter_longname": "Vowel Rate",
+							"parameter_shortname": "VW Rate",
 							"parameter_type": 0,
 							"parameter_mmin": 0.0625,
 							"parameter_mmax": 16,
@@ -14194,8 +14110,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						196.6,
-						88.1,
+						200.6,
+						62.4,
 						43.0,
 						15.0
 					],
@@ -14282,7 +14198,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						760.0,
+						670.0,
 						2235.0,
 						80.0,
 						22.0
@@ -14290,7 +14206,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend svlr"
+					"text": "prepend vwlr"
 				}
 			},
 			{
@@ -14300,7 +14216,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						850.0,
+						760.0,
 						2180.0,
 						44.0,
 						48.0
@@ -14309,26 +14225,27 @@
 						"",
 						"float"
 					],
-					"varname": "sh_toff",
+					"varname": "sh_svlr",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Timbre Offset",
-							"parameter_shortname": "T Offset",
+							"parameter_longname": "FM Rate",
+							"parameter_shortname": "SV Rate",
 							"parameter_type": 0,
-							"parameter_mmin": 0,
-							"parameter_mmax": 100,
+							"parameter_mmin": 0.0625,
+							"parameter_mmax": 16,
 							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 5,
+							"parameter_unitstyle": 1,
 							"parameter_initial": [
-								0
-							]
+								1
+							],
+							"parameter_exponent": 4.0875
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						248.6,
-						11.0,
+						200.6,
+						88.1,
 						43.0,
 						15.0
 					],
@@ -14415,7 +14332,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						850.0,
+						760.0,
 						2235.0,
 						80.0,
 						22.0
@@ -14423,7 +14340,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend toff"
+					"text": "prepend svlr"
 				}
 			},
 			{
@@ -14433,7 +14350,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						940.0,
+						850.0,
 						2180.0,
 						44.0,
 						48.0
@@ -14442,12 +14359,12 @@
 						"",
 						"float"
 					],
-					"varname": "sh_moff",
+					"varname": "sh_toff",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Pitch Mod Offset",
-							"parameter_shortname": "M Offset",
+							"parameter_longname": "Timbre Offset",
+							"parameter_shortname": "T Offset",
 							"parameter_type": 0,
 							"parameter_mmin": 0,
 							"parameter_mmax": 100,
@@ -14460,8 +14377,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						248.6,
-						117.3,
+						252.6,
+						11.0,
 						43.0,
 						15.0
 					],
@@ -14548,7 +14465,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						940.0,
+						850.0,
 						2235.0,
 						80.0,
 						22.0
@@ -14556,7 +14473,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend moff"
+					"text": "prepend toff"
 				}
 			},
 			{
@@ -14566,7 +14483,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1030.0,
+						940.0,
 						2180.0,
 						44.0,
 						48.0
@@ -14575,12 +14492,12 @@
 						"",
 						"float"
 					],
-					"varname": "sh_aoff",
+					"varname": "sh_moff",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Amp Offset",
-							"parameter_shortname": "A Offset",
+							"parameter_longname": "Pitch Mod Offset",
+							"parameter_shortname": "M Offset",
 							"parameter_type": 0,
 							"parameter_mmin": 0,
 							"parameter_mmax": 100,
@@ -14593,8 +14510,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						248.6,
-						143.0,
+						252.6,
+						117.3,
 						43.0,
 						15.0
 					],
@@ -14681,7 +14598,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1030.0,
+						940.0,
 						2235.0,
 						80.0,
 						22.0
@@ -14689,7 +14606,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend aoff"
+					"text": "prepend moff"
 				}
 			},
 			{
@@ -14699,7 +14616,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1120.0,
+						1030.0,
 						2180.0,
 						44.0,
 						48.0
@@ -14708,12 +14625,12 @@
 						"",
 						"float"
 					],
-					"varname": "sh_rvoff",
+					"varname": "sh_aoff",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Revoice Offset",
-							"parameter_shortname": "RV Offset",
+							"parameter_longname": "Amp Offset",
+							"parameter_shortname": "A Offset",
 							"parameter_type": 0,
 							"parameter_mmin": 0,
 							"parameter_mmax": 100,
@@ -14726,8 +14643,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						248.6,
-						36.7,
+						252.6,
+						143.0,
 						43.0,
 						15.0
 					],
@@ -14814,7 +14731,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1120.0,
+						1030.0,
 						2235.0,
 						80.0,
 						22.0
@@ -14822,7 +14739,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend rvoff"
+					"text": "prepend aoff"
 				}
 			},
 			{
@@ -14832,7 +14749,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1210.0,
+						1120.0,
 						2180.0,
 						44.0,
 						48.0
@@ -14841,12 +14758,12 @@
 						"",
 						"float"
 					],
-					"varname": "sh_vwoff",
+					"varname": "sh_rvoff",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Vowel Offset",
-							"parameter_shortname": "VW Offset",
+							"parameter_longname": "Revoice Offset",
+							"parameter_shortname": "RV Offset",
 							"parameter_type": 0,
 							"parameter_mmin": 0,
 							"parameter_mmax": 100,
@@ -14859,8 +14776,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						248.6,
-						62.4,
+						252.6,
+						36.7,
 						43.0,
 						15.0
 					],
@@ -14947,7 +14864,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1210.0,
+						1120.0,
 						2235.0,
 						80.0,
 						22.0
@@ -14955,7 +14872,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend vwoff"
+					"text": "prepend rvoff"
 				}
 			},
 			{
@@ -14965,7 +14882,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1300.0,
+						1210.0,
 						2180.0,
 						44.0,
 						48.0
@@ -14974,12 +14891,12 @@
 						"",
 						"float"
 					],
-					"varname": "sh_svoff",
+					"varname": "sh_vwoff",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "FM Offset",
-							"parameter_shortname": "SV Offset",
+							"parameter_longname": "Vowel Offset",
+							"parameter_shortname": "VW Offset",
 							"parameter_type": 0,
 							"parameter_mmin": 0,
 							"parameter_mmax": 100,
@@ -14992,8 +14909,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						248.6,
-						88.1,
+						252.6,
+						62.4,
 						43.0,
 						15.0
 					],
@@ -15080,6 +14997,139 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
+						1210.0,
+						2235.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend vwoff"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-368",
+					"maxclass": "live.numbox",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1300.0,
+						2180.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_svoff",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "FM Offset",
+							"parameter_shortname": "SV Offset",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						252.6,
+						88.1,
+						43.0,
+						15.0
+					],
+					"appearance": 0,
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeslidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdbgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"inactivelcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-369",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
 						1300.0,
 						2235.0,
 						80.0,
@@ -15093,7 +15143,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-368",
+					"id": "obj-370",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -15131,7 +15181,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-369",
+					"id": "obj-371",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -15149,7 +15199,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-370",
+					"id": "obj-372",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -15187,7 +15237,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-371",
+					"id": "obj-373",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -15205,7 +15255,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-372",
+					"id": "obj-374",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -15243,7 +15293,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-373",
+					"id": "obj-375",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -15261,7 +15311,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-374",
+					"id": "obj-376",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -15299,7 +15349,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-375",
+					"id": "obj-377",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -15317,7 +15367,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-376",
+					"id": "obj-378",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -15355,7 +15405,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-377",
+					"id": "obj-379",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -15373,7 +15423,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-378",
+					"id": "obj-380",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -15405,143 +15455,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						740.5,
+						744.1,
 						79.14999999999999,
-						30.0,
-						36.0
-					],
-					"appearance": 0,
-					"activedialcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"dialcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activefgdialcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"fgdialcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activeneedlecolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"needlecolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"panelcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"color": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"triangle": 0,
-					"showname": 0,
-					"shownumber": 1
-				}
-			},
-			{
-				"box": {
-					"id": "obj-379",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						400.0,
-						2345.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend gcurve"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-380",
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						490.0,
-						2290.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_goff",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Offset",
-							"parameter_shortname": "Offset",
-							"parameter_type": 0,
-							"parameter_mmin": 0,
-							"parameter_mmax": 100,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 5,
-							"parameter_initial": [
-								0
-							]
-						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						740.5,
-						126.55,
 						30.0,
 						36.0
 					],
@@ -15630,6 +15545,141 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
+						400.0,
+						2345.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend gcurve"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-382",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						490.0,
+						2290.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_goff",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Offset",
+							"parameter_shortname": "Offset",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						744.1,
+						126.55,
+						30.0,
+						36.0
+					],
+					"appearance": 0,
+					"activedialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"dialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activefgdialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"fgdialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeneedlecolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"needlecolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"panelcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"color": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"triangle": 0,
+					"showname": 0,
+					"shownumber": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-383",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
 						490.0,
 						2345.0,
 						80.0,
@@ -15643,7 +15693,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-382",
+					"id": "obj-384",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -15677,142 +15727,7 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						300.6,
-						117.3,
-						30.0,
-						15.0
-					],
-					"appearance": 0,
-					"activebgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activeslidercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdbgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"inactivelcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"box": {
-					"id": "obj-383",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						580.0,
-						2345.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend mrlo"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-384",
-					"maxclass": "live.numbox",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						670.0,
-						2290.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_mrhi",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Pitch Mod Range High",
-							"parameter_shortname": "M Rng Hi",
-							"parameter_type": 0,
-							"parameter_mmin": 20,
-							"parameter_mmax": 20000,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 9,
-							"parameter_initial": [
-								20000
-							],
-							"parameter_exponent": 3.0,
-							"parameter_units": "%.0f"
-						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						343.6,
+						304.6,
 						117.3,
 						30.0,
 						15.0
@@ -15900,7 +15815,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						670.0,
+						580.0,
 						2345.0,
 						80.0,
 						22.0
@@ -15908,131 +15823,17 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend mrhi"
+					"text": "prepend mrlo"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-386",
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						760.0,
-						2290.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_mrlos",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Pitch Mod Range Low Slope",
-							"parameter_shortname": "M Rng Lo Sl",
-							"parameter_type": 2,
-							"parameter_mmin": 0,
-							"parameter_mmax": 2,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 0,
-							"parameter_initial": [
-								0
-							],
-							"parameter_enum": [
-								"12 dB",
-								"24 dB",
-								"48 dB"
-							]
-						}
-					}
-				}
-			},
-			{
-				"box": {
-					"id": "obj-387",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						760.0,
-						2345.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend mrlos"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-388",
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						850.0,
-						2290.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_mrhis",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Pitch Mod Range High Slope",
-							"parameter_shortname": "M Rng Hi Sl",
-							"parameter_type": 2,
-							"parameter_mmin": 0,
-							"parameter_mmax": 2,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 0,
-							"parameter_initial": [
-								0
-							],
-							"parameter_enum": [
-								"12 dB",
-								"24 dB",
-								"48 dB"
-							]
-						}
-					}
-				}
-			},
-			{
-				"box": {
-					"id": "obj-389",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						850.0,
-						2345.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend mrhis"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-390",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						940.0,
+						670.0,
 						2290.0,
 						44.0,
 						48.0
@@ -16041,19 +15842,19 @@
 						"",
 						"float"
 					],
-					"varname": "sh_arlo",
+					"varname": "sh_mrhi",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Amp Range Low",
-							"parameter_shortname": "A Rng Lo",
+							"parameter_longname": "Pitch Mod Range High",
+							"parameter_shortname": "M Rng Hi",
 							"parameter_type": 0,
 							"parameter_mmin": 20,
 							"parameter_mmax": 20000,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 9,
 							"parameter_initial": [
-								20
+								20000
 							],
 							"parameter_exponent": 3.0,
 							"parameter_units": "%.0f"
@@ -16061,8 +15862,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						300.6,
-						143.0,
+						347.6,
+						117.3,
 						30.0,
 						15.0
 					],
@@ -16144,12 +15945,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-391",
+					"id": "obj-387",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						940.0,
+						670.0,
 						2345.0,
 						80.0,
 						22.0
@@ -16157,7 +15958,121 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend arlo"
+					"text": "prepend mrhi"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-388",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						760.0,
+						2290.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_mrlos",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Pitch Mod Range Low Slope",
+							"parameter_shortname": "M Rng Lo Sl",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB",
+								"48 dB"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-389",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						760.0,
+						2345.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend mrlos"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-390",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						850.0,
+						2290.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_mrhis",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Pitch Mod Range High Slope",
+							"parameter_shortname": "M Rng Hi Sl",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB",
+								"48 dB"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-391",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						850.0,
+						2345.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend mrhis"
 				}
 			},
 			{
@@ -16167,7 +16082,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1030.0,
+						940.0,
 						2290.0,
 						44.0,
 						48.0
@@ -16176,19 +16091,19 @@
 						"",
 						"float"
 					],
-					"varname": "sh_arhi",
+					"varname": "sh_arlo",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Amp Range High",
-							"parameter_shortname": "A Rng Hi",
+							"parameter_longname": "Amp Range Low",
+							"parameter_shortname": "A Rng Lo",
 							"parameter_type": 0,
 							"parameter_mmin": 20,
 							"parameter_mmax": 20000,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 9,
 							"parameter_initial": [
-								20000
+								20
 							],
 							"parameter_exponent": 3.0,
 							"parameter_units": "%.0f"
@@ -16196,7 +16111,7 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						343.6,
+						304.6,
 						143.0,
 						30.0,
 						15.0
@@ -16284,7 +16199,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1030.0,
+						940.0,
 						2345.0,
 						80.0,
 						22.0
@@ -16292,131 +16207,17 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend arhi"
+					"text": "prepend arlo"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-394",
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						1120.0,
-						2290.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_arlos",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Amp Range Low Slope",
-							"parameter_shortname": "A Rng Lo Sl",
-							"parameter_type": 2,
-							"parameter_mmin": 0,
-							"parameter_mmax": 2,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 0,
-							"parameter_initial": [
-								0
-							],
-							"parameter_enum": [
-								"12 dB",
-								"24 dB",
-								"48 dB"
-							]
-						}
-					}
-				}
-			},
-			{
-				"box": {
-					"id": "obj-395",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						1120.0,
-						2345.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend arlos"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-396",
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						1210.0,
-						2290.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_arhis",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Amp Range High Slope",
-							"parameter_shortname": "A Rng Hi Sl",
-							"parameter_type": 2,
-							"parameter_mmin": 0,
-							"parameter_mmax": 2,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 0,
-							"parameter_initial": [
-								0
-							],
-							"parameter_enum": [
-								"12 dB",
-								"24 dB",
-								"48 dB"
-							]
-						}
-					}
-				}
-			},
-			{
-				"box": {
-					"id": "obj-397",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						1210.0,
-						2345.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend arhis"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-398",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1300.0,
+						1030.0,
 						2290.0,
 						44.0,
 						48.0
@@ -16425,19 +16226,19 @@
 						"",
 						"float"
 					],
-					"varname": "sh_rvrlo",
+					"varname": "sh_arhi",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Revoice Range Low",
-							"parameter_shortname": "RV Rng Lo",
+							"parameter_longname": "Amp Range High",
+							"parameter_shortname": "A Rng Hi",
 							"parameter_type": 0,
 							"parameter_mmin": 20,
 							"parameter_mmax": 20000,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 9,
 							"parameter_initial": [
-								20
+								20000
 							],
 							"parameter_exponent": 3.0,
 							"parameter_units": "%.0f"
@@ -16445,8 +16246,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						300.6,
-						36.7,
+						347.6,
+						143.0,
 						30.0,
 						15.0
 					],
@@ -16528,12 +16329,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-399",
+					"id": "obj-395",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1300.0,
+						1030.0,
 						2345.0,
 						80.0,
 						22.0
@@ -16541,7 +16342,121 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend rvrlo"
+					"text": "prepend arhi"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-396",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1120.0,
+						2290.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_arlos",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Amp Range Low Slope",
+							"parameter_shortname": "A Rng Lo Sl",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB",
+								"48 dB"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-397",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1120.0,
+						2345.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend arlos"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-398",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1210.0,
+						2290.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_arhis",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Amp Range High Slope",
+							"parameter_shortname": "A Rng Hi Sl",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB",
+								"48 dB"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-399",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1210.0,
+						2345.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend arhis"
 				}
 			},
 			{
@@ -16551,7 +16466,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1390.0,
+						1300.0,
 						2290.0,
 						44.0,
 						48.0
@@ -16560,19 +16475,19 @@
 						"",
 						"float"
 					],
-					"varname": "sh_rvrhi",
+					"varname": "sh_rvrlo",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Revoice Range High",
-							"parameter_shortname": "RV Rng Hi",
+							"parameter_longname": "Revoice Range Low",
+							"parameter_shortname": "RV Rng Lo",
 							"parameter_type": 0,
 							"parameter_mmin": 20,
 							"parameter_mmax": 20000,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 9,
 							"parameter_initial": [
-								20000
+								20
 							],
 							"parameter_exponent": 3.0,
 							"parameter_units": "%.0f"
@@ -16580,7 +16495,7 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						343.6,
+						304.6,
 						36.7,
 						30.0,
 						15.0
@@ -16668,7 +16583,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1390.0,
+						1300.0,
 						2345.0,
 						80.0,
 						22.0
@@ -16676,132 +16591,18 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend rvrhi"
+					"text": "prepend rvrlo"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-402",
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						40.0,
-						2400.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_rvrlos",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Revoice Range Low Slope",
-							"parameter_shortname": "RV Rng Lo Sl",
-							"parameter_type": 2,
-							"parameter_mmin": 0,
-							"parameter_mmax": 2,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 0,
-							"parameter_initial": [
-								0
-							],
-							"parameter_enum": [
-								"12 dB",
-								"24 dB",
-								"48 dB"
-							]
-						}
-					}
-				}
-			},
-			{
-				"box": {
-					"id": "obj-403",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						40.0,
-						2455.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend rvrlos"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-404",
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						130.0,
-						2400.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_rvrhis",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Revoice Range High Slope",
-							"parameter_shortname": "RV Rng Hi Sl",
-							"parameter_type": 2,
-							"parameter_mmin": 0,
-							"parameter_mmax": 2,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 0,
-							"parameter_initial": [
-								0
-							],
-							"parameter_enum": [
-								"12 dB",
-								"24 dB",
-								"48 dB"
-							]
-						}
-					}
-				}
-			},
-			{
-				"box": {
-					"id": "obj-405",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						130.0,
-						2455.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend rvrhis"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-406",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						220.0,
-						2400.0,
+						1390.0,
+						2290.0,
 						44.0,
 						48.0
 					],
@@ -16809,19 +16610,19 @@
 						"",
 						"float"
 					],
-					"varname": "sh_vwrlo",
+					"varname": "sh_rvrhi",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Vowel Range Low",
-							"parameter_shortname": "VW Rng Lo",
+							"parameter_longname": "Revoice Range High",
+							"parameter_shortname": "RV Rng Hi",
 							"parameter_type": 0,
 							"parameter_mmin": 20,
 							"parameter_mmax": 20000,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 9,
 							"parameter_initial": [
-								20
+								20000
 							],
 							"parameter_exponent": 3.0,
 							"parameter_units": "%.0f"
@@ -16829,8 +16630,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						300.6,
-						62.4,
+						347.6,
+						36.7,
 						30.0,
 						15.0
 					],
@@ -16912,12 +16713,69 @@
 			},
 			{
 				"box": {
-					"id": "obj-407",
+					"id": "obj-403",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						220.0,
+						1390.0,
+						2345.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend rvrhi"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-404",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						40.0,
+						2400.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_rvrlos",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Revoice Range Low Slope",
+							"parameter_shortname": "RV Rng Lo Sl",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB",
+								"48 dB"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-405",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						40.0,
 						2455.0,
 						80.0,
 						22.0
@@ -16925,7 +16783,64 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend vwrlo"
+					"text": "prepend rvrlos"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-406",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						130.0,
+						2400.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_rvrhis",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Revoice Range High Slope",
+							"parameter_shortname": "RV Rng Hi Sl",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB",
+								"48 dB"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-407",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						130.0,
+						2455.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend rvrhis"
 				}
 			},
 			{
@@ -16935,7 +16850,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						310.0,
+						220.0,
 						2400.0,
 						44.0,
 						48.0
@@ -16944,19 +16859,19 @@
 						"",
 						"float"
 					],
-					"varname": "sh_vwrhi",
+					"varname": "sh_vwrlo",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Vowel Range High",
-							"parameter_shortname": "VW Rng Hi",
+							"parameter_longname": "Vowel Range Low",
+							"parameter_shortname": "VW Rng Lo",
 							"parameter_type": 0,
 							"parameter_mmin": 20,
 							"parameter_mmax": 20000,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 9,
 							"parameter_initial": [
-								20000
+								20
 							],
 							"parameter_exponent": 3.0,
 							"parameter_units": "%.0f"
@@ -16964,7 +16879,7 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						343.6,
+						304.6,
 						62.4,
 						30.0,
 						15.0
@@ -17052,7 +16967,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						310.0,
+						220.0,
 						2455.0,
 						80.0,
 						22.0
@@ -17060,131 +16975,17 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend vwrhi"
+					"text": "prepend vwrlo"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-410",
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						400.0,
-						2400.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_vwrlos",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Vowel Range Low Slope",
-							"parameter_shortname": "VW Rng Lo Sl",
-							"parameter_type": 2,
-							"parameter_mmin": 0,
-							"parameter_mmax": 2,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 0,
-							"parameter_initial": [
-								0
-							],
-							"parameter_enum": [
-								"12 dB",
-								"24 dB",
-								"48 dB"
-							]
-						}
-					}
-				}
-			},
-			{
-				"box": {
-					"id": "obj-411",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						400.0,
-						2455.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend vwrlos"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-412",
-					"maxclass": "live.dial",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						490.0,
-						2400.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_vwrhis",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Vowel Range High Slope",
-							"parameter_shortname": "VW Rng Hi Sl",
-							"parameter_type": 2,
-							"parameter_mmin": 0,
-							"parameter_mmax": 2,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 0,
-							"parameter_initial": [
-								0
-							],
-							"parameter_enum": [
-								"12 dB",
-								"24 dB",
-								"48 dB"
-							]
-						}
-					}
-				}
-			},
-			{
-				"box": {
-					"id": "obj-413",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						490.0,
-						2455.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend vwrhis"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-414",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						580.0,
+						310.0,
 						2400.0,
 						44.0,
 						48.0
@@ -17193,19 +16994,19 @@
 						"",
 						"float"
 					],
-					"varname": "sh_svrlo",
+					"varname": "sh_vwrhi",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "FM Range Low",
-							"parameter_shortname": "SV Rng Lo",
+							"parameter_longname": "Vowel Range High",
+							"parameter_shortname": "VW Rng Hi",
 							"parameter_type": 0,
 							"parameter_mmin": 20,
 							"parameter_mmax": 20000,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 9,
 							"parameter_initial": [
-								20
+								20000
 							],
 							"parameter_exponent": 3.0,
 							"parameter_units": "%.0f"
@@ -17213,8 +17014,8 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						300.6,
-						88.1,
+						347.6,
+						62.4,
 						30.0,
 						15.0
 					],
@@ -17296,12 +17097,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-415",
+					"id": "obj-411",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						580.0,
+						310.0,
 						2455.0,
 						80.0,
 						22.0
@@ -17309,7 +17110,121 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend svrlo"
+					"text": "prepend vwrhi"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-412",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						400.0,
+						2400.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_vwrlos",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Vowel Range Low Slope",
+							"parameter_shortname": "VW Rng Lo Sl",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB",
+								"48 dB"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-413",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						400.0,
+						2455.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend vwrlos"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-414",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						490.0,
+						2400.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_vwrhis",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Vowel Range High Slope",
+							"parameter_shortname": "VW Rng Hi Sl",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 2,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"12 dB",
+								"24 dB",
+								"48 dB"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-415",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						490.0,
+						2455.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend vwrhis"
 				}
 			},
 			{
@@ -17319,7 +17234,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						670.0,
+						580.0,
 						2400.0,
 						44.0,
 						48.0
@@ -17328,19 +17243,19 @@
 						"",
 						"float"
 					],
-					"varname": "sh_svrhi",
+					"varname": "sh_svrlo",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "FM Range High",
-							"parameter_shortname": "SV Rng Hi",
+							"parameter_longname": "FM Range Low",
+							"parameter_shortname": "SV Rng Lo",
 							"parameter_type": 0,
 							"parameter_mmin": 20,
 							"parameter_mmax": 20000,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 9,
 							"parameter_initial": [
-								20000
+								20
 							],
 							"parameter_exponent": 3.0,
 							"parameter_units": "%.0f"
@@ -17348,7 +17263,7 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						343.6,
+						304.6,
 						88.1,
 						30.0,
 						15.0
@@ -17436,6 +17351,141 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
+						580.0,
+						2455.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend svrlo"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-418",
+					"maxclass": "live.numbox",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						670.0,
+						2400.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_svrhi",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "FM Range High",
+							"parameter_shortname": "SV Rng Hi",
+							"parameter_type": 0,
+							"parameter_mmin": 20,
+							"parameter_mmax": 20000,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								20000
+							],
+							"parameter_exponent": 3.0,
+							"parameter_units": "%.0f"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						347.6,
+						88.1,
+						30.0,
+						15.0
+					],
+					"appearance": 0,
+					"activebgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeslidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activetricolor2": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"lcdbgcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"inactivelcdcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-419",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
 						670.0,
 						2455.0,
 						80.0,
@@ -17449,7 +17499,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-418",
+					"id": "obj-420",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -17488,7 +17538,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-419",
+					"id": "obj-421",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -17506,7 +17556,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-420",
+					"id": "obj-422",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -17545,7 +17595,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-421",
+					"id": "obj-423",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -17563,7 +17613,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-422",
+					"id": "obj-424",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -17597,116 +17647,10 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						393.6,
+						397.6,
 						117.3,
 						85.0,
 						15.0
-					],
-					"showname": 0,
-					"shownumber": 1,
-					"relative": 0,
-					"slidercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"trioncolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tribordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"modulationcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"orientation": 1,
-					"hidden": 1
-				}
-			},
-			{
-				"box": {
-					"id": "obj-423",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						940.0,
-						2455.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend glide"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-424",
-					"maxclass": "live.slider",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						1030.0,
-						2400.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_padx",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Pad X",
-							"parameter_shortname": "Pad X",
-							"parameter_type": 0,
-							"parameter_mmin": 0,
-							"parameter_mmax": 100,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 5,
-							"parameter_initial": [
-								50
-							]
-						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						282.0,
-						144.6,
-						37.0,
-						14.0
 					],
 					"showname": 0,
 					"shownumber": 1,
@@ -17764,7 +17708,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1030.0,
+						940.0,
 						2455.0,
 						80.0,
 						22.0
@@ -17772,7 +17716,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend padx"
+					"text": "prepend glide"
 				}
 			},
 			{
@@ -17782,7 +17726,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1120.0,
+						1030.0,
 						2400.0,
 						44.0,
 						48.0
@@ -17791,12 +17735,12 @@
 						"",
 						"float"
 					],
-					"varname": "sh_pady",
+					"varname": "sh_padx",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Pad Y",
-							"parameter_shortname": "Pad Y",
+							"parameter_longname": "Pad X",
+							"parameter_shortname": "Pad X",
 							"parameter_type": 0,
 							"parameter_mmin": 0,
 							"parameter_mmax": 100,
@@ -17809,9 +17753,9 @@
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						323.0,
+						278.0,
 						144.6,
-						37.0,
+						34.0,
 						14.0
 					],
 					"showname": 0,
@@ -17870,7 +17814,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1120.0,
+						1030.0,
 						2455.0,
 						80.0,
 						22.0
@@ -17878,151 +17822,17 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend pady"
+					"text": "prepend padx"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-428",
-					"maxclass": "live.numbox",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						1210.0,
-						2400.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_tturn",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Timbre Turn",
-							"parameter_shortname": "T Turn",
-							"parameter_type": 0,
-							"parameter_mmin": 0,
-							"parameter_mmax": 359,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 9,
-							"parameter_initial": [
-								0
-							],
-							"parameter_units": "%.0f deg"
-						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						447.6,
-						11.0,
-						45.0,
-						15.0
-					],
-					"appearance": 0,
-					"activebgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activeslidercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdbgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"inactivelcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"box": {
-					"id": "obj-429",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						1210.0,
-						2455.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend tturn"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-430",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1300.0,
+						1120.0,
 						2400.0,
 						44.0,
 						48.0
@@ -18031,28 +17841,28 @@
 						"",
 						"float"
 					],
-					"varname": "sh_tfol",
+					"varname": "sh_pady",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Timbre Follow",
-							"parameter_shortname": "T Follow",
+							"parameter_longname": "Pad Y",
+							"parameter_shortname": "Pad Y",
 							"parameter_type": 0,
 							"parameter_mmin": 0,
 							"parameter_mmax": 100,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 5,
 							"parameter_initial": [
-								100
+								50
 							]
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						501.6,
-						11.0,
-						64.0,
-						15.0
+						316.0,
+						144.6,
+						34.0,
+						14.0
 					],
 					"showname": 0,
 					"shownumber": 1,
@@ -18105,12 +17915,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-431",
+					"id": "obj-429",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1300.0,
+						1120.0,
 						2455.0,
 						80.0,
 						22.0
@@ -18118,7 +17928,60 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend tfol"
+					"text": "prepend pady"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-430",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1210.0,
+						2400.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_tturn",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Timbre Turn",
+							"parameter_shortname": "T Turn",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 359,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								0
+							],
+							"parameter_units": "%.0f deg"
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-431",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1210.0,
+						2455.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend tturn"
 				}
 			},
 			{
@@ -18128,7 +17991,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1390.0,
+						1300.0,
 						2400.0,
 						44.0,
 						48.0
@@ -18137,27 +18000,27 @@
 						"",
 						"float"
 					],
-					"varname": "sh_tpcv",
+					"varname": "sh_tfol",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Timbre Pad Curve",
-							"parameter_shortname": "T Pad Crv",
+							"parameter_longname": "Timbre Follow",
+							"parameter_shortname": "T Follow",
 							"parameter_type": 0,
-							"parameter_mmin": -100,
+							"parameter_mmin": 0,
 							"parameter_mmax": 100,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 5,
 							"parameter_initial": [
-								0
+								100
 							]
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						574.6,
+						505.6,
 						11.0,
-						71.0,
+						64.0,
 						15.0
 					],
 					"showname": 0,
@@ -18216,7 +18079,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1390.0,
+						1300.0,
 						2455.0,
 						80.0,
 						22.0
@@ -18224,152 +18087,18 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend tpcv"
+					"text": "prepend tfol"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-434",
-					"maxclass": "live.numbox",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						40.0,
-						2510.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_mturn",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Pitch Mod Turn",
-							"parameter_shortname": "M Turn",
-							"parameter_type": 0,
-							"parameter_mmin": 0,
-							"parameter_mmax": 359,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 9,
-							"parameter_initial": [
-								120
-							],
-							"parameter_units": "%.0f deg"
-						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						447.6,
-						117.3,
-						45.0,
-						15.0
-					],
-					"appearance": 0,
-					"activebgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activeslidercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdbgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"inactivelcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"box": {
-					"id": "obj-435",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						40.0,
-						2565.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend mturn"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-436",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						130.0,
-						2510.0,
+						1390.0,
+						2400.0,
 						44.0,
 						48.0
 					],
@@ -18377,27 +18106,27 @@
 						"",
 						"float"
 					],
-					"varname": "sh_mfol",
+					"varname": "sh_tpcv",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Pitch Mod Follow",
-							"parameter_shortname": "M Follow",
+							"parameter_longname": "Timbre Pad Curve",
+							"parameter_shortname": "T Pad Crv",
 							"parameter_type": 0,
-							"parameter_mmin": 0,
+							"parameter_mmin": -100,
 							"parameter_mmax": 100,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 5,
 							"parameter_initial": [
-								100
+								0
 							]
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						501.6,
-						117.3,
-						64.0,
+						578.6,
+						11.0,
+						71.0,
 						15.0
 					],
 					"showname": 0,
@@ -18451,12 +18180,65 @@
 			},
 			{
 				"box": {
+					"id": "obj-435",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1390.0,
+						2455.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend tpcv"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-436",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						40.0,
+						2510.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_mturn",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Pitch Mod Turn",
+							"parameter_shortname": "M Turn",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 359,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								120
+							],
+							"parameter_units": "%.0f deg"
+						}
+					}
+				}
+			},
+			{
+				"box": {
 					"id": "obj-437",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						130.0,
+						40.0,
 						2565.0,
 						80.0,
 						22.0
@@ -18464,7 +18246,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend mfol"
+					"text": "prepend mturn"
 				}
 			},
 			{
@@ -18474,7 +18256,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						220.0,
+						130.0,
 						2510.0,
 						44.0,
 						48.0
@@ -18483,27 +18265,27 @@
 						"",
 						"float"
 					],
-					"varname": "sh_mpcv",
+					"varname": "sh_mfol",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Pitch Mod Pad Curve",
-							"parameter_shortname": "M Pad Crv",
+							"parameter_longname": "Pitch Mod Follow",
+							"parameter_shortname": "M Follow",
 							"parameter_type": 0,
-							"parameter_mmin": -100,
+							"parameter_mmin": 0,
 							"parameter_mmax": 100,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 5,
 							"parameter_initial": [
-								0
+								100
 							]
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						574.6,
+						505.6,
 						117.3,
-						71.0,
+						64.0,
 						15.0
 					],
 					"showname": 0,
@@ -18562,7 +18344,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						220.0,
+						130.0,
 						2565.0,
 						80.0,
 						22.0
@@ -18570,151 +18352,17 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend mpcv"
+					"text": "prepend mfol"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-440",
-					"maxclass": "live.numbox",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						310.0,
-						2510.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_aturn",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Amp Turn",
-							"parameter_shortname": "A Turn",
-							"parameter_type": 0,
-							"parameter_mmin": 0,
-							"parameter_mmax": 359,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 9,
-							"parameter_initial": [
-								150
-							],
-							"parameter_units": "%.0f deg"
-						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						447.6,
-						143.0,
-						45.0,
-						15.0
-					],
-					"appearance": 0,
-					"activebgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activeslidercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdbgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"inactivelcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"box": {
-					"id": "obj-441",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						310.0,
-						2565.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend aturn"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-442",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						400.0,
+						220.0,
 						2510.0,
 						44.0,
 						48.0
@@ -18723,27 +18371,27 @@
 						"",
 						"float"
 					],
-					"varname": "sh_afol",
+					"varname": "sh_mpcv",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Amp Follow",
-							"parameter_shortname": "A Follow",
+							"parameter_longname": "Pitch Mod Pad Curve",
+							"parameter_shortname": "M Pad Crv",
 							"parameter_type": 0,
-							"parameter_mmin": 0,
+							"parameter_mmin": -100,
 							"parameter_mmax": 100,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 5,
 							"parameter_initial": [
-								100
+								0
 							]
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						501.6,
-						143.0,
-						64.0,
+						578.6,
+						117.3,
+						71.0,
 						15.0
 					],
 					"showname": 0,
@@ -18797,12 +18445,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-443",
+					"id": "obj-441",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						400.0,
+						220.0,
 						2565.0,
 						80.0,
 						22.0
@@ -18810,7 +18458,60 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend afol"
+					"text": "prepend mpcv"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-442",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						310.0,
+						2510.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_aturn",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Amp Turn",
+							"parameter_shortname": "A Turn",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 359,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								150
+							],
+							"parameter_units": "%.0f deg"
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-443",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						310.0,
+						2565.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend aturn"
 				}
 			},
 			{
@@ -18820,7 +18521,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						490.0,
+						400.0,
 						2510.0,
 						44.0,
 						48.0
@@ -18829,27 +18530,27 @@
 						"",
 						"float"
 					],
-					"varname": "sh_apcv",
+					"varname": "sh_afol",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Amp Pad Curve",
-							"parameter_shortname": "A Pad Crv",
+							"parameter_longname": "Amp Follow",
+							"parameter_shortname": "A Follow",
 							"parameter_type": 0,
-							"parameter_mmin": -100,
+							"parameter_mmin": 0,
 							"parameter_mmax": 100,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 5,
 							"parameter_initial": [
-								0
+								100
 							]
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						574.6,
+						505.6,
 						143.0,
-						71.0,
+						64.0,
 						15.0
 					],
 					"showname": 0,
@@ -18908,7 +18609,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						490.0,
+						400.0,
 						2565.0,
 						80.0,
 						22.0
@@ -18916,151 +18617,17 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend apcv"
+					"text": "prepend afol"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-446",
-					"maxclass": "live.numbox",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						580.0,
-						2510.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_rvturn",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Revoice Turn",
-							"parameter_shortname": "RV Turn",
-							"parameter_type": 0,
-							"parameter_mmin": 0,
-							"parameter_mmax": 359,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 9,
-							"parameter_initial": [
-								30
-							],
-							"parameter_units": "%.0f deg"
-						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						447.6,
-						36.7,
-						45.0,
-						15.0
-					],
-					"appearance": 0,
-					"activebgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activeslidercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdbgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"inactivelcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"box": {
-					"id": "obj-447",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						580.0,
-						2565.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend rvturn"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-448",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						670.0,
+						490.0,
 						2510.0,
 						44.0,
 						48.0
@@ -19069,27 +18636,27 @@
 						"",
 						"float"
 					],
-					"varname": "sh_rvfol",
+					"varname": "sh_apcv",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Revoice Follow",
-							"parameter_shortname": "RV Follow",
+							"parameter_longname": "Amp Pad Curve",
+							"parameter_shortname": "A Pad Crv",
 							"parameter_type": 0,
-							"parameter_mmin": 0,
+							"parameter_mmin": -100,
 							"parameter_mmax": 100,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 5,
 							"parameter_initial": [
-								100
+								0
 							]
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						501.6,
-						36.7,
-						64.0,
+						578.6,
+						143.0,
+						71.0,
 						15.0
 					],
 					"showname": 0,
@@ -19143,12 +18710,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-449",
+					"id": "obj-447",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						670.0,
+						490.0,
 						2565.0,
 						80.0,
 						22.0
@@ -19156,7 +18723,60 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend rvfol"
+					"text": "prepend apcv"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-448",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						580.0,
+						2510.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_rvturn",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Revoice Turn",
+							"parameter_shortname": "RV Turn",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 359,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								30
+							],
+							"parameter_units": "%.0f deg"
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-449",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						580.0,
+						2565.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend rvturn"
 				}
 			},
 			{
@@ -19166,7 +18786,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						760.0,
+						670.0,
 						2510.0,
 						44.0,
 						48.0
@@ -19175,27 +18795,27 @@
 						"",
 						"float"
 					],
-					"varname": "sh_rvpcv",
+					"varname": "sh_rvfol",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Revoice Pad Curve",
-							"parameter_shortname": "RV Pad Crv",
+							"parameter_longname": "Revoice Follow",
+							"parameter_shortname": "RV Follow",
 							"parameter_type": 0,
-							"parameter_mmin": -100,
+							"parameter_mmin": 0,
 							"parameter_mmax": 100,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 5,
 							"parameter_initial": [
-								0
+								100
 							]
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						574.6,
+						505.6,
 						36.7,
-						71.0,
+						64.0,
 						15.0
 					],
 					"showname": 0,
@@ -19254,7 +18874,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						760.0,
+						670.0,
 						2565.0,
 						80.0,
 						22.0
@@ -19262,151 +18882,17 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend rvpcv"
+					"text": "prepend rvfol"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-452",
-					"maxclass": "live.numbox",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						850.0,
-						2510.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_vwturn",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "Vowel Turn",
-							"parameter_shortname": "VW Turn",
-							"parameter_type": 0,
-							"parameter_mmin": 0,
-							"parameter_mmax": 359,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 9,
-							"parameter_initial": [
-								60
-							],
-							"parameter_units": "%.0f deg"
-						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						447.6,
-						62.4,
-						45.0,
-						15.0
-					],
-					"appearance": 0,
-					"activebgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activeslidercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdbgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"inactivelcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"box": {
-					"id": "obj-453",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						850.0,
-						2565.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend vwturn"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-454",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						940.0,
+						760.0,
 						2510.0,
 						44.0,
 						48.0
@@ -19415,27 +18901,27 @@
 						"",
 						"float"
 					],
-					"varname": "sh_vwfol",
+					"varname": "sh_rvpcv",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Vowel Follow",
-							"parameter_shortname": "VW Follow",
+							"parameter_longname": "Revoice Pad Curve",
+							"parameter_shortname": "RV Pad Crv",
 							"parameter_type": 0,
-							"parameter_mmin": 0,
+							"parameter_mmin": -100,
 							"parameter_mmax": 100,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 5,
 							"parameter_initial": [
-								100
+								0
 							]
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						501.6,
-						62.4,
-						64.0,
+						578.6,
+						36.7,
+						71.0,
 						15.0
 					],
 					"showname": 0,
@@ -19489,12 +18975,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-455",
+					"id": "obj-453",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						940.0,
+						760.0,
 						2565.0,
 						80.0,
 						22.0
@@ -19502,7 +18988,60 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend vwfol"
+					"text": "prepend rvpcv"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-454",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						850.0,
+						2510.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_vwturn",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Vowel Turn",
+							"parameter_shortname": "VW Turn",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 359,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								60
+							],
+							"parameter_units": "%.0f deg"
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-455",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						850.0,
+						2565.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend vwturn"
 				}
 			},
 			{
@@ -19512,7 +19051,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1030.0,
+						940.0,
 						2510.0,
 						44.0,
 						48.0
@@ -19521,27 +19060,27 @@
 						"",
 						"float"
 					],
-					"varname": "sh_vwpcv",
+					"varname": "sh_vwfol",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "Vowel Pad Curve",
-							"parameter_shortname": "VW Pad Crv",
+							"parameter_longname": "Vowel Follow",
+							"parameter_shortname": "VW Follow",
 							"parameter_type": 0,
-							"parameter_mmin": -100,
+							"parameter_mmin": 0,
 							"parameter_mmax": 100,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 5,
 							"parameter_initial": [
-								0
+								100
 							]
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						574.6,
+						505.6,
 						62.4,
-						71.0,
+						64.0,
 						15.0
 					],
 					"showname": 0,
@@ -19600,7 +19139,7 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1030.0,
+						940.0,
 						2565.0,
 						80.0,
 						22.0
@@ -19608,151 +19147,17 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend vwpcv"
+					"text": "prepend vwfol"
 				}
 			},
 			{
 				"box": {
 					"id": "obj-458",
-					"maxclass": "live.numbox",
-					"numinlets": 1,
-					"numoutlets": 2,
-					"patching_rect": [
-						1120.0,
-						2510.0,
-						44.0,
-						48.0
-					],
-					"outlettype": [
-						"",
-						"float"
-					],
-					"varname": "sh_svturn",
-					"parameter_enable": 1,
-					"saved_attribute_attributes": {
-						"valueof": {
-							"parameter_longname": "FM Turn",
-							"parameter_shortname": "SV Turn",
-							"parameter_type": 0,
-							"parameter_mmin": 0,
-							"parameter_mmax": 359,
-							"parameter_initial_enable": 1,
-							"parameter_unitstyle": 9,
-							"parameter_initial": [
-								90
-							],
-							"parameter_units": "%.0f deg"
-						}
-					},
-					"presentation": 1,
-					"presentation_rect": [
-						447.6,
-						88.1,
-						45.0,
-						15.0
-					],
-					"appearance": 0,
-					"activebgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activeslidercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"bordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"focusbordercolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"textcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"tricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"activetricolor2": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"lcdbgcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"inactivelcdcolor": [
-						0.0,
-						0.0,
-						0.0,
-						0
-					],
-					"hidden": 1
-				}
-			},
-			{
-				"box": {
-					"id": "obj-459",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"patching_rect": [
-						1120.0,
-						2565.0,
-						80.0,
-						22.0
-					],
-					"outlettype": [
-						""
-					],
-					"text": "prepend svturn"
-				}
-			},
-			{
-				"box": {
-					"id": "obj-460",
 					"maxclass": "live.slider",
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1210.0,
+						1030.0,
 						2510.0,
 						44.0,
 						48.0
@@ -19761,27 +19166,27 @@
 						"",
 						"float"
 					],
-					"varname": "sh_svfol",
+					"varname": "sh_vwpcv",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "FM Follow",
-							"parameter_shortname": "SV Follow",
+							"parameter_longname": "Vowel Pad Curve",
+							"parameter_shortname": "VW Pad Crv",
 							"parameter_type": 0,
-							"parameter_mmin": 0,
+							"parameter_mmin": -100,
 							"parameter_mmax": 100,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 5,
 							"parameter_initial": [
-								100
+								0
 							]
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						501.6,
-						88.1,
-						64.0,
+						578.6,
+						62.4,
+						71.0,
 						15.0
 					],
 					"showname": 0,
@@ -19835,12 +19240,12 @@
 			},
 			{
 				"box": {
-					"id": "obj-461",
+					"id": "obj-459",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
-						1210.0,
+						1030.0,
 						2565.0,
 						80.0,
 						22.0
@@ -19848,7 +19253,60 @@
 					"outlettype": [
 						""
 					],
-					"text": "prepend svfol"
+					"text": "prepend vwpcv"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-460",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1120.0,
+						2510.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_svturn",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "FM Turn",
+							"parameter_shortname": "SV Turn",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 359,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								90
+							],
+							"parameter_units": "%.0f deg"
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-461",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1120.0,
+						2565.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend svturn"
 				}
 			},
 			{
@@ -19858,7 +19316,7 @@
 					"numinlets": 1,
 					"numoutlets": 2,
 					"patching_rect": [
-						1300.0,
+						1210.0,
 						2510.0,
 						44.0,
 						48.0
@@ -19867,27 +19325,27 @@
 						"",
 						"float"
 					],
-					"varname": "sh_svpcv",
+					"varname": "sh_svfol",
 					"parameter_enable": 1,
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_longname": "FM Pad Curve",
-							"parameter_shortname": "SV Pad Crv",
+							"parameter_longname": "FM Follow",
+							"parameter_shortname": "SV Follow",
 							"parameter_type": 0,
-							"parameter_mmin": -100,
+							"parameter_mmin": 0,
 							"parameter_mmax": 100,
 							"parameter_initial_enable": 1,
 							"parameter_unitstyle": 5,
 							"parameter_initial": [
-								0
+								100
 							]
 						}
 					},
 					"presentation": 1,
 					"presentation_rect": [
-						574.6,
+						505.6,
 						88.1,
-						71.0,
+						64.0,
 						15.0
 					],
 					"showname": 0,
@@ -19946,6 +19404,112 @@
 					"numinlets": 1,
 					"numoutlets": 1,
 					"patching_rect": [
+						1210.0,
+						2565.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend svfol"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-464",
+					"maxclass": "live.slider",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1300.0,
+						2510.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_svpcv",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "FM Pad Curve",
+							"parameter_shortname": "SV Pad Crv",
+							"parameter_type": 0,
+							"parameter_mmin": -100,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						578.6,
+						88.1,
+						71.0,
+						15.0
+					],
+					"showname": 0,
+					"shownumber": 1,
+					"relative": 0,
+					"slidercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"trioncolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tribordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"modulationcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"orientation": 1,
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-465",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
 						1300.0,
 						2565.0,
 						80.0,
@@ -19955,6 +19519,660 @@
 						""
 					],
 					"text": "prepend svpcv"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-466",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						1390.0,
+						2510.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_padloop",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Pad Loop",
+							"parameter_shortname": "Pad Loop",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"Stop",
+								"Loop"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-467",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						1390.0,
+						2565.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend padloop"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-468",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						40.0,
+						2620.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_fmute",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Fundamental Mute",
+							"parameter_shortname": "Fund Mute",
+							"parameter_type": 2,
+							"parameter_mmin": 0,
+							"parameter_mmax": 1,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 0,
+							"parameter_initial": [
+								0
+							],
+							"parameter_enum": [
+								"Off",
+								"On"
+							]
+						}
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-469",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						40.0,
+						2675.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend fmute"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-470",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						130.0,
+						2620.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_mem",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Memory",
+							"parameter_shortname": "Memory",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 21,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 9,
+							"parameter_initial": [
+								0
+							],
+							"parameter_exponent": 2.5,
+							"parameter_units": "%.2f s"
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						897.7,
+						79.14999999999999,
+						30.0,
+						36.0
+					],
+					"appearance": 0,
+					"activedialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"dialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activefgdialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"fgdialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeneedlecolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"needlecolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"panelcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"color": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"triangle": 0,
+					"showname": 0,
+					"shownumber": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-471",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						130.0,
+						2675.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend mem"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-472",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						220.0,
+						2620.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_vlev",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Velocity Level",
+							"parameter_shortname": "Vel Level",
+							"parameter_type": 0,
+							"parameter_mmin": 0,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								100
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						820.9,
+						31.75,
+						30.0,
+						36.0
+					],
+					"appearance": 0,
+					"activedialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"dialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activefgdialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"fgdialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeneedlecolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"needlecolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"panelcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"color": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"triangle": 0,
+					"showname": 0,
+					"shownumber": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-473",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						220.0,
+						2675.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend vlev"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-474",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						310.0,
+						2620.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_vfenv",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Velocity Filter Env",
+							"parameter_shortname": "Vel F Env",
+							"parameter_type": 0,
+							"parameter_mmin": -100,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						820.9,
+						79.14999999999999,
+						30.0,
+						36.0
+					],
+					"appearance": 0,
+					"activedialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"dialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activefgdialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"fgdialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeneedlecolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"needlecolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"panelcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"color": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"triangle": 0,
+					"showname": 0,
+					"shownumber": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-475",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						310.0,
+						2675.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend vfenv"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-476",
+					"maxclass": "live.dial",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"patching_rect": [
+						400.0,
+						2620.0,
+						44.0,
+						48.0
+					],
+					"outlettype": [
+						"",
+						"float"
+					],
+					"varname": "sh_vfm",
+					"parameter_enable": 1,
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_longname": "Velocity FM",
+							"parameter_shortname": "Vel FM",
+							"parameter_type": 0,
+							"parameter_mmin": -100,
+							"parameter_mmax": 100,
+							"parameter_initial_enable": 1,
+							"parameter_unitstyle": 5,
+							"parameter_initial": [
+								0
+							]
+						}
+					},
+					"presentation": 1,
+					"presentation_rect": [
+						820.9,
+						126.55,
+						30.0,
+						36.0
+					],
+					"appearance": 0,
+					"activedialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"dialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activefgdialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"fgdialcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"activeneedlecolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"needlecolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"textcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"bordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"focusbordercolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"panelcolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"tricolor": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"color": [
+						0.0,
+						0.0,
+						0.0,
+						0
+					],
+					"triangle": 0,
+					"showname": 0,
+					"shownumber": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-477",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"patching_rect": [
+						400.0,
+						2675.0,
+						80.0,
+						22.0
+					],
+					"outlettype": [
+						""
+					],
+					"text": "prepend vfm"
 				}
 			},
 			{
@@ -19974,7 +20192,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						122.0,
+						126.0,
 						96.4,
 						94.0,
 						55.0
@@ -19985,7 +20203,7 @@
 					"border": 0,
 					"background": 0,
 					"hidden": 1,
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how the lane goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE: a key played while another is held slides in from the note before) and its RANDOM switches; RANDOM: COMMIT's Roll gives each lane whose switch is on a random picker stroke, ACTION's a random Path or Seq action, as many as the count beside it (x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, down to silence, its HI and LO cut and their 12 / 24 / 48 dB slopes; FUND's M mutes the fundamental alone), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VELOCITY (how much a key's velocity sets the LEVEL, the FILTER ENV and FM; below 0 soft keys get the most), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE; MEMORY: how long the tones a lane takes away or moves ring on, the top: until the key is let go; GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out; Stop: a lane pushed past its last point stands there, Loop: it goes on into its first. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper"
 				}
 			},
@@ -20006,7 +20224,7 @@
 					],
 					"presentation": 1,
 					"presentation_rect": [
-						393.6,
+						397.6,
 						52.7,
 						85.0,
 						25.0
@@ -20017,13 +20235,13 @@
 					"border": 0,
 					"background": 0,
 					"hidden": 1,
-					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it (drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.",
+					"annotation": "Sshaper: a sound built sine by sine. Hold a note or a chord. Click a lane (TIMBRE, REVOICE, VOWEL, FM, VIBRATO, AMP) to open its page, click or drag on one of its tools for its amount: the picture shows what it does (double-click: its usual amount). Then press on the SPECTRUM: where you press is the aim, move sideways to widen the band, higher for stronger; let go to keep it (a new point on the lane, shown under POINTS). Move down into the re-roll / cancel strip to drop the pull (let go there: nothing kept); move back up out of it for a new roll of the tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how the lane goes from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE: a key played while another is held slides in from the note before) and its RANDOM switches; RANDOM: COMMIT's Roll gives each lane whose switch is on a random picker stroke, ACTION's a random Path or Seq action, as many as the count beside it (x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound column: TONE (each layer's level, down to silence, its HI and LO cut and their 12 / 24 / 48 dB slopes; FUND's M mutes the fundamental alone), LANES (RATE, CURVE AMT scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VELOCITY (how much a key's velocity sets the LEVEL, the FILTER ENV and FM; below 0 soft keys get the most), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE; MEMORY: how long the tones a lane takes away or moves ring on, the top: until the key is let go; GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it takes, CURVE how the push grows from the middle out; Stop: a lane pushed past its last point stands there, Loop: it goes on into its first. Every knob, slider and box can be automated.",
 					"annotation_name": "Sshaper"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-464",
+					"id": "obj-478",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 6,
@@ -20046,7 +20264,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-465",
+					"id": "obj-479",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -20065,7 +20283,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-466",
+					"id": "obj-480",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -20078,12 +20296,12 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_list, script show sh_show, script show sh_line, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide Inharm Fade, script hide sh_aa, script hide sh_acurve, script hide sh_ad, script hide sh_afol, script hide sh_alr, script hide sh_amp, script hide sh_anchorbtn, script hide sh_aoff, script hide sh_apcv, script hide sh_ar, script hide sh_arhi, script hide sh_arlo, script hide sh_as, script hide sh_astrip, script hide sh_aturn, script hide sh_edit, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_finh, script hide sh_fmamt, script hide sh_fnoise, script hide sh_follow, script hide sh_fstrip, script hide sh_glide, script hide sh_ha, script hide sh_hd, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jr, script hide sh_js, script hide sh_mcurve, script hide sh_mfol, script hide sh_mlr, script hide sh_moff, script hide sh_mpcv, script hide sh_mrhi, script hide sh_mrlo, script hide sh_mturn, script hide sh_na, script hide sh_nd, script hide sh_nr, script hide sh_ns, script hide sh_pad, script hide sh_padx, script hide sh_pady, script hide sh_rvcurve, script hide sh_rvfol, script hide sh_rvlr, script hide sh_rvoff, script hide sh_rvpcv, script hide sh_rvrhi, script hide sh_rvrlo, script hide sh_rvturn, script hide sh_svcurve, script hide sh_svfol, script hide sh_svlr, script hide sh_svoff, script hide sh_svpcv, script hide sh_svrhi, script hide sh_svrlo, script hide sh_svturn, script hide sh_tcurve, script hide sh_tfol, script hide sh_tlr, script hide sh_toff, script hide sh_tpcv, script hide sh_tturn, script hide sh_vowamt, script hide sh_vwcurve, script hide sh_vwfol, script hide sh_vwlr, script hide sh_vwoff, script hide sh_vwpcv, script hide sh_vwrhi, script hide sh_vwrlo, script hide sh_vwturn, script sendbox sh_list presentation_rect 26 0 198 169"
+					"text": "script show sh_list, script show sh_show, script show sh_line, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide \"Inharm Fade\", script hide sh_aa, script hide sh_acurve, script hide sh_ad, script hide sh_afol, script hide sh_alr, script hide sh_amp, script hide sh_anchorbtn, script hide sh_aoff, script hide sh_apcv, script hide sh_ar, script hide sh_arhi, script hide sh_arlo, script hide sh_as, script hide sh_astrip, script hide sh_edit, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_finh, script hide sh_fmamt, script hide sh_fnoise, script hide sh_follow, script hide sh_fstrip, script hide sh_glide, script hide sh_ha, script hide sh_hd, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jr, script hide sh_js, script hide sh_mcurve, script hide sh_mfol, script hide sh_mlr, script hide sh_moff, script hide sh_mpcv, script hide sh_mrhi, script hide sh_mrlo, script hide sh_na, script hide sh_nd, script hide sh_nr, script hide sh_ns, script hide sh_pad, script hide sh_padx, script hide sh_pady, script hide sh_rvcurve, script hide sh_rvfol, script hide sh_rvlr, script hide sh_rvoff, script hide sh_rvpcv, script hide sh_rvrhi, script hide sh_rvrlo, script hide sh_svcurve, script hide sh_svfol, script hide sh_svlr, script hide sh_svoff, script hide sh_svpcv, script hide sh_svrhi, script hide sh_svrlo, script hide sh_tcurve, script hide sh_tfol, script hide sh_tlr, script hide sh_toff, script hide sh_tpcv, script hide sh_vowamt, script hide sh_vwcurve, script hide sh_vwfol, script hide sh_vwlr, script hide sh_vwoff, script hide sh_vwpcv, script hide sh_vwrhi, script hide sh_vwrlo, script sendbox sh_list presentation_rect 26 0 202 169"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-467",
+					"id": "obj-481",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -20096,12 +20314,12 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_list, script show sh_follow, script show sh_eq, script show sh_fenv, script show sh_fstrip, script show sh_anchorbtn, script show sh_fea, script show sh_fed, script show sh_feh, script show sh_fer, script show sh_eqfol, script show sh_finh, script show sh_fnoise, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide Inharm Fade, script hide sh_aa, script hide sh_acurve, script hide sh_ad, script hide sh_afol, script hide sh_alr, script hide sh_amp, script hide sh_aoff, script hide sh_apcv, script hide sh_ar, script hide sh_arhi, script hide sh_arlo, script hide sh_as, script hide sh_astrip, script hide sh_aturn, script hide sh_edit, script hide sh_fmamt, script hide sh_glide, script hide sh_ha, script hide sh_hd, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jr, script hide sh_js, script hide sh_line, script hide sh_mcurve, script hide sh_mfol, script hide sh_mlr, script hide sh_moff, script hide sh_mpcv, script hide sh_mrhi, script hide sh_mrlo, script hide sh_mturn, script hide sh_na, script hide sh_nd, script hide sh_nr, script hide sh_ns, script hide sh_pad, script hide sh_padx, script hide sh_pady, script hide sh_rvcurve, script hide sh_rvfol, script hide sh_rvlr, script hide sh_rvoff, script hide sh_rvpcv, script hide sh_rvrhi, script hide sh_rvrlo, script hide sh_rvturn, script hide sh_show, script hide sh_svcurve, script hide sh_svfol, script hide sh_svlr, script hide sh_svoff, script hide sh_svpcv, script hide sh_svrhi, script hide sh_svrlo, script hide sh_svturn, script hide sh_tcurve, script hide sh_tfol, script hide sh_tlr, script hide sh_toff, script hide sh_tpcv, script hide sh_tturn, script hide sh_vowamt, script hide sh_vwcurve, script hide sh_vwfol, script hide sh_vwlr, script hide sh_vwoff, script hide sh_vwpcv, script hide sh_vwrhi, script hide sh_vwrlo, script hide sh_vwturn, script sendbox sh_list presentation_rect 26 0 96 169"
+					"text": "script show sh_list, script show sh_follow, script show sh_eq, script show sh_fenv, script show sh_fstrip, script show sh_anchorbtn, script show sh_fea, script show sh_fed, script show sh_feh, script show sh_fer, script show sh_eqfol, script show sh_finh, script show sh_fnoise, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide \"Inharm Fade\", script hide sh_aa, script hide sh_acurve, script hide sh_ad, script hide sh_afol, script hide sh_alr, script hide sh_amp, script hide sh_aoff, script hide sh_apcv, script hide sh_ar, script hide sh_arhi, script hide sh_arlo, script hide sh_as, script hide sh_astrip, script hide sh_edit, script hide sh_fmamt, script hide sh_glide, script hide sh_ha, script hide sh_hd, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jr, script hide sh_js, script hide sh_line, script hide sh_mcurve, script hide sh_mfol, script hide sh_mlr, script hide sh_moff, script hide sh_mpcv, script hide sh_mrhi, script hide sh_mrlo, script hide sh_na, script hide sh_nd, script hide sh_nr, script hide sh_ns, script hide sh_pad, script hide sh_padx, script hide sh_pady, script hide sh_rvcurve, script hide sh_rvfol, script hide sh_rvlr, script hide sh_rvoff, script hide sh_rvpcv, script hide sh_rvrhi, script hide sh_rvrlo, script hide sh_show, script hide sh_svcurve, script hide sh_svfol, script hide sh_svlr, script hide sh_svoff, script hide sh_svpcv, script hide sh_svrhi, script hide sh_svrlo, script hide sh_tcurve, script hide sh_tfol, script hide sh_tlr, script hide sh_toff, script hide sh_tpcv, script hide sh_vowamt, script hide sh_vwcurve, script hide sh_vwfol, script hide sh_vwlr, script hide sh_vwoff, script hide sh_vwpcv, script hide sh_vwrhi, script hide sh_vwrlo, script sendbox sh_list presentation_rect 26 0 100 169"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-468",
+					"id": "obj-482",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -20114,12 +20332,12 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_list, script show sh_amp, script show sh_astrip, script show sh_ha, script show sh_hd, script show sh_hs, script show sh_hr, script show sh_ja, script show sh_jd, script show sh_js, script show sh_jr, script show sh_na, script show sh_nd, script show sh_ns, script show sh_nr, script show sh_aa, script show sh_ad, script show sh_as, script show sh_ar, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide Inharm Fade, script hide sh_acurve, script hide sh_afol, script hide sh_alr, script hide sh_anchorbtn, script hide sh_aoff, script hide sh_apcv, script hide sh_arhi, script hide sh_arlo, script hide sh_aturn, script hide sh_edit, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_finh, script hide sh_fmamt, script hide sh_fnoise, script hide sh_follow, script hide sh_fstrip, script hide sh_glide, script hide sh_line, script hide sh_mcurve, script hide sh_mfol, script hide sh_mlr, script hide sh_moff, script hide sh_mpcv, script hide sh_mrhi, script hide sh_mrlo, script hide sh_mturn, script hide sh_pad, script hide sh_padx, script hide sh_pady, script hide sh_rvcurve, script hide sh_rvfol, script hide sh_rvlr, script hide sh_rvoff, script hide sh_rvpcv, script hide sh_rvrhi, script hide sh_rvrlo, script hide sh_rvturn, script hide sh_show, script hide sh_svcurve, script hide sh_svfol, script hide sh_svlr, script hide sh_svoff, script hide sh_svpcv, script hide sh_svrhi, script hide sh_svrlo, script hide sh_svturn, script hide sh_tcurve, script hide sh_tfol, script hide sh_tlr, script hide sh_toff, script hide sh_tpcv, script hide sh_tturn, script hide sh_vowamt, script hide sh_vwcurve, script hide sh_vwfol, script hide sh_vwlr, script hide sh_vwoff, script hide sh_vwpcv, script hide sh_vwrhi, script hide sh_vwrlo, script hide sh_vwturn, script sendbox sh_list presentation_rect 26 0 96 169"
+					"text": "script show sh_list, script show sh_amp, script show sh_astrip, script show sh_ha, script show sh_hd, script show sh_hs, script show sh_hr, script show sh_ja, script show sh_jd, script show sh_js, script show sh_jr, script show sh_na, script show sh_nd, script show sh_ns, script show sh_nr, script show sh_aa, script show sh_ad, script show sh_as, script show sh_ar, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide \"Inharm Fade\", script hide sh_acurve, script hide sh_afol, script hide sh_alr, script hide sh_anchorbtn, script hide sh_aoff, script hide sh_apcv, script hide sh_arhi, script hide sh_arlo, script hide sh_edit, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_finh, script hide sh_fmamt, script hide sh_fnoise, script hide sh_follow, script hide sh_fstrip, script hide sh_glide, script hide sh_line, script hide sh_mcurve, script hide sh_mfol, script hide sh_mlr, script hide sh_moff, script hide sh_mpcv, script hide sh_mrhi, script hide sh_mrlo, script hide sh_pad, script hide sh_padx, script hide sh_pady, script hide sh_rvcurve, script hide sh_rvfol, script hide sh_rvlr, script hide sh_rvoff, script hide sh_rvpcv, script hide sh_rvrhi, script hide sh_rvrlo, script hide sh_show, script hide sh_svcurve, script hide sh_svfol, script hide sh_svlr, script hide sh_svoff, script hide sh_svpcv, script hide sh_svrhi, script hide sh_svrlo, script hide sh_tcurve, script hide sh_tfol, script hide sh_tlr, script hide sh_toff, script hide sh_tpcv, script hide sh_vowamt, script hide sh_vwcurve, script hide sh_vwfol, script hide sh_vwlr, script hide sh_vwoff, script hide sh_vwpcv, script hide sh_vwrhi, script hide sh_vwrlo, script sendbox sh_list presentation_rect 26 0 100 169"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-469",
+					"id": "obj-483",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -20132,12 +20350,12 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_list, script show sh_edit, script show sh_tcurve, script show sh_tlr, script show sh_toff, script show Inharm Fade, script show sh_mcurve, script show sh_mlr, script show sh_moff, script show sh_glide, script show sh_mrlo, script show sh_mrhi, script show sh_acurve, script show sh_alr, script show sh_aoff, script show sh_arlo, script show sh_arhi, script show sh_rvcurve, script show sh_rvlr, script show sh_rvoff, script show sh_rvrlo, script show sh_rvrhi, script show sh_vwcurve, script show sh_vwlr, script show sh_vwoff, script show sh_vowamt, script show sh_vwrlo, script show sh_vwrhi, script show sh_svcurve, script show sh_svlr, script show sh_svoff, script show sh_fmamt, script show sh_svrlo, script show sh_svrhi, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide sh_aa, script hide sh_ad, script hide sh_afol, script hide sh_amp, script hide sh_anchorbtn, script hide sh_apcv, script hide sh_ar, script hide sh_as, script hide sh_astrip, script hide sh_aturn, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_finh, script hide sh_fnoise, script hide sh_follow, script hide sh_fstrip, script hide sh_ha, script hide sh_hd, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jr, script hide sh_js, script hide sh_line, script hide sh_mfol, script hide sh_mpcv, script hide sh_mturn, script hide sh_na, script hide sh_nd, script hide sh_nr, script hide sh_ns, script hide sh_pad, script hide sh_padx, script hide sh_pady, script hide sh_rvfol, script hide sh_rvpcv, script hide sh_rvturn, script hide sh_show, script hide sh_svfol, script hide sh_svpcv, script hide sh_svturn, script hide sh_tfol, script hide sh_tpcv, script hide sh_tturn, script hide sh_vwfol, script hide sh_vwpcv, script hide sh_vwturn, script sendbox sh_list presentation_rect 26 0 96 169"
+					"text": "script show sh_list, script show sh_edit, script show sh_tcurve, script show sh_tlr, script show sh_toff, script show \"Inharm Fade\", script show sh_mcurve, script show sh_mlr, script show sh_moff, script show sh_glide, script show sh_mrlo, script show sh_mrhi, script show sh_acurve, script show sh_alr, script show sh_aoff, script show sh_arlo, script show sh_arhi, script show sh_rvcurve, script show sh_rvlr, script show sh_rvoff, script show sh_rvrlo, script show sh_rvrhi, script show sh_vwcurve, script show sh_vwlr, script show sh_vwoff, script show sh_vowamt, script show sh_vwrlo, script show sh_vwrhi, script show sh_svcurve, script show sh_svlr, script show sh_svoff, script show sh_fmamt, script show sh_svrlo, script show sh_svrhi, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide sh_aa, script hide sh_ad, script hide sh_afol, script hide sh_amp, script hide sh_anchorbtn, script hide sh_apcv, script hide sh_ar, script hide sh_as, script hide sh_astrip, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_finh, script hide sh_fnoise, script hide sh_follow, script hide sh_fstrip, script hide sh_ha, script hide sh_hd, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jr, script hide sh_js, script hide sh_line, script hide sh_mfol, script hide sh_mpcv, script hide sh_na, script hide sh_nd, script hide sh_nr, script hide sh_ns, script hide sh_pad, script hide sh_padx, script hide sh_pady, script hide sh_rvfol, script hide sh_rvpcv, script hide sh_show, script hide sh_svfol, script hide sh_svpcv, script hide sh_tfol, script hide sh_tpcv, script hide sh_vwfol, script hide sh_vwpcv, script sendbox sh_list presentation_rect 26 0 100 169"
 				}
 			},
 			{
 				"box": {
-					"id": "obj-470",
+					"id": "obj-484",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -20150,7 +20368,7 @@
 					"outlettype": [
 						""
 					],
-					"text": "script show sh_list, script show sh_pad, script show sh_tturn, script show sh_tfol, script show sh_tpcv, script show sh_mturn, script show sh_mfol, script show sh_mpcv, script show sh_aturn, script show sh_afol, script show sh_apcv, script show sh_rvturn, script show sh_rvfol, script show sh_rvpcv, script show sh_vwturn, script show sh_vwfol, script show sh_vwpcv, script show sh_svturn, script show sh_svfol, script show sh_svpcv, script show sh_padx, script show sh_pady, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide Inharm Fade, script hide sh_aa, script hide sh_acurve, script hide sh_ad, script hide sh_alr, script hide sh_amp, script hide sh_anchorbtn, script hide sh_aoff, script hide sh_ar, script hide sh_arhi, script hide sh_arlo, script hide sh_as, script hide sh_astrip, script hide sh_edit, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_finh, script hide sh_fmamt, script hide sh_fnoise, script hide sh_follow, script hide sh_fstrip, script hide sh_glide, script hide sh_ha, script hide sh_hd, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jr, script hide sh_js, script hide sh_line, script hide sh_mcurve, script hide sh_mlr, script hide sh_moff, script hide sh_mrhi, script hide sh_mrlo, script hide sh_na, script hide sh_nd, script hide sh_nr, script hide sh_ns, script hide sh_rvcurve, script hide sh_rvlr, script hide sh_rvoff, script hide sh_rvrhi, script hide sh_rvrlo, script hide sh_show, script hide sh_svcurve, script hide sh_svlr, script hide sh_svoff, script hide sh_svrhi, script hide sh_svrlo, script hide sh_tcurve, script hide sh_tlr, script hide sh_toff, script hide sh_vowamt, script hide sh_vwcurve, script hide sh_vwlr, script hide sh_vwoff, script hide sh_vwrhi, script hide sh_vwrlo, script sendbox sh_list presentation_rect 26 0 96 169"
+					"text": "script show sh_list, script show sh_pad, script show sh_tfol, script show sh_tpcv, script show sh_mfol, script show sh_mpcv, script show sh_afol, script show sh_apcv, script show sh_rvfol, script show sh_rvpcv, script show sh_vwfol, script show sh_vwpcv, script show sh_svfol, script show sh_svpcv, script show sh_padx, script show sh_pady, script show sh_tpos, script show sh_mpos, script show sh_apos, script show sh_rvpos, script show sh_vwpos, script show sh_svpos, script hide \"Inharm Fade\", script hide sh_aa, script hide sh_acurve, script hide sh_ad, script hide sh_alr, script hide sh_amp, script hide sh_anchorbtn, script hide sh_aoff, script hide sh_ar, script hide sh_arhi, script hide sh_arlo, script hide sh_as, script hide sh_astrip, script hide sh_edit, script hide sh_eq, script hide sh_eqfol, script hide sh_fea, script hide sh_fed, script hide sh_feh, script hide sh_fenv, script hide sh_fer, script hide sh_finh, script hide sh_fmamt, script hide sh_fnoise, script hide sh_follow, script hide sh_fstrip, script hide sh_glide, script hide sh_ha, script hide sh_hd, script hide sh_hr, script hide sh_hs, script hide sh_ja, script hide sh_jd, script hide sh_jr, script hide sh_js, script hide sh_line, script hide sh_mcurve, script hide sh_mlr, script hide sh_moff, script hide sh_mrhi, script hide sh_mrlo, script hide sh_na, script hide sh_nd, script hide sh_nr, script hide sh_ns, script hide sh_rvcurve, script hide sh_rvlr, script hide sh_rvoff, script hide sh_rvrhi, script hide sh_rvrlo, script hide sh_show, script hide sh_svcurve, script hide sh_svlr, script hide sh_svoff, script hide sh_svrhi, script hide sh_svrlo, script hide sh_tcurve, script hide sh_tlr, script hide sh_toff, script hide sh_vowamt, script hide sh_vwcurve, script hide sh_vwlr, script hide sh_vwoff, script hide sh_vwrhi, script hide sh_vwrlo, script sendbox sh_list presentation_rect 26 0 100 169"
 				}
 			}
 		],
@@ -20702,6 +20920,18 @@
 						1
 					],
 					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-42",
+						2
+					],
+					"destination": [
 						"obj-22",
 						0
 					]
@@ -20758,11 +20988,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-25",
+						"obj-44",
 						0
 					],
 					"destination": [
-						"obj-45",
+						"obj-24",
 						0
 					]
 				}
@@ -20771,6 +21001,42 @@
 				"patchline": {
 					"source": [
 						"obj-45",
+						0
+					],
+					"destination": [
+						"obj-46",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-46",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-25",
+						0
+					],
+					"destination": [
+						"obj-47",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-47",
 						2
 					],
 					"destination": [
@@ -20782,7 +21048,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-45",
+						"obj-47",
 						1
 					],
 					"destination": [
@@ -20798,7 +21064,7 @@
 						0
 					],
 					"destination": [
-						"obj-46",
+						"obj-48",
 						0
 					]
 				}
@@ -20810,7 +21076,7 @@
 						0
 					],
 					"destination": [
-						"obj-47",
+						"obj-49",
 						0
 					]
 				}
@@ -20818,7 +21084,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-47",
+						"obj-49",
 						1
 					],
 					"destination": [
@@ -20830,7 +21096,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-47",
+						"obj-49",
 						1
 					],
 					"destination": [
@@ -20842,7 +21108,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-47",
+						"obj-49",
 						1
 					],
 					"destination": [
@@ -20858,7 +21124,7 @@
 						0
 					],
 					"destination": [
-						"obj-48",
+						"obj-50",
 						0
 					]
 				}
@@ -20870,7 +21136,7 @@
 						0
 					],
 					"destination": [
-						"obj-49",
+						"obj-51",
 						0
 					]
 				}
@@ -20882,7 +21148,7 @@
 						0
 					],
 					"destination": [
-						"obj-50",
+						"obj-52",
 						0
 					]
 				}
@@ -20894,7 +21160,7 @@
 						0
 					],
 					"destination": [
-						"obj-51",
+						"obj-53",
 						0
 					]
 				}
@@ -20906,7 +21172,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-54",
 						0
 					]
 				}
@@ -20918,7 +21184,7 @@
 						7
 					],
 					"destination": [
-						"obj-53",
+						"obj-55",
 						0
 					]
 				}
@@ -20926,11 +21192,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-53",
+						"obj-55",
 						0
 					],
 					"destination": [
-						"obj-54",
+						"obj-56",
 						0
 					]
 				}
@@ -20938,23 +21204,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-53",
+						"obj-55",
 						1
 					],
 					"destination": [
-						"obj-55",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-54",
-						0
-					],
-					"destination": [
-						"obj-56",
+						"obj-57",
 						0
 					]
 				}
@@ -20963,30 +21217,6 @@
 				"patchline": {
 					"source": [
 						"obj-56",
-						0
-					],
-					"destination": [
-						"obj-57",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-55",
-						0
-					],
-					"destination": [
-						"obj-57",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-57",
 						0
 					],
 					"destination": [
@@ -21002,7 +21232,7 @@
 						0
 					],
 					"destination": [
-						"obj-1",
+						"obj-59",
 						0
 					]
 				}
@@ -21010,8 +21240,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-54",
-						1
+						"obj-57",
+						0
 					],
 					"destination": [
 						"obj-59",
@@ -21034,22 +21264,22 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-55",
+						"obj-60",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-56",
 						1
 					],
 					"destination": [
-						"obj-60",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-60",
-						0
-					],
-					"destination": [
 						"obj-61",
 						0
 					]
@@ -21062,7 +21292,7 @@
 						0
 					],
 					"destination": [
-						"obj-1",
+						"obj-62",
 						0
 					]
 				}
@@ -21070,8 +21300,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-54",
-						2
+						"obj-57",
+						1
 					],
 					"destination": [
 						"obj-62",
@@ -21094,22 +21324,22 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-55",
+						"obj-63",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-56",
 						2
 					],
 					"destination": [
-						"obj-63",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-63",
-						0
-					],
-					"destination": [
 						"obj-64",
 						0
 					]
@@ -21122,7 +21352,7 @@
 						0
 					],
 					"destination": [
-						"obj-1",
+						"obj-65",
 						0
 					]
 				}
@@ -21130,8 +21360,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-54",
-						3
+						"obj-57",
+						2
 					],
 					"destination": [
 						"obj-65",
@@ -21154,22 +21384,22 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-55",
+						"obj-66",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-56",
 						3
 					],
 					"destination": [
-						"obj-66",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-66",
-						0
-					],
-					"destination": [
 						"obj-67",
 						0
 					]
@@ -21182,7 +21412,7 @@
 						0
 					],
 					"destination": [
-						"obj-1",
+						"obj-68",
 						0
 					]
 				}
@@ -21190,8 +21420,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-54",
-						4
+						"obj-57",
+						3
 					],
 					"destination": [
 						"obj-68",
@@ -21214,22 +21444,22 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-55",
+						"obj-69",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-56",
 						4
 					],
 					"destination": [
-						"obj-69",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-69",
-						0
-					],
-					"destination": [
 						"obj-70",
 						0
 					]
@@ -21242,7 +21472,7 @@
 						0
 					],
 					"destination": [
-						"obj-1",
+						"obj-71",
 						0
 					]
 				}
@@ -21250,8 +21480,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-54",
-						5
+						"obj-57",
+						4
 					],
 					"destination": [
 						"obj-71",
@@ -21274,22 +21504,22 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-55",
+						"obj-72",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-56",
 						5
 					],
 					"destination": [
-						"obj-72",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-72",
-						0
-					],
-					"destination": [
 						"obj-73",
 						0
 					]
@@ -21302,7 +21532,7 @@
 						0
 					],
 					"destination": [
-						"obj-1",
+						"obj-74",
 						0
 					]
 				}
@@ -21310,8 +21540,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-54",
-						6
+						"obj-57",
+						5
 					],
 					"destination": [
 						"obj-74",
@@ -21334,31 +21564,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-55",
-						6
-					],
-					"destination": [
 						"obj-75",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-75",
-						0
-					],
-					"destination": [
-						"obj-76",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-76",
 						0
 					],
 					"destination": [
@@ -21370,8 +21576,32 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-54",
-						7
+						"obj-56",
+						6
+					],
+					"destination": [
+						"obj-76",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-76",
+						0
+					],
+					"destination": [
+						"obj-77",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-57",
+						6
 					],
 					"destination": [
 						"obj-77",
@@ -21394,11 +21624,23 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-55",
+						"obj-78",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-56",
 						7
 					],
 					"destination": [
-						"obj-78",
+						"obj-79",
 						0
 					]
 				}
@@ -21406,11 +21648,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-78",
+						"obj-79",
 						0
 					],
 					"destination": [
-						"obj-79",
+						"obj-80",
 						0
 					]
 				}
@@ -21418,7 +21660,31 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-79",
+						"obj-57",
+						7
+					],
+					"destination": [
+						"obj-80",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						0
+					],
+					"destination": [
+						"obj-81",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-81",
 						0
 					],
 					"destination": [
@@ -21434,103 +21700,7 @@
 						0
 					],
 					"destination": [
-						"obj-80",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-47",
-						0
-					],
-					"destination": [
-						"obj-80",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-48",
-						0
-					],
-					"destination": [
-						"obj-80",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-41",
-						0
-					],
-					"destination": [
-						"obj-80",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-37",
-						0
-					],
-					"destination": [
-						"obj-80",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-36",
-						0
-					],
-					"destination": [
-						"obj-80",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-42",
-						0
-					],
-					"destination": [
-						"obj-80",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-45",
-						0
-					],
-					"destination": [
-						"obj-80",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-46",
-						0
-					],
-					"destination": [
-						"obj-80",
+						"obj-82",
 						0
 					]
 				}
@@ -21542,7 +21712,7 @@
 						0
 					],
 					"destination": [
-						"obj-80",
+						"obj-82",
 						0
 					]
 				}
@@ -21554,7 +21724,79 @@
 						0
 					],
 					"destination": [
-						"obj-80",
+						"obj-82",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-41",
+						0
+					],
+					"destination": [
+						"obj-82",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-37",
+						0
+					],
+					"destination": [
+						"obj-82",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-82",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-42",
+						0
+					],
+					"destination": [
+						"obj-82",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-47",
+						0
+					],
+					"destination": [
+						"obj-82",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-48",
+						0
+					],
+					"destination": [
+						"obj-82",
 						0
 					]
 				}
@@ -21566,7 +21808,7 @@
 						0
 					],
 					"destination": [
-						"obj-80",
+						"obj-82",
 						0
 					]
 				}
@@ -21578,7 +21820,31 @@
 						0
 					],
 					"destination": [
-						"obj-80",
+						"obj-82",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-53",
+						0
+					],
+					"destination": [
+						"obj-82",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-54",
+						0
+					],
+					"destination": [
+						"obj-82",
 						0
 					]
 				}
@@ -21590,7 +21856,7 @@
 						8
 					],
 					"destination": [
-						"obj-80",
+						"obj-82",
 						0
 					]
 				}
@@ -21602,42 +21868,6 @@
 						2
 					],
 					"destination": [
-						"obj-81",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-81",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-80",
-						0
-					],
-					"destination": [
-						"obj-82",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-82",
-						0
-					],
-					"destination": [
 						"obj-83",
 						0
 					]
@@ -21658,7 +21888,43 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-83",
+						"obj-82",
+						0
+					],
+					"destination": [
+						"obj-84",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-84",
+						0
+					],
+					"destination": [
+						"obj-85",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-85",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-85",
 						0
 					],
 					"destination": [
@@ -21670,7 +21936,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-83",
+						"obj-85",
 						0
 					],
 					"destination": [
@@ -21682,7 +21948,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-83",
+						"obj-85",
 						0
 					],
 					"destination": [
@@ -21694,11 +21960,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						1
 					],
 					"destination": [
-						"obj-84",
+						"obj-86",
 						0
 					]
 				}
@@ -21706,11 +21972,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-84",
+						"obj-86",
 						0
 					],
 					"destination": [
-						"obj-85",
+						"obj-87",
 						0
 					]
 				}
@@ -21718,7 +21984,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-85",
+						"obj-87",
 						0
 					],
 					"destination": [
@@ -21730,7 +21996,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-85",
+						"obj-87",
 						0
 					],
 					"destination": [
@@ -21742,7 +22008,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-85",
+						"obj-87",
 						0
 					],
 					"destination": [
@@ -21754,7 +22020,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-85",
+						"obj-87",
 						0
 					],
 					"destination": [
@@ -21766,11 +22032,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						2
 					],
 					"destination": [
-						"obj-86",
+						"obj-88",
 						0
 					]
 				}
@@ -21778,11 +22044,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-86",
+						"obj-88",
 						0
 					],
 					"destination": [
-						"obj-87",
+						"obj-89",
 						0
 					]
 				}
@@ -21790,7 +22056,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-87",
+						"obj-89",
 						0
 					],
 					"destination": [
@@ -21802,7 +22068,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-87",
+						"obj-89",
 						0
 					],
 					"destination": [
@@ -21814,7 +22080,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-87",
+						"obj-89",
 						0
 					],
 					"destination": [
@@ -21826,11 +22092,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						3
 					],
 					"destination": [
-						"obj-88",
+						"obj-90",
 						0
 					]
 				}
@@ -21838,11 +22104,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-88",
+						"obj-90",
 						0
 					],
 					"destination": [
-						"obj-89",
+						"obj-91",
 						0
 					]
 				}
@@ -21850,7 +22116,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-89",
+						"obj-91",
 						0
 					],
 					"destination": [
@@ -21862,7 +22128,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-89",
+						"obj-91",
 						0
 					],
 					"destination": [
@@ -21874,11 +22140,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						4
 					],
 					"destination": [
-						"obj-90",
+						"obj-92",
 						0
 					]
 				}
@@ -21886,11 +22152,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-90",
+						"obj-92",
 						0
 					],
 					"destination": [
-						"obj-91",
+						"obj-93",
 						0
 					]
 				}
@@ -21898,7 +22164,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-91",
+						"obj-93",
 						0
 					],
 					"destination": [
@@ -21910,7 +22176,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-91",
+						"obj-93",
 						0
 					],
 					"destination": [
@@ -21922,11 +22188,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						5
 					],
 					"destination": [
-						"obj-92",
+						"obj-94",
 						0
 					]
 				}
@@ -21934,11 +22200,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-92",
+						"obj-94",
 						0
 					],
 					"destination": [
-						"obj-93",
+						"obj-95",
 						0
 					]
 				}
@@ -21946,7 +22212,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-93",
+						"obj-95",
 						0
 					],
 					"destination": [
@@ -21958,7 +22224,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-93",
+						"obj-95",
 						0
 					],
 					"destination": [
@@ -21970,7 +22236,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-93",
+						"obj-95",
 						0
 					],
 					"destination": [
@@ -21982,7 +22248,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-93",
+						"obj-95",
 						0
 					],
 					"destination": [
@@ -21994,11 +22260,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						6
 					],
 					"destination": [
-						"obj-94",
+						"obj-96",
 						0
 					]
 				}
@@ -22006,11 +22272,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-94",
+						"obj-96",
 						0
 					],
 					"destination": [
-						"obj-95",
+						"obj-97",
 						0
 					]
 				}
@@ -22018,7 +22284,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-95",
+						"obj-97",
 						0
 					],
 					"destination": [
@@ -22030,7 +22296,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-95",
+						"obj-97",
 						0
 					],
 					"destination": [
@@ -22042,7 +22308,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-95",
+						"obj-97",
 						0
 					],
 					"destination": [
@@ -22054,7 +22320,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-95",
+						"obj-97",
 						0
 					],
 					"destination": [
@@ -22066,7 +22332,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-95",
+						"obj-97",
 						0
 					],
 					"destination": [
@@ -22078,11 +22344,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						7
 					],
 					"destination": [
-						"obj-96",
+						"obj-98",
 						0
 					]
 				}
@@ -22090,11 +22356,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-96",
+						"obj-98",
 						0
 					],
 					"destination": [
-						"obj-97",
+						"obj-99",
 						0
 					]
 				}
@@ -22102,7 +22368,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-97",
+						"obj-99",
 						0
 					],
 					"destination": [
@@ -22114,7 +22380,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-97",
+						"obj-99",
 						0
 					],
 					"destination": [
@@ -22126,11 +22392,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						8
 					],
 					"destination": [
-						"obj-98",
+						"obj-100",
 						0
 					]
 				}
@@ -22138,11 +22404,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-98",
+						"obj-100",
 						0
 					],
 					"destination": [
-						"obj-99",
+						"obj-101",
 						0
 					]
 				}
@@ -22150,7 +22416,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-99",
+						"obj-101",
 						0
 					],
 					"destination": [
@@ -22162,7 +22428,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-99",
+						"obj-101",
 						0
 					],
 					"destination": [
@@ -22174,11 +22440,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						9
 					],
 					"destination": [
-						"obj-100",
+						"obj-102",
 						0
 					]
 				}
@@ -22186,11 +22452,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-100",
+						"obj-102",
 						0
 					],
 					"destination": [
-						"obj-101",
+						"obj-103",
 						0
 					]
 				}
@@ -22198,7 +22464,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-101",
+						"obj-103",
 						0
 					],
 					"destination": [
@@ -22210,7 +22476,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-101",
+						"obj-103",
 						0
 					],
 					"destination": [
@@ -22222,7 +22488,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-101",
+						"obj-103",
 						0
 					],
 					"destination": [
@@ -22234,7 +22500,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-101",
+						"obj-103",
 						0
 					],
 					"destination": [
@@ -22246,11 +22512,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						10
 					],
 					"destination": [
-						"obj-102",
+						"obj-104",
 						0
 					]
 				}
@@ -22258,11 +22524,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-102",
+						"obj-104",
 						0
 					],
 					"destination": [
-						"obj-103",
+						"obj-105",
 						0
 					]
 				}
@@ -22270,7 +22536,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-103",
+						"obj-105",
 						0
 					],
 					"destination": [
@@ -22282,7 +22548,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-103",
+						"obj-105",
 						0
 					],
 					"destination": [
@@ -22294,11 +22560,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						11
 					],
 					"destination": [
-						"obj-104",
+						"obj-106",
 						0
 					]
 				}
@@ -22306,11 +22572,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-104",
+						"obj-106",
 						0
 					],
 					"destination": [
-						"obj-105",
+						"obj-107",
 						0
 					]
 				}
@@ -22318,7 +22584,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-105",
+						"obj-107",
 						0
 					],
 					"destination": [
@@ -22330,7 +22596,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-105",
+						"obj-107",
 						0
 					],
 					"destination": [
@@ -22342,11 +22608,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						12
 					],
 					"destination": [
-						"obj-106",
+						"obj-108",
 						0
 					]
 				}
@@ -22354,11 +22620,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-106",
+						"obj-108",
 						0
 					],
 					"destination": [
-						"obj-107",
+						"obj-109",
 						0
 					]
 				}
@@ -22366,7 +22632,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-107",
+						"obj-109",
 						0
 					],
 					"destination": [
@@ -22378,7 +22644,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-107",
+						"obj-109",
 						0
 					],
 					"destination": [
@@ -22390,11 +22656,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						13
 					],
 					"destination": [
-						"obj-108",
+						"obj-110",
 						0
 					]
 				}
@@ -22402,11 +22668,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-108",
+						"obj-110",
 						0
 					],
 					"destination": [
-						"obj-109",
+						"obj-111",
 						0
 					]
 				}
@@ -22414,7 +22680,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-109",
+						"obj-111",
 						0
 					],
 					"destination": [
@@ -22426,7 +22692,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-109",
+						"obj-111",
 						0
 					],
 					"destination": [
@@ -22438,11 +22704,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						14
 					],
 					"destination": [
-						"obj-110",
+						"obj-112",
 						0
 					]
 				}
@@ -22450,11 +22716,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-110",
+						"obj-112",
 						0
 					],
 					"destination": [
-						"obj-111",
+						"obj-113",
 						0
 					]
 				}
@@ -22462,7 +22728,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-111",
+						"obj-113",
 						0
 					],
 					"destination": [
@@ -22474,7 +22740,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-111",
+						"obj-113",
 						0
 					],
 					"destination": [
@@ -22486,11 +22752,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						15
 					],
 					"destination": [
-						"obj-112",
+						"obj-114",
 						0
 					]
 				}
@@ -22498,11 +22764,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-112",
+						"obj-114",
 						0
 					],
 					"destination": [
-						"obj-113",
+						"obj-115",
 						0
 					]
 				}
@@ -22510,7 +22776,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-113",
+						"obj-115",
 						0
 					],
 					"destination": [
@@ -22522,7 +22788,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-113",
+						"obj-115",
 						0
 					],
 					"destination": [
@@ -22534,11 +22800,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						16
 					],
 					"destination": [
-						"obj-114",
+						"obj-116",
 						0
 					]
 				}
@@ -22546,11 +22812,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-114",
+						"obj-116",
 						0
 					],
 					"destination": [
-						"obj-115",
+						"obj-117",
 						0
 					]
 				}
@@ -22558,7 +22824,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-115",
+						"obj-117",
 						0
 					],
 					"destination": [
@@ -22570,7 +22836,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-115",
+						"obj-117",
 						0
 					],
 					"destination": [
@@ -22582,11 +22848,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						17
 					],
 					"destination": [
-						"obj-116",
+						"obj-118",
 						0
 					]
 				}
@@ -22594,11 +22860,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-116",
+						"obj-118",
 						0
 					],
 					"destination": [
-						"obj-117",
+						"obj-119",
 						0
 					]
 				}
@@ -22606,7 +22872,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-117",
+						"obj-119",
 						0
 					],
 					"destination": [
@@ -22618,7 +22884,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-117",
+						"obj-119",
 						0
 					],
 					"destination": [
@@ -22630,11 +22896,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						18
 					],
 					"destination": [
-						"obj-118",
+						"obj-120",
 						0
 					]
 				}
@@ -22642,11 +22908,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-118",
+						"obj-120",
 						0
 					],
 					"destination": [
-						"obj-119",
+						"obj-121",
 						0
 					]
 				}
@@ -22654,7 +22920,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-119",
+						"obj-121",
 						0
 					],
 					"destination": [
@@ -22666,7 +22932,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-119",
+						"obj-121",
 						0
 					],
 					"destination": [
@@ -22678,11 +22944,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						19
 					],
 					"destination": [
-						"obj-120",
+						"obj-122",
 						0
 					]
 				}
@@ -22690,11 +22956,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-120",
+						"obj-122",
 						0
 					],
 					"destination": [
-						"obj-121",
+						"obj-123",
 						0
 					]
 				}
@@ -22702,7 +22968,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-121",
+						"obj-123",
 						0
 					],
 					"destination": [
@@ -22714,7 +22980,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-121",
+						"obj-123",
 						0
 					],
 					"destination": [
@@ -22726,11 +22992,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						20
 					],
 					"destination": [
-						"obj-122",
+						"obj-124",
 						0
 					]
 				}
@@ -22738,11 +23004,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-122",
+						"obj-124",
 						0
 					],
 					"destination": [
-						"obj-123",
+						"obj-125",
 						0
 					]
 				}
@@ -22750,7 +23016,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-123",
+						"obj-125",
 						0
 					],
 					"destination": [
@@ -22762,7 +23028,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-123",
+						"obj-125",
 						0
 					],
 					"destination": [
@@ -22774,11 +23040,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						21
 					],
 					"destination": [
-						"obj-124",
+						"obj-126",
 						0
 					]
 				}
@@ -22786,11 +23052,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-124",
+						"obj-126",
 						0
 					],
 					"destination": [
-						"obj-125",
+						"obj-127",
 						0
 					]
 				}
@@ -22798,7 +23064,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-125",
+						"obj-127",
 						0
 					],
 					"destination": [
@@ -22810,7 +23076,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-125",
+						"obj-127",
 						0
 					],
 					"destination": [
@@ -22822,11 +23088,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						22
 					],
 					"destination": [
-						"obj-126",
+						"obj-128",
 						0
 					]
 				}
@@ -22834,11 +23100,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-126",
+						"obj-128",
 						0
 					],
 					"destination": [
-						"obj-127",
+						"obj-129",
 						0
 					]
 				}
@@ -22846,7 +23112,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-127",
+						"obj-129",
 						0
 					],
 					"destination": [
@@ -22858,7 +23124,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-127",
+						"obj-129",
 						0
 					],
 					"destination": [
@@ -22870,11 +23136,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						23
 					],
 					"destination": [
-						"obj-128",
+						"obj-130",
 						0
 					]
 				}
@@ -22882,11 +23148,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-128",
+						"obj-130",
 						0
 					],
 					"destination": [
-						"obj-129",
+						"obj-131",
 						0
 					]
 				}
@@ -22894,7 +23160,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-129",
+						"obj-131",
 						0
 					],
 					"destination": [
@@ -22906,7 +23172,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-129",
+						"obj-131",
 						0
 					],
 					"destination": [
@@ -22918,11 +23184,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						24
 					],
 					"destination": [
-						"obj-130",
+						"obj-132",
 						0
 					]
 				}
@@ -22930,11 +23196,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-130",
+						"obj-132",
 						0
 					],
 					"destination": [
-						"obj-131",
+						"obj-133",
 						0
 					]
 				}
@@ -22942,7 +23208,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-131",
+						"obj-133",
 						0
 					],
 					"destination": [
@@ -22954,7 +23220,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-131",
+						"obj-133",
 						0
 					],
 					"destination": [
@@ -22966,11 +23232,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						25
 					],
 					"destination": [
-						"obj-132",
+						"obj-134",
 						0
 					]
 				}
@@ -22978,11 +23244,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-132",
+						"obj-134",
 						0
 					],
 					"destination": [
-						"obj-133",
+						"obj-135",
 						0
 					]
 				}
@@ -22990,7 +23256,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-133",
+						"obj-135",
 						0
 					],
 					"destination": [
@@ -23002,7 +23268,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-133",
+						"obj-135",
 						0
 					],
 					"destination": [
@@ -23014,11 +23280,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						26
 					],
 					"destination": [
-						"obj-134",
+						"obj-136",
 						0
 					]
 				}
@@ -23026,11 +23292,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-134",
+						"obj-136",
 						0
 					],
 					"destination": [
-						"obj-135",
+						"obj-137",
 						0
 					]
 				}
@@ -23038,7 +23304,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-135",
+						"obj-137",
 						0
 					],
 					"destination": [
@@ -23050,7 +23316,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-135",
+						"obj-137",
 						0
 					],
 					"destination": [
@@ -23062,11 +23328,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						27
 					],
 					"destination": [
-						"obj-136",
+						"obj-138",
 						0
 					]
 				}
@@ -23074,11 +23340,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-136",
+						"obj-138",
 						0
 					],
 					"destination": [
-						"obj-137",
+						"obj-139",
 						0
 					]
 				}
@@ -23086,7 +23352,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-137",
+						"obj-139",
 						0
 					],
 					"destination": [
@@ -23098,7 +23364,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-137",
+						"obj-139",
 						0
 					],
 					"destination": [
@@ -23110,11 +23376,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						28
 					],
 					"destination": [
-						"obj-138",
+						"obj-140",
 						0
 					]
 				}
@@ -23122,11 +23388,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-138",
+						"obj-140",
 						0
 					],
 					"destination": [
-						"obj-139",
+						"obj-141",
 						0
 					]
 				}
@@ -23134,7 +23400,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-139",
+						"obj-141",
 						0
 					],
 					"destination": [
@@ -23146,7 +23412,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-139",
+						"obj-141",
 						0
 					],
 					"destination": [
@@ -23158,11 +23424,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						29
 					],
 					"destination": [
-						"obj-140",
+						"obj-142",
 						0
 					]
 				}
@@ -23170,11 +23436,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-140",
+						"obj-142",
 						0
 					],
 					"destination": [
-						"obj-141",
+						"obj-143",
 						0
 					]
 				}
@@ -23182,7 +23448,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-141",
+						"obj-143",
 						0
 					],
 					"destination": [
@@ -23194,7 +23460,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-141",
+						"obj-143",
 						0
 					],
 					"destination": [
@@ -23206,11 +23472,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						30
 					],
 					"destination": [
-						"obj-142",
+						"obj-144",
 						0
 					]
 				}
@@ -23218,11 +23484,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-142",
+						"obj-144",
 						0
 					],
 					"destination": [
-						"obj-143",
+						"obj-145",
 						0
 					]
 				}
@@ -23230,7 +23496,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-143",
+						"obj-145",
 						0
 					],
 					"destination": [
@@ -23242,7 +23508,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-143",
+						"obj-145",
 						0
 					],
 					"destination": [
@@ -23254,11 +23520,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						31
 					],
 					"destination": [
-						"obj-144",
+						"obj-146",
 						0
 					]
 				}
@@ -23266,11 +23532,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-144",
+						"obj-146",
 						0
 					],
 					"destination": [
-						"obj-145",
+						"obj-147",
 						0
 					]
 				}
@@ -23278,7 +23544,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-145",
+						"obj-147",
 						0
 					],
 					"destination": [
@@ -23290,7 +23556,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-145",
+						"obj-147",
 						0
 					],
 					"destination": [
@@ -23302,11 +23568,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						32
 					],
 					"destination": [
-						"obj-146",
+						"obj-148",
 						0
 					]
 				}
@@ -23314,11 +23580,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-146",
+						"obj-148",
 						0
 					],
 					"destination": [
-						"obj-147",
+						"obj-149",
 						0
 					]
 				}
@@ -23326,7 +23592,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-147",
+						"obj-149",
 						0
 					],
 					"destination": [
@@ -23338,7 +23604,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-147",
+						"obj-149",
 						0
 					],
 					"destination": [
@@ -23350,11 +23616,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						33
 					],
 					"destination": [
-						"obj-148",
+						"obj-150",
 						0
 					]
 				}
@@ -23362,11 +23628,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-148",
+						"obj-150",
 						0
 					],
 					"destination": [
-						"obj-149",
+						"obj-151",
 						0
 					]
 				}
@@ -23374,7 +23640,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-149",
+						"obj-151",
 						0
 					],
 					"destination": [
@@ -23386,7 +23652,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-149",
+						"obj-151",
 						0
 					],
 					"destination": [
@@ -23398,11 +23664,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						34
 					],
 					"destination": [
-						"obj-150",
+						"obj-152",
 						0
 					]
 				}
@@ -23410,11 +23676,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-150",
+						"obj-152",
 						0
 					],
 					"destination": [
-						"obj-151",
+						"obj-153",
 						0
 					]
 				}
@@ -23422,7 +23688,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-151",
+						"obj-153",
 						0
 					],
 					"destination": [
@@ -23434,7 +23700,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-151",
+						"obj-153",
 						0
 					],
 					"destination": [
@@ -23446,11 +23712,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						35
 					],
 					"destination": [
-						"obj-152",
+						"obj-154",
 						0
 					]
 				}
@@ -23458,11 +23724,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-152",
+						"obj-154",
 						0
 					],
 					"destination": [
-						"obj-153",
+						"obj-155",
 						0
 					]
 				}
@@ -23470,7 +23736,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-153",
+						"obj-155",
 						0
 					],
 					"destination": [
@@ -23482,7 +23748,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-153",
+						"obj-155",
 						0
 					],
 					"destination": [
@@ -23494,11 +23760,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						36
 					],
 					"destination": [
-						"obj-154",
+						"obj-156",
 						0
 					]
 				}
@@ -23506,11 +23772,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-154",
+						"obj-156",
 						0
 					],
 					"destination": [
-						"obj-155",
+						"obj-157",
 						0
 					]
 				}
@@ -23518,7 +23784,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-155",
+						"obj-157",
 						0
 					],
 					"destination": [
@@ -23530,7 +23796,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-155",
+						"obj-157",
 						0
 					],
 					"destination": [
@@ -23542,11 +23808,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						37
 					],
 					"destination": [
-						"obj-156",
+						"obj-158",
 						0
 					]
 				}
@@ -23554,11 +23820,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-156",
+						"obj-158",
 						0
 					],
 					"destination": [
-						"obj-157",
+						"obj-159",
 						0
 					]
 				}
@@ -23566,7 +23832,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-157",
+						"obj-159",
 						0
 					],
 					"destination": [
@@ -23578,7 +23844,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-157",
+						"obj-159",
 						0
 					],
 					"destination": [
@@ -23590,11 +23856,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						38
 					],
 					"destination": [
-						"obj-158",
+						"obj-160",
 						0
 					]
 				}
@@ -23602,11 +23868,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-158",
+						"obj-160",
 						0
 					],
 					"destination": [
-						"obj-159",
+						"obj-161",
 						0
 					]
 				}
@@ -23614,7 +23880,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-159",
+						"obj-161",
 						0
 					],
 					"destination": [
@@ -23626,7 +23892,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-159",
+						"obj-161",
 						0
 					],
 					"destination": [
@@ -23638,11 +23904,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						39
 					],
 					"destination": [
-						"obj-160",
+						"obj-162",
 						0
 					]
 				}
@@ -23650,11 +23916,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-160",
+						"obj-162",
 						0
 					],
 					"destination": [
-						"obj-161",
+						"obj-163",
 						0
 					]
 				}
@@ -23662,7 +23928,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-161",
+						"obj-163",
 						0
 					],
 					"destination": [
@@ -23674,7 +23940,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-161",
+						"obj-163",
 						0
 					],
 					"destination": [
@@ -23686,11 +23952,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						40
 					],
 					"destination": [
-						"obj-162",
+						"obj-164",
 						0
 					]
 				}
@@ -23698,11 +23964,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-162",
+						"obj-164",
 						0
 					],
 					"destination": [
-						"obj-163",
+						"obj-165",
 						0
 					]
 				}
@@ -23710,7 +23976,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-163",
+						"obj-165",
 						0
 					],
 					"destination": [
@@ -23722,7 +23988,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-163",
+						"obj-165",
 						0
 					],
 					"destination": [
@@ -23734,11 +24000,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						41
 					],
 					"destination": [
-						"obj-164",
+						"obj-166",
 						0
 					]
 				}
@@ -23746,11 +24012,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-164",
+						"obj-166",
 						0
 					],
 					"destination": [
-						"obj-165",
+						"obj-167",
 						0
 					]
 				}
@@ -23758,7 +24024,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-165",
+						"obj-167",
 						0
 					],
 					"destination": [
@@ -23770,7 +24036,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-165",
+						"obj-167",
 						0
 					],
 					"destination": [
@@ -23782,11 +24048,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						42
 					],
 					"destination": [
-						"obj-166",
+						"obj-168",
 						0
 					]
 				}
@@ -23794,11 +24060,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-166",
+						"obj-168",
 						0
 					],
 					"destination": [
-						"obj-167",
+						"obj-169",
 						0
 					]
 				}
@@ -23806,7 +24072,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-167",
+						"obj-169",
 						0
 					],
 					"destination": [
@@ -23818,7 +24084,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-167",
+						"obj-169",
 						0
 					],
 					"destination": [
@@ -23830,11 +24096,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						43
 					],
 					"destination": [
-						"obj-168",
+						"obj-170",
 						0
 					]
 				}
@@ -23842,11 +24108,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-168",
+						"obj-170",
 						0
 					],
 					"destination": [
-						"obj-169",
+						"obj-171",
 						0
 					]
 				}
@@ -23854,7 +24120,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-169",
+						"obj-171",
 						0
 					],
 					"destination": [
@@ -23866,7 +24132,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-169",
+						"obj-171",
 						0
 					],
 					"destination": [
@@ -23878,11 +24144,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						44
 					],
 					"destination": [
-						"obj-170",
+						"obj-172",
 						0
 					]
 				}
@@ -23890,11 +24156,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-170",
+						"obj-172",
 						0
 					],
 					"destination": [
-						"obj-171",
+						"obj-173",
 						0
 					]
 				}
@@ -23902,7 +24168,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-171",
+						"obj-173",
 						0
 					],
 					"destination": [
@@ -23914,7 +24180,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-171",
+						"obj-173",
 						0
 					],
 					"destination": [
@@ -23926,11 +24192,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						45
 					],
 					"destination": [
-						"obj-172",
+						"obj-174",
 						0
 					]
 				}
@@ -23938,11 +24204,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-172",
+						"obj-174",
 						0
 					],
 					"destination": [
-						"obj-173",
+						"obj-175",
 						0
 					]
 				}
@@ -23950,7 +24216,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-173",
+						"obj-175",
 						0
 					],
 					"destination": [
@@ -23962,7 +24228,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-173",
+						"obj-175",
 						0
 					],
 					"destination": [
@@ -23974,11 +24240,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						46
 					],
 					"destination": [
-						"obj-174",
+						"obj-176",
 						0
 					]
 				}
@@ -23986,11 +24252,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-174",
+						"obj-176",
 						0
 					],
 					"destination": [
-						"obj-175",
+						"obj-177",
 						0
 					]
 				}
@@ -23998,7 +24264,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-175",
+						"obj-177",
 						0
 					],
 					"destination": [
@@ -24010,7 +24276,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-175",
+						"obj-177",
 						0
 					],
 					"destination": [
@@ -24022,7 +24288,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-175",
+						"obj-177",
 						0
 					],
 					"destination": [
@@ -24034,11 +24300,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						47
 					],
 					"destination": [
-						"obj-176",
+						"obj-178",
 						0
 					]
 				}
@@ -24046,11 +24312,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-176",
+						"obj-178",
 						0
 					],
 					"destination": [
-						"obj-177",
+						"obj-179",
 						0
 					]
 				}
@@ -24058,7 +24324,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-177",
+						"obj-179",
 						0
 					],
 					"destination": [
@@ -24070,7 +24336,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-177",
+						"obj-179",
 						0
 					],
 					"destination": [
@@ -24082,7 +24348,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-177",
+						"obj-179",
 						0
 					],
 					"destination": [
@@ -24094,11 +24360,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						48
 					],
 					"destination": [
-						"obj-178",
+						"obj-180",
 						0
 					]
 				}
@@ -24106,11 +24372,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-178",
+						"obj-180",
 						0
 					],
 					"destination": [
-						"obj-179",
+						"obj-181",
 						0
 					]
 				}
@@ -24118,7 +24384,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-179",
+						"obj-181",
 						0
 					],
 					"destination": [
@@ -24130,11 +24396,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						49
 					],
 					"destination": [
-						"obj-180",
+						"obj-182",
 						0
 					]
 				}
@@ -24142,11 +24408,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-180",
+						"obj-182",
 						0
 					],
 					"destination": [
-						"obj-181",
+						"obj-183",
 						0
 					]
 				}
@@ -24154,7 +24420,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-181",
+						"obj-183",
 						0
 					],
 					"destination": [
@@ -24166,7 +24432,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-181",
+						"obj-183",
 						0
 					],
 					"destination": [
@@ -24178,11 +24444,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						50
 					],
 					"destination": [
-						"obj-182",
+						"obj-184",
 						0
 					]
 				}
@@ -24190,11 +24456,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-182",
+						"obj-184",
 						0
 					],
 					"destination": [
-						"obj-183",
+						"obj-185",
 						0
 					]
 				}
@@ -24202,7 +24468,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-183",
+						"obj-185",
 						0
 					],
 					"destination": [
@@ -24214,7 +24480,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-183",
+						"obj-185",
 						0
 					],
 					"destination": [
@@ -24226,11 +24492,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						51
 					],
 					"destination": [
-						"obj-184",
+						"obj-186",
 						0
 					]
 				}
@@ -24238,11 +24504,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-184",
+						"obj-186",
 						0
 					],
 					"destination": [
-						"obj-185",
+						"obj-187",
 						0
 					]
 				}
@@ -24250,7 +24516,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-185",
+						"obj-187",
 						0
 					],
 					"destination": [
@@ -24262,11 +24528,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						52
 					],
 					"destination": [
-						"obj-186",
+						"obj-188",
 						0
 					]
 				}
@@ -24274,11 +24540,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-186",
+						"obj-188",
 						0
 					],
 					"destination": [
-						"obj-187",
+						"obj-189",
 						0
 					]
 				}
@@ -24286,7 +24552,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-187",
+						"obj-189",
 						0
 					],
 					"destination": [
@@ -24298,7 +24564,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-187",
+						"obj-189",
 						0
 					],
 					"destination": [
@@ -24310,11 +24576,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						53
 					],
 					"destination": [
-						"obj-188",
+						"obj-190",
 						0
 					]
 				}
@@ -24322,11 +24588,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-188",
+						"obj-190",
 						0
 					],
 					"destination": [
-						"obj-189",
+						"obj-191",
 						0
 					]
 				}
@@ -24334,7 +24600,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-189",
+						"obj-191",
 						0
 					],
 					"destination": [
@@ -24346,11 +24612,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						54
 					],
 					"destination": [
-						"obj-190",
+						"obj-192",
 						0
 					]
 				}
@@ -24358,11 +24624,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-190",
+						"obj-192",
 						0
 					],
 					"destination": [
-						"obj-191",
+						"obj-193",
 						0
 					]
 				}
@@ -24370,7 +24636,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-191",
+						"obj-193",
 						0
 					],
 					"destination": [
@@ -24382,7 +24648,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-191",
+						"obj-193",
 						0
 					],
 					"destination": [
@@ -24394,7 +24660,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-191",
+						"obj-193",
 						0
 					],
 					"destination": [
@@ -24406,7 +24672,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-191",
+						"obj-193",
 						0
 					],
 					"destination": [
@@ -24418,11 +24684,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						55
 					],
 					"destination": [
-						"obj-192",
+						"obj-194",
 						0
 					]
 				}
@@ -24430,11 +24696,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-192",
+						"obj-194",
 						0
 					],
 					"destination": [
-						"obj-193",
+						"obj-195",
 						0
 					]
 				}
@@ -24442,7 +24708,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-193",
+						"obj-195",
 						0
 					],
 					"destination": [
@@ -24454,7 +24720,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-193",
+						"obj-195",
 						0
 					],
 					"destination": [
@@ -24466,7 +24732,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-193",
+						"obj-195",
 						0
 					],
 					"destination": [
@@ -24478,7 +24744,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-193",
+						"obj-195",
 						0
 					],
 					"destination": [
@@ -24490,11 +24756,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						56
 					],
 					"destination": [
-						"obj-194",
+						"obj-196",
 						0
 					]
 				}
@@ -24502,11 +24768,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-194",
+						"obj-196",
 						0
 					],
 					"destination": [
-						"obj-195",
+						"obj-197",
 						0
 					]
 				}
@@ -24514,7 +24780,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-195",
+						"obj-197",
 						0
 					],
 					"destination": [
@@ -24526,7 +24792,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-195",
+						"obj-197",
 						0
 					],
 					"destination": [
@@ -24538,7 +24804,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-195",
+						"obj-197",
 						0
 					],
 					"destination": [
@@ -24550,7 +24816,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-195",
+						"obj-197",
 						0
 					],
 					"destination": [
@@ -24562,11 +24828,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						57
 					],
 					"destination": [
-						"obj-196",
+						"obj-198",
 						0
 					]
 				}
@@ -24574,11 +24840,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-196",
+						"obj-198",
 						0
 					],
 					"destination": [
-						"obj-197",
+						"obj-199",
 						0
 					]
 				}
@@ -24586,7 +24852,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-197",
+						"obj-199",
 						0
 					],
 					"destination": [
@@ -24598,7 +24864,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-197",
+						"obj-199",
 						0
 					],
 					"destination": [
@@ -24610,11 +24876,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						58
 					],
 					"destination": [
-						"obj-198",
+						"obj-200",
 						0
 					]
 				}
@@ -24622,11 +24888,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-198",
+						"obj-200",
 						0
 					],
 					"destination": [
-						"obj-199",
+						"obj-201",
 						0
 					]
 				}
@@ -24634,7 +24900,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-199",
+						"obj-201",
 						0
 					],
 					"destination": [
@@ -24646,7 +24912,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-199",
+						"obj-201",
 						0
 					],
 					"destination": [
@@ -24658,11 +24924,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						59
 					],
 					"destination": [
-						"obj-200",
+						"obj-202",
 						0
 					]
 				}
@@ -24670,11 +24936,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-200",
+						"obj-202",
 						0
 					],
 					"destination": [
-						"obj-201",
+						"obj-203",
 						0
 					]
 				}
@@ -24682,7 +24948,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-201",
+						"obj-203",
 						0
 					],
 					"destination": [
@@ -24694,7 +24960,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-201",
+						"obj-203",
 						0
 					],
 					"destination": [
@@ -24706,11 +24972,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						60
 					],
 					"destination": [
-						"obj-202",
+						"obj-204",
 						0
 					]
 				}
@@ -24718,11 +24984,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-202",
+						"obj-204",
 						0
 					],
 					"destination": [
-						"obj-203",
+						"obj-205",
 						0
 					]
 				}
@@ -24730,7 +24996,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-203",
+						"obj-205",
 						0
 					],
 					"destination": [
@@ -24742,7 +25008,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-203",
+						"obj-205",
 						0
 					],
 					"destination": [
@@ -24754,11 +25020,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						61
 					],
 					"destination": [
-						"obj-204",
+						"obj-206",
 						0
 					]
 				}
@@ -24766,11 +25032,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-204",
+						"obj-206",
 						0
 					],
 					"destination": [
-						"obj-205",
+						"obj-207",
 						0
 					]
 				}
@@ -24778,7 +25044,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-205",
+						"obj-207",
 						0
 					],
 					"destination": [
@@ -24790,7 +25056,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-205",
+						"obj-207",
 						0
 					],
 					"destination": [
@@ -24802,11 +25068,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						62
 					],
 					"destination": [
-						"obj-206",
+						"obj-208",
 						0
 					]
 				}
@@ -24814,11 +25080,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-206",
+						"obj-208",
 						0
 					],
 					"destination": [
-						"obj-207",
+						"obj-209",
 						0
 					]
 				}
@@ -24826,7 +25092,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-207",
+						"obj-209",
 						0
 					],
 					"destination": [
@@ -24838,7 +25104,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-207",
+						"obj-209",
 						0
 					],
 					"destination": [
@@ -24850,11 +25116,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						63
 					],
 					"destination": [
-						"obj-208",
+						"obj-210",
 						0
 					]
 				}
@@ -24862,11 +25128,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-208",
+						"obj-210",
 						0
 					],
 					"destination": [
-						"obj-209",
+						"obj-211",
 						0
 					]
 				}
@@ -24874,7 +25140,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-209",
+						"obj-211",
 						0
 					],
 					"destination": [
@@ -24886,7 +25152,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-209",
+						"obj-211",
 						0
 					],
 					"destination": [
@@ -24898,11 +25164,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						64
 					],
 					"destination": [
-						"obj-210",
+						"obj-212",
 						0
 					]
 				}
@@ -24910,11 +25176,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-210",
+						"obj-212",
 						0
 					],
 					"destination": [
-						"obj-211",
+						"obj-213",
 						0
 					]
 				}
@@ -24922,7 +25188,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-211",
+						"obj-213",
 						0
 					],
 					"destination": [
@@ -24934,7 +25200,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-211",
+						"obj-213",
 						0
 					],
 					"destination": [
@@ -24946,11 +25212,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						65
 					],
 					"destination": [
-						"obj-212",
+						"obj-214",
 						0
 					]
 				}
@@ -24958,11 +25224,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-212",
+						"obj-214",
 						0
 					],
 					"destination": [
-						"obj-213",
+						"obj-215",
 						0
 					]
 				}
@@ -24970,7 +25236,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-213",
+						"obj-215",
 						0
 					],
 					"destination": [
@@ -24982,7 +25248,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-213",
+						"obj-215",
 						0
 					],
 					"destination": [
@@ -24994,11 +25260,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						66
 					],
 					"destination": [
-						"obj-214",
+						"obj-216",
 						0
 					]
 				}
@@ -25006,11 +25272,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-214",
+						"obj-216",
 						0
 					],
 					"destination": [
-						"obj-215",
+						"obj-217",
 						0
 					]
 				}
@@ -25018,7 +25284,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-215",
+						"obj-217",
 						0
 					],
 					"destination": [
@@ -25030,7 +25296,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-215",
+						"obj-217",
 						0
 					],
 					"destination": [
@@ -25042,11 +25308,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						67
 					],
 					"destination": [
-						"obj-216",
+						"obj-218",
 						0
 					]
 				}
@@ -25054,11 +25320,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-216",
+						"obj-218",
 						0
 					],
 					"destination": [
-						"obj-217",
+						"obj-219",
 						0
 					]
 				}
@@ -25066,7 +25332,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-217",
+						"obj-219",
 						0
 					],
 					"destination": [
@@ -25078,7 +25344,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-217",
+						"obj-219",
 						0
 					],
 					"destination": [
@@ -25090,11 +25356,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						68
 					],
 					"destination": [
-						"obj-218",
+						"obj-220",
 						0
 					]
 				}
@@ -25102,11 +25368,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-218",
+						"obj-220",
 						0
 					],
 					"destination": [
-						"obj-219",
+						"obj-221",
 						0
 					]
 				}
@@ -25114,7 +25380,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-219",
+						"obj-221",
 						0
 					],
 					"destination": [
@@ -25126,7 +25392,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-219",
+						"obj-221",
 						0
 					],
 					"destination": [
@@ -25138,11 +25404,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						69
 					],
 					"destination": [
-						"obj-220",
+						"obj-222",
 						0
 					]
 				}
@@ -25150,11 +25416,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-220",
+						"obj-222",
 						0
 					],
 					"destination": [
-						"obj-221",
+						"obj-223",
 						0
 					]
 				}
@@ -25162,7 +25428,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-221",
+						"obj-223",
 						0
 					],
 					"destination": [
@@ -25174,7 +25440,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-221",
+						"obj-223",
 						0
 					],
 					"destination": [
@@ -25186,11 +25452,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						70
 					],
 					"destination": [
-						"obj-222",
+						"obj-224",
 						0
 					]
 				}
@@ -25198,11 +25464,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-222",
+						"obj-224",
 						0
 					],
 					"destination": [
-						"obj-223",
+						"obj-225",
 						0
 					]
 				}
@@ -25210,7 +25476,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-223",
+						"obj-225",
 						0
 					],
 					"destination": [
@@ -25222,7 +25488,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-223",
+						"obj-225",
 						0
 					],
 					"destination": [
@@ -25234,11 +25500,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						71
 					],
 					"destination": [
-						"obj-224",
+						"obj-226",
 						0
 					]
 				}
@@ -25246,11 +25512,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-224",
+						"obj-226",
 						0
 					],
 					"destination": [
-						"obj-225",
+						"obj-227",
 						0
 					]
 				}
@@ -25258,7 +25524,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-225",
+						"obj-227",
 						0
 					],
 					"destination": [
@@ -25270,7 +25536,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-225",
+						"obj-227",
 						0
 					],
 					"destination": [
@@ -25282,11 +25548,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						72
 					],
 					"destination": [
-						"obj-226",
+						"obj-228",
 						0
 					]
 				}
@@ -25294,11 +25560,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-226",
+						"obj-228",
 						0
 					],
 					"destination": [
-						"obj-227",
+						"obj-229",
 						0
 					]
 				}
@@ -25306,7 +25572,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-227",
+						"obj-229",
 						0
 					],
 					"destination": [
@@ -25318,7 +25584,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-227",
+						"obj-229",
 						0
 					],
 					"destination": [
@@ -25330,11 +25596,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						73
 					],
 					"destination": [
-						"obj-228",
+						"obj-230",
 						0
 					]
 				}
@@ -25342,11 +25608,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-228",
+						"obj-230",
 						0
 					],
 					"destination": [
-						"obj-229",
+						"obj-231",
 						0
 					]
 				}
@@ -25354,7 +25620,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-229",
+						"obj-231",
 						0
 					],
 					"destination": [
@@ -25366,7 +25632,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-229",
+						"obj-231",
 						0
 					],
 					"destination": [
@@ -25378,11 +25644,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						74
 					],
 					"destination": [
-						"obj-230",
+						"obj-232",
 						0
 					]
 				}
@@ -25390,11 +25656,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-230",
+						"obj-232",
 						0
 					],
 					"destination": [
-						"obj-231",
+						"obj-233",
 						0
 					]
 				}
@@ -25402,7 +25668,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-231",
+						"obj-233",
 						0
 					],
 					"destination": [
@@ -25414,7 +25680,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-231",
+						"obj-233",
 						0
 					],
 					"destination": [
@@ -25426,11 +25692,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						75
 					],
 					"destination": [
-						"obj-232",
+						"obj-234",
 						0
 					]
 				}
@@ -25438,11 +25704,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-232",
+						"obj-234",
 						0
 					],
 					"destination": [
-						"obj-233",
+						"obj-235",
 						0
 					]
 				}
@@ -25450,7 +25716,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-233",
+						"obj-235",
 						0
 					],
 					"destination": [
@@ -25462,7 +25728,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-233",
+						"obj-235",
 						0
 					],
 					"destination": [
@@ -25474,11 +25740,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						76
 					],
 					"destination": [
-						"obj-234",
+						"obj-236",
 						0
 					]
 				}
@@ -25486,11 +25752,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-234",
+						"obj-236",
 						0
 					],
 					"destination": [
-						"obj-235",
+						"obj-237",
 						0
 					]
 				}
@@ -25498,7 +25764,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-235",
+						"obj-237",
 						0
 					],
 					"destination": [
@@ -25510,7 +25776,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-235",
+						"obj-237",
 						0
 					],
 					"destination": [
@@ -25522,11 +25788,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						77
 					],
 					"destination": [
-						"obj-236",
+						"obj-238",
 						0
 					]
 				}
@@ -25534,11 +25800,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-236",
+						"obj-238",
 						0
 					],
 					"destination": [
-						"obj-237",
+						"obj-239",
 						0
 					]
 				}
@@ -25546,7 +25812,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-237",
+						"obj-239",
 						0
 					],
 					"destination": [
@@ -25558,7 +25824,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-237",
+						"obj-239",
 						0
 					],
 					"destination": [
@@ -25570,11 +25836,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						78
 					],
 					"destination": [
-						"obj-238",
+						"obj-240",
 						0
 					]
 				}
@@ -25582,11 +25848,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-238",
+						"obj-240",
 						0
 					],
 					"destination": [
-						"obj-239",
+						"obj-241",
 						0
 					]
 				}
@@ -25594,7 +25860,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-239",
+						"obj-241",
 						0
 					],
 					"destination": [
@@ -25606,7 +25872,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-239",
+						"obj-241",
 						0
 					],
 					"destination": [
@@ -25618,11 +25884,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						79
 					],
 					"destination": [
-						"obj-240",
+						"obj-242",
 						0
 					]
 				}
@@ -25630,11 +25896,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-240",
+						"obj-242",
 						0
 					],
 					"destination": [
-						"obj-241",
+						"obj-243",
 						0
 					]
 				}
@@ -25642,7 +25908,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-241",
+						"obj-243",
 						0
 					],
 					"destination": [
@@ -25654,7 +25920,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-241",
+						"obj-243",
 						0
 					],
 					"destination": [
@@ -25666,11 +25932,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						80
 					],
 					"destination": [
-						"obj-242",
+						"obj-244",
 						0
 					]
 				}
@@ -25678,11 +25944,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-242",
+						"obj-244",
 						0
 					],
 					"destination": [
-						"obj-243",
+						"obj-245",
 						0
 					]
 				}
@@ -25690,7 +25956,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-243",
+						"obj-245",
 						0
 					],
 					"destination": [
@@ -25702,7 +25968,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-243",
+						"obj-245",
 						0
 					],
 					"destination": [
@@ -25714,11 +25980,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						81
 					],
 					"destination": [
-						"obj-244",
+						"obj-246",
 						0
 					]
 				}
@@ -25726,11 +25992,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-244",
+						"obj-246",
 						0
 					],
 					"destination": [
-						"obj-245",
+						"obj-247",
 						0
 					]
 				}
@@ -25738,7 +26004,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-245",
+						"obj-247",
 						0
 					],
 					"destination": [
@@ -25750,7 +26016,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-245",
+						"obj-247",
 						0
 					],
 					"destination": [
@@ -25762,11 +26028,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						82
 					],
 					"destination": [
-						"obj-246",
+						"obj-248",
 						0
 					]
 				}
@@ -25774,11 +26040,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-246",
+						"obj-248",
 						0
 					],
 					"destination": [
-						"obj-247",
+						"obj-249",
 						0
 					]
 				}
@@ -25786,7 +26052,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-247",
+						"obj-249",
 						0
 					],
 					"destination": [
@@ -25798,7 +26064,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-247",
+						"obj-249",
 						0
 					],
 					"destination": [
@@ -25810,11 +26076,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						83
 					],
 					"destination": [
-						"obj-248",
+						"obj-250",
 						0
 					]
 				}
@@ -25822,11 +26088,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-248",
+						"obj-250",
 						0
 					],
 					"destination": [
-						"obj-249",
+						"obj-251",
 						0
 					]
 				}
@@ -25834,7 +26100,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-249",
+						"obj-251",
 						0
 					],
 					"destination": [
@@ -25846,7 +26112,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-249",
+						"obj-251",
 						0
 					],
 					"destination": [
@@ -25858,11 +26124,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						84
 					],
 					"destination": [
-						"obj-250",
+						"obj-252",
 						0
 					]
 				}
@@ -25870,11 +26136,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-250",
+						"obj-252",
 						0
 					],
 					"destination": [
-						"obj-251",
+						"obj-253",
 						0
 					]
 				}
@@ -25882,7 +26148,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-251",
+						"obj-253",
 						0
 					],
 					"destination": [
@@ -25894,7 +26160,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-251",
+						"obj-253",
 						0
 					],
 					"destination": [
@@ -25906,11 +26172,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						85
 					],
 					"destination": [
-						"obj-252",
+						"obj-254",
 						0
 					]
 				}
@@ -25918,11 +26184,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-252",
+						"obj-254",
 						0
 					],
 					"destination": [
-						"obj-253",
+						"obj-255",
 						0
 					]
 				}
@@ -25930,7 +26196,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-253",
+						"obj-255",
 						0
 					],
 					"destination": [
@@ -25942,7 +26208,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-253",
+						"obj-255",
 						0
 					],
 					"destination": [
@@ -25954,11 +26220,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						86
 					],
 					"destination": [
-						"obj-254",
+						"obj-256",
 						0
 					]
 				}
@@ -25966,11 +26232,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-254",
+						"obj-256",
 						0
 					],
 					"destination": [
-						"obj-255",
+						"obj-257",
 						0
 					]
 				}
@@ -25978,7 +26244,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-255",
+						"obj-257",
 						0
 					],
 					"destination": [
@@ -25990,7 +26256,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-255",
+						"obj-257",
 						0
 					],
 					"destination": [
@@ -26002,56 +26268,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						87
-					],
-					"destination": [
-						"obj-256",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-256",
-						0
-					],
-					"destination": [
-						"obj-257",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-257",
-						0
-					],
-					"destination": [
-						"obj-1",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-257",
-						0
-					],
-					"destination": [
-						"obj-21",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-80",
-						88
 					],
 					"destination": [
 						"obj-258",
@@ -26074,11 +26292,59 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-259",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-259",
+						0
+					],
+					"destination": [
+						"obj-21",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-82",
+						88
+					],
+					"destination": [
+						"obj-260",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-260",
+						0
+					],
+					"destination": [
+						"obj-261",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-82",
 						89
 					],
 					"destination": [
-						"obj-260",
+						"obj-262",
 						0
 					]
 				}
@@ -26086,11 +26352,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-260",
+						"obj-262",
 						0
 					],
 					"destination": [
-						"obj-261",
+						"obj-263",
 						0
 					]
 				}
@@ -26098,7 +26364,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-261",
+						"obj-263",
 						0
 					],
 					"destination": [
@@ -26110,7 +26376,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-261",
+						"obj-263",
 						0
 					],
 					"destination": [
@@ -26122,11 +26388,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						90
 					],
 					"destination": [
-						"obj-262",
+						"obj-264",
 						0
 					]
 				}
@@ -26134,11 +26400,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-262",
+						"obj-264",
 						0
 					],
 					"destination": [
-						"obj-263",
+						"obj-265",
 						0
 					]
 				}
@@ -26146,7 +26412,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-263",
+						"obj-265",
 						0
 					],
 					"destination": [
@@ -26158,7 +26424,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-263",
+						"obj-265",
 						0
 					],
 					"destination": [
@@ -26170,11 +26436,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						91
 					],
 					"destination": [
-						"obj-264",
+						"obj-266",
 						0
 					]
 				}
@@ -26182,11 +26448,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-264",
+						"obj-266",
 						0
 					],
 					"destination": [
-						"obj-265",
+						"obj-267",
 						0
 					]
 				}
@@ -26194,7 +26460,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-265",
+						"obj-267",
 						0
 					],
 					"destination": [
@@ -26206,7 +26472,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-265",
+						"obj-267",
 						0
 					],
 					"destination": [
@@ -26218,11 +26484,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						92
 					],
 					"destination": [
-						"obj-266",
+						"obj-268",
 						0
 					]
 				}
@@ -26230,11 +26496,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-266",
+						"obj-268",
 						0
 					],
 					"destination": [
-						"obj-267",
+						"obj-269",
 						0
 					]
 				}
@@ -26242,7 +26508,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-267",
+						"obj-269",
 						0
 					],
 					"destination": [
@@ -26254,7 +26520,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-267",
+						"obj-269",
 						0
 					],
 					"destination": [
@@ -26266,11 +26532,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						93
 					],
 					"destination": [
-						"obj-268",
+						"obj-270",
 						0
 					]
 				}
@@ -26278,11 +26544,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-268",
+						"obj-270",
 						0
 					],
 					"destination": [
-						"obj-269",
+						"obj-271",
 						0
 					]
 				}
@@ -26290,7 +26556,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-269",
+						"obj-271",
 						0
 					],
 					"destination": [
@@ -26302,7 +26568,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-269",
+						"obj-271",
 						0
 					],
 					"destination": [
@@ -26314,11 +26580,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						94
 					],
 					"destination": [
-						"obj-270",
+						"obj-272",
 						0
 					]
 				}
@@ -26326,11 +26592,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-270",
+						"obj-272",
 						0
 					],
 					"destination": [
-						"obj-271",
+						"obj-273",
 						0
 					]
 				}
@@ -26338,7 +26604,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-271",
+						"obj-273",
 						0
 					],
 					"destination": [
@@ -26350,7 +26616,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-271",
+						"obj-273",
 						0
 					],
 					"destination": [
@@ -26362,11 +26628,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						95
 					],
 					"destination": [
-						"obj-272",
+						"obj-274",
 						0
 					]
 				}
@@ -26374,11 +26640,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-272",
+						"obj-274",
 						0
 					],
 					"destination": [
-						"obj-273",
+						"obj-275",
 						0
 					]
 				}
@@ -26386,7 +26652,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-273",
+						"obj-275",
 						0
 					],
 					"destination": [
@@ -26398,7 +26664,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-273",
+						"obj-275",
 						0
 					],
 					"destination": [
@@ -26410,11 +26676,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						96
 					],
 					"destination": [
-						"obj-274",
+						"obj-276",
 						0
 					]
 				}
@@ -26422,11 +26688,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-274",
+						"obj-276",
 						0
 					],
 					"destination": [
-						"obj-275",
+						"obj-277",
 						0
 					]
 				}
@@ -26434,7 +26700,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-275",
+						"obj-277",
 						0
 					],
 					"destination": [
@@ -26446,7 +26712,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-275",
+						"obj-277",
 						0
 					],
 					"destination": [
@@ -26458,11 +26724,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						97
 					],
 					"destination": [
-						"obj-276",
+						"obj-278",
 						0
 					]
 				}
@@ -26470,11 +26736,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-276",
+						"obj-278",
 						0
 					],
 					"destination": [
-						"obj-277",
+						"obj-279",
 						0
 					]
 				}
@@ -26482,7 +26748,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-277",
+						"obj-279",
 						0
 					],
 					"destination": [
@@ -26494,7 +26760,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-277",
+						"obj-279",
 						0
 					],
 					"destination": [
@@ -26506,11 +26772,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						98
 					],
 					"destination": [
-						"obj-278",
+						"obj-280",
 						0
 					]
 				}
@@ -26518,11 +26784,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-278",
+						"obj-280",
 						0
 					],
 					"destination": [
-						"obj-279",
+						"obj-281",
 						0
 					]
 				}
@@ -26530,7 +26796,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-279",
+						"obj-281",
 						0
 					],
 					"destination": [
@@ -26542,7 +26808,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-279",
+						"obj-281",
 						0
 					],
 					"destination": [
@@ -26554,11 +26820,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						99
 					],
 					"destination": [
-						"obj-280",
+						"obj-282",
 						0
 					]
 				}
@@ -26566,11 +26832,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-280",
+						"obj-282",
 						0
 					],
 					"destination": [
-						"obj-281",
+						"obj-283",
 						0
 					]
 				}
@@ -26578,7 +26844,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-281",
+						"obj-283",
 						0
 					],
 					"destination": [
@@ -26590,7 +26856,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-281",
+						"obj-283",
 						0
 					],
 					"destination": [
@@ -26602,11 +26868,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						100
 					],
 					"destination": [
-						"obj-282",
+						"obj-284",
 						0
 					]
 				}
@@ -26614,11 +26880,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-282",
+						"obj-284",
 						0
 					],
 					"destination": [
-						"obj-283",
+						"obj-285",
 						0
 					]
 				}
@@ -26626,7 +26892,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-283",
+						"obj-285",
 						0
 					],
 					"destination": [
@@ -26638,7 +26904,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-283",
+						"obj-285",
 						0
 					],
 					"destination": [
@@ -26650,11 +26916,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						101
 					],
 					"destination": [
-						"obj-284",
+						"obj-286",
 						0
 					]
 				}
@@ -26662,11 +26928,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-284",
+						"obj-286",
 						0
 					],
 					"destination": [
-						"obj-285",
+						"obj-287",
 						0
 					]
 				}
@@ -26674,7 +26940,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-285",
+						"obj-287",
 						0
 					],
 					"destination": [
@@ -26686,7 +26952,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-285",
+						"obj-287",
 						0
 					],
 					"destination": [
@@ -26698,11 +26964,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						102
 					],
 					"destination": [
-						"obj-286",
+						"obj-288",
 						0
 					]
 				}
@@ -26710,11 +26976,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-286",
+						"obj-288",
 						0
 					],
 					"destination": [
-						"obj-287",
+						"obj-289",
 						0
 					]
 				}
@@ -26722,7 +26988,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-287",
+						"obj-289",
 						0
 					],
 					"destination": [
@@ -26734,7 +27000,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-287",
+						"obj-289",
 						0
 					],
 					"destination": [
@@ -26746,11 +27012,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						103
 					],
 					"destination": [
-						"obj-288",
+						"obj-290",
 						0
 					]
 				}
@@ -26758,11 +27024,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-288",
+						"obj-290",
 						0
 					],
 					"destination": [
-						"obj-289",
+						"obj-291",
 						0
 					]
 				}
@@ -26770,7 +27036,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-289",
+						"obj-291",
 						0
 					],
 					"destination": [
@@ -26782,7 +27048,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-289",
+						"obj-291",
 						0
 					],
 					"destination": [
@@ -26794,11 +27060,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						104
 					],
 					"destination": [
-						"obj-290",
+						"obj-292",
 						0
 					]
 				}
@@ -26806,11 +27072,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-290",
+						"obj-292",
 						0
 					],
 					"destination": [
-						"obj-291",
+						"obj-293",
 						0
 					]
 				}
@@ -26818,7 +27084,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-291",
+						"obj-293",
 						0
 					],
 					"destination": [
@@ -26830,7 +27096,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-291",
+						"obj-293",
 						0
 					],
 					"destination": [
@@ -26842,11 +27108,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						105
 					],
 					"destination": [
-						"obj-292",
+						"obj-294",
 						0
 					]
 				}
@@ -26854,11 +27120,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-292",
+						"obj-294",
 						0
 					],
 					"destination": [
-						"obj-293",
+						"obj-295",
 						0
 					]
 				}
@@ -26866,7 +27132,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-293",
+						"obj-295",
 						0
 					],
 					"destination": [
@@ -26878,7 +27144,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-293",
+						"obj-295",
 						0
 					],
 					"destination": [
@@ -26890,7 +27156,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-293",
+						"obj-295",
 						0
 					],
 					"destination": [
@@ -26902,11 +27168,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						106
 					],
 					"destination": [
-						"obj-294",
+						"obj-296",
 						0
 					]
 				}
@@ -26914,11 +27180,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-294",
+						"obj-296",
 						0
 					],
 					"destination": [
-						"obj-295",
+						"obj-297",
 						0
 					]
 				}
@@ -26926,7 +27192,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-295",
+						"obj-297",
 						0
 					],
 					"destination": [
@@ -26938,7 +27204,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-295",
+						"obj-297",
 						0
 					],
 					"destination": [
@@ -26950,7 +27216,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-295",
+						"obj-297",
 						0
 					],
 					"destination": [
@@ -26962,11 +27228,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						107
 					],
 					"destination": [
-						"obj-296",
+						"obj-298",
 						0
 					]
 				}
@@ -26974,11 +27240,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-296",
+						"obj-298",
 						0
 					],
 					"destination": [
-						"obj-297",
+						"obj-299",
 						0
 					]
 				}
@@ -26986,7 +27252,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-297",
+						"obj-299",
 						0
 					],
 					"destination": [
@@ -26998,7 +27264,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-297",
+						"obj-299",
 						0
 					],
 					"destination": [
@@ -27010,7 +27276,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-297",
+						"obj-299",
 						0
 					],
 					"destination": [
@@ -27022,11 +27288,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						108
 					],
 					"destination": [
-						"obj-298",
+						"obj-300",
 						0
 					]
 				}
@@ -27034,11 +27300,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-298",
+						"obj-300",
 						0
 					],
 					"destination": [
-						"obj-299",
+						"obj-301",
 						0
 					]
 				}
@@ -27046,7 +27312,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-299",
+						"obj-301",
 						0
 					],
 					"destination": [
@@ -27058,7 +27324,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-299",
+						"obj-301",
 						0
 					],
 					"destination": [
@@ -27070,7 +27336,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-299",
+						"obj-301",
 						0
 					],
 					"destination": [
@@ -27082,11 +27348,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						109
 					],
 					"destination": [
-						"obj-300",
+						"obj-302",
 						0
 					]
 				}
@@ -27094,11 +27360,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-300",
+						"obj-302",
 						0
 					],
 					"destination": [
-						"obj-301",
+						"obj-303",
 						0
 					]
 				}
@@ -27106,7 +27372,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-301",
+						"obj-303",
 						0
 					],
 					"destination": [
@@ -27118,7 +27384,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-301",
+						"obj-303",
 						0
 					],
 					"destination": [
@@ -27130,11 +27396,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						110
 					],
 					"destination": [
-						"obj-302",
+						"obj-304",
 						0
 					]
 				}
@@ -27142,11 +27408,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-302",
+						"obj-304",
 						0
 					],
 					"destination": [
-						"obj-303",
+						"obj-305",
 						0
 					]
 				}
@@ -27154,7 +27420,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-303",
+						"obj-305",
 						0
 					],
 					"destination": [
@@ -27166,7 +27432,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-303",
+						"obj-305",
 						0
 					],
 					"destination": [
@@ -27178,7 +27444,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-303",
+						"obj-305",
 						0
 					],
 					"destination": [
@@ -27190,7 +27456,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-303",
+						"obj-305",
 						0
 					],
 					"destination": [
@@ -27202,11 +27468,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						111
 					],
 					"destination": [
-						"obj-304",
+						"obj-306",
 						0
 					]
 				}
@@ -27214,11 +27480,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-304",
+						"obj-306",
 						0
 					],
 					"destination": [
-						"obj-305",
+						"obj-307",
 						0
 					]
 				}
@@ -27226,7 +27492,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-305",
+						"obj-307",
 						0
 					],
 					"destination": [
@@ -27238,7 +27504,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-305",
+						"obj-307",
 						0
 					],
 					"destination": [
@@ -27250,7 +27516,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-305",
+						"obj-307",
 						0
 					],
 					"destination": [
@@ -27262,7 +27528,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-305",
+						"obj-307",
 						0
 					],
 					"destination": [
@@ -27274,11 +27540,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						112
 					],
 					"destination": [
-						"obj-306",
+						"obj-308",
 						0
 					]
 				}
@@ -27286,11 +27552,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-306",
+						"obj-308",
 						0
 					],
 					"destination": [
-						"obj-307",
+						"obj-309",
 						0
 					]
 				}
@@ -27298,7 +27564,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-307",
+						"obj-309",
 						0
 					],
 					"destination": [
@@ -27310,7 +27576,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-307",
+						"obj-309",
 						0
 					],
 					"destination": [
@@ -27322,7 +27588,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-307",
+						"obj-309",
 						0
 					],
 					"destination": [
@@ -27334,11 +27600,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						113
 					],
 					"destination": [
-						"obj-308",
+						"obj-310",
 						0
 					]
 				}
@@ -27346,11 +27612,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-308",
+						"obj-310",
 						0
 					],
 					"destination": [
-						"obj-309",
+						"obj-311",
 						0
 					]
 				}
@@ -27358,7 +27624,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-309",
+						"obj-311",
 						0
 					],
 					"destination": [
@@ -27370,7 +27636,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-309",
+						"obj-311",
 						0
 					],
 					"destination": [
@@ -27382,7 +27648,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-309",
+						"obj-311",
 						0
 					],
 					"destination": [
@@ -27394,7 +27660,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-309",
+						"obj-311",
 						0
 					],
 					"destination": [
@@ -27406,11 +27672,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						114
 					],
 					"destination": [
-						"obj-310",
+						"obj-312",
 						0
 					]
 				}
@@ -27418,11 +27684,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-310",
+						"obj-312",
 						0
 					],
 					"destination": [
-						"obj-311",
+						"obj-313",
 						0
 					]
 				}
@@ -27430,7 +27696,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-311",
+						"obj-313",
 						0
 					],
 					"destination": [
@@ -27442,7 +27708,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-311",
+						"obj-313",
 						0
 					],
 					"destination": [
@@ -27454,7 +27720,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-311",
+						"obj-313",
 						0
 					],
 					"destination": [
@@ -27466,7 +27732,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-311",
+						"obj-313",
 						0
 					],
 					"destination": [
@@ -27478,11 +27744,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						115
 					],
 					"destination": [
-						"obj-312",
+						"obj-314",
 						0
 					]
 				}
@@ -27490,11 +27756,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-312",
+						"obj-314",
 						0
 					],
 					"destination": [
-						"obj-313",
+						"obj-315",
 						0
 					]
 				}
@@ -27502,7 +27768,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-313",
+						"obj-315",
 						0
 					],
 					"destination": [
@@ -27514,7 +27780,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-313",
+						"obj-315",
 						0
 					],
 					"destination": [
@@ -27526,7 +27792,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-313",
+						"obj-315",
 						0
 					],
 					"destination": [
@@ -27538,11 +27804,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						116
 					],
 					"destination": [
-						"obj-314",
+						"obj-316",
 						0
 					]
 				}
@@ -27550,11 +27816,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-314",
+						"obj-316",
 						0
 					],
 					"destination": [
-						"obj-315",
+						"obj-317",
 						0
 					]
 				}
@@ -27562,7 +27828,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-315",
+						"obj-317",
 						0
 					],
 					"destination": [
@@ -27574,7 +27840,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-315",
+						"obj-317",
 						0
 					],
 					"destination": [
@@ -27586,7 +27852,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-315",
+						"obj-317",
 						0
 					],
 					"destination": [
@@ -27598,7 +27864,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-315",
+						"obj-317",
 						0
 					],
 					"destination": [
@@ -27610,11 +27876,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						117
 					],
 					"destination": [
-						"obj-316",
+						"obj-318",
 						0
 					]
 				}
@@ -27622,11 +27888,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-316",
+						"obj-318",
 						0
 					],
 					"destination": [
-						"obj-317",
+						"obj-319",
 						0
 					]
 				}
@@ -27634,7 +27900,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-317",
+						"obj-319",
 						0
 					],
 					"destination": [
@@ -27646,7 +27912,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-317",
+						"obj-319",
 						0
 					],
 					"destination": [
@@ -27658,7 +27924,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-317",
+						"obj-319",
 						0
 					],
 					"destination": [
@@ -27670,7 +27936,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-317",
+						"obj-319",
 						0
 					],
 					"destination": [
@@ -27682,11 +27948,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						118
 					],
 					"destination": [
-						"obj-318",
+						"obj-320",
 						0
 					]
 				}
@@ -27694,11 +27960,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-318",
+						"obj-320",
 						0
 					],
 					"destination": [
-						"obj-319",
+						"obj-321",
 						0
 					]
 				}
@@ -27706,7 +27972,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-319",
+						"obj-321",
 						0
 					],
 					"destination": [
@@ -27718,7 +27984,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-319",
+						"obj-321",
 						0
 					],
 					"destination": [
@@ -27730,7 +27996,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-319",
+						"obj-321",
 						0
 					],
 					"destination": [
@@ -27742,11 +28008,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						119
 					],
 					"destination": [
-						"obj-320",
+						"obj-322",
 						0
 					]
 				}
@@ -27754,11 +28020,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-320",
+						"obj-322",
 						0
 					],
 					"destination": [
-						"obj-321",
+						"obj-323",
 						0
 					]
 				}
@@ -27766,7 +28032,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-321",
+						"obj-323",
 						0
 					],
 					"destination": [
@@ -27778,7 +28044,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-321",
+						"obj-323",
 						0
 					],
 					"destination": [
@@ -27790,7 +28056,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-321",
+						"obj-323",
 						0
 					],
 					"destination": [
@@ -27802,11 +28068,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						120
 					],
 					"destination": [
-						"obj-322",
+						"obj-324",
 						0
 					]
 				}
@@ -27814,11 +28080,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-322",
+						"obj-324",
 						0
 					],
 					"destination": [
-						"obj-323",
+						"obj-325",
 						0
 					]
 				}
@@ -27826,7 +28092,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-323",
+						"obj-325",
 						0
 					],
 					"destination": [
@@ -27838,7 +28104,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-323",
+						"obj-325",
 						0
 					],
 					"destination": [
@@ -27850,7 +28116,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-323",
+						"obj-325",
 						0
 					],
 					"destination": [
@@ -27862,11 +28128,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						121
 					],
 					"destination": [
-						"obj-324",
+						"obj-326",
 						0
 					]
 				}
@@ -27874,11 +28140,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-324",
+						"obj-326",
 						0
 					],
 					"destination": [
-						"obj-325",
+						"obj-327",
 						0
 					]
 				}
@@ -27886,7 +28152,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-325",
+						"obj-327",
 						0
 					],
 					"destination": [
@@ -27898,7 +28164,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-325",
+						"obj-327",
 						0
 					],
 					"destination": [
@@ -27910,11 +28176,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						122
 					],
 					"destination": [
-						"obj-326",
+						"obj-328",
 						0
 					]
 				}
@@ -27922,11 +28188,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-326",
+						"obj-328",
 						0
 					],
 					"destination": [
-						"obj-327",
+						"obj-329",
 						0
 					]
 				}
@@ -27934,7 +28200,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-327",
+						"obj-329",
 						0
 					],
 					"destination": [
@@ -27946,7 +28212,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-327",
+						"obj-329",
 						0
 					],
 					"destination": [
@@ -27958,11 +28224,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						123
 					],
 					"destination": [
-						"obj-328",
+						"obj-330",
 						0
 					]
 				}
@@ -27970,11 +28236,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-328",
+						"obj-330",
 						0
 					],
 					"destination": [
-						"obj-329",
+						"obj-331",
 						0
 					]
 				}
@@ -27982,7 +28248,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-329",
+						"obj-331",
 						0
 					],
 					"destination": [
@@ -27994,7 +28260,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-329",
+						"obj-331",
 						0
 					],
 					"destination": [
@@ -28006,11 +28272,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						124
 					],
 					"destination": [
-						"obj-330",
+						"obj-332",
 						0
 					]
 				}
@@ -28018,11 +28284,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-330",
+						"obj-332",
 						0
 					],
 					"destination": [
-						"obj-331",
+						"obj-333",
 						0
 					]
 				}
@@ -28030,7 +28296,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-331",
+						"obj-333",
 						0
 					],
 					"destination": [
@@ -28042,7 +28308,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-331",
+						"obj-333",
 						0
 					],
 					"destination": [
@@ -28054,11 +28320,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						125
 					],
 					"destination": [
-						"obj-332",
+						"obj-334",
 						0
 					]
 				}
@@ -28066,11 +28332,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-332",
+						"obj-334",
 						0
 					],
 					"destination": [
-						"obj-333",
+						"obj-335",
 						0
 					]
 				}
@@ -28078,7 +28344,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-333",
+						"obj-335",
 						0
 					],
 					"destination": [
@@ -28090,7 +28356,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-333",
+						"obj-335",
 						0
 					],
 					"destination": [
@@ -28102,11 +28368,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						126
 					],
 					"destination": [
-						"obj-334",
+						"obj-336",
 						0
 					]
 				}
@@ -28114,11 +28380,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-334",
+						"obj-336",
 						0
 					],
 					"destination": [
-						"obj-335",
+						"obj-337",
 						0
 					]
 				}
@@ -28126,7 +28392,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-335",
+						"obj-337",
 						0
 					],
 					"destination": [
@@ -28138,7 +28404,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-335",
+						"obj-337",
 						0
 					],
 					"destination": [
@@ -28150,11 +28416,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						127
 					],
 					"destination": [
-						"obj-336",
+						"obj-338",
 						0
 					]
 				}
@@ -28162,11 +28428,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-336",
+						"obj-338",
 						0
 					],
 					"destination": [
-						"obj-337",
+						"obj-339",
 						0
 					]
 				}
@@ -28174,7 +28440,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-337",
+						"obj-339",
 						0
 					],
 					"destination": [
@@ -28186,7 +28452,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-337",
+						"obj-339",
 						0
 					],
 					"destination": [
@@ -28198,11 +28464,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						128
 					],
 					"destination": [
-						"obj-338",
+						"obj-340",
 						0
 					]
 				}
@@ -28210,11 +28476,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-338",
+						"obj-340",
 						0
 					],
 					"destination": [
-						"obj-339",
+						"obj-341",
 						0
 					]
 				}
@@ -28222,7 +28488,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-339",
+						"obj-341",
 						0
 					],
 					"destination": [
@@ -28234,7 +28500,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-339",
+						"obj-341",
 						0
 					],
 					"destination": [
@@ -28246,11 +28512,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						129
 					],
 					"destination": [
-						"obj-340",
+						"obj-342",
 						0
 					]
 				}
@@ -28258,11 +28524,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-340",
+						"obj-342",
 						0
 					],
 					"destination": [
-						"obj-341",
+						"obj-343",
 						0
 					]
 				}
@@ -28270,7 +28536,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-341",
+						"obj-343",
 						0
 					],
 					"destination": [
@@ -28282,7 +28548,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-341",
+						"obj-343",
 						0
 					],
 					"destination": [
@@ -28294,11 +28560,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						130
 					],
 					"destination": [
-						"obj-342",
+						"obj-344",
 						0
 					]
 				}
@@ -28306,11 +28572,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-342",
+						"obj-344",
 						0
 					],
 					"destination": [
-						"obj-343",
+						"obj-345",
 						0
 					]
 				}
@@ -28318,7 +28584,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-343",
+						"obj-345",
 						0
 					],
 					"destination": [
@@ -28330,7 +28596,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-343",
+						"obj-345",
 						0
 					],
 					"destination": [
@@ -28342,11 +28608,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						131
 					],
 					"destination": [
-						"obj-344",
+						"obj-346",
 						0
 					]
 				}
@@ -28354,11 +28620,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-344",
+						"obj-346",
 						0
 					],
 					"destination": [
-						"obj-345",
+						"obj-347",
 						0
 					]
 				}
@@ -28366,7 +28632,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-345",
+						"obj-347",
 						0
 					],
 					"destination": [
@@ -28378,7 +28644,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-345",
+						"obj-347",
 						0
 					],
 					"destination": [
@@ -28390,11 +28656,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						132
 					],
 					"destination": [
-						"obj-346",
+						"obj-348",
 						0
 					]
 				}
@@ -28402,11 +28668,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-346",
+						"obj-348",
 						0
 					],
 					"destination": [
-						"obj-347",
+						"obj-349",
 						0
 					]
 				}
@@ -28414,7 +28680,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-347",
+						"obj-349",
 						0
 					],
 					"destination": [
@@ -28426,7 +28692,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-347",
+						"obj-349",
 						0
 					],
 					"destination": [
@@ -28438,11 +28704,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						133
 					],
 					"destination": [
-						"obj-348",
+						"obj-350",
 						0
 					]
 				}
@@ -28450,11 +28716,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-348",
+						"obj-350",
 						0
 					],
 					"destination": [
-						"obj-349",
+						"obj-351",
 						0
 					]
 				}
@@ -28462,7 +28728,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-349",
+						"obj-351",
 						0
 					],
 					"destination": [
@@ -28474,7 +28740,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-349",
+						"obj-351",
 						0
 					],
 					"destination": [
@@ -28486,11 +28752,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						134
 					],
 					"destination": [
-						"obj-350",
+						"obj-352",
 						0
 					]
 				}
@@ -28498,11 +28764,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-350",
+						"obj-352",
 						0
 					],
 					"destination": [
-						"obj-351",
+						"obj-353",
 						0
 					]
 				}
@@ -28510,7 +28776,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-351",
+						"obj-353",
 						0
 					],
 					"destination": [
@@ -28522,7 +28788,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-351",
+						"obj-353",
 						0
 					],
 					"destination": [
@@ -28534,11 +28800,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						135
 					],
 					"destination": [
-						"obj-352",
+						"obj-354",
 						0
 					]
 				}
@@ -28546,11 +28812,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-352",
+						"obj-354",
 						0
 					],
 					"destination": [
-						"obj-353",
+						"obj-355",
 						0
 					]
 				}
@@ -28558,7 +28824,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-353",
+						"obj-355",
 						0
 					],
 					"destination": [
@@ -28570,7 +28836,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-353",
+						"obj-355",
 						0
 					],
 					"destination": [
@@ -28582,11 +28848,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						136
 					],
 					"destination": [
-						"obj-354",
+						"obj-356",
 						0
 					]
 				}
@@ -28594,11 +28860,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-354",
+						"obj-356",
 						0
 					],
 					"destination": [
-						"obj-355",
+						"obj-357",
 						0
 					]
 				}
@@ -28606,7 +28872,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-355",
+						"obj-357",
 						0
 					],
 					"destination": [
@@ -28618,7 +28884,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-355",
+						"obj-357",
 						0
 					],
 					"destination": [
@@ -28630,11 +28896,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						137
 					],
 					"destination": [
-						"obj-356",
+						"obj-358",
 						0
 					]
 				}
@@ -28642,11 +28908,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-356",
+						"obj-358",
 						0
 					],
 					"destination": [
-						"obj-357",
+						"obj-359",
 						0
 					]
 				}
@@ -28654,7 +28920,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-357",
+						"obj-359",
 						0
 					],
 					"destination": [
@@ -28666,7 +28932,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-357",
+						"obj-359",
 						0
 					],
 					"destination": [
@@ -28678,11 +28944,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						138
 					],
 					"destination": [
-						"obj-358",
+						"obj-360",
 						0
 					]
 				}
@@ -28690,11 +28956,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-358",
+						"obj-360",
 						0
 					],
 					"destination": [
-						"obj-359",
+						"obj-361",
 						0
 					]
 				}
@@ -28702,7 +28968,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-359",
+						"obj-361",
 						0
 					],
 					"destination": [
@@ -28714,7 +28980,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-359",
+						"obj-361",
 						0
 					],
 					"destination": [
@@ -28726,11 +28992,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						139
 					],
 					"destination": [
-						"obj-360",
+						"obj-362",
 						0
 					]
 				}
@@ -28738,11 +29004,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-360",
+						"obj-362",
 						0
 					],
 					"destination": [
-						"obj-361",
+						"obj-363",
 						0
 					]
 				}
@@ -28750,7 +29016,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-361",
+						"obj-363",
 						0
 					],
 					"destination": [
@@ -28762,7 +29028,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-361",
+						"obj-363",
 						0
 					],
 					"destination": [
@@ -28774,11 +29040,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						140
 					],
 					"destination": [
-						"obj-362",
+						"obj-364",
 						0
 					]
 				}
@@ -28786,11 +29052,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-362",
+						"obj-364",
 						0
 					],
 					"destination": [
-						"obj-363",
+						"obj-365",
 						0
 					]
 				}
@@ -28798,7 +29064,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-363",
+						"obj-365",
 						0
 					],
 					"destination": [
@@ -28810,7 +29076,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-363",
+						"obj-365",
 						0
 					],
 					"destination": [
@@ -28822,11 +29088,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						141
 					],
 					"destination": [
-						"obj-364",
+						"obj-366",
 						0
 					]
 				}
@@ -28834,11 +29100,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-364",
+						"obj-366",
 						0
 					],
 					"destination": [
-						"obj-365",
+						"obj-367",
 						0
 					]
 				}
@@ -28846,7 +29112,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-365",
+						"obj-367",
 						0
 					],
 					"destination": [
@@ -28858,7 +29124,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-365",
+						"obj-367",
 						0
 					],
 					"destination": [
@@ -28870,11 +29136,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						142
 					],
 					"destination": [
-						"obj-366",
+						"obj-368",
 						0
 					]
 				}
@@ -28882,11 +29148,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-366",
+						"obj-368",
 						0
 					],
 					"destination": [
-						"obj-367",
+						"obj-369",
 						0
 					]
 				}
@@ -28894,7 +29160,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-367",
+						"obj-369",
 						0
 					],
 					"destination": [
@@ -28906,7 +29172,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-367",
+						"obj-369",
 						0
 					],
 					"destination": [
@@ -28918,11 +29184,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						143
 					],
 					"destination": [
-						"obj-368",
+						"obj-370",
 						0
 					]
 				}
@@ -28930,11 +29196,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-368",
+						"obj-370",
 						0
 					],
 					"destination": [
-						"obj-369",
+						"obj-371",
 						0
 					]
 				}
@@ -28942,7 +29208,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-369",
+						"obj-371",
 						0
 					],
 					"destination": [
@@ -28954,7 +29220,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-369",
+						"obj-371",
 						0
 					],
 					"destination": [
@@ -28966,11 +29232,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						144
 					],
 					"destination": [
-						"obj-370",
+						"obj-372",
 						0
 					]
 				}
@@ -28978,11 +29244,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-370",
+						"obj-372",
 						0
 					],
 					"destination": [
-						"obj-371",
+						"obj-373",
 						0
 					]
 				}
@@ -28990,7 +29256,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-371",
+						"obj-373",
 						0
 					],
 					"destination": [
@@ -29002,7 +29268,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-371",
+						"obj-373",
 						0
 					],
 					"destination": [
@@ -29014,11 +29280,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						145
 					],
 					"destination": [
-						"obj-372",
+						"obj-374",
 						0
 					]
 				}
@@ -29026,11 +29292,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-372",
+						"obj-374",
 						0
 					],
 					"destination": [
-						"obj-373",
+						"obj-375",
 						0
 					]
 				}
@@ -29038,7 +29304,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-373",
+						"obj-375",
 						0
 					],
 					"destination": [
@@ -29050,7 +29316,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-373",
+						"obj-375",
 						0
 					],
 					"destination": [
@@ -29062,11 +29328,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						146
 					],
 					"destination": [
-						"obj-374",
+						"obj-376",
 						0
 					]
 				}
@@ -29074,11 +29340,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-374",
+						"obj-376",
 						0
 					],
 					"destination": [
-						"obj-375",
+						"obj-377",
 						0
 					]
 				}
@@ -29086,7 +29352,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-375",
+						"obj-377",
 						0
 					],
 					"destination": [
@@ -29098,7 +29364,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-375",
+						"obj-377",
 						0
 					],
 					"destination": [
@@ -29110,11 +29376,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						147
 					],
 					"destination": [
-						"obj-376",
+						"obj-378",
 						0
 					]
 				}
@@ -29122,11 +29388,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-376",
+						"obj-378",
 						0
 					],
 					"destination": [
-						"obj-377",
+						"obj-379",
 						0
 					]
 				}
@@ -29134,7 +29400,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-377",
+						"obj-379",
 						0
 					],
 					"destination": [
@@ -29146,7 +29412,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-377",
+						"obj-379",
 						0
 					],
 					"destination": [
@@ -29158,11 +29424,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						148
 					],
 					"destination": [
-						"obj-378",
+						"obj-380",
 						0
 					]
 				}
@@ -29170,11 +29436,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-378",
+						"obj-380",
 						0
 					],
 					"destination": [
-						"obj-379",
+						"obj-381",
 						0
 					]
 				}
@@ -29182,7 +29448,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-379",
+						"obj-381",
 						0
 					],
 					"destination": [
@@ -29194,7 +29460,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-379",
+						"obj-381",
 						0
 					],
 					"destination": [
@@ -29206,11 +29472,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						149
 					],
 					"destination": [
-						"obj-380",
+						"obj-382",
 						0
 					]
 				}
@@ -29218,11 +29484,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-380",
+						"obj-382",
 						0
 					],
 					"destination": [
-						"obj-381",
+						"obj-383",
 						0
 					]
 				}
@@ -29230,7 +29496,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-381",
+						"obj-383",
 						0
 					],
 					"destination": [
@@ -29242,7 +29508,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-381",
+						"obj-383",
 						0
 					],
 					"destination": [
@@ -29254,11 +29520,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						150
 					],
 					"destination": [
-						"obj-382",
+						"obj-384",
 						0
 					]
 				}
@@ -29266,11 +29532,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-382",
+						"obj-384",
 						0
 					],
 					"destination": [
-						"obj-383",
+						"obj-385",
 						0
 					]
 				}
@@ -29278,7 +29544,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-383",
+						"obj-385",
 						0
 					],
 					"destination": [
@@ -29290,7 +29556,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-383",
+						"obj-385",
 						0
 					],
 					"destination": [
@@ -29302,11 +29568,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						151
 					],
 					"destination": [
-						"obj-384",
+						"obj-386",
 						0
 					]
 				}
@@ -29314,11 +29580,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-384",
+						"obj-386",
 						0
 					],
 					"destination": [
-						"obj-385",
+						"obj-387",
 						0
 					]
 				}
@@ -29326,7 +29592,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-385",
+						"obj-387",
 						0
 					],
 					"destination": [
@@ -29338,7 +29604,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-385",
+						"obj-387",
 						0
 					],
 					"destination": [
@@ -29350,11 +29616,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						152
 					],
 					"destination": [
-						"obj-386",
+						"obj-388",
 						0
 					]
 				}
@@ -29362,11 +29628,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-386",
+						"obj-388",
 						0
 					],
 					"destination": [
-						"obj-387",
+						"obj-389",
 						0
 					]
 				}
@@ -29374,7 +29640,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-387",
+						"obj-389",
 						0
 					],
 					"destination": [
@@ -29386,7 +29652,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-387",
+						"obj-389",
 						0
 					],
 					"destination": [
@@ -29398,11 +29664,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						153
 					],
 					"destination": [
-						"obj-388",
+						"obj-390",
 						0
 					]
 				}
@@ -29410,11 +29676,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-388",
+						"obj-390",
 						0
 					],
 					"destination": [
-						"obj-389",
+						"obj-391",
 						0
 					]
 				}
@@ -29422,7 +29688,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-389",
+						"obj-391",
 						0
 					],
 					"destination": [
@@ -29434,7 +29700,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-389",
+						"obj-391",
 						0
 					],
 					"destination": [
@@ -29446,11 +29712,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						154
 					],
 					"destination": [
-						"obj-390",
+						"obj-392",
 						0
 					]
 				}
@@ -29458,11 +29724,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-390",
+						"obj-392",
 						0
 					],
 					"destination": [
-						"obj-391",
+						"obj-393",
 						0
 					]
 				}
@@ -29470,7 +29736,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-391",
+						"obj-393",
 						0
 					],
 					"destination": [
@@ -29482,7 +29748,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-391",
+						"obj-393",
 						0
 					],
 					"destination": [
@@ -29494,11 +29760,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						155
 					],
 					"destination": [
-						"obj-392",
+						"obj-394",
 						0
 					]
 				}
@@ -29506,11 +29772,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-392",
+						"obj-394",
 						0
 					],
 					"destination": [
-						"obj-393",
+						"obj-395",
 						0
 					]
 				}
@@ -29518,7 +29784,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-393",
+						"obj-395",
 						0
 					],
 					"destination": [
@@ -29530,7 +29796,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-393",
+						"obj-395",
 						0
 					],
 					"destination": [
@@ -29542,11 +29808,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						156
 					],
 					"destination": [
-						"obj-394",
+						"obj-396",
 						0
 					]
 				}
@@ -29554,11 +29820,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-394",
+						"obj-396",
 						0
 					],
 					"destination": [
-						"obj-395",
+						"obj-397",
 						0
 					]
 				}
@@ -29566,7 +29832,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-395",
+						"obj-397",
 						0
 					],
 					"destination": [
@@ -29578,7 +29844,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-395",
+						"obj-397",
 						0
 					],
 					"destination": [
@@ -29590,11 +29856,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						157
 					],
 					"destination": [
-						"obj-396",
+						"obj-398",
 						0
 					]
 				}
@@ -29602,11 +29868,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-396",
+						"obj-398",
 						0
 					],
 					"destination": [
-						"obj-397",
+						"obj-399",
 						0
 					]
 				}
@@ -29614,7 +29880,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-397",
+						"obj-399",
 						0
 					],
 					"destination": [
@@ -29626,7 +29892,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-397",
+						"obj-399",
 						0
 					],
 					"destination": [
@@ -29638,11 +29904,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						158
 					],
 					"destination": [
-						"obj-398",
+						"obj-400",
 						0
 					]
 				}
@@ -29650,11 +29916,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-398",
+						"obj-400",
 						0
 					],
 					"destination": [
-						"obj-399",
+						"obj-401",
 						0
 					]
 				}
@@ -29662,7 +29928,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-399",
+						"obj-401",
 						0
 					],
 					"destination": [
@@ -29674,7 +29940,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-399",
+						"obj-401",
 						0
 					],
 					"destination": [
@@ -29686,11 +29952,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						159
 					],
 					"destination": [
-						"obj-400",
+						"obj-402",
 						0
 					]
 				}
@@ -29698,11 +29964,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-400",
+						"obj-402",
 						0
 					],
 					"destination": [
-						"obj-401",
+						"obj-403",
 						0
 					]
 				}
@@ -29710,7 +29976,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-401",
+						"obj-403",
 						0
 					],
 					"destination": [
@@ -29722,7 +29988,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-401",
+						"obj-403",
 						0
 					],
 					"destination": [
@@ -29734,11 +30000,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						160
 					],
 					"destination": [
-						"obj-402",
+						"obj-404",
 						0
 					]
 				}
@@ -29746,11 +30012,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-402",
+						"obj-404",
 						0
 					],
 					"destination": [
-						"obj-403",
+						"obj-405",
 						0
 					]
 				}
@@ -29758,7 +30024,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-403",
+						"obj-405",
 						0
 					],
 					"destination": [
@@ -29770,7 +30036,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-403",
+						"obj-405",
 						0
 					],
 					"destination": [
@@ -29782,11 +30048,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						161
 					],
 					"destination": [
-						"obj-404",
+						"obj-406",
 						0
 					]
 				}
@@ -29794,11 +30060,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-404",
+						"obj-406",
 						0
 					],
 					"destination": [
-						"obj-405",
+						"obj-407",
 						0
 					]
 				}
@@ -29806,7 +30072,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-405",
+						"obj-407",
 						0
 					],
 					"destination": [
@@ -29818,7 +30084,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-405",
+						"obj-407",
 						0
 					],
 					"destination": [
@@ -29830,11 +30096,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						162
 					],
 					"destination": [
-						"obj-406",
+						"obj-408",
 						0
 					]
 				}
@@ -29842,11 +30108,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-406",
+						"obj-408",
 						0
 					],
 					"destination": [
-						"obj-407",
+						"obj-409",
 						0
 					]
 				}
@@ -29854,7 +30120,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-407",
+						"obj-409",
 						0
 					],
 					"destination": [
@@ -29866,7 +30132,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-407",
+						"obj-409",
 						0
 					],
 					"destination": [
@@ -29878,11 +30144,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						163
 					],
 					"destination": [
-						"obj-408",
+						"obj-410",
 						0
 					]
 				}
@@ -29890,11 +30156,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-408",
+						"obj-410",
 						0
 					],
 					"destination": [
-						"obj-409",
+						"obj-411",
 						0
 					]
 				}
@@ -29902,7 +30168,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-409",
+						"obj-411",
 						0
 					],
 					"destination": [
@@ -29914,7 +30180,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-409",
+						"obj-411",
 						0
 					],
 					"destination": [
@@ -29926,11 +30192,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						164
 					],
 					"destination": [
-						"obj-410",
+						"obj-412",
 						0
 					]
 				}
@@ -29938,11 +30204,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-410",
+						"obj-412",
 						0
 					],
 					"destination": [
-						"obj-411",
+						"obj-413",
 						0
 					]
 				}
@@ -29950,7 +30216,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-411",
+						"obj-413",
 						0
 					],
 					"destination": [
@@ -29962,7 +30228,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-411",
+						"obj-413",
 						0
 					],
 					"destination": [
@@ -29974,11 +30240,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						165
 					],
 					"destination": [
-						"obj-412",
+						"obj-414",
 						0
 					]
 				}
@@ -29986,11 +30252,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-412",
+						"obj-414",
 						0
 					],
 					"destination": [
-						"obj-413",
+						"obj-415",
 						0
 					]
 				}
@@ -29998,7 +30264,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-413",
+						"obj-415",
 						0
 					],
 					"destination": [
@@ -30010,7 +30276,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-413",
+						"obj-415",
 						0
 					],
 					"destination": [
@@ -30022,11 +30288,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						166
 					],
 					"destination": [
-						"obj-414",
+						"obj-416",
 						0
 					]
 				}
@@ -30034,11 +30300,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-414",
+						"obj-416",
 						0
 					],
 					"destination": [
-						"obj-415",
+						"obj-417",
 						0
 					]
 				}
@@ -30046,7 +30312,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-415",
+						"obj-417",
 						0
 					],
 					"destination": [
@@ -30058,7 +30324,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-415",
+						"obj-417",
 						0
 					],
 					"destination": [
@@ -30070,11 +30336,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						167
 					],
 					"destination": [
-						"obj-416",
+						"obj-418",
 						0
 					]
 				}
@@ -30082,11 +30348,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-416",
+						"obj-418",
 						0
 					],
 					"destination": [
-						"obj-417",
+						"obj-419",
 						0
 					]
 				}
@@ -30094,7 +30360,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-417",
+						"obj-419",
 						0
 					],
 					"destination": [
@@ -30106,7 +30372,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-417",
+						"obj-419",
 						0
 					],
 					"destination": [
@@ -30118,11 +30384,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						168
 					],
 					"destination": [
-						"obj-418",
+						"obj-420",
 						0
 					]
 				}
@@ -30130,11 +30396,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-418",
+						"obj-420",
 						0
 					],
 					"destination": [
-						"obj-419",
+						"obj-421",
 						0
 					]
 				}
@@ -30142,7 +30408,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-419",
+						"obj-421",
 						0
 					],
 					"destination": [
@@ -30154,7 +30420,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-419",
+						"obj-421",
 						0
 					],
 					"destination": [
@@ -30166,11 +30432,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						169
 					],
 					"destination": [
-						"obj-420",
+						"obj-422",
 						0
 					]
 				}
@@ -30178,11 +30444,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-420",
+						"obj-422",
 						0
 					],
 					"destination": [
-						"obj-421",
+						"obj-423",
 						0
 					]
 				}
@@ -30190,7 +30456,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-421",
+						"obj-423",
 						0
 					],
 					"destination": [
@@ -30202,7 +30468,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-421",
+						"obj-423",
 						0
 					],
 					"destination": [
@@ -30214,11 +30480,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						170
 					],
 					"destination": [
-						"obj-422",
+						"obj-424",
 						0
 					]
 				}
@@ -30226,11 +30492,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-422",
+						"obj-424",
 						0
 					],
 					"destination": [
-						"obj-423",
+						"obj-425",
 						0
 					]
 				}
@@ -30238,7 +30504,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-423",
+						"obj-425",
 						0
 					],
 					"destination": [
@@ -30250,7 +30516,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-423",
+						"obj-425",
 						0
 					],
 					"destination": [
@@ -30262,11 +30528,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						171
 					],
 					"destination": [
-						"obj-424",
+						"obj-426",
 						0
 					]
 				}
@@ -30274,11 +30540,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-424",
+						"obj-426",
 						0
 					],
 					"destination": [
-						"obj-425",
+						"obj-427",
 						0
 					]
 				}
@@ -30286,7 +30552,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-425",
+						"obj-427",
 						0
 					],
 					"destination": [
@@ -30298,7 +30564,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-425",
+						"obj-427",
 						0
 					],
 					"destination": [
@@ -30310,11 +30576,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						172
 					],
 					"destination": [
-						"obj-426",
+						"obj-428",
 						0
 					]
 				}
@@ -30322,11 +30588,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-426",
+						"obj-428",
 						0
 					],
 					"destination": [
-						"obj-427",
+						"obj-429",
 						0
 					]
 				}
@@ -30334,7 +30600,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-427",
+						"obj-429",
 						0
 					],
 					"destination": [
@@ -30346,7 +30612,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-427",
+						"obj-429",
 						0
 					],
 					"destination": [
@@ -30358,11 +30624,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						173
 					],
 					"destination": [
-						"obj-428",
+						"obj-430",
 						0
 					]
 				}
@@ -30370,11 +30636,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-428",
+						"obj-430",
 						0
 					],
 					"destination": [
-						"obj-429",
+						"obj-431",
 						0
 					]
 				}
@@ -30382,7 +30648,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-429",
+						"obj-431",
 						0
 					],
 					"destination": [
@@ -30394,7 +30660,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-429",
+						"obj-431",
 						0
 					],
 					"destination": [
@@ -30406,11 +30672,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						174
 					],
 					"destination": [
-						"obj-430",
+						"obj-432",
 						0
 					]
 				}
@@ -30418,11 +30684,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-430",
+						"obj-432",
 						0
 					],
 					"destination": [
-						"obj-431",
+						"obj-433",
 						0
 					]
 				}
@@ -30430,7 +30696,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-431",
+						"obj-433",
 						0
 					],
 					"destination": [
@@ -30442,7 +30708,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-431",
+						"obj-433",
 						0
 					],
 					"destination": [
@@ -30454,11 +30720,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						175
 					],
 					"destination": [
-						"obj-432",
+						"obj-434",
 						0
 					]
 				}
@@ -30466,11 +30732,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-432",
+						"obj-434",
 						0
 					],
 					"destination": [
-						"obj-433",
+						"obj-435",
 						0
 					]
 				}
@@ -30478,7 +30744,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-433",
+						"obj-435",
 						0
 					],
 					"destination": [
@@ -30490,7 +30756,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-433",
+						"obj-435",
 						0
 					],
 					"destination": [
@@ -30502,11 +30768,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						176
 					],
 					"destination": [
-						"obj-434",
+						"obj-436",
 						0
 					]
 				}
@@ -30514,11 +30780,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-434",
+						"obj-436",
 						0
 					],
 					"destination": [
-						"obj-435",
+						"obj-437",
 						0
 					]
 				}
@@ -30526,7 +30792,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-435",
+						"obj-437",
 						0
 					],
 					"destination": [
@@ -30538,7 +30804,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-435",
+						"obj-437",
 						0
 					],
 					"destination": [
@@ -30550,11 +30816,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						177
 					],
 					"destination": [
-						"obj-436",
+						"obj-438",
 						0
 					]
 				}
@@ -30562,11 +30828,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-436",
+						"obj-438",
 						0
 					],
 					"destination": [
-						"obj-437",
+						"obj-439",
 						0
 					]
 				}
@@ -30574,7 +30840,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-437",
+						"obj-439",
 						0
 					],
 					"destination": [
@@ -30586,7 +30852,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-437",
+						"obj-439",
 						0
 					],
 					"destination": [
@@ -30598,11 +30864,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						178
 					],
 					"destination": [
-						"obj-438",
+						"obj-440",
 						0
 					]
 				}
@@ -30610,11 +30876,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-438",
+						"obj-440",
 						0
 					],
 					"destination": [
-						"obj-439",
+						"obj-441",
 						0
 					]
 				}
@@ -30622,7 +30888,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-439",
+						"obj-441",
 						0
 					],
 					"destination": [
@@ -30634,7 +30900,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-439",
+						"obj-441",
 						0
 					],
 					"destination": [
@@ -30646,11 +30912,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						179
 					],
 					"destination": [
-						"obj-440",
+						"obj-442",
 						0
 					]
 				}
@@ -30658,11 +30924,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-440",
+						"obj-442",
 						0
 					],
 					"destination": [
-						"obj-441",
+						"obj-443",
 						0
 					]
 				}
@@ -30670,7 +30936,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-441",
+						"obj-443",
 						0
 					],
 					"destination": [
@@ -30682,7 +30948,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-441",
+						"obj-443",
 						0
 					],
 					"destination": [
@@ -30694,11 +30960,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						180
 					],
 					"destination": [
-						"obj-442",
+						"obj-444",
 						0
 					]
 				}
@@ -30706,11 +30972,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-442",
+						"obj-444",
 						0
 					],
 					"destination": [
-						"obj-443",
+						"obj-445",
 						0
 					]
 				}
@@ -30718,7 +30984,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-443",
+						"obj-445",
 						0
 					],
 					"destination": [
@@ -30730,7 +30996,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-443",
+						"obj-445",
 						0
 					],
 					"destination": [
@@ -30742,11 +31008,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						181
 					],
 					"destination": [
-						"obj-444",
+						"obj-446",
 						0
 					]
 				}
@@ -30754,11 +31020,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-444",
+						"obj-446",
 						0
 					],
 					"destination": [
-						"obj-445",
+						"obj-447",
 						0
 					]
 				}
@@ -30766,7 +31032,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-445",
+						"obj-447",
 						0
 					],
 					"destination": [
@@ -30778,7 +31044,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-445",
+						"obj-447",
 						0
 					],
 					"destination": [
@@ -30790,11 +31056,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						182
 					],
 					"destination": [
-						"obj-446",
+						"obj-448",
 						0
 					]
 				}
@@ -30802,11 +31068,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-446",
+						"obj-448",
 						0
 					],
 					"destination": [
-						"obj-447",
+						"obj-449",
 						0
 					]
 				}
@@ -30814,7 +31080,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-447",
+						"obj-449",
 						0
 					],
 					"destination": [
@@ -30826,7 +31092,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-447",
+						"obj-449",
 						0
 					],
 					"destination": [
@@ -30838,11 +31104,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						183
 					],
 					"destination": [
-						"obj-448",
+						"obj-450",
 						0
 					]
 				}
@@ -30850,11 +31116,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-448",
+						"obj-450",
 						0
 					],
 					"destination": [
-						"obj-449",
+						"obj-451",
 						0
 					]
 				}
@@ -30862,7 +31128,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-449",
+						"obj-451",
 						0
 					],
 					"destination": [
@@ -30874,7 +31140,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-449",
+						"obj-451",
 						0
 					],
 					"destination": [
@@ -30886,11 +31152,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						184
 					],
 					"destination": [
-						"obj-450",
+						"obj-452",
 						0
 					]
 				}
@@ -30898,11 +31164,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-450",
+						"obj-452",
 						0
 					],
 					"destination": [
-						"obj-451",
+						"obj-453",
 						0
 					]
 				}
@@ -30910,7 +31176,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-451",
+						"obj-453",
 						0
 					],
 					"destination": [
@@ -30922,7 +31188,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-451",
+						"obj-453",
 						0
 					],
 					"destination": [
@@ -30934,11 +31200,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						185
 					],
 					"destination": [
-						"obj-452",
+						"obj-454",
 						0
 					]
 				}
@@ -30946,11 +31212,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-452",
+						"obj-454",
 						0
 					],
 					"destination": [
-						"obj-453",
+						"obj-455",
 						0
 					]
 				}
@@ -30958,7 +31224,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-453",
+						"obj-455",
 						0
 					],
 					"destination": [
@@ -30970,7 +31236,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-453",
+						"obj-455",
 						0
 					],
 					"destination": [
@@ -30982,11 +31248,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						186
 					],
 					"destination": [
-						"obj-454",
+						"obj-456",
 						0
 					]
 				}
@@ -30994,11 +31260,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-454",
+						"obj-456",
 						0
 					],
 					"destination": [
-						"obj-455",
+						"obj-457",
 						0
 					]
 				}
@@ -31006,7 +31272,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-455",
+						"obj-457",
 						0
 					],
 					"destination": [
@@ -31018,7 +31284,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-455",
+						"obj-457",
 						0
 					],
 					"destination": [
@@ -31030,11 +31296,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						187
 					],
 					"destination": [
-						"obj-456",
+						"obj-458",
 						0
 					]
 				}
@@ -31042,11 +31308,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-456",
+						"obj-458",
 						0
 					],
 					"destination": [
-						"obj-457",
+						"obj-459",
 						0
 					]
 				}
@@ -31054,7 +31320,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-457",
+						"obj-459",
 						0
 					],
 					"destination": [
@@ -31066,7 +31332,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-457",
+						"obj-459",
 						0
 					],
 					"destination": [
@@ -31078,11 +31344,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						188
 					],
 					"destination": [
-						"obj-458",
+						"obj-460",
 						0
 					]
 				}
@@ -31090,11 +31356,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-458",
+						"obj-460",
 						0
 					],
 					"destination": [
-						"obj-459",
+						"obj-461",
 						0
 					]
 				}
@@ -31102,7 +31368,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-459",
+						"obj-461",
 						0
 					],
 					"destination": [
@@ -31114,7 +31380,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-459",
+						"obj-461",
 						0
 					],
 					"destination": [
@@ -31126,11 +31392,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						189
 					],
 					"destination": [
-						"obj-460",
+						"obj-462",
 						0
 					]
 				}
@@ -31138,11 +31404,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-460",
+						"obj-462",
 						0
 					],
 					"destination": [
-						"obj-461",
+						"obj-463",
 						0
 					]
 				}
@@ -31150,7 +31416,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-461",
+						"obj-463",
 						0
 					],
 					"destination": [
@@ -31162,7 +31428,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-461",
+						"obj-463",
 						0
 					],
 					"destination": [
@@ -31174,11 +31440,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-80",
+						"obj-82",
 						190
 					],
 					"destination": [
-						"obj-462",
+						"obj-464",
 						0
 					]
 				}
@@ -31186,11 +31452,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-462",
+						"obj-464",
 						0
 					],
 					"destination": [
-						"obj-463",
+						"obj-465",
 						0
 					]
 				}
@@ -31198,7 +31464,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-463",
+						"obj-465",
 						0
 					],
 					"destination": [
@@ -31210,7 +31476,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-463",
+						"obj-465",
 						0
 					],
 					"destination": [
@@ -31222,11 +31488,287 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-7",
-						1
+						"obj-82",
+						191
 					],
 					"destination": [
+						"obj-466",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-466",
+						0
+					],
+					"destination": [
+						"obj-467",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-467",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-467",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-82",
+						192
+					],
+					"destination": [
+						"obj-468",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-468",
+						0
+					],
+					"destination": [
+						"obj-469",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-469",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-469",
+						0
+					],
+					"destination": [
+						"obj-21",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-82",
+						193
+					],
+					"destination": [
+						"obj-470",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-470",
+						0
+					],
+					"destination": [
+						"obj-471",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-471",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-471",
+						0
+					],
+					"destination": [
+						"obj-21",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-82",
+						194
+					],
+					"destination": [
+						"obj-472",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-472",
+						0
+					],
+					"destination": [
+						"obj-473",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-473",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-473",
+						0
+					],
+					"destination": [
+						"obj-21",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-82",
+						195
+					],
+					"destination": [
+						"obj-474",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-474",
+						0
+					],
+					"destination": [
+						"obj-475",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-475",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-475",
+						0
+					],
+					"destination": [
+						"obj-21",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-82",
+						196
+					],
+					"destination": [
+						"obj-476",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-476",
+						0
+					],
+					"destination": [
+						"obj-477",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-477",
+						0
+					],
+					"destination": [
+						"obj-1",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-477",
+						0
+					],
+					"destination": [
+						"obj-21",
 						0
 					]
 				}
@@ -33514,47 +34056,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-94",
-						0
-					],
-					"destination": [
-						"obj-464",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-464",
-						0
-					],
-					"destination": [
-						"obj-466",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-466",
-						0
-					],
-					"destination": [
-						"obj-465",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-464",
+						"obj-7",
 						1
 					],
 					"destination": [
-						"obj-467",
+						"obj-464",
 						0
 					]
 				}
@@ -33562,11 +34068,83 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-467",
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-466",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-468",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-470",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-472",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-474",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-7",
+						1
+					],
+					"destination": [
+						"obj-476",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-96",
 						0
 					],
 					"destination": [
-						"obj-465",
+						"obj-478",
 						0
 					]
 				}
@@ -33574,11 +34152,59 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-464",
+						"obj-478",
+						0
+					],
+					"destination": [
+						"obj-480",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-480",
+						0
+					],
+					"destination": [
+						"obj-479",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-478",
+						1
+					],
+					"destination": [
+						"obj-481",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-481",
+						0
+					],
+					"destination": [
+						"obj-479",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-478",
 						2
 					],
 					"destination": [
-						"obj-468",
+						"obj-482",
 						0
 					]
 				}
@@ -33586,11 +34212,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-468",
+						"obj-482",
 						0
 					],
 					"destination": [
-						"obj-465",
+						"obj-479",
 						0
 					]
 				}
@@ -33598,11 +34224,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-464",
+						"obj-478",
 						3
 					],
 					"destination": [
-						"obj-469",
+						"obj-483",
 						0
 					]
 				}
@@ -33610,11 +34236,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-469",
+						"obj-483",
 						0
 					],
 					"destination": [
-						"obj-465",
+						"obj-479",
 						0
 					]
 				}
@@ -33622,11 +34248,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-464",
+						"obj-478",
 						4
 					],
 					"destination": [
-						"obj-470",
+						"obj-484",
 						0
 					]
 				}
@@ -33634,11 +34260,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-470",
+						"obj-484",
 						0
 					],
 					"destination": [
-						"obj-465",
+						"obj-479",
 						0
 					]
 				}
@@ -33650,7 +34276,7 @@
 						1
 					],
 					"destination": [
-						"obj-465",
+						"obj-479",
 						0
 					]
 				}
@@ -33662,7 +34288,7 @@
 						1
 					],
 					"destination": [
-						"obj-465",
+						"obj-479",
 						0
 					]
 				}

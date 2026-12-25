@@ -1,0 +1,152 @@
+// The Max wrapper itself (source/projects/sshaper_tilde/sshaper_tilde.cpp) with a stand-in for Max (fakemax/), a Live
+// that keeps the parameters and the stores and has its own undo history: Undo of the hand's moves (hand.h), Reset, and
+// Live's Cmd+Z on a save. g++ -std=c++17 -O2 -w -Itools/tests/fakemax -o /tmp/wt tools/tests/wrapper_test.cpp && /tmp/wt
+#include "../../source/projects/sshaper_tilde/sshaper_tilde.cpp"
+
+inline void* object_alloc(t_class*) { return std::calloc(1, sizeof(t_shaper)); }
+
+static int fails = 0;
+#define CHECK(c, ...) do { if (!(c)) { fails++; std::printf("  FAIL %s:%d ", __FILE__, __LINE__); std::printf(__VA_ARGS__); std::printf("\n"); } } while (0)
+
+struct Live {
+    t_shaper* x;
+    std::map<std::string, double> par, dflt;
+    std::vector<double> store[STORES];
+    struct Step { std::string name; double was = 0; int k = -1; std::vector<double> chunk; };
+    std::vector<Step> steps;   // Live's own undo history: one step for each parameter or store set
+    int can = 0;
+
+    Live() {
+        ext_main(nullptr);
+        x = (t_shaper*)sh_new(nullptr, 0, nullptr);
+        fake::out = [this](int o, const std::string& s, const std::vector<t_atom>& a) { got(o, s, a); };
+        for (const char* n : {"tpos", "mpos", "eqfr", "harm", "mem", "tturn", "padx", "pady", "gain", "sscale"}) dflt[n] = 0;
+        dflt["padx"] = dflt["pady"] = 50; dflt["vlev"] = 100;
+        std::vector<t_atom> d;
+        for (const auto& p : dflt) { t_atom t[2]; atom_setsym(t, gensym(p.first.c_str())); atom_setfloat(t + 1, p.second); d.push_back(t[0]); d.push_back(t[1]); }
+        sh_anything(x, gensym("defaults"), (long)d.size(), d.data());
+        par = dflt;
+        for (const auto& p : par) say(p.first, {p.second});
+        say("init", {});
+    }
+    ~Live() { fake::out = nullptr; sh_free(x); std::free(x); }
+    void say(const std::string& n, std::vector<double> v) {
+        std::vector<t_atom> a(v.size() + 1);
+        for (size_t i = 0; i < v.size(); i++) atom_setfloat(&a[i], v[i]);
+        sh_anything(x, gensym(n.c_str()), (long)v.size(), a.data());
+    }
+    void got(int o, const std::string& s, const std::vector<t_atom>& a) {
+        if (o == 6) { steps.push_back({s, par[s], -1, {}}); par[s] = a[0].num; say(s, {par[s]}); }
+        if (o == 3 && s == "canundo") can = (int)a[0].num;
+        if (o == 5) {
+            const int k = (int)a[0].num;
+            if (s == "statelist") { steps.push_back({"", 0, k, store[k]}); store[k].clear(); for (size_t i = 1; i < a.size(); i++) store[k].push_back(a[i].num); }
+            load(k);
+        }
+    }
+    void load(int k) { std::vector<double> v = {(double)k}; v.insert(v.end(), store[k].begin(), store[k].end()); say("load", v); }
+    void wait(double ms) { for (double t = 0; t < ms; t += 40) { fake::now += 40; sh_q(x); } }
+    // a value from outside (automation), and by the mouse
+    void set(const std::string& n, double v) { par[n] = v; say(n, {v}); }
+    void turn(const std::string& n, double to, int moves = 5) {
+        const double from = par[n];
+        steps.push_back({n, from, -1, {}});
+        say("mouse", {1});
+        for (int i = 1; i <= moves; i++) { fake::now += 20; set(n, from + (to - from) * i / moves); }
+        say("mouse", {0});
+        wait(400);
+    }
+    void press(const std::string& button) { say("mouse", {1}); say(button, {}); say("mouse", {0}); wait(400); }
+    void cmdZ() { const Step s = steps.back(); steps.pop_back(); if (s.k >= 0) { store[s.k] = s.chunk; load(s.k); } else set(s.name, s.was); wait(400); }
+    void commit() { say("sweep", {0, 0, .2, .8, 1}); fake::now += 50; say("release", {0}); wait(100); }
+    int points() { return x->c->brain.count(); }
+};
+
+static void testHand() {
+    Live L;
+    L.wait(2000);
+    CHECK(L.can == 0, "nothing to undo at the start");
+    // in order: a knob, a point, a knob, a drag on the points, two knobs in one move
+    L.turn("harm", -20); L.commit(); L.turn("gain", -6);
+    CHECK(L.can == 1 && L.points() == 2, "a point (%d)", L.points());
+    L.say("mouse", {1}); for (double p : {.9, .7, .4}) { fake::now += 20; L.say("cursor", {0, p}); } L.say("mouse", {0}); L.wait(400);
+    L.say("mouse", {1}); for (double p : {60., 80.}) { fake::now += 20; L.set("padx", p); L.set("pady", 100 - p); } L.say("mouse", {0}); L.wait(400);
+    L.press("undo"); CHECK(L.par["padx"] == 50 && L.par["pady"] == 50 && L.par["gain"] == -6, "the PAD back in one Undo (%g %g)", L.par["padx"], L.par["pady"]);
+    L.press("undo"); CHECK(L.x->c->brain.cursor() == 1 && L.points() == 2, "the place on the points back (%g)", L.x->c->brain.cursor());
+    L.press("undo"); CHECK(L.par["gain"] == 0 && L.points() == 2, "GAIN back (%g)", L.par["gain"]);
+    L.press("undo"); CHECK(L.points() == 1 && L.par["harm"] == -20, "the point gone");
+    L.press("undo"); CHECK(L.par["harm"] == 0 && L.can == 0, "HARMONIC back, nothing left (%g, %d)", L.par["harm"], L.can);
+    // automation is no hand: alone, and while the mouse holds another knob
+    for (int i = 0; i < 30; i++) { fake::now += 40; L.set("eqfr", i / 40.); }
+    CHECK(L.can == 0, "automation is not undone");
+    L.say("mouse", {1}); for (int i = 0; i < 10; i++) { fake::now += 40; L.set("eqfr", i / 50.); L.set("harm", -i); } L.say("mouse", {0}); L.wait(400);
+    const double r = L.par["eqfr"];
+    L.press("undo"); CHECK(L.par["harm"] == 0 && L.par["eqfr"] == r && L.can == 0, "only the knob in the hand");
+    // a click that changes nothing, and a turn back to where it was
+    L.say("mouse", {1}); L.say("mouse", {0}); L.wait(400); CHECK(L.can == 0, "a click alone");
+    L.say("mouse", {1}); L.set("harm", -5); L.set("harm", 0); L.say("mouse", {0}); L.wait(400); CHECK(L.can == 0, "turned and turned back");
+    // the value told just before its press, and just after the release
+    L.set("sscale", 3); fake::now += 30; L.say("mouse", {1}); L.say("mouse", {0}); L.wait(400); CHECK(L.can == 1, "a value told before its press");
+    L.press("undo"); CHECK(L.par["sscale"] == 0 && L.can == 0, "and back (%g)", L.par["sscale"]);
+    // a POS knob: the knob and the place
+    L.commit(); L.commit();
+    L.say("cursor", {0, 1.5}); L.wait(400);
+    L.turn("tpos", 25); CHECK(std::fabs(L.x->c->brain.cursor() - .5) < 1e-6, "POS moves the place (%g)", L.x->c->brain.cursor());
+    L.press("undo"); CHECK(L.par["tpos"] == 0 && std::fabs(L.x->c->brain.cursor() - 1.5) < 1e-6, "POS back, the place where it was (%g, %g)", L.par["tpos"], L.x->c->brain.cursor());
+    // Live's own Cmd+Z on a knob: it leaves Sshaper's list
+    L.press("undo"); L.press("undo"); L.press("undo"); CHECK(L.can == 0 && L.points() == 1, "all back (%d, %d)", L.can, L.points());
+    L.turn("harm", -9); CHECK(L.can == 1, "a turn");
+    L.cmdZ(); CHECK(L.par["harm"] == 0 && L.can == 0, "Cmd+Z took it: nothing left to undo (%d)", L.can);
+}
+
+static void testReset() {
+    Live L;
+    L.wait(2000);
+    L.turn("harm", -20); L.commit();
+    L.press("reset"); CHECK(L.par["harm"] == 0 && L.points() == 1 && L.can == 1, "Reset");
+    L.turn("gain", -3);   // (a turn after a Reset: it goes first, then the Reset)
+    L.press("undo"); CHECK(L.par["gain"] == 0 && L.points() == 1 && L.par["harm"] == 0, "the turn after the Reset first");
+    L.press("undo"); CHECK(L.par["harm"] == -20 && L.points() == 2, "then the Reset (%g, %d)", L.par["harm"], L.points());
+    L.press("undo"); L.press("undo"); CHECK(L.par["harm"] == 0 && L.points() == 1 && L.can == 0, "then what was before it (%g, %d, %d)", L.par["harm"], L.points(), L.can);
+}
+
+static void testCmdZ() {
+    std::vector<double> kept[STORES];
+    {
+        Live L;
+        L.wait(2000);
+        L.commit(); L.wait(11000); const size_t one = L.steps.size();
+        L.commit(); L.wait(11000); const size_t two = L.steps.size();
+        CHECK(one >= 1 && two > one, "two saves (%d, %d steps)", (int)one, (int)two);
+        CHECK(L.points() == 3, "three points");
+        std::vector<double> newest[STORES];
+        for (int k = 0; k < STORES; k++) newest[k] = L.store[k];
+        std::vector<Live::Step> redo;
+        while (L.steps.size() > one) L.cmdZ();
+        CHECK(L.points() == 2 && !L.x->torn, "Cmd+Z on the save: the point before it (%d)", L.points());
+        L.wait(30000); CHECK(L.steps.size() == one, "following a Cmd+Z writes nothing");
+        for (int k = 0; k < STORES; k++) if (L.store[k] != newest[k]) { L.store[k] = newest[k]; L.load(k); }
+        CHECK(L.points() == 3, "Redo: the point again (%d)", L.points());
+        // half a save taken back and left there: the stores are written anew
+        if (two - one > 1) {
+            L.commit(); L.wait(11000);
+            L.cmdZ(); CHECK(L.points() == 4, "half of it: nothing yet (%d)", L.points());
+            L.wait(11000);
+            for (int k = 0; k < STORES; k++) kept[k] = L.store[k];
+        } else std::printf("  (a save is one store here)\n");
+    }
+    Live M;   // (a set saved after that)
+    for (int k = 0; k < STORES; k++) { M.store[k] = kept[k]; }
+    M.wait(1000);
+    CHECK(M.points() == 4, "a set saved after half a Cmd+Z opens whole (%d)", M.points());
+    CHECK(M.steps.empty(), "opening a set writes nothing");
+    M.wait(12000); M.press("undo"); CHECK(M.points() == 3, "and its Undo goes on (%d)", M.points());
+}
+
+int main() {
+    testHand();
+    testReset();
+    testCmdZ();
+    std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
+    return fails ? 1 : 0;
+}

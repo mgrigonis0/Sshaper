@@ -94,24 +94,24 @@ def c255(r, g, b, a=1.0):
 
 
 # --------------------------------------------------------------------------------------------- the layout (24a: mockup pages_v4)
-# Whole pixels for every box; what a view draws inside starts on the page's own grid (the shelves from 26.6, the page 122.6
-# .. 649.6, its content y 6.4 .. 162.6; the panels 4 .. 652 and 656 .. 904). Every page's boxes, with the icon strip and
+# Whole pixels for every box; what a view draws inside starts on the page's own grid (the shelves from 26.6, the page 126.6
+# .. 653.6, its content y 6.4 .. 162.6; the panels 4 .. 656 and 660 .. 946). Every page's boxes, with the icon strip and
 # the sound column, tile the device exactly (checked below).
-DEVICE_W, DEV_H = 908, 169          # 21a (user 12-16 15:28)
+DEVICE_W, DEV_H = 950, 169          # 25a (VELOCITY's column, every M as big as a 12 dB box)
 HEADER_R = (0, 0, 26, 169)          # the icon strip (every page): EDIT, FILTER, AMP, Undo, Reset (sshaper.header.js)
-SOUNDCOL_R = (652, 0, 256, 169)     # the sound column (every page): TONE with its cuts, LANES, MOTION, VOICE, OUT, the meter
-LIST_R = (26, 0, 198, 169)          # a lane's page: the shelves and its tools (sshaper.list.js)
-LISTN_R = (26, 0, 96, 169)          # FILTER, AMP, EDIT: the same box, the shelves alone (the page sets its size)
-SPEC_R = (224, 0, 428, 64)          # a lane's page: the SPECTRUM strip (sshaper.show; show.h BOX_W x BOX_H)
-POINTS_R = (224, 64, 428, 105)      # a lane's page: its points (sshaper.line, solo; line.h SOLO_BOX_W x SOLO_BOX_H)
-EDIT_R = (122, 0, 530, 169)         # EDIT (sshaper.edit.js)
-PAD_R = (122, 0, 530, 169)          # PAD (24b: sshaper.pad.js)
-FOLLOW_R = (122, 0, 94, 169)        # FILTER: KEY FOLLOW
-EQ_R = (216, 0, 297, 169)           # FILTER: sshaper.eq kind 0 (eq.h EQ_W)
-FENV_R = (513, 0, 139, 135)         # FILTER: sshaper.eq kind 1 (the FILTER envelope; its divider on the master AMP's)
-FSTRIP_R = (513, 135, 139, 34)      # FILTER: its A / D / S / R strip (sshaper.adsr.js)
-AMP_R = (122, 0, 530, 135)          # AMP: sshaper.eq kind 2
-ASTRIP_R = (122, 135, 530, 34)      # AMP: their A / D / S / R strip
+SOUNDCOL_R = (656, 0, 294, 169)     # the sound column (every page): TONE with its cuts, LANES, MOTION, VELOCITY, VOICE, OUT, the meter
+LIST_R = (26, 0, 202, 169)          # a lane's page: the shelves and its tools (sshaper.list.js)
+LISTN_R = (26, 0, 100, 169)          # FILTER, AMP, EDIT: the same box, the shelves alone (the page sets its size)
+SPEC_R = (228, 0, 428, 64)          # a lane's page: the SPECTRUM strip (sshaper.show; show.h BOX_W x BOX_H)
+POINTS_R = (228, 64, 428, 105)      # a lane's page: its points (sshaper.line, solo; line.h SOLO_BOX_W x SOLO_BOX_H)
+EDIT_R = (126, 0, 530, 169)         # EDIT (sshaper.edit.js)
+PAD_R = (126, 0, 530, 169)          # PAD (24b: sshaper.pad.js)
+FOLLOW_R = (126, 0, 94, 169)        # FILTER: KEY FOLLOW
+EQ_R = (220, 0, 297, 169)           # FILTER: sshaper.eq kind 0 (eq.h EQ_W)
+FENV_R = (517, 0, 139, 135)         # FILTER: sshaper.eq kind 1 (the FILTER envelope; its divider on the master AMP's)
+FSTRIP_R = (517, 135, 139, 34)      # FILTER: its A / D / S / R strip (sshaper.adsr.js)
+AMP_R = (126, 0, 530, 135)          # AMP: sshaper.eq kind 2
+ASTRIP_R = (126, 135, 530, 34)      # AMP: their A / D / S / R strip
 STORES = 8                          # source/engine/state.h STORES
 
 
@@ -180,22 +180,23 @@ INFO = ("Sshaper: a sound built sine by sine. Hold a note or a chord. Click a la
         "tool's picks. On each lane: M mutes it (its sound bypassed, the lane still plays on; not TIMBRE), the knob is its "
         "position (where Drag plays, 0 .. 100 % of the lane: automate it), a click on Drag / Path / Seq steps the mode and a "
         "click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo "
-        "and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how a Path / Seq move goes "
+        "and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how the lane goes "
         "from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the "
         "global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the "
         "lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, "
-        "FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE) and its RANDOM switches; RANDOM COMMIT's Roll gives each lane whose "
-        "switch is on a random picker stroke, RANDOM ACTION's a random Path or Seq action, as many as the count beside it "
-        "(drag it: x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound "
-        "column: TONE (each layer's level, its HI and LO cut and their 12 / 24 / 48 dB slopes), LANES (RATE, CURVE AMT "
-        "scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VOICE (DRIFT, WIDTH, "
-        "SHIMMER), OUT (TRANSPOSE, GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the "
+        "FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE: a key played while another is held slides in from the note before) and its RANDOM switches; RANDOM: COMMIT's Roll gives each lane whose "
+        "switch is on a random picker stroke, ACTION's a random Path or Seq action, as many as the count beside it "
+        "(x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound "
+        "column: TONE (each layer's level, down to silence, its HI and LO cut and their 12 / 24 / 48 dB slopes; FUND's M mutes the fundamental alone), LANES (RATE, CURVE AMT "
+        "scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VELOCITY (how much a key's velocity sets the LEVEL, the FILTER ENV and FM; below 0 "
+        "soft keys get the most), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE; MEMORY: how long the tones a lane takes away or "
+        "moves ring on, the top: until the key is let go; GAIN) and the output meter. FILTER: KEY FOLLOW (how much the EQ, the inharmonic and the "
         "noise layers follow the note, toward ANCHOR; the LP and HP slopes), the EQ curve (alt-drag a bump: its width); F is "
         "the low-pass (drag up / down: resonance), HP the high-pass; the FILTER envelope: each point's height is how far "
         "the filter moves. AMP: each layer's level envelope and the master AMP envelope. Live's play starts every Seq lane "
         "from its start step. PAD: one dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it (in the "
         "middle: no push; double-click: back there); TURN is the way a lane's line points, FOLLOW how much of the push it "
-        "takes, CURVE how the push grows from the middle out. Every knob, slider and box can be automated.")
+        "takes, CURVE how the push grows from the middle out; Stop: a lane pushed past its last point stands there, Loop: it goes on into its first. Every knob, slider and box can be automated.")
 # five pages (the Page parameter's order): SOUND (a lane's page), FILTER, AMP, EDIT, PAD (24b). The icon strip and the sound column are on all.
 SOUND = 0; FILTER = 1; AMP = 2; EDIT = 3; PAD = 4
 NPAGES = 5
@@ -227,9 +228,9 @@ def view(cls, patch_rect, pres, varname, page, **extra):
 
 hdr = box("jsui", (500, 230, 26, 169), ins=1, outs=1, pres=HEADER_R, filename="sshaper.header.js", parameter_enable=0, varname="sh_hdr",
           border=0, annotation=INFO, annotation_name="Sshaper", background=1)
-sndc = box("jsui", (1200, 230, 256, 169), ins=1, outs=1, pres=SOUNDCOL_R, filename="sshaper.sound.js", parameter_enable=0,
+sndc = box("jsui", (1200, 230, 294, 169), ins=1, outs=1, pres=SOUNDCOL_R, filename="sshaper.sound.js", parameter_enable=0,
            varname="sh_sound", border=0, annotation=INFO, annotation_name="Sshaper", background=1)
-listv = view("jsui", (380, 520, 198, 169), LIST_R, "sh_list", LIST_PAGES, filename="sshaper.list.js", outs=3)
+listv = view("jsui", (380, 520, 202, 169), LIST_R, "sh_list", LIST_PAGES, filename="sshaper.list.js", outs=3)
 show = view("sshaper.show", (620, 300, 428, 64), SPEC_R, "sh_show", SOUND)
 lin = view("sshaper.line", (620, 380, 428, 105), POINTS_R, "sh_line", SOUND, solo=1)
 edv = view("jsui", (380, 900, 530, 169), EDIT_R, "sh_edit", EDIT, filename="sshaper.edit.js")
@@ -295,12 +296,17 @@ wire(listv, 1, show, 0)                           # (the picked tool and its amo
 lsroute = obj("route p", (450, 680, 60, 22), ins=2, outs=2)   # (p page 0, a lane's click on another page; its M, mode and ORDER)
 wire(listv, 2, lsroute, 0)
 wire(lsroute, 1, padv, 0)                         # (24b: hover, the shelf under the mouse: the PAD lights its lane)
-pdroute = obj("route p", (450, 1300, 60, 22), ins=2, outs=2)
-wire(padv, 0, pdroute, 0); wire(pdroute, 1, listv, 0)   # (24b: the dot, Reset lines; hover: the PAD's lane lights its shelf)
+pdroute = obj("route p live", (450, 1300, 80, 22), ins=2, outs=3)
+wire(padv, 0, pdroute, 0); wire(pdroute, 1, eng, 0); wire(pdroute, 2, listv, 0)   # (25a: live, a TURN while it is dragged)
+#   # (24b: the dot, Reset lines; hover: the PAD's lane lights its shelf)
 padsel = obj("route padpos", (300, 500, 80, 22), ins=2, outs=2)
 padpre = obj("prepend padpos", (300, 530, 90, 22))
 wire(eng, 4, padsel, 0); wire(padsel, 0, padpre, 0); wire(padpre, 0, padv, 0)   # (24b: the PAD's bars, from the engine)
-wire(padsel, 1, lin, 0)
+wire(padsel, 1, lin, 0); wire(padpre, 0, lin, 0)   # (25a: and the points' markers, the same)
+# 25a: the mouse button (anywhere): sshaper~ tells a hand on a knob from automation by it (its Undo)
+mouse = obj("mousestate", (40, 330, 80, 22), ins=1, outs=5, outtypes=["int"] * 5)
+pmouse = obj("prepend mouse", (40, 360, 90, 22))
+wire(mouse, 0, pmouse, 0); wire(pmouse, 0, eng, 0)
 edroute = obj("route p keymenu", (450, 1060, 90, 22), ins=2, outs=3)   # (21a, EDIT: GLOBAL's modes / ORDERs; rcommit / raction to sshaper~)
 wire(edv, 0, edroute, 0); wire(edroute, 2, eng, 0); wire(edroute, 1, kmenu, 0)   # (24b: keymenu open <k>)
 scroute = obj("route p", (1200, 410, 60, 22), ins=2, outs=2)   # (21a: TONE's slope boxes)
@@ -347,6 +353,7 @@ for k in range(STORES):
 MS = 3.5   # exponent of the ms parameters (finer at the short end), HAND-PICKED; 08b (user 12-08: "finer toward small
            # numbers, faster toward long"): 3 -> 5; 08c (user 12-08: "too conservative"): 3.5, 100 ms at 27 % of the travel
 GAIN_EXP = 0.5656   # GAIN's slider taper (finer near 0 dB; 12f: 0 dB at 2/3 of it, as the levels' 0 dB), sshaper.sound.js GAIN_EXP draws the same
+LEVEL_EXP = 0.3902   # 25a (user 12-25: HARMONIC / INHARMONIC / NOISE down to silence): -70 (off) .. +12 dB, 0 dB at 2/3 of the travel, as GAIN's
 PARAMS = [
     ("mode", "Mode", "Mode", 2, 0, 2, 0, 0, 1.0, ["Drag", "Path", "Seq"]),
     ("order", "Order", "Order", 2, 0, 2, 0, 0, 1.0, ["Up", "Down", "Random"]),
@@ -354,8 +361,8 @@ PARAMS = [
     ("fade", "Inharm Fade", "Inh Fade", 0, 0, 100, 40, 5, 1.0, None),
     # TONE (user, 12-03, mockup v05; ranges HAND-PICKED): the inharmonic and noise layers' levels (11a, user 12-10: the
     # tilt is gone, its parameter too: "nothing is tilted, code is out")
-    ("inh", "Inharmonic", "Inharmonic", 0, -24, 12, 0, 4, 1.0, None),
-    ("noise", "Noise", "Noise", 0, -24, 12, 0, 4, 1.0, None),
+    ("inh", "Inharmonic", "Inharmonic", 0, -70, 12, 0, 4, LEVEL_EXP, None),
+    ("noise", "Noise", "Noise", 0, -70, 12, 0, 4, LEVEL_EXP, None),
     # ---- 04d (mockup v08)
     ("mmode", "Move Mode", "Move Mode", 2, 0, 2, 0, 0, 1.0, ["Drag", "Path", "Seq"]),
     ("page", "Page", "Page", 2, 0, 4, 0, 0, 1.0, ["Sound", "Filter", "Amp", "Random", "Pad"]),   # (08a: three pages; 12h: five; 15c: four, a Hidden parameter)
@@ -472,7 +479,7 @@ CUT_NAMES = [p[0] for p in PARAMS[-12:]]
 # lane's POSITION (0 .. 100 % of the lane: its Drag cursor, automatable; hidden, the line display's knobs). New sets and
 # old ones start them at 0 / off: an old set sounds as before.
 PARAMS += [
-    ("harm", "Harmonic", "Harmonic", 0, -24, 12, 0, 4, 1.0, None),
+    ("harm", "Harmonic", "Harmonic", 0, -70, 12, 0, 4, LEVEL_EXP, None),
     ("drift", "Drift", "Drift", 0, 0, 50, 0, 1, DRIFT_EXP, None),   # (12h: 0 .. 50 ct, curved, user 12-13)
     ("width", "Width", "Width", 0, 0, 100, 0, 5, 1.0, None),
     ("hpo", "High-pass", "High-pass", 0, -2, 10, -2, 1, 1.0, None),
@@ -552,6 +559,15 @@ LANE_CURVE = ["tcurve", "mcurve", "acurve", "rvcurve", "vwcurve", "svcurve"]   #
 LANE_RATE = [p + "lr" for p, _ in LANE_LONG]
 LANE_OFF = [p + "off" for p, _ in LANE_LONG]
 LANE_MUTE = [None] + [p + "mute" for p, _ in LANE_LONG[1:]]
+# 25a (user 12-24 .. 12-25, mockup next_v5): the PAD's Stop / Loop; FUND's mute; MEMORY (s: under 0.05 off, over 20 hold;
+# synth.h MEM_MIN, MEM_HOLD); VELOCITY: LEVEL (0 .. 100 %), FILTER ENV and FM (-100 .. 100 %)
+MEM_EXP = 2.5   # HAND-PICKED: 3.7 s at the middle, 0.4 s at a fifth
+PARAMS += [("padloop", "Pad Loop", "Pad Loop", 2, 0, 1, 0, 0, 1.0, ["Stop", "Loop"]),
+           ("fmute", "Fundamental Mute", "Fund Mute", 2, 0, 1, 0, 0, 1.0, ["Off", "On"]),
+           ("mem", "Memory", "Memory", 0, 0, 21, 0, 1, MEM_EXP, None),
+           ("vlev", "Velocity Level", "Vel Level", 0, 0, 100, 100, 5, 1.0, None),
+           ("vfenv", "Velocity Filter Env", "Vel F Env", 0, -100, 100, 0, 5, 1.0, None),
+           ("vfm", "Velocity FM", "Vel FM", 0, -100, 100, 0, 5, 1.0, None)]
 NAMES = [p[0] for p in PARAMS]
 proute = obj("route " + " ".join(NAMES), (40, 760, 1400, 22), ins=2, outs=len(NAMES) + 1)
 for r in [lroute, hroute, froute, lsroute, aroute, kroute, pdroute, edroute, scroute] + eroutes:
@@ -641,13 +657,13 @@ for l in range(6):
     if l == 3:           # KEY / SCALE: two boxes, the view's (24b: a click opens sshaper.keymenu.js; hidden parameters behind them)
         mw, mlw = jsconst(EDIT_JS, "MENU_W"), jsconst(EDIT_JS, "MENU_LW")
         assert mw[0] + 2 + mw[1] == E["LW"], "22a: KEY and SCALE fill the slot"
-# 24b: the PAD's cells, a see-through Live control over each (the view draws the word, the fill and the value)
+# 24b: the PAD's cells, a see-through Live control over each (the view draws the word, the fill and the value); 25a: TURN's
+# drag is the view's own (user 12-25: endless, which no Live control is), a hidden parameter behind it
 D = {k: jsconst(PAD_JS, k) for k in ("TX", "TW", "FX", "FW", "VX", "VW", "XX", "YX", "XW", "BY", "BH", "CH")}
 assert all(jsconst(PAD_JS, k) == jsconst(EDIT_JS, k) for k in ("RH", "RG", "GG", "CH", "X0", "X1", "Y0", "Y1", "ROW_LANE"))
 def at_pad(r): return (PAD_R[0] + r[0], PAD_R[1] + r[1], r[2], r[3])
 for l in range(6):
     cy = list_row_y(ROW_LANE.index(l)) + (E["RH"] - D["CH"]) / 2
-    CONTROLS[LANE_PAD[0][l]] = ("live.numbox", at_pad((D["TX"], cy, D["TW"], D["CH"])), NUMBOX, PAD, PAD_R)
     CONTROLS[LANE_PAD[1][l]] = ("live.slider", at_pad((D["FX"], cy, D["FW"], D["CH"])), SLIDER_H, PAD, PAD_R)
     CONTROLS[LANE_PAD[2][l]] = ("live.slider", at_pad((D["VX"], cy, D["VW"], D["CH"])), SLIDER_H, PAD, PAD_R)
 for n, x in (("padx", D["XX"]), ("pady", D["YX"])):
@@ -673,7 +689,8 @@ TARGETS = {"mode": LANEV, "mmode": LANEV, "amode": LANEV, "order": LANEV, "morde
            "rvpos": [eng, lin, listv], "vwpos": [eng, lin, listv], "svpos": [eng, lin, listv],
            "skey": [eng, edv, kmenu], "sscale": [eng, edv, kmenu], "padx": [eng, padv], "pady": [eng, padv], "pitch": [eng, sndc], "glide": [eng, edv],
            "fmamt": [eng, edv], "vowamt": [eng, edv], "lrate": [eng, sndc], "rvcurve": [eng, edv],
-           "gcurve": [eng, sndc], "goff": [eng, sndc]}
+           "gcurve": [eng, sndc], "goff": [eng, sndc],
+           "padloop": [eng, padv], "fmute": [eng, sndc], "mem": [eng, sndc], "vlev": [eng, sndc], "vfenv": [eng, sndc], "vfm": [eng, sndc]}
 TARGETS["fade"] = [eng, lin, edv]
 for n in LANE_CURVE + LANE_RATE + LANE_OFF:   # 21a
     TARGETS.setdefault(n, [eng, edv])
@@ -702,6 +719,8 @@ for i, (name, longn, short, ptype, lo, hi, init, ustyle, expo, enum) in enumerat
         ustyle, units = 9, "%.1f ct"
     if name in LANE_PAD[0]:   # (24b) TURN reads whole degrees
         units = "%.0f deg"
+    if name == "mem":   # (25a) MEMORY reads seconds
+        ustyle, units = 9, "%.2f s"
     if name == "glide":   # (22a) GLIDE reads whole ms
         units = "%.0f ms"
     if name == "pitch":   # (12h) PITCH (15c: TRANSPOSE) reads semitones, one decimal ("12.0 st")
@@ -733,11 +752,16 @@ byid0 = {b["box"]["varname"]: b["box"]["presentation_rect"] for b in boxes if b[
 psel = obj("sel " + " ".join(str(k) for k in range(NPAGES)), (1050, 1200, 60, 22), ins=2, outs=NPAGES + 1)
 wire(dials["page"], 0, psel, 0)
 tpat = obj("thispatcher", (1050, 1290, 80, 22), ins=1, outs=2)
+def q(v):
+    """A varname in a message (25a, fix: "Inharm Fade" went out as two words, so its slider was never shown nor hidden)."""
+    return f'"{v}"' if " " in v else v
+
+
 for k in range(NPAGES):
     others = sorted({v for j in range(NPAGES) if j != k for v in PAGES[j]} - set(PAGES[k]))   # (SOUND and RANDOM share the list)
     resize = [f"script sendbox {v} presentation_rect " + " ".join(f"{x:g}" for x in r.get(k, byid0[v]))
               for v, r in PAGE_RECT.items()]   # (15d: the list alone on FILTER / AMP)
-    m = msg(", ".join([f"script show {v}" for v in PAGES[k]] + [f"script hide {v}" for v in others] + resize), (1050 + k * 320, 1230, 300, 22))
+    m = msg(", ".join([f"script show {q(v)}" for v in PAGES[k]] + [f"script hide {q(v)}" for v in others] + resize), (1050 + k * 320, 1230, 300, 22))
     wire(psel, k, m, 0); wire(m, 0, tpat, 0)
 wire(kroute, 1, tpat, 0)   # (24b)
 wire(aroute, 1, tpat, 0)   # the menu's "script show / hide sh_amenu" (and the dials under it)
@@ -876,25 +900,25 @@ def check():
     for f, rr in (("sound", SOUNDCOL_R), ("list", LIST_R)):
         js = (OUT / f"sshaper.{f}.js").read_text()
         assert (jsconst(js, "BOX_X"), jsconst(js, "BOX_Y")) == rr[:2], f"sshaper.{f}.js's BOX_X, BOX_Y differ"
-    # the mockup's grid (pages_v4), in device px: the shelves 26.6 .. 119.6, the tools 122.6 .. 222.6, the page to 649.6, 2.4
-    # from the panel's edge (652) as the content is from every edge; every page from y 6.4 to 162.6
+    # the mockup's grid (pages_v4, next_v5), in device px: the shelves 26.6 .. 123.6, the tools 126.6 .. 226.6, the page to 653.6, 2.4
+    # from the panel's edge (656) as the content is from every edge; every page from y 6.4 to 162.6
     near = lambda a, b: abs(a - b) < 1e-6
-    PX0, PX1, PY0, PY1 = 122.6, 649.6, 6.4, 162.6
+    PX0, PX1, PY0, PY1 = 126.6, 653.6, 6.4, 162.6
     assert near(LIST_R[0] + L["LIST_X0"], 26.6) and near(LIST_R[0] + L["TOOL_X0"], PX0) and near(L["Y0"], PY0) and near(L["Y1"], PY1)
     assert near(list_row_y(5) + L["RH"], PY1), "the last shelf ends at the content's foot"
     assert near(EDIT_R[0] + jsconst(EDIT_JS, "X0"), PX0) and near(EDIT_R[0] + jsconst(EDIT_JS, "X1"), PX1)
     assert near(FOLLOW_R[0] + jsconst(FOLLOW_JS, "PX0"), PX0) and (jsconst(FOLLOW_JS, "PY0"), jsconst(FOLLOW_JS, "PY1")) == (PY0, PY1)
     # the sound column: 2.4 from its panel's edges, its fields 1.8 apart, the meter's last
     cx_, cw_ = jsconst(SOUND_JS, "COL_X") + [jsconst(SOUND_JS, "MET_FX")], jsconst(SOUND_JS, "COL_W") + [jsconst(SOUND_JS, "MET_FW")]
-    assert near(SOUNDCOL_R[0] + cx_[0], 658.4) and near(SOUNDCOL_R[0] + cx_[-1] + cw_[-1], 901.6)
-    assert all(near(cx_[i] + cw_[i] + 1.8, cx_[i + 1]) for i in range(5)) and (jsconst(SOUND_JS, "Y0"), jsconst(SOUND_JS, "Y1")) == (PY0, PY1)
-    assert all(near(KNOB_X[i], cx_[i] + cw_[i] / 2) for i in range(1, 5)) and near(2 * MET_W + MET_GAP + 2, cw_[-1])
+    assert near(SOUNDCOL_R[0] + cx_[0], 662.4) and near(SOUNDCOL_R[0] + cx_[-1] + cw_[-1], 943.6)
+    assert all(near(cx_[i] + cw_[i] + 1.8, cx_[i + 1]) for i in range(6)) and (jsconst(SOUND_JS, "Y0"), jsconst(SOUND_JS, "Y1")) == (PY0, PY1)
+    assert all(near(KNOB_X[i], cx_[i] + cw_[i] / 2) for i in range(1, 6)) and near(2 * MET_W + MET_GAP + 2, cw_[-1])
     assert (jsconst(ADSR_JS, "FILTER_W"), jsconst(ADSR_JS, "H")) == (FSTRIP_R[2], FSTRIP_R[3]), "sshaper.adsr.js's FILTER box differs"
     assert (jsconst(ADSR_JS, "AMP_W"), jsconst(ADSR_JS, "AMP_H")) == (ASTRIP_R[2], ASTRIP_R[3]), "sshaper.adsr.js's AMP box differs"
-    assert sorted(KN) == sorted(["harm", "inh", "noise", "lrate", "gcurve", "goff", "mamt", "rate", "sync", "drift", "width", "shim", "gain", "pitch"]), KN
+    assert sorted(KN) == sorted(["harm", "inh", "noise", "lrate", "gcurve", "goff", "mamt", "rate", "sync", "drift", "width", "shim", "gain", "pitch", "mem", "vlev", "vfenv", "vfm"]), KN
     assert re.findall(r'"([^"]+)"', re.search(r"N\[NSCALES\] = \{(.*?)\};", (ROOT / "source/engine/shape.h").read_text()).group(1)) == SCALES, "12h: SCALE's names differ from shape.h"
     tl = (ROOT / "source/projects/sshaper_tilde/sshaper_tilde.cpp").read_text()
-    assert all(n in tl for n in ("\"rvpos\"", "\"skey\"", "\"sscale\"", "\"pitch\"", "\"rcommit\"", "\"raction\"", "\"cancel\"", "\"fmamt\"", "\"vowamt\"", "\"lrate\"", "\"rvcurve\"", "\"gcurve\"", "\"goff\"", "\"restart\"")), "sshaper~ doesn't know a new message"
+    assert all(n in tl for n in ("\"rvpos\"", "\"skey\"", "\"sscale\"", "\"pitch\"", "\"rcommit\"", "\"raction\"", "\"cancel\"", "\"fmamt\"", "\"vowamt\"", "\"lrate\"", "\"rvcurve\"", "\"gcurve\"", "\"goff\"", "\"restart\"", "\"padloop\"", "\"fmute\"", "\"mem\"", "\"vlev\"", "\"vfenv\"", "\"vfm\"", "\"mouse\"")), "sshaper~ doesn't know a new message"
     for names in [LANE_CURVE, LANE_RATE, LANE_OFF, [""] + LANE_MUTE[1:]] + LANE_PAD:   # 21a: the wrapper's tables, in the engine's lane order
         assert "{" + ", ".join(f'"{n}"' for n in names) + "}" in tl, ("sshaper~'s lane table differs", names)
     assert "tilt" not in NAMES and VARNAME["mmode"] == "sh_mmode", "11a: Tilt is out; the others keep their varnames"
@@ -902,8 +926,19 @@ def check():
         r = re.search(rf"\b{n}: \[(-?[\d.]+), (-?[\d.]+), ", SOUND_JS)
         p = PARAMS[NAMES.index(n)]
         assert r and (float(r.group(1)), float(r.group(2))) == (p[4], p[5]), f"sshaper.sound.js's range for {n} differs"
-    for k, n in (("GAIN_EXP", "gain"), ("RATE_EXP", "rate"), ("DRIFT_EXP", "drift"), ("SHIM_EXP", "shim"), ("LRATE_EXP", "lrate")):
+    for k, n in (("LEVEL_EXP", "harm"), ("LEVEL_EXP", "inh"), ("LEVEL_EXP", "noise"), ("MEM_EXP", "mem"), ("GAIN_EXP", "gain"), ("RATE_EXP", "rate"), ("DRIFT_EXP", "drift"), ("SHIM_EXP", "shim"), ("LRATE_EXP", "lrate")):
         assert jsconst(SOUND_JS, k) == PARAMS[NAMES.index(n)][8], f"sshaper.sound.js's {k} differs"
+    sy = (ROOT / "source/engine/synth.h").read_text()
+    assert jsconst(SOUND_JS, "LEVEL_LO") == PARAMS[NAMES.index("harm")][4] == jsconst(sy, "LEVEL_OFF") and abs(-70 + 82 * (2 / 3) ** LEVEL_EXP) < 0.05, "25a: the levels' bottom is the engine's silence, 0 dB at 2/3"
+    assert (jsconst(SOUND_JS, "MEM_MIN"), jsconst(SOUND_JS, "MEM_HOLD")) == (jsconst(sy, "MEM_MIN"), jsconst(sy, "MEM_HOLD")) and jsconst(sy, "MEM_HOLD") < PARAMS[NAMES.index("mem")][5], "25a: MEMORY's off and hold"
+    for b in boxes:   # (25a, fix) a script message names every box of its page whole (a varname with a space in quotes)
+        t = b["box"].get("text", "")
+        if b["box"]["maxclass"] == "message" and t.startswith("script show"):
+            for part in t.split(", "):
+                if not part.startswith("script sendbox"):
+                    assert re.fullmatch(r'script (show|hide) (".+"|\S+)', part), part
+    for f in ("keymenu", "anchor"):   # (25a, fix: "open" is Max's own word for a jsui)
+        assert not re.search(r'name === "(open|clear|size|paint|bang|int|float|list|compile|getsize)"', (OUT / f"sshaper.{f}.js").read_text()), f
     assert jsconst(SOUND_JS, "GAIN_LO") == PARAMS[NAMES.index("gain")][4]
     assert abs(0.0625 + 15.9375 * 0.5 ** LRATE_EXP - 1) < 0.001, "15d: RATE 1.00x at the knob's middle"
     assert abs(50 * 0.4 ** DRIFT_EXP - 10) < 0.01 and abs(50 * 0.5 ** SHIM_EXP - 10) < 0.01, "12h: 10 ct at 40 % (DRIFT) and at the middle (SHIMMER)"

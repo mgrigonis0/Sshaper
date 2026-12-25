@@ -840,6 +840,31 @@ int main(int argc, char** argv) {
         CHECK(q.set == 0 && q.focus == 0, "TIMBRE picked: back on its set");
         { SvgPainter pp; q.paint(pp); save(dir + "/display_solo.svg", "<g transform=\"translate(0.6,0.8)\">" + pp.o.str() + "</g>", LineView::SOLO_BOX_W, LineView::SOLO_BOX_H); }
     }
+    {   // 25a (mockup next_v5): the markers on every mode: a hollow box the lane's own place, a solid one what plays, the line between
+        LS s8;
+        auto view = [&](LineView& v, int mode) {
+            v.setSolo(LineView::SOLO_W, LineView::SOLO_H); v.setLine(0, 6, 1.5); v.setMode(0, mode); v.setFocusG(0);
+            if (mode == 1) v.setRoad(0, {0, 3, 5}, {4, 4});
+        };
+        auto count = [](const std::string& o, const char* what) { int n = 0; for (size_t at = o.find(what); at != std::string::npos; at = o.find(what, at + 1)) n++; return n; };
+        const char* DIR[4] = {"drag", "path", "loop", "same"};
+        for (int k = 0; k < 4; k++) {
+            LineView v(&s8); view(v, k == 1 ? 1 : 0);
+            const double own = 1.5 / 5, out = k == 3 ? own : k == 2 ? 0.1 : 0.8;
+            const double a[18] = {own, out, k == 2 ? 1. : 0.};
+            CHECK(v.setPlaces(a, 18) && !v.setPlaces(a, 18), "a lane's place told: painted once");
+            v.setHeads({out * 5, 0, 0, 0, 0, 0, out * 5, 0, 0, 0, 0, 0});   // (two voices in one place)
+            SvgPainter pp; v.paint(pp);
+            const std::string o = pp.o.str();
+            char box[48]; std::snprintf(box, sizeof box, "M%g,7 h5.4 v11", v.xOf(0, out * 5) - 2.7);
+            CHECK(count(o, box) == 1, "%s: one solid marker where it plays (%d)", DIR[k], count(o, box));
+            std::snprintf(box, sizeof box, "M%g,7 h5.4 v11", v.xOf(0, 1.5) - 2.7);
+            CHECK(k == 3 || count(o, box) == 1, "%s: a hollow one at its own place (%d)", DIR[k], count(o, box));
+            save(dir + "/display_solo_" + DIR[k] + ".svg", "<g transform=\"translate(0.6,0.8)\">" + o + "</g>", LineView::SOLO_BOX_W, LineView::SOLO_BOX_H);
+            const double b[18] = {own, out, k == 2 ? 1. : 0., 0.4};
+            CHECK(!v.setPlaces(b, 18), "another lane's place: this one is not painted again");
+        }
+    }
     {   // 15c: the SPECTRUM strip (show.h): a tool armed, a press, wider, stronger, into the zone and out, let go
         struct S : shd::ShowSink {
             std::vector<std::string> log;

@@ -6,6 +6,7 @@
 //   node render_device.js <Sshaper.maxpat> <display_test's out dir> <out.svg> <page 0..4> [view message ...]
 //   e.g. node render_device.js Sshaper/Sshaper.maxpat /tmp/dto /tmp/page0.svg 0 "list:pick 3"
 "use strict";
+const WID = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "font_widths.json"), "utf8"));   // (each letter's width in the stand-in fonts, em)
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
@@ -56,8 +57,8 @@ function paintJs(file, size) {
         stroke() { svg += `<path d="${p}" fill="none" stroke="${col}" stroke-opacity="${alpha}" stroke-width="${lw}" stroke-linecap="round"/>\n`; p = ""; },
         select_font_face(f) { face = /Menlo/.test(f) ? "DejaVu Sans Mono" : "Inter"; font_w = /Bold/.test(f) ? 700 : /Semibold/.test(f) ? 600 : 500; },
         set_font_size(z) { font = z; },
-        text_measure(s) { return [String(s).length * font * (face === "Inter" ? 0.56 : 0.6), font]; },
-        show_text(s) { svg += `<text x="${at[0]}" y="${at[1]}" font-family="${face}" font-weight="${font_w}" font-size="${font}" fill="${col}" fill-opacity="${alpha}">${String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")}</text>\n`; p = ""; }
+        text_measure(s) { let w = 0; for (const ch of String(s)) w += (WID[face + (face === "Inter" ? font_w : 500)][ch] || 0.6) * font; return [w, font]; },
+        show_text(s) { svg += `<text x="${at[0]}" y="${at[1]}" font-family="${face}" font-weight="${font_w}" font-size="${font}" style="font-kerning:none" fill="${col}" fill-opacity="${alpha}">${String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")}</text>\n`; p = ""; }
     };
     let font_w = 500;
     const outs = [];

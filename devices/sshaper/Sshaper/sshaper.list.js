@@ -1,13 +1,13 @@
 // sshaper.list.js - the lanes' shelves and a lane's tools (jsui in the background layer; Max 8 / ES5: no let, const,
 // arrows, classes or template strings; plain ASCII). 24a (user 12-23 .. 12-24, mockups pages_v4 and tools_v13): the box
-// is 198 x 169 at the device's (26, 0) while a lane's page is open; on FILTER, AMP, EDIT and PAD the page script makes it
+// is 202 x 169 at the device's (26, 0) while a lane's page is open; on FILTER, AMP, EDIT and PAD the page script makes it
 // NARROW_W wide, the shelves alone.
-//   the shelves (x 0.6 .. 93.6), six, TIMBRE REVOICE VOWEL FM, a gap, VIBRATO AMP: the name, the M (mute; not TIMBRE; lit
+//   the shelves (x 0.6 .. 97.6), six, TIMBRE REVOICE VOWEL FM, a gap, VIBRATO AMP: the name, the M (mute; not TIMBRE; lit
 //     amber while muted), the POS knob (a see-through Tiny live.dial over it; dim on Path / Seq, where it does
 //     nothing), the mode's word (a click: the next of Drag, Path, Seq), the ORDER arrow (a click: the next of up, down,
 //     random; dim on Drag, where it does nothing). A click anywhere else on a shelf opens the lane's page; its shelf has
 //     the blue bar and runs on into its tools;
-//   the tools (x 96.6 .. 196.6): each a cell with its word, its amount in its own unit and a picture of exactly nine
+//   the tools (x 100.6 .. 200.6): each a cell with its word, its amount in its own unit and a picture of exactly nine
 //     bars that redraws with the amount. A press on the picture sets the amount to that place (the picture's left edge the
 //     least, its right edge the most) and a drag goes on from there; a press on the word's row only picks the tool; a
 //     double-click: its usual amount. The blue fill and the white mark end at the amount's place. Blue: what the
@@ -39,13 +39,13 @@ var C = {
 
 // layout (1x, this box's own coordinates = the device's minus (26, 0); tools/build_device.py checks W, H and places the
 // Live controls from these)
-var W = 198, H = 169, NARROW_W = 96;
+var W = 202, H = 169, NARROW_W = 100;
 var BOX_X = 26, BOX_Y = 0;
 var Y0 = 6.4, Y1 = 162.6;                                          // the shelves' top and foot (the pages' too)
-var LIST_X0 = 0.6, LIST_X1 = 93.6, TOOL_X0 = 96.6, TOOL_X1 = 196.6;
+var LIST_X0 = 0.6, LIST_X1 = 97.6, TOOL_X0 = 100.6, TOOL_X1 = 200.6;
 var RH = 24.2, RG = 1.5, GG = 5;                                   // a shelf, the gap, the gap between the two groups
-var NAME_DX = 5, MUTE_DX = 36.5, MUTE_S = 8, POS_DX = 55, MODE_DX = 66, ORDER_DX = 86;   // on a shelf, from its left edge (POS, ORDER: their centres)
-var MODE_X0 = 64, MODE_X1 = 79.5;                                  // the mode word's room to click, then the arrow's
+var NAME_DX = 4, MUTE_S = 10.4, MUTE_H = 11, POS_DX = 61, MODE_DX = 71.8, ORDER_DX = 90.6;   // on a shelf, from its left edge (POS, ORDER: their centres)
+var MODE_X0 = 69.8, MODE_X1 = 84.2;                                  // the mode word's room to click, then the arrow's
 var POS_R = 7.5, POS_W = 15, POS_H = 15;                           // the POS knob and its Tiny live.dial (build_device.py)
 // the rows top to bottom: the engine's lane numbers (0 TIMBRE, 1 VIBRATO, 2 AMP, 3 REVOICE, 4 VOWEL, 5 FM)
 var ROW_LANE = [0, 3, 4, 5, 1, 2];
@@ -94,9 +94,17 @@ function ring(x, y, v, live) {   // POS: blue from its start on a Drag lane; dim
     if (live && v > 0.002) { col(C.accent); mgraphics.new_path(); mgraphics.arc(x, y, POS_R, a0, a); mgraphics.stroke(); }
     poly([[x + Math.cos(a) * 1.3, y + Math.sin(a) * 1.3], [x + Math.cos(a) * POS_R, y + Math.sin(a) * POS_R]], live ? C.text : C.offNeedle, 1.1);
 }
+// 25a (user 12-25: every M as big as a 12 dB box, in line, the same room on both sides): where the M starts on a shelf,
+function muteDx() {   // midway between the longest muted lane's name and the POS ring, in the font as drawn
+    mgraphics.select_font_face(BOLD); mgraphics.set_font_size(6.2);
+    var w = 0; for (var l = 1; l < 6; l++) { var q = 0, n = NAME[l]; for (var i = 0; i < n.length; i++) q += mgraphics.text_measure(n.charAt(i))[0]; w = Math.max(w, q + 0.25 * (n.length - 1)); }
+    var a = NAME_DX + w, b = POS_DX - POS_R - 0.7;
+    return (a + b - MUTE_S) / 2;
+}
+var mDx = 40;                                                      // (measured on every paint: a click only reads it)
 function muteBox(x, y, on) {   // (21a) lit amber while muted, the letter a shape so it sits centred (user 12-16)
-    if (on) rect(x, y, MUTE_S, MUTE_S, C.mute); else frame(x, y, MUTE_S, MUTE_S, C.track, 0.7);
-    poly([[x + 2, y + 6], [x + 2, y + 2], [x + 4, y + 4.4], [x + 6, y + 2], [x + 6, y + 6]], on ? C.bg : C.label, 0.9);
+    if (on) rect(x, y, MUTE_S, MUTE_H, C.mute); else frame(x, y, MUTE_S, MUTE_H, C.track, 0.8);
+    poly([[x + 2.9, y + 7.8], [x + 2.9, y + 3.2], [x + 5.2, y + 5.9], [x + 7.5, y + 3.2], [x + 7.5, y + 7.8]], on ? C.bg : C.label, 0.9);
 }
 function arrow(k, x, y, c) {   // ORDER: up, down, random (a shuffle, as EDIT's GLOBAL)
     if (k < 2) {
@@ -110,13 +118,14 @@ function arrow(k, x, y, c) {   // ORDER: up, down, random (a shuffle, as EDIT's 
     poly([[x + a - t, y - q], [x + a, y - q], [x + a, y - q + t]], c, 1); poly([[x + a - t, y + q], [x + a, y + q], [x + a, y + q - t]], c, 1);
 }
 function drawShelves() {
+    mDx = muteDx();
     for (var r = 0; r < 6; r++) {
         var l = ROW_LANE[r], y = rowY(r), m = y + RH / 2, op = l === lane && page === SOUND, hv = r === hover, live = mode[l] === 0;
         var c = op || hv ? C.label : C.mid;
         rect(LIST_X0, y, (op ? TOOL_X0 : LIST_X1) - LIST_X0, RH, op ? C.open : hv ? C.over : C.well);
         if (op) rect(LIST_X0, y, 1.6, RH, C.accent);
         text(NAME[l], LIST_X0 + NAME_DX, m + 2.2, 6.2, op || hv ? C.text : C.label, BOLD, 0, 0.25);
-        if (l !== 0) muteBox(LIST_X0 + MUTE_DX, m - MUTE_S / 2, mute[l]);
+        if (l !== 0) muteBox(LIST_X0 + mDx, m - MUTE_H / 2, mute[l]);
         ring(LIST_X0 + POS_DX, m + 0.5, pos[l] / 100, live);
         text(MODE_T[mode[l]], LIST_X0 + MODE_DX, m + 2.1, 5.8, c, SANS, 0);
         arrow(order[l], LIST_X0 + ORDER_DX, m, live ? C.offArrow : c);
@@ -241,7 +250,7 @@ function onclick(x, y) {
     if (r >= 0) {
         var l = ROW_LANE[r], dx = x - LIST_X0;
         // (22a: the M is this view's, a hidden parameter behind it: a Live toggle flipped at load; the mode and ORDER as it)
-        if (l !== 0 && dx >= MUTE_DX - 1 && dx <= MUTE_DX + MUTE_S + 1.5) { outlet(2, "p", MUTE_M[l], mute[l] ? 0 : 1); return; }
+        if (l !== 0 && dx >= mDx - 1.5 && dx <= mDx + MUTE_S + 1.5) { outlet(2, "p", MUTE_M[l], mute[l] ? 0 : 1); return; }
         if (Math.abs(dx - POS_DX) <= POS_R + 1) return;   // (the POS knob is the Live dial's)
         if (dx >= MODE_X0 && dx < MODE_X1) { outlet(2, "p", MODE_M[l], (mode[l] + 1) % 3); return; }
         if (dx >= MODE_X1) { outlet(2, "p", ORDER_M[l], (order[l] + 1) % 3); return; }

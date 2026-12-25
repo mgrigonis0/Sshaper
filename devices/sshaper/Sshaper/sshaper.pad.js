@@ -1,21 +1,24 @@
 // sshaper.pad.js - the PAD page (24b, user 12-23 .. 12-24, mockup pages_v4/page_pad.png; jsui in the background layer; Max 8
-// / ES5: no let, const, arrows, classes or template strings; plain ASCII). The box is 530 x 169 at the device's (122, 0),
+// / ES5: no let, const, arrows, classes or template strings; plain ASCII). The box is 530 x 169 at the device's (126, 0),
 // right of the lanes' shelves. One dot pushes all six lanes, each from wherever its own Drag / Path / Seq has it:
 //   | per lane, level with its shelf:       |     the pad      | per lane:
 //   | a bar: its own place (a grey outline) |   a line a lane, | [TURN 60] [FOLLOW 100 %] [CURVE ~ +20]
-//   | and where the push puts it (blue)     |   [X] [Y] [Reset lines]
+//   | and where the push puts it (blue)     |   [X] [Y] [Stop|Loop] [Reset lines]
 //   TURN: which way the lane's line points (0 .. 359 degrees, 0 right, 90 up); FOLLOW: how much of the push it takes;
 //   CURVE: how the push grows from the middle to the line's end (-100 .. 100, 0 even; the engine's curveT). The dot's place
 //   along a line, square on (the thin blue line to the small square), is the push: toward the lane's end on the line's own
 //   side, toward its start on the other (dashed); at the line's end half the lane (synth.h padPush). In the middle no push.
+//   Stop: a lane pushed past its last (or first) point stands there; Loop (25a): it goes on into its other end.
+//   TURN is endless (25a, user 12-25): this view's own drag, round past 359 to 0; a double-click: as at first.
 //   The lane under the mouse is white: its line with a mark at each quarter of the push, its row and its shelf.
 //   A press on the pad puts the dot there, a drag moves it, a double-click puts it back in the middle. Reset lines: every
 //   TURN as at first (30 degrees apart).
 // X, Y and every cell are see-through Live controls over this view (tools/build_device.py places them from these constants).
 //
 // in:  padx, pady <0..100>, tturn, mturn, aturn, rvturn, vwturn, svturn <0..359>, tfol .. svfol <0..100>, tpcv .. svpcv <-100..100>,
-//      page <k>, padpos <own 0..1> <pushed 0..1> x 6 (sshaper~, the engine's lanes), hover <lane | -1> (the shelf under the mouse)
-// out: p padx <v>, p pady <v>, p <x>turn <v> (to the parameters, which echo back), hover <lane | -1> (to the shelves)
+//      page <k>, padloop <0|1>, padpos <own 0..1> <pushed 0..1> <round an end: -1, 0, 1> x 6 (sshaper~, the engine's lanes), hover <lane | -1> (the shelf under the mouse)
+// out: p padx <v>, p pady <v>, p <x>turn <v>, p padloop <0|1> (to the parameters, which echo back), live <x>turn <v> (a TURN while it is dragged: straight
+//      to sshaper~; the parameter once, at the end: one step in Live's undo), hover <lane | -1> (to the shelves)
 // Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
 inlets = 1;
@@ -32,7 +35,7 @@ var C = {
     back: hex("#323235"), backOn: hex("#5c5c5f"), drop: hex("#2b566c"), fill: hex("#1f323d")
 };
 
-// layout (1x, this box's own coordinates = the device's minus (122, 0); tools/build_device.py checks these and places the
+// layout (1x, this box's own coordinates = the device's minus (126, 0); tools/build_device.py checks these and places the
 // Live controls from them)
 var W = 530, H = 169, X0 = 0.6, X1 = 527.6, Y0 = 6.4, Y1 = 162.6;
 var RH = 24.2, RG = 1.5, GG = 5, CH = 15;                          // the rows, as the shelves (sshaper.list.js); a cell's height
@@ -41,7 +44,7 @@ var BX = 4.6, BW = 137.8;                                          // the bars
 var PX0 = 146.9, PX1 = 321.1;                                      // the pad's part, between two lines
 var PCX = 234, PCY = 80.5, PR = 53, LAB = 8.5;                     // its middle, the lines' length (the dot's reach each way), the names' distance past them
 var TX = 325.6, TW = 45, FX = 379.6, FW = 64, VX = 452.6, VW = 71;   // TURN, FOLLOW, CURVE (9 apart, a line between)
-var XX = 160, YX = 201, XW = 37, BY = 144.6, BH = 14, RX = 242, RW = 66;   // X, Y, Reset lines under the pad
+var XX = 152, YX = 190, XW = 34, BY = 144.6, BH = 14, RX = 274, RW = 42, LPX = 228, LPW = 21;   // X, Y, Stop | Loop, Reset lines under the pad
 var DOT_R = 7;
 var NAME = ["TIMBRE", "VIBRATO", "AMP", "REVOICE", "VOWEL", "FM"];
 var TURN_M = ["tturn", "mturn", "aturn", "rvturn", "vwturn", "svturn"];
@@ -52,6 +55,8 @@ var TURN0 = [0, 120, 150, 30, 60, 90];                             // the lines 
 var pad = [50, 50], turn = TURN0.slice(0), fol = [100, 100, 100, 100, 100, 100], cur = [0, 0, 0, 0, 0, 0];
 var own = [0, 0, 0, 0, 0, 0], out = [0, 0, 0, 0, 0, 0];
 var PAD = 4, shown = true;                                         // (its page: hidden, the lanes moving repaint nothing)
+var loop = 0, wrap = [0, 0, 0, 0, 0, 0];                            // (25a) Loop, and which lanes it carried round an end (1 past the last point, -1 past the first)
+var grab = null;                                                   // (25a) a TURN being dragged: {l, v, x, y}
 var hover = -1, drag = false, lit = false;                         // hover: a lane; lit: Reset lines pressed just now
 var unlight = new Task(function () { lit = false; mgraphics.redraw(); }, this);
 
@@ -93,7 +98,8 @@ function drawRow(r) {
     // the bar: its own place, the push, where that puts it
     var a = BX + 4 + (BW - 8) * clamp(own[l], 0, 1), b = BX + 4 + (BW - 8) * clamp(out[l], 0, 1);
     rect(BX, y, BW, CH, C.well); frame(BX, y, BW, CH, C.track, 0.8);
-    if (Math.abs(a - b) > 0.3) ln(a, m, b, m, C.dim, 0.6);
+    if (loop && wrap[l]) { var e0 = BX + 1, e1 = BX + BW - 1; ln(a, m, wrap[l] > 0 ? e1 : e0, m, C.dim, 0.6); ln(wrap[l] > 0 ? e0 : e1, m, b, m, C.dim, 0.6); }
+    else if (Math.abs(a - b) > 0.3) ln(a, m, b, m, C.dim, 0.6);
     rect(a - 1.8, y + 3, 3.6, 9, C.well); frame(a - 1.8, y + 3, 3.6, 9, on ? C.label : C.dim, 0.6);
     rect(b - 1.8, y + 2.5, 3.6, 10, C.accent);
     cell(TX, y, TW, CH, "TURN", turnT(turn[l]), 0, 0, -1);
@@ -160,6 +166,12 @@ function drawPad() {
     cell(XX, BY, XW, BH, "X", Math.round(pad[0]), 0, pad[0] / 100, pad[0] / 100);
     cell(YX, BY, XW, BH, "Y", Math.round(pad[1]), 0, pad[1] / 100, pad[1] / 100);
     rect(RX, BY, RW, BH, lit ? C.accent : C.well); frame(RX, BY, RW, BH, lit ? C.accent : C.track, 0.8);
+    for (i = 0; i < 2; i++) {   // (25a) past a lane's end: Stop there, or Loop on into its other end
+        q = LPX + i * LPW;
+        rect(q, BY, LPW, BH, i === loop ? C.accent : C.well);
+        if (i !== loop) frame(q, BY, LPW, BH, C.track, 0.8);
+        text(i ? "Loop" : "Stop", q + LPW / 2, BY + BH / 2 + 2.1, 5.8, i === loop ? C.text : C.label, SANS, 1);
+    }
     text("Reset lines", RX + RW / 2, BY + BH / 2 + 2.1, 5.8, lit ? C.text : C.label, SANS, 1);
 }
 function paint() {
@@ -185,22 +197,44 @@ function put(x, y) {   // the dot under the mouse (the pad's own square)
     mgraphics.redraw();
 }
 function onclick(x, y) {
-    drag = false;
+    drag = false; grab = null;
     if (x >= RX && x <= RX + RW && y >= BY && y <= BY + BH) {
         for (var l = 0; l < 6; l++) if (Math.abs(turn[l] - TURN0[l]) > 1e-4) outlet(0, "p", TURN_M[l], TURN0[l]);
         lit = true; unlight.cancel(); unlight.schedule(150); mgraphics.redraw();
         return;
     }
+    if (x >= LPX && x < LPX + 2 * LPW && y >= BY && y <= BY + BH) { outlet(0, "p", "padloop", x < LPX + LPW ? 0 : 1); return; }
+    var t = turnAt(x, y);
+    if (t >= 0) { grab = { l: t, v: turn[t], x: x, y: y, moved: false }; return; }
     if (inPad(x, y)) { drag = true; put(x, y); }
 }
+function turnAt(x, y) {   // a TURN cell
+    if (x < TX || x > TX + TW) return -1;
+    for (var r = 0; r < 6; r++) if (y >= cellY(r) && y <= cellY(r) + CH) return ROW_LANE[r];
+    return -1;
+}
+function round360(v) { v = Math.round(v) % 360; return v < 0 ? v + 360 : v; }
+function turnDrag(x, y, but, fine) {   // up or right: on round; shift: finer
+    var g = grab, k = fine ? 0.2 : 1;
+    g.v += ((x - g.x) - (y - g.y)) * k; g.x = x; g.y = y;
+    var v = round360(g.v);
+    if (but && v !== turn[g.l]) { turn[g.l] = v; g.moved = true; outlet(0, "live", TURN_M[g.l], v); mgraphics.redraw(); }
+    if (!but) { grab = null; if (g.moved) outlet(0, "p", TURN_M[g.l], turn[g.l]); }
+}
 onclick.local = 1;
-function ondrag(x, y, but) {
+function ondrag(x, y, but, cmd, shift) {
+    if (grab) { turnDrag(x, y, but, shift); return; }
     if (!drag) return;
     if (!but) { drag = false; return; }
     put(x, y);
 }
 ondrag.local = 1;
-function ondblclick(x, y) { if (inPad(x, y)) { drag = false; put(PCX, PCY); } }
+function ondblclick(x, y) {
+    var t = turnAt(x, y);
+    grab = null;
+    if (t >= 0) { outlet(0, "p", TURN_M[t], TURN0[t]); return; }
+    if (inPad(x, y)) { drag = false; put(PCX, PCY); }
+}
 ondblclick.local = 1;
 function laneAt(x, y) {   // a row (its bar or its cells), or on the pad the line or name under the mouse
     var r, l, i, best = -1, near = 4;
@@ -227,14 +261,18 @@ function anything() {
     if (a.length < 1) return;
     if (name === "padpos") {
         var moved = false;
-        for (i = 0; i < 6 && 2 * i + 1 < a.length; i++) { if (own[i] !== a[2 * i] || out[i] !== a[2 * i + 1]) moved = true; own[i] = a[2 * i]; out[i] = a[2 * i + 1]; }
+        for (i = 0; i < 6 && 3 * i + 2 < a.length; i++) {
+            if (own[i] !== a[3 * i] || out[i] !== a[3 * i + 1] || wrap[i] !== a[3 * i + 2]) moved = true;
+            own[i] = a[3 * i]; out[i] = a[3 * i + 1]; wrap[i] = a[3 * i + 2];
+        }
         if (moved && shown) mgraphics.redraw();
         return;
     }
-    if (name === "page") { shown = Math.round(a[0]) === PAD; drag = false; if (shown) mgraphics.redraw(); return; }
+    if (name === "page") { shown = Math.round(a[0]) === PAD; drag = false; grab = null; if (shown) mgraphics.redraw(); return; }
     if (name === "hover") { i = Math.round(a[0]); if (i !== hover) { hover = i; mgraphics.redraw(); } return; }
     if (name === "padx" || name === "pady") { i = name === "pady" ? 1 : 0; if (pad[i] === a[0]) return; pad[i] = a[0]; }
-    else if ((i = TURN_M.indexOf(name)) >= 0) turn[i] = a[0];
+    else if (name === "padloop") loop = Math.round(a[0]) ? 1 : 0;
+    else if ((i = TURN_M.indexOf(name)) >= 0) { if (grab && grab.l === i) return; turn[i] = a[0]; }
     else if ((i = FOL_M.indexOf(name)) >= 0) fol[i] = a[0];
     else if ((i = CUR_M.indexOf(name)) >= 0) cur[i] = a[0];
     else return;

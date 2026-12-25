@@ -7,7 +7,7 @@
 // It covers VOWEL's STRENGTH: that see-through Live slider (COVER, checked by tools/build_device.py) is hidden while it is
 // open, so the clicks reach this box.
 //
-// in:  open <0|1> (KEY | SCALE clicked: open it, or close it if it is the open one), skey <0..11>, sscale <0..7>, page <k> (close)
+// in:  menuat <0|1> (KEY | SCALE clicked; 25a: not "open", one of Max's own words, which never came through: open it, or close it if it is the open one), skey <0..11>, sscale <0..7>, page <k> (close)
 // out: p skey <0..11> | p sscale <0..7> (to the hidden parameters), script show / hide <varname> (to [thispatcher])
 // Max calls a function named like an incoming message instead of anything(): none here is named like one.
 
@@ -62,7 +62,7 @@ function show(m, covers) {   // covers: put the control under it back (not on a 
 function anything() {
     var a = arrayfromargs(arguments), name = messagename, i;
     if (a.length < 1) return;
-    if (name === "open") { i = Math.round(a[0]) ? 1 : 0; show(i === which ? -1 : i, true); }
+    if (name === "menuat") { i = Math.round(a[0]) ? 1 : 0; show(i === which ? -1 : i, true); }
     else if ((i = NAME.indexOf(name)) >= 0) { val[i] = Math.round(a[0]); if (which === i) mgraphics.redraw(); }
     else if (name === "page" && which >= 0) show(-1, false);
 }

@@ -31,12 +31,13 @@ expect(!/[^\x00-\x7f]/.test(src), "plain ASCII");
 const LANE_IN = ["mode", "mmode", "amode", "rvmode", "vwmode", "svmode", "order", "morder", "aorder", "rvorder", "vworder", "svorder",
     "tpos", "mpos", "apos", "rvpos", "vwpos", "svpos"];
 const INS = {header: ["page", "canundo"],
-    sound: ["harm", "inh", "noise", "mamt", "rate", "sync", "gain", "drift", "width", "shim", "pitch", "lrate", "gcurve", "goff", "hlc", "hhc", "jlc", "jhc", "nlc", "nhc", "hlcs", "hhcs", "jlcs", "jhcs", "nlcs", "nhcs"], follow: ["eqfol", "fslope", "hps", "finh", "fnoise", "anchor"],
-    anchor: ["anchor", "page"], keymenu: ["open", "skey", "sscale", "page"],
-    pad: ["padx", "pady", "padpos", "hover", "page"].concat([].concat(...["turn", "fol", "pcv"].map(k => ["t", "m", "a", "rv", "vw", "sv"].map(p => p + k)))),
+    sound: ["harm", "inh", "noise", "mamt", "rate", "sync", "gain", "drift", "width", "shim", "pitch", "lrate", "gcurve", "goff", "hlc", "hhc", "jlc", "jhc", "nlc", "nhc", "hlcs", "hhcs", "jlcs", "jhcs", "nlcs", "nhcs",
+        "mem", "vlev", "vfenv", "vfm", "fmute"], follow: ["eqfol", "fslope", "hps", "finh", "fnoise", "anchor"],
+    anchor: ["anchor", "page"], keymenu: ["menuat", "open", "skey", "sscale", "page"],
+    pad: ["padx", "pady", "padpos", "padloop", "hover", "page"].concat([].concat(...["turn", "fol", "pcv"].map(k => ["t", "m", "a", "rv", "vw", "sv"].map(p => p + k)))),
     list: LANE_IN.concat(["page", "mmute", "amute", "rvmute", "vwmute", "svmute", "line", "reset"]),
     edit: LANE_IN.slice(0, 12).concat(["tcurve", "mcurve", "acurve", "rvcurve", "vwcurve", "svcurve", "tlr", "mlr", "alr", "rvlr", "vwlr", "svlr",
-        "toff", "moff", "aoff", "rvoff", "vwoff", "svoff", "fade", "vowamt", "fmamt", "seq", "setseq", "reset"]),
+        "toff", "moff", "aoff", "rvoff", "vwoff", "svoff", "fade", "vowamt", "fmamt", "glide", "skey", "sscale", "seq", "setseq", "reset"]),
     adsr: ["fea", "fed", "feh", "fer", "aa", "ad", "as", "ar", "ha", "hd", "hs", "hr", "ja", "jd", "js", "jr", "na", "nd", "ns", "nr",
         "hlc", "hhc", "hlcs", "hhcs", "jlc", "jhc", "jlcs", "jhcs", "nlc", "nhc", "nlcs", "nhcs"]}[kind];
 for (const name of INS) expect(!new RegExp("function\\s+" + name + "\\s*\\(").test(code), `no function named ${name} (Max would call it instead of anything)`);
@@ -116,19 +117,19 @@ if (kind === "anchor") {   // 08b: click ANCHOR, the menu opens; an octave, then
 }
 if (kind === "keymenu") {   // 24b: EDIT's KEY and SCALE
     send("skey", 2); send("sscale", 0);
-    send("open", 0);
+    send("menuat", 0);   // (25a: "open" was one of Max's own words)
     expect(sent.join(", ") === "script hide sh_vowamt, script show sh_kmenu", "KEY clicked: open, the slider under it hidden (" + sent.join(", ") + ")");
     let t = texts();
     expect(t.length === 12 && t.every(x => x[1] >= 1 && x[1] + W(x) <= ctx.W - 1 && x[2] < ctx.H), "the 12 notes, inside the box");
-    sent.length = 0; send("open", 1);
+    sent.length = 0; send("menuat", 1);
     t = texts();
     expect(sent.join(", ") === "script hide sh_vowamt, script show sh_kmenu" && t.length === 8 && t.every(x => x[1] >= 1 && x[1] + W(x) <= ctx.W - 1), "SCALE clicked: its 8 instead, inside the box (" + t.map(x => x[0]).join(" ") + ")");
     for (const x of t) { const q = ctx.cell(1, t.indexOf(x)); if (x[1] < q[0] + 0.5 || x[1] + W(x) > q[0] + q[2] - 0.5) expect(false, x[0] + " runs out of its cell"); }
     sent.length = 0; ctx.onclick(ctx.cell(1, 2)[0] + 3, ctx.cell(1, 2)[1] + 3);
     expect(sent.join(", ") === "p sscale 2, script show sh_vowamt, script hide sh_kmenu", "min: set, closed, the slider back (" + sent.join(", ") + ")");
-    sent.length = 0; send("open", 0); send("open", 0);
+    sent.length = 0; send("menuat", 0); send("menuat", 0);
     expect(sent.join(", ") === "script hide sh_vowamt, script show sh_kmenu, script show sh_vowamt, script hide sh_kmenu", "a second click on KEY closes it");
-    sent.length = 0; send("open", 0); sent.length = 0; send("page", 1); send("page", 3);
+    sent.length = 0; send("menuat", 0); sent.length = 0; send("page", 1); send("page", 3);
     expect(sent.join(", ") === "script hide sh_kmenu", "a page change closes it and leaves the slider to the page (" + sent.join(", ") + ")");
     process.exit(failures ? 1 : 0);
 }
@@ -166,8 +167,17 @@ if (kind === "pad") {   // 24b
     expect(sent.length === 0, "X, the bars, the cells: nothing from this view (the Live controls' own)");
     ctx.onidle(ctx.BX + 5, ctx.rowY(2) + 5); ctx.onidle(ctx.VX + 5, ctx.rowY(2) + 9); ctx.onidleout(ctx.TX + 5, ctx.rowY(2) + 9); ctx.onidle(ctx.PCX, ctx.PCY - 40); ctx.onidleout(-3, 40);
     expect(sent.join(", ") === "hover 4, hover 5, hover -1", "hover: VOWEL's row, onto its Live control still VOWEL, FM's line, out (" + sent.join(", ") + ")");
-    send2("padpos", 0.3, 0.5, 0, 0, 1, 0.5, 0.2, 0.2, 0.4, 0.6, 0.5, 0.5);
-    expect(ctx.own[0] === 0.3 && ctx.out[2] === 0.5, "the bars take the engine's places");
+    send2("padpos", 0.3, 0.5, 0, 0, 1, 0, 0.9, 0.1, 1, 0.4, 0.6, 0, 0.2, 0.2, 0, 0.1, 0.8, -1);
+    expect(ctx.own[0] === 0.3 && ctx.out[1] === 1 && ctx.own[2] === 0.9 && ctx.out[2] === 0.1 && ctx.wrap[2] === 1 && ctx.wrap[5] === -1, "the bars take the engine's places (25a: and which went round an end)");
+    // 25a: Stop | Loop; TURN is endless: 360 goes on to 0, told while it is dragged, the parameter once at the end
+    sent.length = 0; ctx.onclick(ctx.LPX + ctx.LPW + 5, ctx.BY + 5); send2("padloop", 1); ctx.onclick(ctx.LPX + 5, ctx.BY + 5);
+    expect(sent.join(", ") === "p padloop 1, p padloop 0", "Loop, then Stop (" + sent.join(", ") + ")");
+    const ty = ctx.rowY(1) + 12;   // (REVOICE's row)
+    sent.length = 0; send2("rvturn", 350); ctx.onclick(ctx.TX + 5, ty); ctx.ondrag(ctx.TX + 5, ty - 5, 1); ctx.ondrag(ctx.TX + 5, ty - 25, 1); send2("rvturn", 350); ctx.ondrag(ctx.TX + 5, ty - 25, 0);
+    expect(sent.join(", ") === "live rvturn 355, live rvturn 15, p rvturn 15", "TURN goes on past 359, the parameter once (" + sent.join(", ") + ")");
+    sent.length = 0; ctx.onclick(ctx.TX + 5, ty); ctx.ondrag(ctx.TX + 5, ty, 0); expect(sent.length === 0, "a click on TURN alone: nothing");
+    ctx.ondblclick(ctx.TX + 5, ty); expect(sent.join(", ") === "p rvturn 30", "a double-click: as at first (" + sent.join(", ") + ")");
+    expect(ctx.YX + ctx.XW + 3 < ctx.LPX && ctx.LPX + 2 * ctx.LPW + 3 < ctx.RX && ctx.RX + ctx.RW < ctx.PX1, "the boxes under the pad apart");
     for (const v of [-100, -40, 0, 60, 100]) for (const h of [-1, 4]) { ctx.hover = h; send2("vwpcv", v); if (paints() < 30) expect(false, "paints at CURVE " + v); }
     const t = texts();
     expect(ops.every(o => o.slice(1).every(v => typeof v !== "number" || isFinite(v))), "every state drawn with real numbers");
@@ -195,6 +205,7 @@ if (kind === "adsr") {
 }
 if (kind === "edit") {
     // 21a (mockups edit_v3 .. v8, queued_build): one row per lane level with the list; the switches, the Rolls, GLOBAL
+    const near2 = (a, b) => Math.abs(a - b) <= 0.6;
     expect(paints() > 60, "paints");
     let t = texts().map(e => e[0]);
     expect(t.filter(w => w === "commit").length === 6 && t.filter(w => w === "action").length === 6 && t.filter(w => w === "CURVE").length === 6
@@ -210,20 +221,29 @@ if (kind === "edit") {
     expect(sent.join(", ") === "rcommit 45 16, raction 62 1", "a switch takes its lane out of its own Roll only (" + sent.join(", ") + ")");
     send("reset"); sent.length = 0; roll(1);
     expect(sent.join(", ") === "raction 63 1", "Reset: every switch on again");
-    // the count: dragged right / up for more, x1 .. x64
+    // the count (25a: a slider): x1 .. x64 over its width; a click jumps there, a drag goes on, a double-click: its usual one
     const c = ctx.cntRect(1);
-    ctx.onclick(c[0] + 5, c[1] + 5); ctx.ondrag(c[0] + 5 + ctx.CNT_PX / 2, c[1] + 5, 1); ctx.ondrag(c[0] + 5 + ctx.CNT_PX / 2, c[1] + 5, 0);
+    ctx.onclick(c[0] + c[2] / 2, c[1] + 5); ctx.ondrag(c[0] + c[2] / 2, c[1] + 5, 0);
     sent.length = 0; roll(1);
-    expect(sent.join(", ") === "raction 63 8", "ACTION's count dragged half its travel: x8 (" + sent.join(", ") + ")");
-    ctx.onclick(c[0] + 5, c[1] + 5); ctx.ondrag(c[0] + 5, c[1] + 500, 1); ctx.ondrag(c[0] + 5, c[1] + 500, 0);
+    expect(sent.join(", ") === "raction 63 8", "ACTION's count clicked in its middle: x8 (" + sent.join(", ") + ")");
+    ctx.onclick(c[0] + 5, c[1] + 5); ctx.ondrag(c[0] + 500, c[1] + 5, 1); ctx.ondrag(c[0] + 500, c[1] + 5, 0);
+    sent.length = 0; roll(1); expect(sent.join(", ") === "raction 63 64", "dragged past its right end: x64 (" + sent.join(", ") + ")");
+    ctx.ondblclick(c[0] + 5, c[1] + 5); sent.length = 0; roll(1); expect(sent.join(", ") === "raction 63 1", "a double-click: x1 again (" + sent.join(", ") + ")");
+    ctx.onclick(c[0] + 5, c[1] + 5); ctx.ondrag(c[0] - 500, c[1] + 5, 1); ctx.ondrag(c[0] - 500, c[1] + 5, 0);
     ctx.ondrag(c[0] + 500, c[1], 1);   // (a drag with no press on the count: nothing)
     sent.length = 0; roll(1);
-    expect(sent.join(", ") === "raction 63 1", "dragged down past the end: x1; a drag elsewhere nothing");
+    expect(sent.join(", ") === "raction 63 1", "dragged past its left end: x1; a drag elsewhere nothing");
     // GLOBAL: every lane's mode and ORDER; lit only when the lanes agree
     sent.length = 0; let q = ctx.gsegRect(0, 1); ctx.onclick(q[0] + 3, q[1] + 3); q = ctx.gsegRect(1, 2); ctx.onclick(q[0] + 3, q[1] + 3);
     expect(sent.join(", ") === "p mode 1, p mmode 1, p amode 1, p rvmode 1, p vwmode 1, p svmode 1, p order 2, p morder 2, p aorder 2, p rvorder 2, p vworder 2, p svorder 2",
         "Path, then the shuffle: every lane (" + sent.join(", ") + ")");
     expect(ctx.common([1, 1, 1, 1, 1, 1]) === 1 && ctx.common([1, 1, 2, 1, 1, 1]) === -1, "lit when every lane is the same, none when they differ");
+    // 25a (user 12-25: "the EDIT portion looks outdated, lopsided"): the right column on the lanes' own rows and as far from both edges
+    let onRows = true;
+    for (let k = 0; k < 2; k++) onRows = onRows && ctx.rollRect(k)[1] === ctx.cellY(1 + k) && ctx.cntRect(k)[1] === ctx.cellY(1 + k) && ctx.gsegRect(k, 0)[1] === ctx.cellY(4 + k) && ctx.cntRect(k)[0] + ctx.cntRect(k)[2] < ctx.rollRect(k)[0];
+    expect(onRows && near2(ctx.GX - ctx.DIV2, ctx.X1 - ctx.GX - ctx.GW), "RANDOM and GLOBAL on the lanes' rows, as far from both edges");
+    sent.length = 0; const kr = ctx.cellY(ctx.ROW_LANE.indexOf(3)) + 5; ctx.onclick(ctx.LX + 4, kr); ctx.onclick(ctx.LX + ctx.MENU_W[0] + 6, kr);
+    expect(sent.join(", ") === "keymenu menuat 0, keymenu menuat 1", "KEY and SCALE open their menu (" + sent.join(", ") + ")");
     // the readings: OFFSET the step it lands on (Seq only), RATE as x or 1/N x
     send("svmode", 2); ctx.messagename = "setseq"; ctx.anything(5, 0, 1, 2, 1, 2, 2, 2, 3, 2, 3, 0, 2); send("svoff", 50);
     expect(ctx.offT(5) === "+2", "FM in Seq, 4 steps, OFFSET 50 %: +2 (" + ctx.offT(5) + ")");
@@ -239,7 +259,7 @@ if (kind === "edit") {
     // 24a (user 12-24): a line between separate settings, each in the middle of its gap; sliders 9 apart (RULEBOOK)
     const mid = (a, b) => (a + b) / 2, near = (a, b) => Math.abs(a - b) <= 0.6;
     const hiEnd = ctx.slopeRect(1, 1)[0] + ctx.GSW;
-    expect(ctx.SEPS.length === 5 && near(ctx.SEPS[0], mid(ctx.CX + ctx.CW, ctx.RX)) && near(ctx.SEPS[1], mid(ctx.RX + ctx.RW, ctx.OX)) && near(ctx.SEPS[2], mid(ctx.OX + ctx.OW, ctx.GRX))
+    expect(ctx.SEPS.length === 6 && ctx.SEPS[5] === ctx.DIV2 && near(ctx.SEPS[5], mid(ctx.SX + 2 * ctx.SW + ctx.SGAP, ctx.GX)) && near(ctx.SEPS[0], mid(ctx.CX + ctx.CW, ctx.RX)) && near(ctx.SEPS[1], mid(ctx.RX + ctx.RW, ctx.OX)) && near(ctx.SEPS[2], mid(ctx.OX + ctx.OW, ctx.GRX))
         && near(ctx.SEPS[3], mid(hiEnd, ctx.LX)) && near(ctx.SEPS[4], mid(ctx.LX + ctx.LW, ctx.SX)), "24a: a line in the middle of every gap between settings");
     // 22a: RANGE's slope boxes step 12 | 24 | 48 (not on TIMBRE's row); GLIDE reads its time
     sent.length = 0;
@@ -304,15 +324,15 @@ if (kind === "list") {
     const amber = () => { ops.length = 0; ctx.paint(); let n = 0, c = null; for (const o of ops) { if (o[0] === "set_source_rgba") c = o.slice(1, 4).map(v => Math.round(v * 255)).join(); if (o[0] === "fill" && c === "226,168,58") n++; } return n; };
     const a0 = amber(); send("vwmute", 1); const a1 = amber();
     expect(a0 === 0 && a1 === 1, "VOWEL muted: its M lit (" + a0 + " -> " + a1 + ")");
-    sent.length = 0; at(4, ctx.MUTE_DX + 4); send("vwmute", 0); at(4, ctx.MUTE_DX + 4);
+    sent.length = 0; at(4, ctx.muteDx() + 4); send("vwmute", 0); at(4, ctx.muteDx() + 4);
     expect(sent.join(", ") === "p vwmute 0, p vwmute 1", "a click on the M flips its mute (" + sent.join(", ") + ")");
     sent.length = 0; at(4, ctx.POS_DX); expect(sent.length === 0, "the POS knob is the Live dial's");
     sent.length = 0; for (const m of [1, 2, 0]) { at(4, ctx.MODE_DX + 5); send("vwmode", m); }
     expect(sent.join(", ") === "p vwmode 1, p vwmode 2, p vwmode 0", "the mode's word steps Drag, Path, Seq (" + sent.join(", ") + ")");
     sent.length = 0; for (const m of [1, 2, 0]) { at(1, ctx.ORDER_DX); send("morder", m); }
     expect(sent.join(", ") === "p morder 1, p morder 2, p morder 0" && ctx.lane === 5, "the arrow steps up, down, random; the open lane stays (" + sent.join(", ") + ")");
-    sent.length = 0; at(0, ctx.MUTE_DX + 4); expect(sent.indexOf("focus 0") >= 0, "TIMBRE has no M: a click there opens it");
-    expect(ctx.MUTE_DX + ctx.MUTE_S + 1.5 <= ctx.POS_DX - ctx.POS_R - 1 + 0.01 && ctx.POS_DX + ctx.POS_R + 1 <= ctx.MODE_X0 && ctx.LIST_X0 + ctx.ORDER_DX + 4.7 < ctx.LIST_X1 - 2, "a shelf's parts apart");
+    sent.length = 0; at(0, ctx.muteDx() + 4); expect(sent.indexOf("focus 0") >= 0, "TIMBRE has no M: a click there opens it");
+    expect(ctx.muteDx() + ctx.MUTE_S + 1.5 <= ctx.POS_DX - ctx.POS_R - 1 + 0.01 && ctx.POS_DX + ctx.POS_R + 1 <= ctx.MODE_X0 && ctx.LIST_X0 + ctx.ORDER_DX + 4.7 < ctx.LIST_X1 - 1.5, "a shelf's parts apart");
     for (const pg of [1, 2, 3]) {   // on another page a lane's click opens its page; a mode's click stays
         send("page", pg); sent.length = 0; row(4);
         expect(sent.indexOf("p page 0") >= 0 && sent.indexOf("focus 4") >= 0 && ctx.lane === 4, `page ${pg}: a lane's click opens its page (${sent.join(", ")})`);
@@ -347,6 +367,9 @@ if (kind === "sound") {
     let fits = true;
     for (let i = 0; i < ctx.KN.length; i++) for (const e of tx.filter(x => x[0] === ctx.KT[i])) if (W(e) > 38) fits = false;
     expect(fits, "every word inside its column");
+    sent.length = 0; ctx.onclick(ctx.CUT_X + ctx.CUT_W + ctx.SLOPE_GAP + 3, ctx.fundY() + 4); send("fmute", 1); ctx.onclick(ctx.CUT_X + ctx.CUT_W + ctx.SLOPE_GAP + 3, ctx.fundY() + 4);
+    expect(sent.join(", ") === "p fmute 1, p fmute 0", "25a: FUND's M flips its mute (" + sent.join(", ") + ")");
+    expect([["mem", 0, "off"], ["mem", 21, "hold"], ["mem", 3.7, "3.7 s"], ["mem", 0.4, "0.40 s"], ["harm", -70, "-inf dB"], ["vfenv", -50, "-50 %"]].every(q => ctx.fmt(q[0], q[1]) === q[2]), "MEMORY reads off, seconds, hold; a level at its foot -inf");
     send("gain", -70); expect(texts().some(x => x[0] === "-inf dB"), "GAIN at its foot reads -inf");
     send("jhc", 2500); send("nlc", 300); expect(texts().some(x => x[0] === "2.5k") && texts().some(x => x[0] === "300") && texts().some(x => x[0] === "20k"), "the cuts read 20k, 2.5k, 300");
     sent.length = 0;
@@ -354,7 +377,7 @@ if (kind === "sound") {
     ctx.onclick(sx, ctx.cutY(0, 0) + 4); send("hhcs", 1); ctx.onclick(sx, ctx.cutY(0, 0) + 4); send("hhcs", 2); ctx.onclick(sx, ctx.cutY(0, 0) + 4); ctx.onclick(sx, ctx.cutY(2, 1) + 4);
     ctx.onclick(ctx.CUT_X + 5, ctx.cutY(1, 0) + 4); ctx.onclick(ctx.cx(2), ctx.cy(1) + 20);
     expect(sent.join(", ") === "p hhcs 1, p hhcs 2, p hhcs 0, p nlcs 1", "a slope box steps 12 | 24 | 48 (22a); the cut boxes and knobs: the Live controls' (" + sent.join(", ") + ")");
-    expect(ctx.W === 256 && ctx.KN.indexOf("finh") < 0 && ctx.KN.indexOf("gcurve") >= 0, "256 wide; FOLLOW gone, LANES there");
+    expect(ctx.W === 294 && ctx.TITLES.join(" ") === "TONE LANES MOTION VELOCITY VOICE OUT" && ctx.COL_X.every((x, c) => c === 0 || Math.abs(x - ctx.COL_X[c - 1] - ctx.COL_W[c - 1] - 1.8) < 1e-6), "25a: 294 wide, the six columns in order, evenly apart");
     process.exit(failures ? 1 : 0);
 }
 // 24a: the icon strip
