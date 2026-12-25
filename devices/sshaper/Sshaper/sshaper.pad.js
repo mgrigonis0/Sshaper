@@ -67,6 +67,18 @@ function col(c, a) { mgraphics.set_source_rgba(c[0], c[1], c[2], a === undefined
 function rect(x, y, w, h, c, a) { if (w <= 0 || h <= 0) return; col(c, a); mgraphics.rectangle(x, y, w, h); mgraphics.fill(); }
 function frame(x, y, w, h, c, lw) { col(c); mgraphics.set_line_width(lw); mgraphics.rectangle(x + lw / 2, y + lw / 2, w - lw, h - lw); mgraphics.stroke(); }
 function ln(x0, y0, x1, y1, c, lw) { col(c); mgraphics.set_line_width(lw); mgraphics.new_path(); mgraphics.move_to(x0, y0); mgraphics.line_to(x1, y1); mgraphics.stroke(); }
+// A pad line that lies exactly flat or upright: off a pixel's edge, or Max smears it over two pixels at a quarter strength each
+// (user 12-25: TIMBRE's line dimmer than the slanted ones). For 2 pixels a unit (a Retina screen at 100 %): an odd width's
+// middle goes to the middle of a pixel, an even one's to an edge; under a pixel wide, the width that looks as strong as slanted.
+function onPixel(v, lw) { return Math.max(1, Math.round(lw * 2)) % 2 ? Math.floor(v * 2 + 1e-6) / 2 + 0.25 : Math.round(v * 2) / 2; }
+function thin(x0, y0, x1, y1, c, lw) {
+    var up = Math.abs(x1 - x0) < 1e-6, flat = Math.abs(y1 - y0) < 1e-6;
+    if (up && flat) return;
+    if (up) x0 = x1 = onPixel(x0, lw);
+    if (flat) y0 = y1 = onPixel(y0, lw);
+    if ((up || flat) && lw < 0.5) lw = Math.sqrt(lw / 2);
+    ln(x0, y0, x1, y1, c, lw);
+}
 function disc(x, y, r, c) { col(c); mgraphics.new_path(); mgraphics.arc(x, y, r, 0, Math.PI * 2); mgraphics.fill(); }
 function measure(s, size, face) { mgraphics.select_font_face(face); mgraphics.set_font_size(size); return mgraphics.text_measure("" + s)[0]; }
 function text(s, x, y, size, c, face, align) {
@@ -138,8 +150,8 @@ function labels() {
 function mix(a, b, u) { return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]; }
 function drawLine(l) {
     var d = dirOf(l), hot = l === hover, c = hot ? C.text : mix(C.dim, C.line, clamp(fol[l] / 100, 0, 1)), s, k;
-    for (s = 0; s < 20; s += 2) ln(PCX - d[0] * PR * s / 20, PCY - d[1] * PR * s / 20, PCX - d[0] * PR * (s + 1) / 20, PCY - d[1] * PR * (s + 1) / 20, hot ? C.backOn : C.back, 0.35);
-    ln(PCX, PCY, PCX + d[0] * PR, PCY + d[1] * PR, c, hot ? 1 : 0.6);
+    for (s = 0; s < 20; s += 2) thin(PCX - d[0] * PR * s / 20, PCY - d[1] * PR * s / 20, PCX - d[0] * PR * (s + 1) / 20, PCY - d[1] * PR * (s + 1) / 20, hot ? C.backOn : C.back, 0.35);
+    thin(PCX, PCY, PCX + d[0] * PR, PCY + d[1] * PR, c, hot ? 1 : 0.6);
     if (!hot) { disc(PCX + d[0] * PR, PCY + d[1] * PR, 1.2, c); return; }
     for (k = 1; k < 5; k++) {   // a mark at each quarter of the push
         var t = curveBack(k / 4, cur[l] / 100) * PR;
@@ -154,7 +166,7 @@ function drawPad() {
     var O = order(), L = labels(), p = dotXY(), i, l, d, t, q;
     for (i = 0; i < 6; i++) drawLine(O[i]);
     for (i = 0; i < 6; i++) text(NAME[L[i][0]], L[i][1], L[i][2], 4.8, L[i][0] === hover ? C.text : C.label, SANS, 0);
-    for (i = 0; i < 6; i++) { l = O[i]; d = dirOf(l); t = onLine(l); ln(p[0], p[1], PCX + d[0] * t, PCY + d[1] * t, l === hover ? C.accent : C.drop, l === hover ? 0.7 : 0.5); }
+    for (i = 0; i < 6; i++) { l = O[i]; d = dirOf(l); t = onLine(l); thin(p[0], p[1], PCX + d[0] * t, PCY + d[1] * t, l === hover ? C.accent : C.drop, l === hover ? 0.7 : 0.5); }
     disc(p[0], p[1], DOT_R + 1, C.well);   // (the thin lines stop short of the dot)
     for (i = 0; i < 6; i++) {
         l = O[i]; d = dirOf(l); t = onLine(l); q = l === hover ? 1.9 : 1.5;
