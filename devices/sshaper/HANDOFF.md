@@ -896,6 +896,19 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   crossing so it can't click. AMP rhythms and PITCH MOD seconds: closed, no change.
 
 ## Next step
+- **LENGTH: READY FOR THE NEXT BUILD, not pushed (user 12-25: "limit wouldn't actually be limit, but length. say 64 possible steps, but length of
+  four would just repeat the same 4"; on GLOBAL's place: "sure, let's keep it there for now"; no "build" yet):** on top of the PAD line fix below, both in
+  `/mnt/project-files/sshaper/handoff/sshaper-length-after-25b.bundle` (branch `length`, from fc9dd56; it replaces the pad-lines bundle). Mockup: `mockups/length_v1/`.
+  - Parameters `tlen` .. `svlen` (0 .. 64, 0 = all, at the end of PARAMS; old sets: all). `source/engine/seq.h` counts the steps for the engine, POINTS and the
+    wrapper: from OFFSET's step (the lane's plus the global), around the lane's end; up / down / random stay inside.
+  - OFFSET stays on its step when steps are added or taken out (`seqKeep`, the wrapper's `keepStep`; the coordinator's go, NOT confirmed by the user: tell
+    him). It is still a share: the wrapper sets Live's OFFSET once after such an edit, so an OFFSET automated in Live gets overridden there. Undo puts both back.
+  - EDIT: LENGTH beside OFFSET; GLOBAL's LENGTH is the view's own drag (up = more, 3 px a step HAND-PICKED, double-click = all; "-" when the lanes differ):
+    "live" while dragged, the six parameters on letting go, one Undo. OFFSET, CURVE, the switches and the right column are narrower.
+  - POINTS: the steps left out are grey. Seq plays steps in the order they were added, so the ones that repeat need not be neighbours.
+  - Checked: engine / display / wrapper tests, check_view, build_device, the Max wrappers' syntax (with stand-ins for Apple's headers), null test
+    bit-identical with LENGTH at all. NOT seen in Max. For INSTALL.md: "LENGTH: 4 on a Seq lane with more steps: the same 4 repeat, the rest grey; add a step:
+    the same 4 still; GLOBAL's LENGTH dragged: every lane, one Undo; double-click: all; type a number in a lane's box; an older set sounds as before".
 - **READY FOR THE NEXT BUILD, not pushed (user 12-25, on the PAD's dim TIMBRE line: "yes, fix dimmed line"; no "build" yet):** one commit on top of
   25b (fc9dd56), `/mnt/project-files/sshaper/handoff/sshaper-pad-lines-after-25b.bundle` (branch `pad-lines`: `git fetch <bundle> pad-lines`, then
   cherry-pick its first commit, "Sshaper: the PAD's flat and upright lines..."; the second is this note). Only `sshaper.pad.js`: `thin` / `onPixel`.
