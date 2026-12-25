@@ -934,6 +934,9 @@ live.menus inside their slot boxes; the SPECTRUM always showing the sound at the
   - User 12-25 01:48 local, agreed: VELOCITY = LEVEL, FILTER ENV, FM ("these three for now"). No CURVE, no flip, no page of its own.
   - User 12-25 01:50: Memory leaves AMP and VIBRATO alone, "yes". 01:52 "let me hear the difference": clips off / rings on / slides in
     /mnt/project-files/sshaper/audition/memory_ring/ (src: a jump leaves a copy of the tone at the old pitch that dies away). Waiting for his pick.
-  - Open: MEMORY, proposed: one knob in time (off, 0.1 .. 20 s, top = hold until key-up), per note, on TIMBRE / REVOICE / VOWEL / FM, AMP and
-    VIBRATO left alone; REVOICE's old pitch fades while the new comes in (not a slide); place between TRANSPOSE and GAIN. Fading
-    needs a second set of tones per note while both sound: CPU to be measured. Then the mockups.
+  - User 12-25 02:15 "slides are bad. just rings on": MEMORY = one knob in time (off, 0.1 .. 20 s, top = hold until key-up), per note, on
+    TIMBRE / REVOICE / VOWEL / FM; AMP and VIBRATO alone; a moved tone's old pitch rings on under the new. Measure its CPU before the build.
+  - Mockups shown 12-25, waiting for his answer: /mnt/project-files/sshaper/mockups/next_v1/ (1_markers, 2_pad, 3_edit_sound; src/mockup.diff
+    against this branch): hollow box = the lane's own place, solid blue = what plays, blue line between; the small arrow only on
+    Path / Seq (the point the tools shape). PAD Stop | Loop between Y and Reset lines. FUND M over HARMONIC's cuts; MEMORY between
+    TRANSPOSE and GAIN; VELOCITY under GLOBAL on EDIT (the column's titles moved up to make room); CURVE lit on Drag.
