@@ -936,6 +936,10 @@ live.menus inside their slot boxes; the SPECTRUM always showing the sound at the
     /mnt/project-files/sshaper/audition/memory_ring/ (src: a jump leaves a copy of the tone at the old pitch that dies away). Waiting for his pick.
   - User 12-25 02:15 "slides are bad. just rings on": MEMORY = one knob in time (off, 0.1 .. 20 s, top = hold until key-up), per note, on
     TIMBRE / REVOICE / VOWEL / FM; AMP and VIBRATO alone; a moved tone's old pitch rings on under the new. Measure its CPU before the build.
+  - User 12-25 02:29 on next_v2: EDIT's random / global / velocity part "looks outdated"; more room between M and POS, the same between the longest
+    name and M. Drawn in /mnt/project-files/sshaper/mockups/next_v3/ (src/ has all of the mockup so far): one dark page to its end; RANDOM
+    (COMMIT x16 | Roll, ACTION x1 | Roll), GLOBAL, VELOCITY with the lanes' title style and a line between; the switches A dim blue or
+    B solid; M placed midway between the longest name (measured in the font as drawn, so it holds in Live) and the POS ring. Asked: A or B.
   - User 12-25 02:26 on next_v1: every M the size of the 12 dB box (10.4 x 11) and aligned; Reset lines centred; the position markers at the TOP
     of their lines (the foot is crowded). Drawn in /mnt/project-files/sshaper/mockups/next_v2/ (src/mockup.diff against this branch; it has a
     render_device.js that measures with the real stand-in fonts: take it over at the build). Shelf: M 36.7, POS 56.8, mode word 66.9,
