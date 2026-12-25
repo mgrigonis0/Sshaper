@@ -168,6 +168,17 @@ struct MEntry {
     float cA = 0, cB = 0, dA = 0, dB = 0, tA = 0.2f, tB = 0.2f, swell = 1;
     float d2A = 0, d2B = 0, swell2 = 1;   // 09a: the AMP line's second drift (its depth glides; rate and curve of its moving side)
     uint32_t seed2 = 1;
+    // (CPU, 25b) made with the plan, on the main thread, so a note's first block need not: its swell's own offset (turns; its
+    // cos and sin), the second drift's, and which of the four shared swells it runs on (4: its own rate)
+    float off = 0, co = 1, so = 0, off2 = 0;
+    int si = 4;
+    void prepare() {
+        const double o = hash01(seed, 77);
+        off = (float)o; co = (float)std::cos(2 * 3.14159265358979323846 * o); so = (float)std::sin(2 * 3.14159265358979323846 * o);
+        off2 = (float)hash01(seed2, 77);
+        si = 4;
+        for (int i = 0; i < 4; i++) if (swell == (float)SWELLS[i]) si = i;
+    }
 };
 struct MovePlan { std::vector<MEntry> e; float gA = 0, gB = 0; };   // sorted by id; gA, gB: "together" (glue, 05a)
 
@@ -197,6 +208,7 @@ inline MovePlan buildMovePlan(const MoveState& A, const MoveState& B) {
             m.d2A = a ? (float)a->db2 : 0; m.d2B = b ? (float)b->db2 : 0;
             m.swell2 = (float)l2->swell2; m.seed2 = l2->seed2;
         }
+        m.prepare();
         p.e.push_back(m);
         if (a) i++;
         if (b) j++;

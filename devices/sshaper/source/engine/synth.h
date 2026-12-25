@@ -302,6 +302,9 @@ struct Lay {
     int s[N], l[N], harm[N];         // its oscillator, its layer, its harmonic number (HARM; else 0)
     uint8_t kind[N];                 // 1: the fundamental, 2: harmonics 2 .. 4, 0: the rest
     alignas(32) float gain[N], db[N], rv[N], wid[N];   // its own level (the fade's gain, dB), REVOICE's cents, a band's width
+    // its entry's numbers (plan.h): at A, and from there to B; the fade: linear, or an equal-power one (ep: 1 out, 2 in)
+    alignas(32) float g0[N], g1[N], c0[N], c1[N], d0[N], d1[N], w0[N], w1[N], u0[N], ul[N], lr[N];
+    int ep[N]; bool anyEp = false;
     double oct[N];                   // its own pitch, octaves over its layer's base
     // the movement: curve q of tone x. At TIMBRE point a and b (the corners), at each end of the movement line's way
     struct Curve {
@@ -316,6 +319,8 @@ struct Lay {
     Curve wob[2], dri[2];            // VIBRATO's, AMP's (AMP uses d; c is its second drift's depth)
     bool two = false, dtwo = false, wOn = false, dOn = false;
     int n2[2] = {0, 0}; int d2[2][N];   // tones with a second AMP drift
+    void movedTo(bool band, int from, int to) { for (int x = n - 1; x >= 0; x--) if (s[x] == from && (l[x] == NOISE) == band) { s[x] = to; return; } }   // (an oscillator's place changed)
+    int nt = 0, tdep[4 * N];         // the curves that change along the TIMBRE way (tone x 4, + 2: AMP's, + the curve)
 };
 
 // CPU (12a): cos of a share of a turn from a table (4096 steps, linear between: within 3e-7 of std::cos), for the curves
@@ -1275,15 +1280,12 @@ private:
     }
     static bool movesE(const MEntry& m) { return m.cA > 0 || m.cB > 0 || m.dA > 0 || m.dB > 0; }
     static bool sameE(const MEntry* a, const MEntry* b) { return a && b && std::memcmp(a, b, sizeof(MEntry)) == 0; }
-    static int swellIdx(float swell) { for (int i = 0; i < 4; i++) if (swell == (float)SWELLS[i]) return i; return 4; }
     // one curve of tone x: between its entries at the TIMBRE way's two points (a, b; none: still there), running on m's seed
     static void setCurve(Lay::Curve& C, int x, const MEntry* a, const MEntry* b, const MEntry* m, int w, bool both) {
         C.a[x] = a; C.b[x] = b; C.x[x] = m; C.w[x] = (uint8_t)w; C.both[x] = both;
         C.at[x] = -1e300; C.co[x] = 1; C.so[x] = 0; C.si[x] = 0; C.c0[x] = C.dc[x] = C.d0[x] = C.dd[x] = 0;
         if (!m) return;
-        const double o = 2 * kPi * hash01(m->seed, 77);   // the swell's own offset
-        C.co[x] = (float)std::cos(o); C.so[x] = (float)std::sin(o);
-        C.si[x] = swellIdx(m->swell);
+        C.co[x] = m->co; C.so[x] = m->so; C.si[x] = m->si;   // (the swell's own offset)
     }
     // 10a: which curves move tone x. A tone that sits on both TIMBRE points of the way may move differently on them (a
     // stand-in on one): the same on both, as one; one side still or both on one curve, one curve whose depth and turn
@@ -1311,41 +1313,50 @@ private:
             if (two == 2) (k ? T.dtwo : T.two) = true;
         }
     }
-    // the movement's depths and rates where the lines stand (t: the TIMBRE way, mt, at: the movement lines' ways)
-    static void moveRates(Lay& T, float t, float mt, float at) {
+    // the movement's depths and rates where the lines stand (t: the TIMBRE way, mt, at: the movement lines' ways). With only t
+    // moved (tOnly): only the curves that change along the TIMBRE way
+    static void moveRates(Lay& T, float t, float mt, float at, bool tOnly) {
+        if (!tOnly) T.nt = 0;
+        auto wobbleOf = [&](Lay::Curve& C, int x) {
+            const MEntry *a = C.a[x], *b = C.b[x], *m = C.x[x];
+            C.c[x] = C.d[x] = 0; C.inv[x] = 0;
+            const float w = C.w[x] == 0 ? 1.f : C.w[x] == 1 ? 1 - t : t;
+            if (!m || w <= 0) return;
+            float cA, cB, dA, dB, tA = m->tA, tB = m->tB;
+            if (a == b) { cA = a->cA; cB = a->cB; dA = a->dA; dB = a->dB; }
+            else {
+                auto L = [&](float MEntry::*f) { const float u = a ? a->*f : 0.f; return u + ((b ? b->*f : 0.f) - u) * t; };
+                cA = L(&MEntry::cA); cB = L(&MEntry::cB); dA = L(&MEntry::dA); dB = L(&MEntry::dB);
+                if (C.both[x]) { tA = a->tA * std::pow(b->tA / a->tA, t); tB = a->tB * std::pow(b->tB / a->tB, t); }
+            }
+            const float rc = cA + (cB - cA) * mt, rd = dA + (dB - dA) * mt;
+            if (rc <= 0 && rd <= 0) return;
+            const float turn = tA == tB ? tA : tA * std::pow(tB / tA, mt);
+            C.c[x] = rc * w; C.d[x] = rd * w; C.inv[x] = (double)w / std::max(0.01f, turn);
+        };
+        auto driftOf = [&](Lay::Curve& D, int x) {
+            const MEntry* m = D.x[x];
+            D.c[x] = D.d[x] = 0;
+            const float w = D.w[x] == 0 ? 1.f : D.w[x] == 1 ? 1 - t : t;
+            if (!m || w <= 0) return;
+            D.d[x] = std::max(0.f, m->dA + (m->dB - m->dA) * at) * w; D.c[x] = std::max(0.f, m->d2A + (m->d2B - m->d2A) * at) * w;
+        };
+        if (tOnly) for (int i = 0; i < T.nt; i++) { const int x = T.tdep[i] >> 2, q = T.tdep[i] & 1; if (T.tdep[i] & 2) driftOf(T.dri[q], x); else wobbleOf(T.wob[q], x); }
+        else for (int q = 0; q < 2; q++) for (int x = 0; x < T.n; x++) {
+            Lay::Curve& C = T.wob[q]; Lay::Curve& D = T.dri[q];
+            wobbleOf(C, x); driftOf(D, x);
+            if (C.x[x] && (C.w[x] || C.a[x] != C.b[x])) T.tdep[T.nt++] = x << 2 | q;
+            if (D.x[x] && D.w[x]) T.tdep[T.nt++] = x << 2 | 2 | q;
+        }
+        if (tOnly && !T.nt) return;
         T.wOn = T.dOn = false;
         for (int q = 0; q < 2; q++) {
             Lay::Curve& C = T.wob[q]; Lay::Curve& D = T.dri[q];
             C.nfree = D.nfree = 0; T.n2[q] = 0;
             for (int x = 0; x < T.n; x++) {
-                const MEntry *a = C.a[x], *b = C.b[x], *m = C.x[x];
-                C.c[x] = C.d[x] = C.inv[x] = 0;
-                const float w = C.w[x] == 0 ? 1.f : C.w[x] == 1 ? 1 - t : t;
-                if (m && w > 0) {
-                    float cA, cB, dA, dB, tA = m->tA, tB = m->tB;
-                    if (a == b) { cA = a->cA; cB = a->cB; dA = a->dA; dB = a->dB; }
-                    else {
-                        auto L = [&](float MEntry::*f) { const float u = a ? a->*f : 0.f; return u + ((b ? b->*f : 0.f) - u) * t; };
-                        cA = L(&MEntry::cA); cB = L(&MEntry::cB); dA = L(&MEntry::dA); dB = L(&MEntry::dB);
-                        if (C.both[x]) { tA = a->tA * std::pow(b->tA / a->tA, t); tB = a->tB * std::pow(b->tB / a->tB, t); }
-                    }
-                    const float rc = cA + (cB - cA) * mt, rd = dA + (dB - dA) * mt;
-                    if (rc > 0 || rd > 0) {
-                        const float turn = tA == tB ? tA : tA * std::pow(tB / tA, mt);
-                        C.c[x] = rc * w; C.d[x] = rd * w; C.inv[x] = (double)w / std::max(0.01f, turn);
-                        T.wOn = true;
-                        if (C.si[x] == 4) C.fr[C.nfree++] = x;
-                    }
-                }
-                m = D.x[x];
-                D.c[x] = D.d[x] = 0;
-                const float wd = D.w[x] == 0 ? 1.f : D.w[x] == 1 ? 1 - t : t;
-                if (m && wd > 0) {
-                    const float dep = m->dA + (m->dB - m->dA) * at, dep2 = m->d2A + (m->d2B - m->d2A) * at;
-                    if (dep > 0) { D.d[x] = dep * wd; if (D.si[x] == 4) D.fr[D.nfree++] = x; }
-                    if (dep2 > 0) { D.c[x] = dep2 * wd; T.d2[q][T.n2[q]++] = x; }
-                    T.dOn |= dep > 0 || dep2 > 0;
-                }
+                if (C.inv[x] > 0) { T.wOn = true; if (C.si[x] == 4) C.fr[C.nfree++] = x; }
+                if (D.d[x] > 0) { T.dOn = true; if (D.si[x] == 4) D.fr[D.nfree++] = x; }
+                if (D.c[x] > 0) { T.dOn = true; T.d2[q][T.n2[q]++] = x; }
             }
         }
     }
@@ -1415,7 +1426,7 @@ private:
                 for (int i = 0; i < T.n2[q]; i++) {
                     const int x = T.d2[q][i];
                     const double u2 = aBeats_ / (4.0 * std::max(0.01f, D.x[x]->swell2));
-                    const float c2 = kCosT(u2 + (double)(float)hash01(D.x[x]->seed2, 77) + vOff_), s2 = g > 0 ? kCosT(u2 + v.np.o) : 0.f;
+                    const float c2 = kCosT(u2 + (double)D.x[x]->off2 + vOff_), s2 = g > 0 ? kCosT(u2 + v.np.o) : 0.f;
                     wa[x] -= D.c[x] * (0.5f + 0.5f * ((1 - g) * c2 + g * s2)) * a;
                 }
             }
@@ -1550,6 +1561,9 @@ private:
     static void layTone(Lay& Y, const Entry& en, int s) {
         const int x = Y.n++;
         Y.e[x] = &en; Y.s[x] = s; Y.l[x] = en.layer; Y.harm[x] = en.layer == HARM ? std::max(0, std::min(SH_N, (int)(en.ratio + 0.5f))) : 0;
+        Y.g0[x] = en.ga; Y.g1[x] = en.gb - en.ga; Y.c0[x] = en.centsA; Y.c1[x] = en.centsB - en.centsA; Y.d0[x] = en.dbA; Y.d1[x] = en.dbB - en.dbA;
+        Y.w0[x] = en.wA; Y.w1[x] = en.wB - en.wA; Y.u0[x] = en.u0; Y.ul[x] = en.len > 1e-6f ? en.len : 0.f; Y.lr[x] = en.lr;
+        Y.ep[x] = en.kind == A_EP ? 1 : en.kind == B_EP ? 2 : 0; Y.anyEp |= Y.ep[x] != 0;
         Y.kind[x] = en.key == 1 ? 1 : en.layer == HARM && en.ratio > 1.5f && en.ratio < 4.5f ? 2 : 0;
     }
     // the plan's entries that sound (keep: among the loudest a voice plays, plan.h keepLoudest), each in the oscillator that
@@ -1563,7 +1577,7 @@ private:
         constexpr uint32_t NS = 0x80000000u;   // (bands apart from sines)
         for (int i = 0; i < v.ns; i++) put(v.skey[i], i, 0);
         for (int i = 0; i < v.nn; i++) put(v.nkey[i], i, NS);
-        Y.n = Y.nw = 0;
+        Y.n = Y.nw = 0; Y.anyEp = false;
         for (int ei = 0; ei < (int)p.e.size() && Y.n + Y.nw < Lay::N; ei++) {
             const Entry& en = p.e[ei];
             if (!en.keep) continue;
@@ -1672,15 +1686,21 @@ private:
         }
         const int nt = Y.n;
         if (!Y.moveOk) { Y.two = Y.dtwo = false; for (int x = 0; x < nt; x++) moveOfTone(Y, x); Y.moveOk = true; Y.rateOk = false; }
-        if (!Y.rateOk || Y.rateT != t || Y.rateM != mt || Y.rateA != at) { moveRates(Y, t, mt, at); Y.rateOk = true; Y.rateT = t; Y.rateM = mt; Y.rateA = at; }
+        if (!Y.rateOk || Y.rateT != t || Y.rateM != mt || Y.rateA != at) { moveRates(Y, t, mt, at, Y.rateOk && Y.rateM == mt && Y.rateA == at); Y.rateOk = true; Y.rateT = t; Y.rateM = mt; Y.rateA = at; }
         if (!Y.ownOk || Y.ownT != t || Y.ownTone != toneVersion_ || Y.ownHz != noteHz || v.shpDirty) {   // each tone's own level and pitch
+            alignas(32) float cents[Lay::N];
             for (int x = 0; x < nt; x++) {
-                const Entry& en = *Y.e[x];
-                const float cents = centsOf(en), rvC = revoice(en, cents);
-                Y.gain[x] = entryGain(en, t); Y.rv[x] = rvC;
-                Y.db[x] = en.dbA + (en.dbB - en.dbA) * t; Y.wid[x] = en.wA + (en.wB - en.wA) * t;
-                Y.oct[x] = (double)lrOf(en) + (cents + rvC) / 1200.0;
+                Y.gain[x] = Y.g0[x] + Y.g1[x] * t; Y.db[x] = Y.d0[x] + Y.d1[x] * t; Y.wid[x] = Y.w0[x] + Y.w1[x] * t;
+                cents[x] = Y.c0[x] + Y.c1[x] * t + noteDrift; Y.rv[x] = 0;
             }
+            if (Y.anyEp) for (int x = 0; x < nt; x++) {   // (entryGain's equal-power fades; no length: a switch at its own point)
+                const float r = std::min(1.f, std::max(0.f, (t - Y.u0[x]) / (Y.ul[x] > 0 ? Y.ul[x] : 1.f))), u = Y.ul[x] > 0 ? r : (t >= Y.u0[x] ? 1.f : 0.f);
+                float si, co;
+                sinCosTurn(u * 0.25f, si, co);
+                Y.gain[x] = Y.ep[x] == 1 ? co : Y.ep[x] == 2 ? si : Y.gain[x];
+            }
+            if (v.shpAny[REVOICE]) for (int x = 0; x < nt; x++) if (Y.harm[x] >= 2) Y.rv[x] = revoice(*Y.e[x], cents[x]);
+            for (int x = 0; x < nt; x++) Y.oct[x] = (double)(Y.l[x] == INH ? Y.lr[x] : Y.lr[x] * stretch) + (cents[x] + Y.rv[x]) * (1.0 / 1200.0);
             Y.ownOk = true; Y.ownT = t; Y.ownTone = toneVersion_; Y.ownHz = noteHz;
         }
         float wc[Lay::N], wa[Lay::N];   // (22a: VIBRATO's cents and dB, AMP's dB apart, for their RANGEs)
@@ -2031,11 +2051,11 @@ private:
     // glide toward the targets; free oscillators that faded out; the voice's level keeper
     void smooth(Voice& v) {
         double power = 0;
-        bool moved = false;
         for (int i = 0; i < v.ns;) {
             if (!v.sseen[i] && v.samp[i] < 1e-5f && v.sM[i] <= 0) {   // gone: the last one takes its place
                 const int l = --v.ns;
                 if (i != l) {
+                    v.lay.movedTo(false, l, i);
                     v.skey[i] = v.skey[l]; v.sre[i] = v.sre[l]; v.sim[i] = v.sim[l]; v.sc[i] = v.sc[l]; v.ss[i] = v.ss[l];
                     v.samp[i] = v.samp[l]; v.sampT[i] = v.sampT[l]; v.scents[i] = v.scents[l]; v.sratio[i] = v.sratio[l];
                     v.scur[i] = v.scur[l]; v.sph[i] = v.sph[l]; v.scut[i] = v.scut[l]; v.sseen[i] = v.sseen[l];
@@ -2049,7 +2069,6 @@ private:
                     v.sharm[i] = v.sharm[l]; v.sfmg[i] = v.sfmg[l]; v.shg[i] = v.shg[l]; v.sfm[i] = v.sfm[l]; v.sM[i] = v.sM[l]; v.srest[i] = v.srest[l]; v.sstill[i] = v.sstill[l];
                     v.smv[i] = v.smv[l]; v.sring[i] = v.sring[l];
                 }
-                moved = true;
                 continue;
             }
             power += (double)v.sampT[i] * v.sampT[i];
@@ -2059,6 +2078,7 @@ private:
             if (!v.nseen[i] && v.namp[i] < 1e-5f && v.nM[i] <= 0) {
                 const int l = --v.nn;
                 if (i != l) {
+                    v.lay.movedTo(true, l, i);
                     v.nkey[i] = v.nkey[l]; v.namp[i] = v.namp[l]; v.nampT[i] = v.nampT[l]; v.ncents[i] = v.ncents[l]; v.nratio[i] = v.nratio[l];
                     v.ncur[i] = v.ncur[l]; v.nph[i] = v.nph[l]; v.ncut[i] = v.ncut[l];
                     v.nwidth[i] = v.nwidth[l]; for (int j = 0; j < 4; j++) v.nic[i][j] = v.nic[l][j];
@@ -2070,13 +2090,11 @@ private:
                     v.ngl2[i] = v.ngl2[l]; v.ngr2[i] = v.ngr2[l];
                     v.nM[i] = v.nM[l]; v.nmv[i] = v.nmv[l]; v.nring[i] = v.nring[l];
                 }
-                moved = true;
                 continue;
             }
             power += (double)v.nampT[i] * v.nampT[i];
             i++;
         }
-        if (moved) v.lay.ok = false;   // (its oscillators have other places now)
         // HAND-PICKED level keeper: past the fundamental's own power, the voice is turned down so adds change colour,
         // not loudness (the limiter only catches what is left)
         const float normT = (float)(1 / std::sqrt(std::max(1.0, power)));
