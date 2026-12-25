@@ -2564,6 +2564,31 @@ static void test21a() {
                 s0[0], s0[1], s0[2], s1[0], s1[1], s1[2], s2[0], s2[1], s2[2], s3[0], s3[1], s3[2]);
     CHECK((s0 == std::vector<int>{0, 1, 2} && s1 == std::vector<int>{2, 3, 0} && s2 == std::vector<int>{1, 2, 3}), "OFFSET: the Seq starts that share of its steps on (the lane's plus the global, around)");
     CHECK((s3 == std::vector<int>{0, 1, 0}), "play restarts the Seq");
+    // LENGTH (user 12-25): the same few steps repeat, from OFFSET's, on every ORDER; past the lane's end they go round; 0 or too many: all
+    auto len = [](int order, double off, int length, int n, int notes) {
+        Run rd(41);
+        Controller& e = rd.c;
+        for (int i = 1; i < 8; i++) { e.pull(SOUND, ARC2, 1, 1); e.release(); }
+        PlayData pd; LanePlay& lp = pd.lane[TIMBRE];
+        lp.mode = SEQ; lp.order = order; lp.nsteps = n;
+        for (int i = 0; i < n; i++) lp.steps[i] = {(float)i, -1, 1};
+        e.setPlay(pd); e.setLaneOffset(TIMBRE, off); e.setLaneLength(TIMBRE, length);
+        std::vector<int> got;
+        for (int k = 0; k < notes; k++) { e.engine.noteOn(45, 100); rd.play(0.1); got.push_back((int)std::lround(e.engine.voicePos[0])); e.engine.noteOff(45); rd.play(0.2); }
+        return got;
+    };
+    typedef std::vector<int> VI;
+    CHECK((len(UP, 0.25, 3, 8, 7) == VI{2, 3, 4, 2, 3, 4, 2}), "LENGTH 3 from step 3, up");
+    CHECK((len(DOWN, 0.25, 3, 8, 5) == VI{4, 3, 2, 4, 3}), "down: the same three, backwards");
+    CHECK((len(UP, 0.75, 4, 8, 5) == VI{6, 7, 0, 1, 6}), "round the lane's end");
+    CHECK((len(UP, 0, 1, 8, 3) == VI{0, 0, 0}), "LENGTH 1: one step");
+    CHECK((len(UP, 0.5, 0, 4, 5) == VI{2, 3, 0, 1, 2}) && len(UP, 0.5, 9, 4, 5) == len(UP, 0.5, 0, 4, 5), "all, and more than there are: as before");
+    { VI r = len(RANDOM, 0.25, 3, 8, 24); std::sort(r.begin(), r.end()); r.erase(std::unique(r.begin(), r.end()), r.end()); CHECK((r == VI{2, 3, 4}), "random stays inside them"); }
+    for (int n = 1; n <= SEQ_MAX; n++) for (int k = 0; k < n; k++) for (int m = 1; m <= SEQ_MAX; m++) {   // OFFSET stays on its step (as Live keeps it: %, 32-bit)
+        const float pc = (float)(100 * seqKeep((double)k / n, n, m));
+        if (seqStart((float)(pc / 100.0), m) != std::min(k, m - 1)) { CHECK(false, "OFFSET on step %d of %d, then %d steps: %d", k, n, m, seqStart((float)(pc / 100.0), m)); n = k = m = 99; }
+    }
+    CHECK(seqKeep(0.3, 4, 4) == 0.3 && seqKeep(0.3, 0, 4) == 0.3 && seqKeep(0.3, 4, 0) == 0.3 && seqKeep(1, 4, 8) == 3 / 8., "OFFSET left as it is where its step stays");
     // MUTE: the AMP lane's movement is gone from the sound; its place still moves
     auto amp = [](bool mute, float& pos) {
         Run rd(9);

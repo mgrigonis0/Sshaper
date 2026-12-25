@@ -64,7 +64,8 @@ constexpr double LATE_MS = 10000;             // HAND-PICKED: a saved state arri
 constexpr double SAVE_AFTER_MS = 10000;       // 12h (user 12-13): save after 10 s of quiet (was 1.5 s): each save is an undo step in Live
 constexpr int MAX_PARTIALS = 256;             // HAND-PICKED: the EQ display's faint partials (o, dB pairs)
 
-typedef std::vector<std::pair<int, LaneMarks>> LaneSet;   // lanes with their roads and steps (one Undo's: 25a, RANDOM ACTION edits several)
+struct LaneWas { int first; LaneMarks second; double off = -1; };   // a lane before an edit; off: its OFFSET, %, where the edit moved it (< 0: it did not)
+typedef std::vector<LaneWas> LaneSet;   // lanes with their roads and steps (one Undo's: 25a, RANDOM ACTION edits several)
 
 struct t_shaper {
     t_pxobject ob;
@@ -114,6 +115,7 @@ struct t_shaper {
     std::map<std::string, double>* params;     // every parameter's value as it last came in
     std::map<std::string, double>* resetParams;   // before the last Reset (with resetLanes; Undo straight after)
     LaneMarks* resetLanes;                     // [NLANES]
+    double laneOff[NLANES]; bool offMoved[NLANES];   // each lane's OFFSET, %; ours to tell Live (keepStep)
     std::vector<LaneSet>* clears;              // the lanes' roads and steps before each edit of them, in order (Undo)
     std::vector<double>* lastLive;     // (08b) the live partials last sent to the EQ display
     bool liveShown;                    // (08b) the displays show live partials (else the sound at the cursor)
@@ -149,6 +151,7 @@ static const char* MODEN[NLANES] = {"mode", "mmode", "amode", "rvmode", "vwmode"
 static const char* LANE_CURVE[NLANES] = {"tcurve", "mcurve", "acurve", "rvcurve", "vwcurve", "svcurve"};
 static const char* LANE_RATE[NLANES] = {"tlr", "mlr", "alr", "rvlr", "vwlr", "svlr"};
 static const char* LANE_OFF[NLANES] = {"toff", "moff", "aoff", "rvoff", "vwoff", "svoff"};
+static const char* LANE_LEN[NLANES] = {"tlen", "mlen", "alen", "rvlen", "vwlen", "svlen"};
 static const char* LANE_MUTE[NLANES] = {"", "mmute", "amute", "rvmute", "vwmute", "svmute"};
 // 24b: the PAD's per-lane TURN, FOLLOW, CURVE
 static const char* LANE_PAD[3][NLANES] = {{"tturn", "mturn", "aturn", "rvturn", "vwturn", "svturn"},
@@ -298,6 +301,31 @@ static void sendParams(t_shaper* x, const std::map<std::string, double>& v, bool
     }
 }
 
+// LENGTH (user 12-25): OFFSET is a share of the lane's steps, so with more or fewer of them it would land on another one. After an
+// edit it stays on its step (seq.h seqKeep; k: that step's number now, < 0: as it was). At once in the engine; Live's control is
+// told once, at the next tick (each set from here is a step in Live's undo history)
+static void keepStep(t_shaper* x, int l, int n, int k = -1) {
+    const double was = x->laneOff[l], now = 100 * seqKeep(was / 100, n, x->play->lane[l].nsteps, k);
+    if (now == was) return;
+    if (!x->clears->empty() && !x->c->brain.history().empty() && (x->c->brain.history().back() == HIST_CLEAR || x->c->brain.history().back() == HIST_DEL))
+        for (LaneWas& w : x->clears->back()) if (w.first == l && w.off < 0) w.off = was;   // (this edit's Undo puts it back)
+    x->laneOff[l] = now; x->offMoved[l] = true;
+    x->c->setLaneOffset(l, now / 100);
+}
+static void tellOffsets(t_shaper* x) {
+    std::map<std::string, double> v;
+    for (int l = 0; l < NLANES; l++) if (x->offMoved[l]) { v[LANE_OFF[l]] = x->laneOff[l]; x->offMoved[l] = false; }
+    if (!v.empty()) sendParams(x, v);
+}
+// an edit of the lanes taken back
+static void putBack(t_shaper* x, const LaneSet& s) {
+    for (const LaneWas& w : s) {
+        putLane(x, w.first, w.second);
+        if (w.off >= 0) { x->laneOff[w.first] = w.off; x->offMoved[w.first] = true; x->c->setLaneOffset(w.first, w.off / 100); }
+    }
+    tellOffsets(x);
+}
+
 // ---------------------------------------------------------------------------------------------------------- saving
 static void save(t_shaper* x) {
     x->dirty = false;
@@ -389,6 +417,7 @@ static void sendLive(t_shaper* x) {
 static void sh_q(t_shaper* x) {
     x->c->collect();
     stateTick(x);
+    tellOffsets(x);
     if (x->hand->tick(nowMs(), x->c->brain.handNewest()) == Hand::GONE) { x->c->brain.unmarkHand(); sendCanUndo(x); }
     sendLive(x);
     if (x->shownOld) sendPartials(x);   // (25a: something changed what is heard: once a tick at most)
@@ -561,7 +590,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         if (!c.undo()) return;
         if (what == HIST_DEL) {                // 15e: a deleted point back, and its lane's road and steps as they were
             if (!x->clears->empty()) {
-                for (const auto& k : x->clears->back()) putLane(x, k.first, k.second);
+                putBack(x, x->clears->back());
                 x->clears->pop_back();
                 sendPlay(x);
             }
@@ -573,7 +602,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
             }
         } else if (c.brain.lastLine() == CLEARED) {   // a lane cleared by a double-click: its road or steps come back
             if (!x->clears->empty()) {
-                for (const auto& k : x->clears->back()) putLane(x, k.first, k.second);
+                putBack(x, x->clears->back());
                 x->clears->pop_back();
                 sendPlay(x);
             }
@@ -592,6 +621,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         c.reroll();
         sendInfo(x);
         for (int l = 0; l < NLANES; l++) putLane(x, l, LaneMarks());
+        for (bool& b : x->offMoved) b = false;
         sendPlay(x);
         sendParams(x, *x->defaults);
         markDirty(x);
@@ -602,7 +632,11 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         const LaneMarks before = x->lanes[l];
         if (!c.deletePoint(l, k)) return;
         x->clears->push_back({{l, before}});   // (in the clears' order, as HIST_DEL is in the undo order)
+        const int n = x->play->lane[l].nsteps;
+        int at = n > 0 ? std::min(n - 1, (int)std::floor(x->laneOff[l] / 100 * n + 1e-4)) : 0, gone = 0;   // OFFSET's step: the ones before it that go
+        for (int i = 0; i < at; i++) if (before.steps[3 * i] == k || before.steps[3 * i + 1] == k) gone++;
         putLane(x, l, laneWithout(before, k));   // (before the new count reaches the line: nothing for it to trim)
+        keepStep(x, l, n, at - gone);
         sendPlay(x); sendInfo(x); markDirty(x);
         return;
     }
@@ -632,7 +666,8 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     for (int l = 0; l < NLANES; l++) {
         if (is(n, LANE_CURVE[l])) { c.setLaneCurve(l, f(0) / 100); return; }
         if (is(n, LANE_RATE[l])) { c.setLaneRate(l, f(0)); return; }
-        if (is(n, LANE_OFF[l])) { c.setLaneOffset(l, f(0) / 100); return; }
+        if (is(n, LANE_OFF[l])) { x->laneOff[l] = f(0); x->offMoved[l] = false; c.setLaneOffset(l, f(0) / 100); return; }
+        if (is(n, LANE_LEN[l])) { c.setLaneLength(l, (int)std::lround(f(0))); return; }   // LENGTH: how many of its Seq steps repeat, 0 = all
         if (l > 0 && is(n, LANE_MUTE[l])) { c.setMute(l, f(0) > 0.5); return; }
         for (int k = 0; k < 3; k++) if (is(n, LANE_PAD[k][l])) {   // (24b)
             x->padl[l][k] = f(0);
@@ -748,7 +783,19 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     }
     if (is(n, "seq")) {    // lane, a b t ...
         if (argc < 1) return;
-        applySeq(x, std::max(0, std::min(NLANES - 1, (int)f(0))), ints(1));
+        const int l = std::max(0, std::min(NLANES - 1, (int)f(0))), n = x->play->lane[l].nsteps;
+        const std::vector<int> was = x->lanes[l].steps;
+        applySeq(x, l, ints(1));
+        // OFFSET stays on its step: steps are added at the end; one taken out before it (the first that differs) moves it down
+        const std::vector<int>& now = x->lanes[l].steps;
+        const int m = x->play->lane[l].nsteps;
+        int at = n > 0 ? std::min(n - 1, (int)std::floor(x->laneOff[l] / 100 * n + 1e-4)) : 0;
+        if (m < n) {
+            int i = 0;
+            while (i < m && std::equal(now.begin() + 3 * i, now.begin() + 3 * i + 3, was.begin() + 3 * i)) i++;
+            if (i < at) at = std::max(i, at - (n - m));
+        }
+        keepStep(x, l, n, at);
         sendPlay(x); markDirty(x);
         return;
     }

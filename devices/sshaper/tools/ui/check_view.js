@@ -39,7 +39,7 @@ const INS = {header: ["page", "canundo"],
     pad: ["padx", "pady", "padpos", "padloop", "hover", "page"].concat([].concat(...["turn", "fol", "pcv"].map(k => ["t", "m", "a", "rv", "vw", "sv"].map(p => p + k)))),
     list: LANE_IN.concat(["page", "mmute", "amute", "rvmute", "vwmute", "svmute", "line", "reset"]),
     edit: LANE_IN.slice(0, 12).concat(["tcurve", "mcurve", "acurve", "rvcurve", "vwcurve", "svcurve", "tlr", "mlr", "alr", "rvlr", "vwlr", "svlr",
-        "toff", "moff", "aoff", "rvoff", "vwoff", "svoff", "fade", "vowamt", "fmamt", "glide", "skey", "sscale", "seq", "setseq", "reset"]),
+        "toff", "moff", "aoff", "rvoff", "vwoff", "svoff", "tlen", "mlen", "alen", "rvlen", "vwlen", "svlen", "fade", "vowamt", "fmamt", "glide", "skey", "sscale", "seq", "setseq", "reset"]),
     adsr: ["fea", "fed", "feh", "fer", "aa", "ad", "as", "ar", "ha", "hd", "hs", "hr", "ja", "jd", "js", "jr", "na", "nd", "ns", "nr",
         "hlc", "hhc", "hlcs", "hhcs", "jlc", "jhc", "jlcs", "jhcs", "nlc", "nhc", "nlcs", "nhcs"]}[kind];
 for (const name of INS) expect(!new RegExp("function\\s+" + name + "\\s*\\(").test(code), `no function named ${name} (Max would call it instead of anything)`);
@@ -256,6 +256,17 @@ if (kind === "edit") {
     expect(ctx.offT(5) === "+2", "FM in Seq, 4 steps, OFFSET 50 %: +2 (" + ctx.offT(5) + ")");
     send("svoff", 99); expect(ctx.offT(5) === "+3", "99 %: +3 (the last step)");
     send("svmode", 1); expect(ctx.offT(5) === "-", "not Seq: -");
+    // LENGTH (mockup length_v1): beside OFFSET; GLOBAL's box drags every lane's: heard at once, Live told on letting go
+    const LENS = ["tlen", "mlen", "alen", "rvlen", "vwlen", "svlen"], each = (how, n) => LENS.map(m => how + " " + m + " " + n).join(", ");
+    expect(ctx.lenT(0) === "all" && ctx.lenT(4) === "4" && ctx.OX + ctx.OW + 2 === ctx.NX && ctx.NX + ctx.NW < ctx.GRX - 8.9, "LENGTH reads all, 4; beside OFFSET, clear of RANGE");
+    const gb = ctx.glenRect(), gx = gb[0] + 5, gy = gb[1] + 6;
+    sent.length = 0; ctx.onclick(gx, gy); ctx.ondrag(gx, gy, 0); expect(sent.length === 0, "GLOBAL's LENGTH: a press alone changes nothing");
+    ctx.onclick(gx, gy); ctx.ondrag(gx, gy - 6, 1); ctx.ondrag(gx, gy - 6.2, 1); ctx.ondrag(gx, gy - 12, 1); ctx.ondrag(gx, gy - 12, 0); ctx.ondrag(gx, gy - 90, 1);
+    expect(sent.join(", ") === [each("live", 2), each("live", 4), each("p", 4)].join(", "), "dragged up: 2, 4 on every lane, kept on letting go (" + sent.join(", ") + ")");
+    expect(texts().filter(x => x[0] === "4").length >= 1 && ctx.common(ctx.len) === 4, "it reads 4");
+    send("mlen", 3); expect(ctx.common(ctx.len) === -1, "lanes that differ: -");
+    sent.length = 0; ctx.ondblclick(gx, gy); expect(sent.join(", ") === each("p", 0), "a double-click: all again");
+    expect(gb[1] === ctx.cellY(3) && near2(gb[0] + gb[2], ctx.GX + ctx.GW), "on GLOBAL's row, to the column's edge");
     expect(ctx.rateT(1) === "1.00x" && ctx.rateT(0.5) === "1/2x" && ctx.rateT(0.7) === "0.70x" && ctx.rateT(16) === "16.0x", "RATE reads 1.00x, 1/2x, 0.70x, 16.0x");
     // the cells on the list's rows, inside the box, apart
     let rows = true;
@@ -266,7 +277,7 @@ if (kind === "edit") {
     // 24a (user 12-24): a line between separate settings, each in the middle of its gap; sliders 9 apart (RULEBOOK)
     const mid = (a, b) => (a + b) / 2, near = (a, b) => Math.abs(a - b) <= 0.6;
     const hiEnd = ctx.slopeRect(1, 1)[0] + ctx.GSW;
-    expect(ctx.SEPS.length === 6 && ctx.SEPS[5] === ctx.DIV2 && near(ctx.SEPS[5], mid(ctx.SX + 2 * ctx.SW + ctx.SGAP, ctx.GX)) && near(ctx.SEPS[0], mid(ctx.CX + ctx.CW, ctx.RX)) && near(ctx.SEPS[1], mid(ctx.RX + ctx.RW, ctx.OX)) && near(ctx.SEPS[2], mid(ctx.OX + ctx.OW, ctx.GRX))
+    expect(ctx.SEPS.length === 6 && ctx.SEPS[5] === ctx.DIV2 && near(ctx.SEPS[5], mid(ctx.SX + 2 * ctx.SW + ctx.SGAP, ctx.GX)) && near(ctx.SEPS[0], mid(ctx.CX + ctx.CW, ctx.RX)) && near(ctx.SEPS[1], mid(ctx.RX + ctx.RW, ctx.OX)) && near(ctx.SEPS[2], mid(ctx.NX + ctx.NW, ctx.GRX))
         && near(ctx.SEPS[3], mid(hiEnd, ctx.LX)) && near(ctx.SEPS[4], mid(ctx.LX + ctx.LW, ctx.SX)), "24a: a line in the middle of every gap between settings");
     // 22a: RANGE's slope boxes step 12 | 24 | 48 (not on TIMBRE's row); GLIDE reads its time
     sent.length = 0;

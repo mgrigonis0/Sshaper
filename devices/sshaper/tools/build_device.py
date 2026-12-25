@@ -184,11 +184,11 @@ INFO = ("Sshaper: a sound built sine by sine. Hold a note or a chord. Click a la
         "click on the arrow its ORDER (up, down, random). The icons on the left open EDIT, FILTER, AMP and PAD; under them Undo "
         "and Reset (click twice; Undo right after brings it all back). EDIT: each lane's CURVE (how the lane goes "
         "from point to point: -100 % jumps at the start, +100 % at the end, 0 even), RATE (its Path / Seq times, times the "
-        "global RATE), OFFSET (the Seq's start step, a share of its steps), LO and HI (only tones between them get the "
+        "global RATE), OFFSET (the Seq's start step), LENGTH (how many of its steps repeat from there, 0: all; the others are grey under POINTS), LO and HI (only tones between them get the "
         "lane's effect), its own slot (TIMBRE's INHARMONIC FADE, REVOICE's KEY and SCALE, VOWEL's STRENGTH -200 .. 200 %, "
         "FM's STRENGTH 0 .. 200 %, VIBRATO's GLIDE: a key played while another is held slides in from the note before) and its RANDOM switches; RANDOM: COMMIT's Roll gives each lane whose "
         "switch is on a random picker stroke, ACTION's a random Path or Seq action, as many as the count beside it "
-        "(x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's mode and ORDER. The sound "
+        "(x1 .. x64; one Undo takes a whole COMMIT batch back); GLOBAL sets every lane's LENGTH, mode and ORDER. The sound "
         "column: TONE (each layer's level, down to silence, its HI and LO cut and their 12 / 24 / 48 dB slopes; FUND's M mutes the fundamental alone), LANES (RATE, CURVE AMT "
         "scaling every lane's CURVE, OFFSET added to every Seq lane's), MOTION (DEPTH, SPEED, SYNC), VELOCITY (how much a key's velocity sets the LEVEL, the FILTER ENV and FM; below 0 "
         "soft keys get the most), VOICE (DRIFT, WIDTH, SHIMMER), OUT (TRANSPOSE; MEMORY: how long the tones a lane takes away or "
@@ -309,8 +309,9 @@ wire(padsel, 1, lin, 0); wire(padpre, 0, lin, 0)   # (25a: and the points' marke
 mouse = obj("mousestate", (40, 330, 80, 22), ins=1, outs=5, outtypes=["int"] * 5)
 pmouse = obj("prepend mouse", (40, 360, 90, 22))
 wire(mouse, 0, pmouse, 0); wire(pmouse, 0, eng, 0)
-edroute = obj("route p keymenu", (450, 1060, 90, 22), ins=2, outs=3)   # (21a, EDIT: GLOBAL's modes / ORDERs; rcommit / raction to sshaper~)
-wire(edv, 0, edroute, 0); wire(edroute, 2, eng, 0); wire(edroute, 1, kmenu, 0)   # (keymenu menuat <k>)
+edroute = obj("route p keymenu live", (450, 1060, 110, 22), ins=2, outs=4)   # (21a, EDIT: GLOBAL's modes / ORDERs; rcommit / raction to sshaper~)
+wire(edv, 0, edroute, 0); wire(edroute, 3, eng, 0); wire(edroute, 1, kmenu, 0)   # (keymenu menuat <k>)
+wire(edroute, 2, eng, 0); wire(edroute, 2, lin, 0)   # (live: GLOBAL's LENGTH while it is dragged)
 scroute = obj("route p", (1200, 410, 60, 22), ins=2, outs=2)   # (21a: TONE's slope boxes)
 wire(sndc, 0, scroute, 0)
 hroute = obj("route p", (1050, 260, 60, 22), ins=2, outs=2)
@@ -569,6 +570,10 @@ PARAMS += [("padloop", "Pad Loop", "Pad Loop", 2, 0, 1, 0, 0, 1.0, ["Stop", "Loo
            ("vlev", "Velocity Level", "Vel Level", 0, 0, 100, 100, 5, 1.0, None),
            ("vfenv", "Velocity Filter Env", "Vel F Env", 0, -100, 100, 0, 5, 1.0, None),
            ("vfm", "Velocity FM", "Vel FM", 0, -100, 100, 0, 5, 1.0, None)]
+# LENGTH (user 12-25, mockup length_v1): how many of a lane's Seq steps repeat from its OFFSET, 0: all (seq.h SEQ_MAX). Old sets: all
+for pre, longp in LANE_LONG:
+    PARAMS.append((pre + "len", f"{longp} Length", f"{pre.upper()} Length", 1, 0, 64, 0, 0, 1.0, None))
+LANE_LEN = [p + "len" for p, _ in LANE_LONG]
 NAMES = [p[0] for p in PARAMS]
 proute = obj("route " + " ".join(NAMES), (40, 760, 1400, 22), ins=2, outs=len(NAMES) + 1)
 for r in [lroute, hroute, froute, lsroute, aroute, kroute, pdroute, edroute, scroute] + eroutes:
@@ -641,7 +646,7 @@ LANE_POS = ("tpos", "mpos", "apos", "rvpos", "vwpos", "svpos")
 # 21a: the M (mute) on every lane but TIMBRE. 22a (user 12-21: every mute was on at load): a hidden parameter the list
 # sets by a click (a live.text toggle flipped at load, by the bang that sends every parameter its value)
 # 21a: the EDIT page (sshaper.edit.js): each lane's row of cells, every one a see-through Live control
-E = {k: jsconst(EDIT_JS, k) for k in ("RH", "RG", "GG", "CH", "CX", "CW", "RX", "RW", "OX", "OW", "LX", "LW", "GRX", "GRW", "GSW", "GRG")}
+E = {k: jsconst(EDIT_JS, k) for k in ("RH", "RG", "GG", "CH", "CX", "CW", "RX", "RW", "OX", "OW", "NX", "NW", "LX", "LW", "GRX", "GRW", "GSW", "GRG")}
 assert E["RH"] == L["RH"] and E["RG"] == L["RG"] and E["GG"] == L["GG"] and jsconst(EDIT_JS, "Y0") == L["Y0"] and jsconst(EDIT_JS, "Y1") == L["Y1"] and jsconst(EDIT_JS, "ROW_LANE") == jsconst(LIST_JS, "ROW_LANE")
 def at_edit(r): return (EDIT_R[0] + r[0], EDIT_R[1] + r[1], r[2], r[3])
 SLIDER_H = dict(SLIDER, orientation=1)
@@ -650,6 +655,7 @@ for l in range(6):
     CONTROLS[LANE_CURVE[l]] = ("live.slider", at_edit((E["CX"], cy, E["CW"], E["CH"])), SLIDER_H, EDIT, EDIT_R)
     CONTROLS[LANE_RATE[l]] = ("live.numbox", at_edit((E["RX"], cy, E["RW"], E["CH"])), NUMBOX, EDIT, EDIT_R)
     CONTROLS[LANE_OFF[l]] = ("live.numbox", at_edit((E["OX"], cy, E["OW"], E["CH"])), NUMBOX, EDIT, EDIT_R)
+    CONTROLS[LANE_LEN[l]] = ("live.numbox", at_edit((E["NX"], cy, E["NW"], E["CH"])), NUMBOX, EDIT, EDIT_R)
     if l in (0, 1, 4, 5):   # the slot's slider (the view draws its word, fill and value; 22a: GLIDE on VIBRATO's row)
         CONTROLS[{0: "fade", 1: "glide", 4: "vowamt", 5: "fmamt"}[l]] = ("live.slider", at_edit((E["LX"], cy, E["LW"], E["CH"])), SLIDER_H, EDIT, EDIT_R)
     if l > 0:            # 22a: RANGE's LO and HI number boxes (sshaper.edit.js rboxX: the view draws the value and the slope)
@@ -690,11 +696,13 @@ TARGETS = {"mode": LANEV, "mmode": LANEV, "amode": LANEV, "order": LANEV, "morde
            "rvpos": [eng, lin, listv], "vwpos": [eng, lin, listv], "svpos": [eng, lin, listv],
            "skey": [eng, edv, kmenu], "sscale": [eng, edv, kmenu], "padx": [eng, padv], "pady": [eng, padv], "pitch": [eng, sndc], "glide": [eng, edv],
            "fmamt": [eng, edv], "vowamt": [eng, edv], "lrate": [eng, sndc], "rvcurve": [eng, edv],
-           "gcurve": [eng, sndc], "goff": [eng, sndc],
+           "gcurve": [eng, sndc], "goff": [eng, sndc, lin],
            "padloop": [eng, padv], "fmute": [eng, sndc], "mem": [eng, sndc], "vlev": [eng, sndc], "vfenv": [eng, sndc], "vfm": [eng, sndc]}
 TARGETS["fade"] = [eng, lin, edv]
 for n in LANE_CURVE + LANE_RATE + LANE_OFF:   # 21a
     TARGETS.setdefault(n, [eng, edv])
+for n in LANE_OFF + LANE_LEN:   # (the points: which steps play)
+    TARGETS[n] = [eng, edv, lin]
 for n in sum(LANE_PAD, []):   # 24b
     TARGETS[n] = [eng, padv]
 for n in LANE_MUTE[1:]:
@@ -920,7 +928,7 @@ def check():
     assert re.findall(r'"([^"]+)"', re.search(r"N\[NSCALES\] = \{(.*?)\};", (ROOT / "source/engine/shape.h").read_text()).group(1)) == SCALES, "12h: SCALE's names differ from shape.h"
     tl = (ROOT / "source/projects/sshaper_tilde/sshaper_tilde.cpp").read_text()
     assert all(n in tl for n in ("\"rvpos\"", "\"skey\"", "\"sscale\"", "\"pitch\"", "\"rcommit\"", "\"raction\"", "\"cancel\"", "\"fmamt\"", "\"vowamt\"", "\"lrate\"", "\"rvcurve\"", "\"gcurve\"", "\"goff\"", "\"restart\"", "\"padloop\"", "\"fmute\"", "\"mem\"", "\"vlev\"", "\"vfenv\"", "\"vfm\"", "\"mouse\"")), "sshaper~ doesn't know a new message"
-    for names in [LANE_CURVE, LANE_RATE, LANE_OFF, [""] + LANE_MUTE[1:]] + LANE_PAD:   # 21a: the wrapper's tables, in the engine's lane order
+    for names in [LANE_CURVE, LANE_RATE, LANE_OFF, LANE_LEN, [""] + LANE_MUTE[1:]] + LANE_PAD:   # 21a: the wrapper's tables, in the engine's lane order
         assert "{" + ", ".join(f'"{n}"' for n in names) + "}" in tl, ("sshaper~'s lane table differs", names)
     assert "tilt" not in NAMES and VARNAME["mmode"] == "sh_mmode", "11a: Tilt is out; the others keep their varnames"
     for n in KN:   # (the sound column's ranges are the parameters')

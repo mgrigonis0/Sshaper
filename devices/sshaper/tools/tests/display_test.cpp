@@ -840,6 +840,23 @@ int main(int argc, char** argv) {
         CHECK(q.set == 0 && q.focus == 0, "TIMBRE picked: back on its set");
         { SvgPainter pp; q.paint(pp); save(dir + "/display_solo.svg", "<g transform=\"translate(0.6,0.8)\">" + pp.o.str() + "</g>", LineView::SOLO_BOX_W, LineView::SOLO_BOX_H); }
     }
+    {   // LENGTH (mockup length_v1): the steps that play blue, the others grey
+        LS s9; LineView v(&s9); v.setSolo(LineView::SOLO_W, LineView::SOLO_H); v.setLine(0, 16, 0); v.setMode(0, 2); v.setFocusG(0);
+        std::vector<Step> st; for (int i = 0; i < 16; i++) st.push_back({i, i == 5 || i == 11 ? i + 2 : -1, 2});
+        v.setSeq(0, st);
+        auto which = [&] { std::string r; for (int i = 0; i < 16; i++) r += v.plays(0, i) ? '1' : '0'; return r; };
+        CHECK(which() == "1111111111111111", "no LENGTH: every step (%s)", which().c_str());
+        SvgPainter p0; v.paint(p0); const std::string all = p0.o.str();
+        const unsigned back = v.backVersion;
+        v.setOffset(0, .25); v.setLength(0, 4);
+        CHECK(which() == "0000111100000000" && v.backVersion > back, "OFFSET +4, LENGTH 4: steps 5 to 8 (%s)", which().c_str());
+        SvgPainter p1; v.paint(p1); const std::string some = p1.o.str();
+        auto count = [](const std::string& o, const char* what) { int n = 0; for (size_t at = o.find(what); at != std::string::npos; at = o.find(what, at + 1)) n++; return n; };
+        const char* ring = "stroke=\"#469bc5\" stroke-opacity=\"1\" stroke-width=\"1.3\"";
+        CHECK(count(all, ring) == 18 && count(some, ring) == 5, "blue rings: 18, then the 5 of the steps that play (%d, %d)", count(all, ring), count(some, ring));
+        v.setOffsetAll(.625); CHECK(which() == "1000000000000111" || which() == "1100000000000011", "the global OFFSET on top, round the end (%s)", which().c_str());
+        v.setLength(0, 40); CHECK(which() == "1111111111111111", "more than there are: all");
+    }
     {   // 25a (mockup next_v5): the markers on every mode: a hollow box the lane's own place, a solid one what plays, the line between
         LS s8;
         auto view = [&](LineView& v, int mode) {

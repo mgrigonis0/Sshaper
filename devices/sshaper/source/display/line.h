@@ -41,6 +41,7 @@
 // out: Sink: cursor, road, seq (to sshaper~), mode, order, fade (to the hidden parameters), count (to the header)
 #pragma once
 #include "draw.h"
+#include "../engine/seq.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -120,6 +121,8 @@ public:
         int stretch = 4;                // quarters: 4 = 1x
         bool fromRight = false;         // 08a: stretched by its left handle (around its rightmost point)
         std::vector<double> heads;
+        double offset = 0;              // its OFFSET (0 .. 1) and LENGTH (0: all): which steps play (seq.h)
+        int length = 0;
     };
     Lane lanes_[NALL];                  // (12h) every lane; lane: the set shown
     Lane* lane = lanes_;
@@ -149,6 +152,15 @@ public:
             own[l] = a[3 * l]; out[l] = a[3 * l + 1]; wrap[l] = (int)a[3 * l + 2];
         }
         return shown;
+    }
+    double offAll = 0;                  // the global OFFSET (0 .. 1)
+    void setOffset(int g, double o) { if (g >= 0 && g < NALL && lanes_[g].offset != o) { lanes_[g].offset = o; backVersion++; } }
+    void setLength(int g, int n) { if (g >= 0 && g < NALL && lanes_[g].length != n) { lanes_[g].length = n; backVersion++; } }
+    void setOffsetAll(double o) { if (offAll != o) { offAll = o; backVersion++; } }
+    bool plays(int l, int i) const {    // a Seq step that repeats (the others are drawn grey)
+        const Lane& L = lane[l];
+        const int n = std::min(sh::SEQ_MAX, (int)L.steps.size());
+        return sh::seqPlays(i, sh::seqStart((float)L.offset + (float)offAll, n), L.length, n);
     }
     int pulling = 0;                    // the lanes a pull would commit to (bits 0 .. 5), for the ghost point
     double fadeV = 40;
@@ -710,13 +722,13 @@ private:
         return best;
     }
 
-    void tag(double x, double y, const char* t) {
+    void tag(double x, double y, const char* t, bool lit = true) {
         const double w = tagW(t);
         d_.box(x - w / 2, y - 6.5, w, 10, 0, C::well);
-        d_.frame(x - w / 2, y - 6.5, w, 10, 0, C::track, 1, 0.9);
-        d_.text(t, x, y + 1, 6.5, C::label, MONOF, 1);
+        d_.frame(x - w / 2, y - 6.5, w, 10, 0, lit ? C::track : C::divider, 1, 0.9);
+        d_.text(t, x, y + 1, 6.5, lit ? C::label : C::dim, MONOF, 1);
     }
-    void marker(double x, double y, double r, double w) { d_.ring(x, y, r, C::accent, w); }
+    void marker(double x, double y, double r, double w, bool lit = true) { d_.ring(x, y, r, lit ? C::accent : C::track, w); }
     void button(double x, double y, double w, double h, const char* t, bool on) {
         if (on) { d_.box(x, y, w, h, 0, C::accent); d_.text(t, x + w / 2, y + h / 2 + 2.6, 7.5, C::bg, BOLDF, 1); return; }
         d_.frame(x, y, w, h, 0, C::track, 1, 1);
@@ -842,15 +854,17 @@ private:
         for (int i = 0; i < L.n; i++) d_.disc(xOf(l, i), ly, r, C::label);
         const double hintX = solo ? X0 : WX + 4 + 6.8 * 0.62 * std::strlen(laneName(l)) + 10;   // (24a: clear of POINTS, whatever the lane's name)
         const std::vector<Leg> g = legs(l);
-        for (const Leg& e : g) legShape(e, L.mode == 2, C::accent, L.mode == 2 ? 1.2 : 0.9, 0.8);
-        for (const Leg& e : g) tag((e.a + e.b) / 2, tagY(e), TIME_T[e.t]);
+        auto on = [&](int i) { return L.mode != 2 || plays(l, i); };   // (LENGTH: a step left out is grey, under the ones that play)
+        for (bool lit : {false, true}) for (const Leg& e : g) if (on(e.i) == lit) legShape(e, L.mode == 2, lit ? C::accent : C::track, L.mode == 2 ? 1.2 : 0.9, lit ? 0.8 : 1);
+        for (bool lit : {false, true}) for (const Leg& e : g) if (on(e.i) == lit) tag((e.a + e.b) / 2, tagY(e), TIME_T[e.t], lit);
         if (L.mode == 1) {
             const std::vector<int> mk = marksOut(l);
             for (int m : mk) marker(xOf(l, m), ly, 4.5, 1.3);
             if (mk.size() < 2) d_.text("click commits to make a path", hintX, y0 + 9, 6.5, C::dim, MONOF, 0);
         } else if (L.mode == 2) {
             const std::vector<Step> st = stepsOut(l);
-            for (const Step& s : st) { marker(xOf(l, s.a), ly, 4.5, 1.3); if (s.b >= 0) marker(xOf(l, s.b), ly, 4.5, 1.3); }
+            for (bool lit : {false, true}) for (size_t i = 0; i < st.size(); i++) if (on((int)i) == lit)
+                for (int p : {st[i].a, st[i].b}) if (p >= 0) marker(xOf(l, p), ly, 4.5, 1.3, lit);
             if (st.empty()) d_.text("click a commit for a step, drag for a short path", hintX, y0 + 9, 6.5, C::dim, MONOF, 0);
         }
         ghost(l);

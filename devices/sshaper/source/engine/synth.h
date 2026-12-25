@@ -32,6 +32,7 @@
 #include "limiter.h"
 #include "plan.h"
 #include "ring.h"
+#include "seq.h"
 #include "fpmode.h"
 #include "vmath.h"
 
@@ -494,6 +495,7 @@ public:
     // OFFSET (0 .. 1, added); MUTE (bit l: lane l's effect bypassed; TIMBRE has none); restart: Live's transport started
     std::atomic<float> laneCurve[NLANES] = {{0}, {0}, {0}, {0}, {0}, {0}}, laneRateL[NLANES] = {{1}, {1}, {1}, {1}, {1}, {1}},
                        laneOff[NLANES] = {{0}, {0}, {0}, {0}, {0}, {0}};
+    std::atomic<int> laneLen[NLANES] = {{0}, {0}, {0}, {0}, {0}, {0}};   // LENGTH: how many of its Seq steps repeat (0: all; seq.h)
     std::atomic<float> curveAmt{1}, offAll{0};
     std::atomic<int> muteBits{0}, restarts{0};
     // 24b, the PAD: each lane's push, a share of the lane (padPush), on top of its own Drag / Path / Seq place; and for the
@@ -1003,7 +1005,7 @@ private:
                 }
             } else if (lp.mode == SEQ && lp.nsteps >= 1) {
                 int& st = seqStep_[l];
-                const int n = lp.nsteps;
+                const int all = lp.nsteps, n = seqCount(laneLen[l].load(), all);   // (LENGTH: the steps that repeat, st one of them)
                 if (st >= n) st = -1;
                 if (newStep || st < 0 || lp.order == RANDOM) {   // (Random: every note of a chord its own step, user 12-05)
                     if (lp.order == UP) st = st < 0 ? 0 : (st + 1) % n;
@@ -1012,8 +1014,7 @@ private:
                 }
                 ln.src = SEQ;
                 // 21a: OFFSET (the lane's own plus the global, a share of its steps, around): the step it starts from
-                float sh = laneOff[l].load() + offAll.load(); sh -= std::floor(sh);
-                const int si = (st + std::min(n - 1, (int)std::floor(sh * n + 1e-4))) % n;
+                const int si = (st + seqStart(laneOff[l].load() + offAll.load(), all)) % all;
                 ln.stepA = lp.steps[si].a; ln.stepB = lp.steps[si].b; ln.stepBeats = lp.steps[si].beats;
             }
         }

@@ -20,7 +20,7 @@ struct Live {
         ext_main(nullptr);
         x = (t_shaper*)sh_new(nullptr, 0, nullptr);
         fake::out = [this](int o, const std::string& s, const std::vector<t_atom>& a) { got(o, s, a); };
-        for (const char* n : {"tpos", "mpos", "eqfr", "harm", "mem", "tturn", "padx", "pady", "gain", "sscale"}) dflt[n] = 0;
+        for (const char* n : {"tpos", "mpos", "eqfr", "harm", "mem", "tturn", "padx", "pady", "gain", "sscale", "toff", "tlen", "mlen", "alen", "rvlen", "vwlen", "svlen"}) dflt[n] = 0;
         dflt["padx"] = dflt["pady"] = 50; dflt["vlev"] = 100;
         std::vector<t_atom> d;
         for (const auto& p : dflt) { t_atom t[2]; atom_setsym(t, gensym(p.first.c_str())); atom_setfloat(t + 1, p.second); d.push_back(t[0]); d.push_back(t[1]); }
@@ -173,7 +173,47 @@ static void testReblendTool() {
     }
 }
 
+// LENGTH (user 12-25): OFFSET stays on the step it was on while steps come and go, and an Undo puts both back
+static void testLength() {
+    Live L;
+    L.wait(2000);
+    auto seq = [&](std::vector<int> pts) {   // (a click on POINTS: what the lane was, then its steps)
+        std::vector<double> v = {0};
+        for (int p : pts) { v.push_back(p); v.push_back(-1); v.push_back(2); }
+        L.say("mouse", {1}); L.say("mouse", {0}); L.say("cleared", {0}); L.say("seq", v); L.wait(400);
+    };
+    auto start = [&] { Engine& e = L.x->c->engine; return seqStart(e.laneOff[0].load(), L.x->play->lane[0].nsteps); };
+    auto told = [&] { return std::fabs(L.par["toff"] / 100 - L.x->c->engine.laneOff[0].load()) < 1e-6; };
+    L.commit(); L.commit(); L.commit();
+    seq({0, 1, 2, 3});
+    L.turn("toff", 50); CHECK(start() == 2, "OFFSET on step 3 of 4 (%d)", start());
+    const size_t was = L.steps.size();
+    seq({0, 1, 2, 3, 0, 1}); CHECK(start() == 2 && told(), "two more steps: still step 3 (%d, %g)", start(), L.par["toff"]);
+    CHECK(L.steps.size() == was + 1, "Live's control told once (%d)", (int)(L.steps.size() - was));
+    seq({1, 2, 3, 0, 1}); CHECK(start() == 1 && told(), "the first step out: the same step, now number 2 (%d)", start());
+    L.press("undo"); CHECK(start() == 2 && L.x->play->lane[0].nsteps == 6 && told(), "Undo: the step and OFFSET back (%d of %d)", start(), L.x->play->lane[0].nsteps);
+    L.press("undo"); CHECK(L.par["toff"] == 50 && L.x->play->lane[0].nsteps == 4 && told(), "Undo: 50 %% of 4 again (%g)", L.par["toff"]);
+    // a point deleted: its steps go
+    L.say("mouse", {1}); L.say("delpoint", {0, 0}); L.say("mouse", {0}); L.wait(400);
+    CHECK(L.x->play->lane[0].nsteps == 3 && start() == 1 && told(), "a point before it deleted: the same step (%d of %d)", start(), L.x->play->lane[0].nsteps);
+    L.press("undo"); CHECK(L.par["toff"] == 50 && L.x->play->lane[0].nsteps == 4 && start() == 2, "and back (%g)", L.par["toff"]);
+    L.press("undo"); CHECK(L.par["toff"] == 0, "then OFFSET's own turn (%g)", L.par["toff"]);
+    // GLOBAL's LENGTH: heard while it is dragged, one Undo for every lane
+    const char* N[6] = {"tlen", "mlen", "alen", "rvlen", "vwlen", "svlen"};
+    L.say("mouse", {1});
+    for (int v = 1; v <= 4; v++) { fake::now += 20; for (const char* n : N) L.say(n, {(double)v}); }
+    bool heard = true; for (int l = 0; l < 6; l++) heard = heard && L.x->c->engine.laneLen[l].load() == 4;
+    CHECK(heard, "LENGTH 4 on every lane, before the mouse is let go");
+    L.say("mouse", {0}); for (const char* n : N) L.set(n, 4); L.wait(400);
+    L.press("undo");
+    bool back = true; for (int l = 0; l < 6; l++) back = back && L.x->c->engine.laneLen[l].load() == 0 && L.par[N[l]] == 0;
+    CHECK(back, "one Undo: all again on every lane");
+    L.turn("tlen", 4); L.press("reset"); CHECK(L.par["tlen"] == 0, "Reset: all");
+    L.press("undo"); CHECK(L.par["tlen"] == 4, "and back (%g)", L.par["tlen"]);
+}
+
 int main() {
+    testLength();
     testReblendTool();
     testHand();
     testReset();

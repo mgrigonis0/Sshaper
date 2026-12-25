@@ -176,6 +176,7 @@ public:
     void setVelocity(double level, double fenv, double fm) { engine.velLevel = (float)level; engine.velFenv = (float)fenv; engine.velFmAmt = (float)fm; }
     void setMemory(double s) { engine.memS = (float)std::max(0.0, s); }
     void setFundMute(bool on) { engine.fundMute = on ? 1 : 0; }
+    void setLaneLength(int l, int n) { if (l >= 0 && l < NLANES) engine.laneLen[l] = std::max(0, std::min(SEQ_MAX, n)); }   // (0: all)
     void setOffsetAll(double o) { engine.offAll = (float)std::max(0.0, std::min(1.0, o)); }
     void restart() { engine.restarts.fetch_add(1); }
     void setFmAmt(double a) { engine.fmAmt = (float)std::max(0.0, std::min(FM_AMT_MAX, a)); }   // (15b) FM STRENGTH, 0 .. 2

@@ -1,6 +1,7 @@
 // sshaper.line: the three memory lines (08a) as a Max UI object (source/display/line.h draws them and reads the mouse; this is
 // only the Max side).
 //   in:  line <lane> <n> <cursor>, mode / mmode / amode <m> (timbre, movement, AMP lane), order / morder / aorder <o>,
+//        toff .. svoff, goff <0..100>, tlen .. svlen <0..64> (LENGTH, 0: all: the steps that do not play are grey),
 //        fade <0..100>, tpos / mpos / apos <0..100> (11a), pulling <lane mask>, heads <t m a  t m a ...>, setroad <lane> <i t ... i>, setseq <lane> <a b t ...>
 //   out: cursor <lane> <p>, road <lane> <i t i t ... i>, seq <lane> <a b t ...>  (to sshaper~; b = -1 for a point),
 //        cleared <lane> (05a: a double-click is about to clear the lane; sshaper~ keeps it for Undo),
@@ -109,6 +110,8 @@ static void shl_mouseleave(t_shline* x, t_object*, t_pt, long) { redraw(x, x->vi
 static const char* MODES[6] = {"mode", "mmode", "amode", "rvmode", "vwmode", "svmode"};
 static const char* ORDERS[6] = {"order", "morder", "aorder", "rvorder", "vworder", "svorder"};
 static const char* POSS[6] = {"tpos", "mpos", "apos", "rvpos", "vwpos", "svpos"};
+static const char* OFFS[6] = {"toff", "moff", "aoff", "rvoff", "vwoff", "svoff"};
+static const char* LENS[6] = {"tlen", "mlen", "alen", "rvlen", "vwlen", "svlen"};
 static int laneParam(const char* m, const char* const* names) { for (int i = 0; i < 6; i++) if (!std::strcmp(m, names[i])) return i; return -1; }
 
 static void shl_anything(t_shline* x, t_symbol* s, long argc, t_atom* argv) {
@@ -117,6 +120,9 @@ static void shl_anything(t_shline* x, t_symbol* s, long argc, t_atom* argv) {
     if (!std::strcmp(m, "line") && argc >= 3) x->view->setLine(L(0), L(1), atom_getfloat(argv + 2));
     else if (laneParam(m, MODES) >= 0 && argc >= 1) x->view->setMode(laneParam(m, MODES), L(0));
     else if (laneParam(m, ORDERS) >= 0 && argc >= 1) x->view->setOrder(laneParam(m, ORDERS), L(0));
+    else if (laneParam(m, OFFS) >= 0 && argc >= 1) x->view->setOffset(laneParam(m, OFFS), atom_getfloat(argv) / 100);
+    else if (laneParam(m, LENS) >= 0 && argc >= 1) x->view->setLength(laneParam(m, LENS), L(0));
+    else if (!std::strcmp(m, "goff") && argc >= 1) x->view->setOffsetAll(atom_getfloat(argv) / 100);
     else if (!std::strcmp(m, "pulling") && argc >= 1) x->view->setPulling(L(0));
     else if (!std::strcmp(m, "focus") && argc >= 1) x->view->setFocusG(L(0));   // (11b: from the lanes' column; 12h: 0 .. 5)
     else if (!std::strcmp(m, "page") && argc >= 1) x->view->setSet(L(0) == 1 ? 1 : 0);   // (12h: SHAPE shows lanes 3 .. 5)
