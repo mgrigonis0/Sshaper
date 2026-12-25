@@ -350,9 +350,14 @@ public:
     void setMode1(int l, int m) { if (l < 0 || l >= NL) return; Lane& L = lane[l]; if (m != L.mode) { L.mode = std::max(0, std::min(2, m)); backVersion++; hov_ = -1; publishCount(l); } }
     void setOrder1(int l, int o) { if (l < 0 || l >= NL) return; o = std::max(0, std::min(2, o)); if (o != lane[l].order) { lane[l].order = o; backVersion++; } }
     void setPulling(int mask) { if (mask != pulling) { pulling = mask; backVersion++; } }
-    void setHeads(const std::vector<double>& h) {   // sixes (12h): timbre, movement, AMP, REVOICE, VOWEL, FM
+    bool setHeads(const std::vector<double>& h) {   // sixes (12h): timbre, movement, AMP, REVOICE, VOWEL, FM; true: a lane on show changed (repaint)
+        bool shown = !solo;
+        const int g = focus + off();
+        for (size_t i = 0; solo && i < std::max(h.size() / NALL, lanes_[g].heads.size()); i++)
+            if (i >= h.size() / NALL || i >= lanes_[g].heads.size() || lanes_[g].heads[i] != h[i * NALL + g]) shown = true;
         for (Lane& L : lanes_) L.heads.clear();
         for (size_t i = 0; i + NALL <= h.size(); i += NALL) for (int g = 0; g < NALL; g++) lanes_[g].heads.push_back(h[i + g]);
+        return shown;
     }
     void setFade(double v) { if (std::fabs(v - fadeV) > 1e-9) { fadeV = v; backVersion++; } }
     void setRoad1(int l, const std::vector<int>& marks, const std::vector<int>& legs) {

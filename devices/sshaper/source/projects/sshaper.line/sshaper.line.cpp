@@ -130,7 +130,7 @@ static void shl_anything(t_shline* x, t_symbol* s, long argc, t_atom* argv) {
     } else if (!std::strcmp(m, "heads")) {
         std::vector<double> h;
         for (long i = 0; i < argc; i++) h.push_back(atom_getfloat(argv + i));
-        x->view->setHeads(h);
+        if (!x->view->setHeads(h)) return;   // (25b: another lane's notes move: nothing here to draw again)
     } else if (!std::strcmp(m, "setroad") && argc >= 1) {   // lane, i t i t ... i
         std::vector<int> marks, legs;
         for (long i = 1; i < argc; i += 2) { marks.push_back(L(i)); if (i + 1 < argc) legs.push_back(L(i + 1)); }

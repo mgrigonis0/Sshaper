@@ -154,13 +154,28 @@ public:
     // the zone's words (user 12-15: "write just that re-roll / cancel")
     static const char* zoneWords() { return "re-roll / cancel"; }
 
-    void paint(Painter& p) {
+    // three parts (25b, RULEBOOK "Layers"; the wrapper stores the first and the last): 1 the back (the ground, the title, the
+    // readout: drawn again when the readout changes), 2 the band and the tones (live), 4 the zone (when the pull enters or leaves it)
+    bool inZone() const { return held && below; }
+    void paint(Painter& p) { for (int part : {1, 2, 4}) paintPart(p, part); }
+    void paintPart(Painter& p, int part) {
         d_.P = &p;
+        if (part == 1) back(); else if (part == 2) live(); else zone();
+        d_.P = nullptr;
+    }
+
+private:
+    ShowSink* s_;
+    Draw d_;
+    Gesture idle_;
+    void back() {
         d_.box(-OX, -OY, BOX_W, 4, 0, C::bg); d_.box(-OX, 4 - OY, BOX_W, BOX_H - 4, 0, C::panel);
         d_.box(0, 0, W, H, 0, C::well);
         d_.text("SPECTRUM", 5, 9.4, 6.2, C::label, BOLDF, 0, 1, 0.25);
         const std::string r = readout();
         if (!r.empty()) d_.text(r, W - 5, 9, 5.6, C::accent, MONOF, 2);
+    }
+    void live() {
         const double b = H - 3, hb = b - TOP;
         if (g.on && g.aimed && !below) {
             const double xa = xOf(g.lo), xb = xOf(g.hi);
@@ -186,20 +201,16 @@ public:
                 if (h > 0.2) d_.line(x, b, x, b - h, c, 1.2, ca);
             }
         }
+    }
+    void zone() {
         // the zone: see-through over the spectrum's foot, its top a dashed line, two words (user 12-15)
-        const bool act = held && below;
+        const bool act = inZone();
         d_.box(0, ZT, W, H - ZT, 0, C::well, act ? 0.55 : 0.35);
         d_.P->dash(2, 2); d_.line(PAD, ZT, W - PAD, ZT, act ? C::accent : C::track, 0.6, act ? 0.9 : 0.6); d_.P->dash(0, 0);
         d_.text(zoneWords(), W / 2, ZT + 9.3, 5.5, act ? C::accent : C::label, SANS, 1, act ? 0.75 : 0.32);
         d_.text("low", PAD + 3, H - 3.5, 5, C::dim, SANS, 0);
         d_.text("high", W - PAD - 3, H - 3.5, 5, C::dim, SANS, 2);
-        d_.P = nullptr;
     }
-
-private:
-    ShowSink* s_;
-    Draw d_;
-    Gesture idle_;
     void hill(double x, double hw, double h, double b, const Col* fill, const Col* stroke, double a, bool dashed) {
         d_.P->newPath(); d_.P->moveTo(x - hw, b);
         for (int k = 0; k <= 24; k++) { const double u = k / 24.0, e = std::exp(-std::pow((u - 0.5) * 4, 2)); d_.P->lineTo(x - hw + 2 * hw * u, b - h * e); }

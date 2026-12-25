@@ -854,6 +854,9 @@ int main(int argc, char** argv) {
             const double a[18] = {own, out, k == 2 ? 1. : 0.};
             CHECK(v.setPlaces(a, 18) && !v.setPlaces(a, 18), "a lane's place told: painted once");
             v.setHeads({out * 5, 0, 0, 0, 0, 0, out * 5, 0, 0, 0, 0, 0});   // (two voices in one place)
+            CHECK(!v.setHeads({out * 5, 1, 0, 0, 0, 0, out * 5, 1, 0, 0, 0, 0}), "25b: notes moving on another lane repaint nothing");
+            CHECK(v.setHeads({out * 5 + 0.5, 1, 0, 0, 0, 0, out * 5, 1, 0, 0, 0, 0}) && v.setHeads({}) && !v.setHeads({}), "25b: on the lane shown they do, and when they go");
+            v.setHeads({out * 5, 0, 0, 0, 0, 0, out * 5, 0, 0, 0, 0, 0});
             SvgPainter pp; v.paint(pp);
             const std::string o = pp.o.str();
             char box[48]; std::snprintf(box, sizeof box, "M%g,7 h5.4 v11", v.xOf(0, out * 5) - 2.7);
@@ -921,6 +924,7 @@ int main(int argc, char** argv) {
         CHECK(v.fOf(20) == 0 && std::fabs(v.fOf(v.xOf(0.37)) - 0.37) < 1e-9, "a tool aims from the note up");
         { shd::Gesture q; q.on = q.aimed = q.out = true; q.lo = 0; q.hi = 1; q.str = 1; CHECK(q.picks(v.tones[1]) == false && (q.arc = 2, q.picks(v.tones[1])) && !q.picks(v.tones[3]), "an FM side tone is nothing to pick"); }
         v.setTool(0, 2, 0.4); v.mouseDown(v.xOf(0.3), 15);
+        { SvgPainter all, parts; v.paint(all); for (int k : {1, 2, 4}) v.paintPart(parts, k); CHECK(all.o.str() == parts.o.str() && !v.inZone(), "25b: the stored layers and the live part make the whole picture"); }
         { SvgPainter pp; v.paint(pp); save(dir + "/display_spectrum.svg", "<g transform=\"translate(0.6,6.4)\">" + pp.o.str() + "</g>", shd::ShowView::BOX_W, shd::ShowView::BOX_H); }
         v.mouseUp();
     }

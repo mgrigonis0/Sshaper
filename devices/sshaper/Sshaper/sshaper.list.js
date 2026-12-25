@@ -224,14 +224,14 @@ function pick(l) {
 }
 
 function anything() {
-    var a = arrayfromargs(arguments), name = messagename, i;
+    var a = arrayfromargs(arguments), name = messagename, i, v;
     if (name === "page") { page = Math.round(a[0]); drag = null; if (page === SOUND) sendTool(); mgraphics.redraw(); return; }
     if (name === "hover") { i = Math.round(a[0]) < 0 ? -1 : ROW_LANE.indexOf(Math.round(a[0])); if (i !== hover) { hover = i; mgraphics.redraw(); } return; }
     if (name === "reset") { usual(); drag = null; sendTool(); mgraphics.redraw(); return; }
-    if ((i = MODE_M.indexOf(name)) >= 0) { mode[i] = clamp(Math.round(a[0]), 0, 2); mgraphics.redraw(); return; }
-    if ((i = ORDER_M.indexOf(name)) >= 0) { order[i] = clamp(Math.round(a[0]), 0, 2); mgraphics.redraw(); return; }
-    if ((i = POS_M.indexOf(name)) >= 0) { pos[i] = a[0]; mgraphics.redraw(); return; }
-    if (name !== "" && (i = MUTE_M.indexOf(name)) > 0) { mute[i] = Math.round(a[0]) ? 1 : 0; mgraphics.redraw(); return; }
+    if ((i = MODE_M.indexOf(name)) >= 0) { v = clamp(Math.round(a[0]), 0, 2); if (v !== mode[i]) { mode[i] = v; mgraphics.redraw(); } return; }
+    if ((i = ORDER_M.indexOf(name)) >= 0) { v = clamp(Math.round(a[0]), 0, 2); if (v !== order[i]) { order[i] = v; mgraphics.redraw(); } return; }
+    if ((i = POS_M.indexOf(name)) >= 0) { if (a[0] !== pos[i]) { pos[i] = a[0]; mgraphics.redraw(); } return; }
+    if (name !== "" && (i = MUTE_M.indexOf(name)) > 0) { v = Math.round(a[0]) ? 1 : 0; if (v !== mute[i]) { mute[i] = v; mgraphics.redraw(); } return; }
 }
 
 function shelfAt(x, y) {

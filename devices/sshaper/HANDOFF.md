@@ -874,6 +874,9 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   crossing so it can't click. AMP rhythms and PITCH MOD seconds: closed, no change.
 
 ## Next step
+**Optimised 25a, waiting for the user's "build"** (branch `optimise-25a`, bundle in `/mnt/project-files/sshaper/handoff/`; 12-25): the sound engine
+takes a good third less time, the sound and look the same; what and how much: `DSP_OPTIMISATION.md` section 1. Not bumped (`version.h`), not run on a Mac or in Live.
+To watch in Live: SPECTRUM (now three layers) and the lane display while notes play.
 The user's Live test of 2026-12-25a (INSTALL.md "This build", points 1 .. 5 first). User 12-25 03:02 local: an optimisation run of the whole
 device in its own thread, starting from the released 25a. The notes below (12-24, 12-25) are built unless they say otherwise. Older:
 The user's Live test of 2026-12-22a (INSTALL.md "This build"). Then what is left of 2026-12-21a's. Then the user's Live test of 2026-12-15e (INSTALL.md: Live's CPU meter with SHIMMER on, and the 15e UI items). Then the

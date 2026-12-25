@@ -38,6 +38,27 @@ denormals) · 11 Other devices (saturation, oversampling, convolution, threads) 
 Built in 2026-12-15e: 1, 3, 5, 8 (null test 132-137 dB under on 9 scenes). Next if wanted: 9.1 on `targets`, now about
 70 % of a moving sound's instructions.
 
+### 2026-12-25: 9.1 built, and more (branch `optimise-25a`, from 25a; not released until the user writes "build")
+
+Whole engine, least time per buffer, clang 18 `-O3 -mavx`, sum of nine scenes against 25a. Stop rule: two rounds in a row under 3 %.
+
+| Round | What | Sum after it | Sound |
+|---|---|---|---|
+| 1 | The per-tone maths of `targets` over all tones at once, own branch-free `exp2Fast` (`vmath.h`) | -9 % | [rounding] |
+| 2 | Each voice keeps its plan's tones as arrays (`struct Lay`): no look-up per tone and block; wobbles and drifts for all at once | -31 % | [rounding], below |
+| 3 | Note starts and paths between points | -36 % | [rounding] |
+| 4 | Sine and noise loops: 8 tones a step, 3 steps side by side (sines, bands), 2 with left/right gains; kept out of line (inlined into `render` they lost registers) | 3 % more | [rounding] |
+| 5 | The oscillators' turns (`turnAll`) over all tones, big turns alone afresh | 1 % more | [rounding] |
+| 6 | Limiter: both sides and all four points at once, history kept twice so no modulo | 2 % more (silent device -36 %) | [rounding] |
+
+- Against 25a the difference is 97 dB or more under the sound in 13 of 14 scenes (all rounds from 3 on: 133 dB or more against round 2). The
+  14th (everything on at once) is 65.6 dB: one noise band that is still fading when its place in the plan comes back while all 48 bands are in
+  use; 25a stopped it and started it again, now it carries on.
+- A rounded float rate in a movement curve drifts its phase over seconds (null 78 to 84 dB): keep rates in double.
+- Displays: SPECTRUM's ground, words and zone are stored layers (only the tones are drawn while notes play); the lane display and the shelves are not
+  drawn again when nothing they show changed; FM's side tones work out each J once for both sides. `soundNow` (0.75 ms with 400 tones, only while
+  a control moves) was left: its time is spread evenly.
+
 ## 2. Measure first
 
 - **Find where the time goes before optimising.** `valgrind --tool=callgrind` on the CPU bench gives instructions

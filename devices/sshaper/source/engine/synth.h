@@ -693,9 +693,11 @@ public:
     struct SidePair { double c, m, I, db; };
     static constexpr int FM_SIDE = 12;   // HAND-PICKED
     void sideTones(const std::vector<SidePair>& P, double refHz, std::vector<double>& out, std::vector<double>* info) const {
+        double J[FM_SIDE + 1];   // (CPU, 25b: the two sides of a pair share their J)
         for (const SidePair& p : P) for (int k = -FM_SIDE; k <= FM_SIDE; k++) {
             if (!k) continue;
-            const double r = std::fabs(p.c + k * p.m), g = std::fabs(besselJ(std::abs(k), p.I)) * cutGain(r * refHz, cutLo[HARM].load(), cutLoS[HARM].load(), cutHi[HARM].load(), cutHiS[HARM].load());
+            if (k < 0) J[-k] = std::fabs(besselJ(-k, p.I));
+            const double r = std::fabs(p.c + k * p.m), g = J[std::abs(k)] * cutGain(r * refHz, cutLo[HARM].load(), cutLoS[HARM].load(), cutHi[HARM].load(), cutHiS[HARM].load());
             if (r < 0.02 || r * refHz > 0.45 * sr_ || g < 1e-4) continue;
             const double db = p.db + 20 * std::log10(g);
             if (db < -60) continue;
@@ -2004,7 +2006,7 @@ private:
         {
             const int n = v.ns;
             const float ks = kSmooth_;
-            float go[MAXS];   // (1: this tone's coefficients are made again)
+            float go[MAXS] = {};   // (1: this tone's coefficients are made again)
             for (int i = 0; i < n; i++) go[i] = v.sseen[i] ? 1.f : 0.f;
             for (int i = 0; i < n; i++) {
                 const float to = v.scur[i] + (v.sratio[i] - v.scur[i]) * ks, c = go[i] > 0 ? to : v.scur[i];

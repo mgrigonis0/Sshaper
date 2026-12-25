@@ -15,6 +15,7 @@
 #include "../../engine/version.h"
 
 #include <cstring>
+#include <string>
 #include <vector>
 
 struct OutSink : shd::ShowSink {
@@ -42,14 +43,34 @@ struct t_shshow {
     void* out;
     OutSink* sink;
     shd::ShowView* view;
+    std::string* backText;   // (25b) what the stored layers were drawn for: the readout, the zone lit or not
+    int zoneLit;
 };
 
 static t_class* s_class = nullptr;
+static t_symbol* s_back;
+static t_symbol* s_zone;
 
+// the ground with its words and the zone at the foot are stored layers (25b): while notes play only the tones are drawn again
+static void layer(t_shshow* x, t_object* pv, t_symbol* name, int part) {
+    if (t_jgraphics* lg = jbox_start_layer((t_object*)x, pv, name, shd::ShowView::BOX_W, shd::ShowView::BOX_H)) {
+        jgraphics_translate(lg, shd::ShowView::OX, shd::ShowView::OY);
+        MaxPainter p; p.g = lg; x->view->paintPart(p, part);
+        jbox_end_layer((t_object*)x, pv, name);
+    }
+    jbox_paint_layer((t_object*)x, pv, name, 0, 0);
+}
 static void shs_paint(t_shshow* x, t_object* pv) {
     t_jgraphics* g = (t_jgraphics*)patcherview_get_jgraphics(pv);
+    const std::string words = x->view->readout();
+    if (words != *x->backText) { jbox_invalidate_layer((t_object*)x, nullptr, s_back); *x->backText = words; }
+    if (x->view->inZone() != (x->zoneLit != 0)) { jbox_invalidate_layer((t_object*)x, nullptr, s_zone); x->zoneLit = x->view->inZone(); }
+    layer(x, pv, s_back, 1);
+    jgraphics_save(g);
     jgraphics_translate(g, shd::ShowView::OX, shd::ShowView::OY);
-    MaxPainter p; p.g = g; x->view->paint(p);
+    { MaxPainter p; p.g = g; x->view->paintPart(p, 2); }
+    jgraphics_restore(g);
+    layer(x, pv, s_zone, 4);
 }
 static void redraw(t_shshow* x, bool yes) { if (yes) jbox_redraw(&x->box); }
 static void shs_mousedown(t_shshow* x, t_object*, t_pt pt, long) { redraw(x, x->view->mouseDown(pt.x - shd::ShowView::OX, pt.y - shd::ShowView::OY)); }
@@ -81,11 +102,12 @@ static void* shs_new(t_symbol*, long argc, t_atom* argv) {
     attr_dictionary_process(x, d);
     x->sink = new OutSink(); x->sink->out = x->out;
     x->view = new shd::ShowView(x->sink);
+    x->backText = new std::string(); x->zoneLit = 0;
     jbox_ready(&x->box);
     return x;
 }
 
-static void shs_free(t_shshow* x) { jbox_free(&x->box); delete x->view; delete x->sink; }
+static void shs_free(t_shshow* x) { jbox_free(&x->box); delete x->view; delete x->sink; delete x->backText; }
 
 static void shs_assist(t_shshow*, void*, long m, long, char* s) {
     std::snprintf(s, 256, "%s", m == ASSIST_INLET ? "shown <...> (sshaper~), tool <lane action amount> (the tool column)" : "sweep / msweep / ssweep / release / cancel / redeal (to sshaper~)");
@@ -104,5 +126,6 @@ void ext_main(void*) {
     CLASS_ATTR_DEFAULT(c, "patching_rect", 0, "0. 0. 428. 64.");
     class_register(CLASS_BOX, c);
     s_class = c;
+    s_back = gensym("sshaper_show_back"); s_zone = gensym("sshaper_show_zone");
     post("sshaper.show: %s ready", sh::VERSION);
 }
