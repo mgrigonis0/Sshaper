@@ -46,7 +46,6 @@ constexpr int VOICES = 8;          // HAND-PICKED: chords of up to 8 notes
 constexpr int MAXS = MAX_SINES + 128;   // a voice's sine slots: what it plays at most (plan.h keepLoudest: the quietest beyond are not played),
                                    // and (25a) room for the tones that ring on in MEMORY
 constexpr int MAXN = MAX_BANDS;    // noise bands a voice plays at most
-constexpr int MAXE = 1024;         // HAND-PICKED: plan entries a voice remembers its oscillator for (a hint, not a cap)
 constexpr double VOW_AMT_MAX = 2;   // agreed (user 12-15 10:25: "vowel bipolar and -200% to 200%"): VOWEL STRENGTH
 constexpr double RATE_LO = 1.0 / 16, RATE_HI = 16;   // (user 12-15 20:29: "x16 both ways"; was 0.25 .. 4) 15d (mockup v5, user 12-15: "a global speed knob for scaling the road/seq intervals")
 constexpr int RANDOM_TRIES = 10, RANDOM_N_MAX = 64;   // 15d: RANDOM COMMIT's retries for a stroke that changes nothing; the most of xN
@@ -286,26 +285,37 @@ struct Lane {   // where a voice is on one line (copied at note-on: a later Play
     float stepA = 0, stepB = -1, stepBeats = 1;
 };
 
-// what a tone's wobble needs again next block (CPU, build 04f): its move entry, its swell's phase offset, and the two
-// random points of each curve around where it is now
-struct WobCache {
-    const MovePlan* mp = nullptr;
-    const MovePlan* over = nullptr;     // (10a) the timbre's row the lookup was made with
-    const MovePlan* base = nullptr;     // (11b) and the base row: a tone found in neither is remembered too (idx -2)
-    uint32_t id = 0; unsigned ver = 0;   // (11b) the tone, and the engine's plan count when it was missed
-    int idx = -1;
-    uint32_t seed = 0;
-    float cosO = 1, sinO = 0;          // the swell's own phase offset (cos, sin)
-    int64_t k = INT64_MIN;              // the curves' unit the points below belong to
-    float c0 = 0, c1 = 0, d0 = 0, d1 = 0;
-    const void* turnM = nullptr; float turnT = -1, turn = 0;   // (CPU, 08c) the turn of entry turnM at the line's place turnT
-    // CPU (12a): the entry found (or none) for the rows over / base, the tone id and the engine's plan count; any new plan
-    // counts up, so a kept pointer is never one freed
-    const MEntry* hit = nullptr;
-    float siSw = -1; int si = -1;      // (12a) the swell si stands for (one of SWELLS, else -1)
-    double o01 = 0;                     // (12a) hash01(seed, 77): the swell's own offset, in turns
-    uint32_t seed2 = 0; float o2 = 0;   // (12a) the same for the AMP line's second drift
-    const MEntry* eqA = nullptr; const MEntry* eqB = nullptr; bool eq = false;   // (12a) were the two points' entries the same
+// CPU (25b): what a voice knows of its plan's tones, as arrays, so a block's maths runs over all of them at once (vmath.h)
+// and nothing is looked up again while nothing changes. Four parts, each worked out again only when what it is made from
+// does: which entry sits in which oscillator (the plan, the oscillators' places); each tone's movement entries (the
+// movement rows); its own level and pitch (the place on the way, the tone settings); its movement's depths and rates (the places).
+// A tone's movement has up to two curves (q): a glide between two paired tones carries both
+struct Lay {
+    static constexpr int N = MAXS + MAXN;
+    bool ok = false, moveOk = false, ownOk = false, rateOk = false;
+    const Plan* p = nullptr; unsigned planVer = 0;
+    MoveSrc ma, mb, aa, ab;
+    float ownT = -1, rateT = -1, rateM = -1, rateA = -1; unsigned ownTone = 0; double ownHz = 0;
+    int n = 0, nw = 0;               // tones that have an oscillator; entries that wait for one (too quiet yet, or none free)
+    int wait[N];                     // (the entry's place in the plan)
+    const Entry* e[N];
+    int s[N], l[N], harm[N];         // its oscillator, its layer, its harmonic number (HARM; else 0)
+    uint8_t kind[N];                 // 1: the fundamental, 2: harmonics 2 .. 4, 0: the rest
+    alignas(32) float gain[N], db[N], rv[N], wid[N];   // its own level (the fade's gain, dB), REVOICE's cents, a band's width
+    double oct[N];                   // its own pitch, octaves over its layer's base
+    // the movement: curve q of tone x. At TIMBRE point a and b (the corners), at each end of the movement line's way
+    struct Curve {
+        const MEntry* a[N]; const MEntry* b[N]; const MEntry* x[N];   // (x: whose seed and swell it runs on)
+        uint8_t w[N], both[N];       // its share: 0 all, 1 the way's start (1 - t), 2 its end (t); both sides move: the turn glides too
+        alignas(32) float c[N], d[N], co[N], so[N], c0[N], dc[N], d0[N], dd[N];   // depths (times the share), the swell's own offset, the curves' points
+        double inv[N];               // (double: a rounded rate would let the place drift)
+        double at[N];                // the curves' unit those points belong to
+        int si[N];                   // which of the four shared swells (4: its own rate)
+        int nfree = 0; int fr[N];    // those with their own rate
+    };
+    Curve wob[2], dri[2];            // VIBRATO's, AMP's (AMP uses d; c is its second drift's depth)
+    bool two = false, dtwo = false, wOn = false, dOn = false;
+    int n2[2] = {0, 0}; int d2[2][N];   // tones with a second AMP drift
 };
 
 // CPU (12a): cos of a share of a turn from a table (4096 steps, linear between: within 3e-7 of std::cos), for the curves
@@ -359,8 +369,6 @@ struct Voice {
     float sBR[MAXS], sSR[MAXS], sBA[MAXS], sSA[MAXS];   // (CPU, 08c) the ratio and level last worked out, and their step a block
     double sw[MAXS], swc_[MAXS], sws_[MAXS];               // (CPU, 08c) the angle a sample sc, ss were made for, its cos and sin (double)
     bool sseen[MAXS];
-    WobCache swc[MAXS][2];
-    WobCache sdc[MAXS][2];         // the AMP drift's (08a)
     float scurUsed[MAXS];          // the ratio sc, ss were made for
     int16_t sharm[MAXS];           // (15b) its harmonic number (HARM layer; 0: none), for FM
     float sfmg[MAXS];              // (15b) its level's movement this block (PITCH MOD and AMP), a gain: an FM depth follows it         // (two: a glide between two paired tones carries both wobbles)
@@ -379,10 +387,8 @@ struct Voice {
     float ncut[MAXN];              // (08c) the noise layer's cuts at the band's pitch
     float nBR[MAXN], nSR[MAXN], nBA[MAXN], nSA[MAXN];
     bool nseen[MAXN];
-    WobCache nwc[MAXN][2];
-    WobCache ndc[MAXN][2];
     float nwPrev[MAXN], ncurUsed[MAXN];   // the width and ratio the band's coefficients were made for
-    int16_t hint[MAXE];            // plan entry -> its oscillator last time (sines and bands; -1: none)
+    Lay lay;                       // (25b) the plan's tones as arrays
     float norm = 1, normPrev = 1;  // the level keeper (normPrev: where the last stretch ended; the gain ramps from there)
     float duck = 0;                // the missing fundamental's step back, dB (glided)
     bool duckFresh = true;         // a new note starts at it (no bump from 0 dB on the attack)
@@ -942,7 +948,7 @@ private:
         if (!v) { for (Voice& x : voices_) if (!v || x.age < v->age) v = &x; }               // the oldest
         if (!v->sounding) {
             v->ns = 0; v->nn = 0; v->duckFresh = true; v->livePeak = 0; v->snap = 2;
-            for (int i = 0; i < MAXE; i++) v->hint[i] = -1;
+            v->lay.ok = false;
             v->amp = Env(); v->amp.val = 0;
             v->filt = Env(); v->filt.val = fStart.load();
             v->amp.fresh = true; v->filt.fresh = true;
@@ -1262,150 +1268,159 @@ private:
         use(seg);
     }
 
-    // a tone's entry (10a: in its timbre's row, else in the line's base; found again only when the plans change)
-    const MEntry* findE(const MoveSrc& s, uint32_t id, WobCache& k) const {
-        // CPU (11b): a still tone (in no row) was searched for again every block; now its miss is kept until a row or
-        // the tone changes, or any plan arrives (a freed plan's address can come back: the count tells them apart).
-        // 12a: a find is kept the same way (one check instead of five)
-        if (k.ver == planVersion_ && k.over == s.over && k.base == s.base && k.id == id && k.idx != -1) return k.hit;
+    // a tone's entry (10a: in its timbre's row, else in the line's base)
+    static const MEntry* findE(const MoveSrc& s, uint32_t id) {
         const MEntry* m = s.over && !s.over->e.empty() ? findMove(*s.over, id) : nullptr;
-        k.over = s.over; k.base = s.base; k.id = id; k.ver = planVersion_; k.mp = s.over;
-        if (!m && s.base && !s.base->e.empty()) { m = findMove(*s.base, id); k.mp = s.base; }
-        k.idx = m ? (int)(m - k.mp->e.data()) : -2;
-        k.hit = m;
-        return m;
+        return !m && s.base && !s.base->e.empty() ? findMove(*s.base, id) : m;
     }
     static bool movesE(const MEntry& m) { return m.cA > 0 || m.cB > 0 || m.dA > 0 || m.dB > 0; }
-    // (12a) which of the four shared swells an entry's swell is (-1: its own), kept per swell value
-    static int swellIdx(float swell, WobCache& k) {
-        if (k.siSw != swell) { k.siSw = swell; k.si = -1; for (int i = 0; i < 4; i++) if (swell == (float)SWELLS[i]) k.si = i; }
-        return k.si;
+    static bool sameE(const MEntry* a, const MEntry* b) { return a && b && std::memcmp(a, b, sizeof(MEntry)) == 0; }
+    static int swellIdx(float swell) { for (int i = 0; i < 4; i++) if (swell == (float)SWELLS[i]) return i; return 4; }
+    // one curve of tone x: between its entries at the TIMBRE way's two points (a, b; none: still there), running on m's seed
+    static void setCurve(Lay::Curve& C, int x, const MEntry* a, const MEntry* b, const MEntry* m, int w, bool both) {
+        C.a[x] = a; C.b[x] = b; C.x[x] = m; C.w[x] = (uint8_t)w; C.both[x] = both;
+        C.at[x] = -1e300; C.co[x] = 1; C.so[x] = 0; C.si[x] = 0; C.c0[x] = C.dc[x] = C.d0[x] = C.dd[x] = 0;
+        if (!m) return;
+        const double o = 2 * kPi * hash01(m->seed, 77);   // the swell's own offset
+        C.co[x] = (float)std::cos(o); C.so[x] = (float)std::sin(o);
+        C.si[x] = swellIdx(m->swell);
     }
-    // (12a) the two points' entries the same (compared once per pair of entries, not every block)
-    static bool sameE(const MEntry* a, const MEntry* b, WobCache& k) {
-        if (k.eqA != a || k.eqB != b) { k.eqA = a; k.eqB = b; k.eq = a && b && std::memcmp(a, b, sizeof(MEntry)) == 0; }
-        return k.eq;
-    }
-    // 10a: one tone that sits on both TIMBRE points of the way, whose movement may differ between them (a stand-in on
-    // one of them): the same on both, as before; one side still or both on one curve, one curve whose depth and turn
-    // glide along the way; two different curves, both, each by its share (as a glide between two tones)
-    bool wobbleBoth(const MovePair& mp, float mt, uint32_t id, double& ph, double dt, float t, float& c, float& d, WobCache* k,
-                    float g, float gC, float gD) const {
-        if (mp.a == mp.b || !mp.b.any()) return wobble(mp.a, mt, id, ph, dt, 1, c, d, k[0], g, gC, gD);
-        const MEntry* a = findE(mp.a, id, k[0]);
-        const MEntry* b = findE(mp.b, id, k[1]);
-        if (!a && !b) return false;
-        if (sameE(a, b, k[1])) return wobbleE(a, mt, ph, dt, 1, c, d, k[0], g, gC, gD);   // (12a: a is mp.a's find)
-        const bool ma = a && movesE(*a), mb = b && movesE(*b);
-        if (ma && mb && (a->seed != b->seed || a->swell != b->swell)) {
-            double ph2 = ph;
-            bool r = wobble(mp.a, mt, id, ph, dt, 1 - t, c, d, k[0], g, gC, gD);
-            r |= wobble(mp.b, mt, id, ph2, dt, t, c, d, k[1], g, gC, gD);
-            if (t >= 0.5f) ph = ph2;
-            return r;
+    // 10a: which curves move tone x. A tone that sits on both TIMBRE points of the way may move differently on them (a
+    // stand-in on one): the same on both, as one; one side still or both on one curve, one curve whose depth and turn
+    // glide along the way; two different curves, both, each by its share (as a glide between two paired tones). (Each
+    // end's movement comes from its own TIMBRE point: A's from the way's start, B's from its end)
+    static void moveOfTone(Lay& T, int x) {
+        const Entry& en = *T.e[x];
+        for (int k = 0; k < 2; k++) {   // VIBRATO, AMP
+            const MoveSrc& A = k ? T.aa : T.ma; const MoveSrc& B = k ? T.ab : T.mb;
+            Lay::Curve* C = k ? T.dri : T.wob;
+            const MEntry *a = nullptr, *b = nullptr;
+            int two = 0;   // 0: one curve all the way (a), 1: one that glides from a to b, 2: both, each by its share
+            if (en.idA && en.idB && en.idA != en.idB) { a = findE(A, en.idA); b = findE(B, en.idB); two = 2; }
+            else if (en.idA && en.idB) {
+                a = findE(A, en.idA);
+                if (!(A == B) && B.any()) { b = findE(B, en.idA); two = sameE(a, b) || (!a && !b) ? 0 : 1; }
+                if (two && k) two = 2;   // (an AMP drift has no place of its own to keep: each by its share is exact)
+                if (two && !k && a && b && movesE(*a) && movesE(*b) && (a->seed != b->seed || a->swell != b->swell)) two = 2;
+            } else if (en.idA) a = findE(A, en.idA);
+            else a = findE(B, en.idB);
+            if (two == 0) setCurve(C[0], x, a, a, a, 0, true);
+            else if (two == 1) { const bool ma = a && movesE(*a), mb = b && movesE(*b); setCurve(C[0], x, a, b, ma || !b ? a : b, 0, ma && mb); }
+            else setCurve(C[0], x, a, a, a, 1, true);
+            if (two == 2) setCurve(C[1], x, b, b, b, 2, true); else setCurve(C[1], x, nullptr, nullptr, nullptr, 0, true);
+            if (two == 2) (k ? T.dtwo : T.two) = true;
         }
-        const MEntry& x = ma || !b ? *a : *b;   // (the curve of the side that moves)
-        MEntry e = x;
-        auto L = [&](float MEntry::*f) { return (a ? a->*f : 0.f) + ((b ? b->*f : 0.f) - (a ? a->*f : 0.f)) * t; };
-        e.cA = L(&MEntry::cA); e.cB = L(&MEntry::cB); e.dA = L(&MEntry::dA); e.dB = L(&MEntry::dB);
-        if (ma && mb) { e.tA = a->tA * std::pow(b->tA / a->tA, t); e.tB = a->tB * std::pow(b->tB / a->tB, t); }
-        k[0].turnM = nullptr;   // (a made entry: its turn is worked out again)
-        return wobbleE(&e, mt, ph, dt, 1, c, d, k[0], g, gC, gD);
     }
-    // the AMP drift of such a tone: each point's by its share (a drift has no place of its own to keep: exact)
-    bool driftBoth(const MovePair& ap, float at, uint32_t id, float t, float& d, WobCache* k, float g, const NotePhase& np) const {
-        if (ap.a == ap.b || !ap.b.any()) return drift(ap.a, at, id, 1, d, k[0], g, np);
-        const MEntry* a = findE(ap.a, id, k[0]);
-        const MEntry* b = findE(ap.b, id, k[1]);
-        if (sameE(a, b, k[1])) return driftE(a, at, 1, d, k[0], g, np);   // (12a: the finds passed on, not looked up again)
-        bool r = false;
-        if (a) r |= driftE(a, at, 1 - t, d, k[0], g, np);
-        if (b) r |= driftE(b, at, t, d, k[1], g, np);
-        return r;
-    }
-    // one tone's wobble (cents, dB) from the move plan, advancing its place on the curves; true when it moves.
-    // The same numbers as curveAt and the swell's cosine, kept per tone (CPU, build 04f; the engine test checks they
-    // match): the entry is found again only when the plan changes, the curves' random points only when the tone
-    // passes into a new unit, and the swell's cosine comes from the four swells' phases (worked out once a block)
-    // turned by the tone's own fixed offset.
-    // Glue (05a): g of the motion is the note's shared motion (gC, gD: the same for every tone), 1 - g the tone's own.
-    bool wobble(const MoveSrc& mp, float mt, uint32_t id, double& ph, double dt, float w, float& c, float& d, WobCache& k,
-                float g = 0, float gC = 0, float gD = 0) const {
-        if (!mp.any() || w <= 0) return false;
-        return wobbleE(findE(mp, id, k), mt, ph, dt, w, c, d, k, g, gC, gD);
-    }
-    bool wobbleE(const MEntry* m, float mt, double& ph, double dt, float w, float& c, float& d, WobCache& k,
-                 float g = 0, float gC = 0, float gD = 0) const {
-        if (!m || w <= 0) return false;
-        const float rc = m->cA + (m->cB - m->cA) * mt, rd = m->dA + (m->dB - m->dA) * mt;
-        if (rc <= 0 && rd <= 0) return false;
-        if (k.turnT != mt || k.turnM != m) { k.turnT = mt; k.turnM = m; k.turn = m->tA == m->tB ? m->tA : m->tA * std::pow(m->tB / m->tA, mt); }
-        const float turn = k.turn;
-        ph += dt / std::max(0.01f, turn) * w * spd_;
-        if (k.seed != m->seed) {
-            k.seed = m->seed; k.k = INT64_MIN;
-            k.o01 = hash01(m->seed, 77);
-            const double o = 2 * kPi * hash01(m->seed, 77);
-            k.cosO = (float)std::cos(o); k.sinO = (float)std::sin(o);
+    // the movement's depths and rates where the lines stand (t: the TIMBRE way, mt, at: the movement lines' ways)
+    static void moveRates(Lay& T, float t, float mt, float at) {
+        T.wOn = T.dOn = false;
+        for (int q = 0; q < 2; q++) {
+            Lay::Curve& C = T.wob[q]; Lay::Curve& D = T.dri[q];
+            C.nfree = D.nfree = 0; T.n2[q] = 0;
+            for (int x = 0; x < T.n; x++) {
+                const MEntry *a = C.a[x], *b = C.b[x], *m = C.x[x];
+                C.c[x] = C.d[x] = C.inv[x] = 0;
+                const float w = C.w[x] == 0 ? 1.f : C.w[x] == 1 ? 1 - t : t;
+                if (m && w > 0) {
+                    float cA, cB, dA, dB, tA = m->tA, tB = m->tB;
+                    if (a == b) { cA = a->cA; cB = a->cB; dA = a->dA; dB = a->dB; }
+                    else {
+                        auto L = [&](float MEntry::*f) { const float u = a ? a->*f : 0.f; return u + ((b ? b->*f : 0.f) - u) * t; };
+                        cA = L(&MEntry::cA); cB = L(&MEntry::cB); dA = L(&MEntry::dA); dB = L(&MEntry::dB);
+                        if (C.both[x]) { tA = a->tA * std::pow(b->tA / a->tA, t); tB = a->tB * std::pow(b->tB / a->tB, t); }
+                    }
+                    const float rc = cA + (cB - cA) * mt, rd = dA + (dB - dA) * mt;
+                    if (rc > 0 || rd > 0) {
+                        const float turn = tA == tB ? tA : tA * std::pow(tB / tA, mt);
+                        C.c[x] = rc * w; C.d[x] = rd * w; C.inv[x] = (double)w / std::max(0.01f, turn);
+                        T.wOn = true;
+                        if (C.si[x] == 4) C.fr[C.nfree++] = x;
+                    }
+                }
+                m = D.x[x];
+                D.c[x] = D.d[x] = 0;
+                const float wd = D.w[x] == 0 ? 1.f : D.w[x] == 1 ? 1 - t : t;
+                if (m && wd > 0) {
+                    const float dep = m->dA + (m->dB - m->dA) * at, dep2 = m->d2A + (m->d2B - m->d2A) * at;
+                    if (dep > 0) { D.d[x] = dep * wd; if (D.si[x] == 4) D.fr[D.nfree++] = x; }
+                    if (dep2 > 0) { D.c[x] = dep2 * wd; T.d2[q][T.n2[q]++] = x; }
+                    T.dOn |= dep > 0 || dep2 > 0;
+                }
+            }
         }
-        float cs;
-        const int si = swellIdx(m->swell, k);
-        if (si >= 0) cs = vswC_[si] * k.cosO - vswS_[si] * k.sinO;   // cos(a + note + o) (12c: the note's own place)
-        else cs = kCosT(beats_ / (4.0 * m->swell) + k.o01 + vOff_);
-        const float sw = (float)SWELL_LO + (1 - (float)SWELL_LO) * (0.5f - 0.5f * cs);
-        const double fl = std::floor(ph);
-        const int64_t u = (int64_t)fl;
-        if (u != k.k) {
-            const uint32_t s1 = m->seed, s2 = m->seed * 2246822519u + 1;
-            auto rnd = [](uint32_t sd, int64_t i) { return (float)(hash01(sd, (uint32_t)(i * 2654435761u)) * 2 - 1); };
-            if (u == k.k + 1) { k.c0 = k.c1; k.d0 = k.d1; }
-            else { k.c0 = rnd(s1, u); k.d0 = rnd(s2, u); }
-            k.c1 = rnd(s1, u + 1); k.d1 = rnd(s2, u + 1);
-            k.k = u;
-        }
-        const float f = (float)(ph - fl), sm = f * f * (3 - 2 * f);
+    }
+    // every tone's wobble (cents, dB) this block, its place on the curves moved on by its own time dt; true when anything moves.
+    // The same numbers as curveAt and the swell's cosine: the curves' random points are drawn only when a tone passes into
+    // a new unit, and the swell's cosine comes from the four swells' phases (worked out once a block) turned by the tone's own offset.
+    // Glue (05a): g of the motion is the note's shared motion (v.gC, v.gD: the same for every tone), 1 - g the tone's own.
+    // AMP drift (08a): the tone's loudness dips by up to its depth while its slow swell is high: quiet, then loud. 10b (user
+    // 12-10): MOVE scales it like VIBRATO, SPEED its rate (its own beat clock, aBeats_); SYNC's shared part runs at the drift's
+    // own rate, all of the note's tones at one timing. 09a: a second drift, at its own rate, glued like the first
+    static float swellOf(const float* C, const float* S, int si, float co, float so) {   // cos(a shared swell + the tone's own offset)
+        const float c = si == 0 ? C[0] : si == 1 ? C[1] : si == 2 ? C[2] : C[3], s = si == 0 ? S[0] : si == 1 ? S[1] : si == 2 ? S[2] : S[3];
+        return c * co - s * so;
+    }
+    bool moveTones(Voice& v, float t, float g, const double* dt, float* wc, float* wd, float* wa) const {
+        Lay& T = v.lay;
+        const int n = T.n;
         const float a = moveAmt_;
-        c += ((1 - g) * (k.c0 + (k.c1 - k.c0) * sm) * sw + g * gC) * rc * w * a;
-        d += ((1 - g) * (k.d0 + (k.d1 - k.d0) * sm) * sw + g * gD) * rd * w * a;
-        return a > 0;
-    }
-
-    // AMP drift (08a; 06c's SWELL knob made per tone, on its own line): the tone's loudness dips by up to its depth while
-    // its slow swell (1/2 .. 4 bars, its own curve's offset) is high: quiet, then loud; glue shares the note's swell as
-    // it shares the timing (10b: at the drift's own rate). 10b (user 12-10): MOVE scales it like PITCH MOD (0 .. 2x: deeper too), SPEED its rate (its own
-    // beat clock, aBeats_). True when the tone drifts.
-    bool drift(const MoveSrc& ap, float at, uint32_t id, float w, float& d, WobCache& k, float g, const NotePhase& np) const {
-        if (!ap.any() || w <= 0) return false;
-        return driftE(findE(ap, id, k), at, w, d, k, g, np);
-    }
-    bool driftE(const MEntry* m, float at, float w, float& d, WobCache& k, float g, const NotePhase& np) const {
-        if (!m || w <= 0) return false;
-        const float depth = m->dA + (m->dB - m->dA) * at, depth2 = m->d2A + (m->d2B - m->d2A) * at;
-        if (depth <= 0 && depth2 <= 0) return false;
-        if (depth2 > 0) {   // 09a: the second drift, at its own rate (free: its own cosine), glued like the first
-            const double u2 = aBeats_ / (4.0 * std::max(0.01f, m->swell2));
-            if (k.seed2 != m->seed2) { k.seed2 = m->seed2; k.o2 = (float)hash01(m->seed2, 77); }
-            const float c2 = kCosT(u2 + (double)k.o2 + vOff_);   // (12a: the table; hash01 kept per seed; 12c: the note's place)
-            const float s2 = g > 0 ? kCosT(u2 + np.o) : 0.f;   // (the shared part: its rate, the note's timing)
-            d -= depth2 * (0.5f + 0.5f * ((1 - g) * c2 + g * s2)) * w * moveAmt_;
+        for (int x = 0; x < n; x++) wc[x] = wd[x] = wa[x] = 0;
+        float cs[Lay::N], sh[Lay::N], f[Lay::N];
+        if (T.wOn) {
+            double ph[2][Lay::N], fl[Lay::N];
+            for (int x = 0; x < n; x++) ph[0][x] = ph[1][x] = T.l[x] == NOISE ? v.nph[T.s[x]] : v.sph[T.s[x]];
+            const float gC = g * v.gC, gD = g * v.gD, own = 1 - g;
+            float vc[4], vs[4];
+            for (int i = 0; i < 4; i++) { vc[i] = vswC_[i]; vs[i] = vswS_[i]; }
+            for (int q = 0; q < (T.two ? 2 : 1); q++) {
+                Lay::Curve& C = T.wob[q];
+                double* P = ph[q];
+                for (int x = 0; x < n; x++) { P[x] += dt[x] * C.inv[x] * spd_; fl[x] = std::floor(P[x]); f[x] = (float)(P[x] - fl[x]); }
+                for (int x = 0; x < n; x++) if (fl[x] != C.at[x] && C.inv[x] > 0) {
+                    const int64_t u = (int64_t)fl[x];
+                    const uint32_t s1 = C.x[x]->seed, s2 = s1 * 2246822519u + 1;
+                    auto rnd = [](uint32_t sd, int64_t i) { return (float)(hash01(sd, (uint32_t)(i * 2654435761u)) * 2 - 1); };
+                    C.c0[x] = rnd(s1, u); C.dc[x] = rnd(s1, u + 1) - C.c0[x]; C.d0[x] = rnd(s2, u); C.dd[x] = rnd(s2, u + 1) - C.d0[x];
+                    C.at[x] = fl[x];
+                }
+                for (int x = 0; x < n; x++) cs[x] = swellOf(vc, vs, C.si[x], C.co[x], C.so[x]);   // (12c: the note's own place in vc, vs)
+                for (int i = 0; i < C.nfree; i++) { const int x = C.fr[i]; cs[x] = kCosT(beats_ / (4.0 * C.x[x]->swell) + hash01(C.x[x]->seed, 77) + vOff_); }
+                for (int x = 0; x < n; x++) {
+                    const float sw = (float)SWELL_LO + (1 - (float)SWELL_LO) * (0.5f - 0.5f * cs[x]), sm = f[x] * f[x] * (3 - 2 * f[x]);
+                    wc[x] += (own * (C.c0[x] + C.dc[x] * sm) * sw + gC) * C.c[x] * a;
+                    wd[x] += (own * (C.d0[x] + C.dd[x] * sm) * sw + gD) * C.d[x] * a;
+                }
+            }
+            const bool second = T.two && t >= 0.5f;
+            for (int x = 0; x < n; x++) {
+                const double p = second && T.wob[0].w[x] ? ph[1][x] : ph[0][x];   // (w: a tone with two curves)
+                if (T.l[x] == NOISE) v.nph[T.s[x]] = p; else v.sph[T.s[x]] = p;
+            }
         }
-        if (depth <= 0) return true;
-        if (k.seed != m->seed) {
-            k.seed = m->seed;
-            k.o01 = hash01(m->seed, 77);
-            const double o = 2 * kPi * hash01(m->seed, 77);
-            k.cosO = (float)std::cos(o); k.sinO = (float)std::sin(o);
+        if (T.dOn) {
+            float vc[4], vs[4], sha[5] = {0, 0, 0, 0, 0};
+            for (int i = 0; i < 4; i++) { vc[i] = vaswC_[i]; vs[i] = vaswS_[i]; if (g > 0) sha[i] = aswCos_[i] * v.np.c - aswSin_[i] * v.np.s; }
+            for (int q = 0; q < (T.dtwo ? 2 : 1); q++) {
+                Lay::Curve& D = T.dri[q];
+                for (int x = 0; x < n; x++) {
+                    cs[x] = swellOf(vc, vs, D.si[x], D.co[x], D.so[x]);
+                    sh[x] = D.si[x] == 0 ? sha[0] : D.si[x] == 1 ? sha[1] : D.si[x] == 2 ? sha[2] : sha[3];
+                }
+                for (int i = 0; i < D.nfree; i++) {
+                    const int x = D.fr[i];
+                    const double u = aBeats_ / (4.0 * std::max(0.01f, D.x[x]->swell));
+                    cs[x] = kCosT(u + hash01(D.x[x]->seed, 77) + vOff_); sh[x] = g > 0 ? kCosT(u + v.np.o) : 0.f;
+                }
+                for (int x = 0; x < n; x++) wa[x] -= D.d[x] * (0.5f + 0.5f * ((1 - g) * cs[x] + g * sh[x])) * a;
+                for (int i = 0; i < T.n2[q]; i++) {
+                    const int x = T.d2[q][i];
+                    const double u2 = aBeats_ / (4.0 * std::max(0.01f, D.x[x]->swell2));
+                    const float c2 = kCosT(u2 + (double)(float)hash01(D.x[x]->seed2, 77) + vOff_), s2 = g > 0 ? kCosT(u2 + v.np.o) : 0.f;
+                    wa[x] -= D.c[x] * (0.5f + 0.5f * ((1 - g) * c2 + g * s2)) * a;
+                }
+            }
         }
-        const int si = swellIdx(m->swell, k);
-        const float cs = si >= 0 ? vaswC_[si] * k.cosO - vaswS_[si] * k.sinO
-                                 : kCosT(aBeats_ / (4.0 * std::max(0.01f, m->swell)) + k.o01 + vOff_);
-        // 10b: SYNC's shared part runs at the drift's own rate, all of the note's tones at one timing (was a 1-bar swell)
-        float sh = 0;
-        if (g > 0) sh = si >= 0 ? aswCos_[si] * np.c - aswSin_[si] * np.s
-                                : kCosT(aBeats_ / (4.0 * std::max(0.01f, m->swell)) + np.o);
-        const float csm = (1 - g) * cs + g * sh;
-        d -= depth * (0.5f + 0.5f * csm) * w * moveAmt_;
-        return true;
+        return (T.wOn && a > 0) || T.dOn;
     }
 
     // the plans at t -> the voice's oscillators' targets
@@ -1476,14 +1491,15 @@ private:
     // look-ups, one tone at a time
     struct Tones {
         static constexpr int N = MAXS + MAXN;
-        const Entry* e[N]; int s[N], l[N];
         double oct[N];
-        alignas(32) float rv[N], gain[N], lane[N], wd[N], o[N], hz[N], ratio[N], eqD[N], vdb[N], mv[N], ext[N], cut[N], lo[N], hi[N], loN[N], hiN[N];
+        alignas(32) float lane[N], wd[N], o[N], hz[N], ratio[N], eqD[N], vdb[N], mv[N], ext[N], cut[N], lo[N], hi[N], loN[N], hiN[N];
     };
     Tones tones_;
-    void tonesMaths(const Voice& v, Tones& T, int n, const double* base, float fc, bool filterOn, float iq2, int two, bool hpOn, float hpO,
+    void tonesMaths(const Voice& v, Tones& T, const double* base, float fc, bool filterOn, float iq2, int two, bool hpOn, float hpO,
                     int hp2, float vowK, const float* cLo, const float* cLoS, const float* cHi, const float* cHiS) const {
         const double ir = 1 / refHz_;
+        const int n = v.lay.n;
+        const int* L = v.lay.l;
         double bs[Tones::N];
         const bool vow = v.shpAny[VOWEL];
         const EqTable* eq = eq_;
@@ -1494,7 +1510,7 @@ private:
             ln[l] = (float)slopeStages(cLoS[l]); hn[l] = (float)slopeStages(cHiS[l]);
             cuts |= lo[l] > 0 || ih[l] > 0;
         }
-        for (int i = 0; i < n; i++) bs[i] = base[T.l[i]];
+        for (int i = 0; i < n; i++) bs[i] = base[L[i]];
         for (int i = 0; i < n; i++) {
             const double h = bs[i] * exp2Fast(T.oct[i]);
             T.hz[i] = (float)h; T.ratio[i] = (float)(h * ir);
@@ -1513,7 +1529,7 @@ private:
         constexpr float K = 0.16609640f;   // (10^(dB/20))
         for (int i = 0; i < n; i++) {
             T.ext[i] = exp2Fast((T.wd[i] + T.eqD[i]) * K);
-            T.lane[i] = T.gain[i] * exp2Fast((T.lane[i] + T.vdb[i]) * K);
+            T.lane[i] = v.lay.gain[i] * exp2Fast((T.lane[i] + T.vdb[i]) * K);
             T.mv[i] = exp2Fast(std::max(-60.f, std::min(24.f, T.wd[i])) * K);
         }
         if (filterOn) for (int i = 0; i < n; i++) {   // (filterGain)
@@ -1525,10 +1541,39 @@ private:
             T.ext[i] *= x > 8 ? 1.f : stagesGain(m, hp2);
         }
         if (cuts) {                                   // (cutGain)
-            for (int i = 0; i < n; i++) { T.lo[i] = lo[T.l[i]]; T.hi[i] = ih[T.l[i]]; T.loN[i] = ln[T.l[i]]; T.hiN[i] = hn[T.l[i]]; }
+            for (int i = 0; i < n; i++) { T.lo[i] = lo[L[i]]; T.hi[i] = ih[L[i]]; T.loN[i] = ln[L[i]]; T.hiN[i] = hn[L[i]]; }
             auto pw = [](float r, float st) { const float r2 = r * r, r4 = r2 * r2, r8 = r4 * r4, r16 = r8 * r8; return st > 3 ? r16 : (st > 1 ? r8 : r4); };
             for (int i = 0; i < n; i++) T.cut[i] = 1 / std::sqrt((1 + pw(T.lo[i] / T.hz[i], T.loN[i])) * (1 + pw(T.hz[i] * T.hi[i], T.hiN[i])));
         } else for (int i = 0; i < n; i++) T.cut[i] = 1;
+    }
+    static int harmOf(const Entry& en) { return en.layer == HARM && en.ratio < SH_N + 0.5f ? std::max(0, (int)(en.ratio + 0.5f)) : 0; }   // its harmonic number (0: none here)
+    static void layTone(Lay& Y, const Entry& en, int s) {
+        const int x = Y.n++;
+        Y.e[x] = &en; Y.s[x] = s; Y.l[x] = en.layer; Y.harm[x] = en.layer == HARM ? std::max(0, std::min(SH_N, (int)(en.ratio + 0.5f))) : 0;
+        Y.kind[x] = en.key == 1 ? 1 : en.layer == HARM && en.ratio > 1.5f && en.ratio < 4.5f ? 2 : 0;
+    }
+    // the plan's entries that sound (keep: among the loudest a voice plays, plan.h keepLoudest), each in the oscillator that
+    // has its key; the rest wait
+    void layTones(Voice& v, const Plan& p) const {
+        Lay& Y = v.lay;
+        constexpr int H = 1024;   // (a table from key to oscillator: at most MAXS + MAXN keys in it)
+        int16_t at[H]; uint32_t key[H];
+        for (int16_t& x : at) x = -1;
+        auto put = [&](uint32_t k, int s, uint32_t salt) { uint32_t h = (k ^ salt) * 2654435761u >> 22; while (at[h] >= 0) h = (h + 1) % H; at[h] = (int16_t)s; key[h] = k ^ salt; };
+        constexpr uint32_t NS = 0x80000000u;   // (bands apart from sines)
+        for (int i = 0; i < v.ns; i++) put(v.skey[i], i, 0);
+        for (int i = 0; i < v.nn; i++) put(v.nkey[i], i, NS);
+        Y.n = Y.nw = 0;
+        for (int ei = 0; ei < (int)p.e.size() && Y.n + Y.nw < Lay::N; ei++) {
+            const Entry& en = p.e[ei];
+            if (!en.keep) continue;
+            const uint32_t k = en.key ^ (en.layer == NOISE ? NS : 0);
+            int s = -1;
+            for (uint32_t h = k * 2654435761u >> 22; at[h] >= 0; h = (h + 1) % H) if (key[h] == k) { s = at[h]; break; }
+            if (s >= 0) layTone(Y, en, s); else Y.wait[Y.nw++] = ei;
+        }
+        Y.p = &p; Y.planVer = planVersion_;
+        Y.ok = true; Y.moveOk = Y.ownOk = Y.rateOk = false;
     }
     void targets(Voice& v, const Plan& p, float t, const MovePair& mp, float mt, const MovePair& ap, float at, double dt, double noteHz, const double* base,
                  const float* off, float fc, bool filterOn, float fRes, float eqShift) {
@@ -1562,139 +1607,127 @@ private:
         float cLo[3], cLoS[3], cHi[3], cHiS[3];
         for (int l = 0; l < 3; l++) { cLo[l] = cutLo[l].load(); cLoS[l] = cutLoS[l].load(); cHi[l] = cutHi[l].load(); cHiS[l] = cutHiS[l].load(); }
         bool wobbled = false, starved = false;
-        const int ne = (int)p.e.size();
         Tones& T = tones_;
-        int nt = 0;
-        for (int ei = 0; ei < ne; ei++) {
-            const Entry& en = p.e[ei];
-            if (!en.keep) continue;   // (beyond the loudest a voice plays: plan.h keepLoudest)
-            const float gain = entryGain(en, t);
-            float cents = en.centsA + (en.centsB - en.centsA) * t;
-            float db = en.dbA + (en.dbB - en.dbA) * t;
-            const float lr = en.layer == INH ? en.lr : en.lr * stretch;   // the stretch: harmonics, and the noise follows
-            // (12d, user 12-12: "the harmonic layer level not to raise the fundamental ... its own separate level"):
-            // HARMONIC is no longer in the tone's level; it is an output level on harmonics 2 and up, below with the cuts
-            const bool isN = en.layer == NOISE;
-            cents += noteDrift;   // (the note's DRIFT: every tone the same, so the whole note moves)
-            float rvC = 0;        // (25a: REVOICE's part)
-            // 12h: REVOICE moves harmonic n (never the fundamental) by its semitones (with a SCALE, each end of the way
-            // snapped to a note of the KEY / SCALE, then glided)
-            if (en.layer == HARM && en.key != 1 && v.shpAny[REVOICE]) {
-                const int n = (int)std::lround(en.ratio);
-                if (n >= 2 && n <= SH_N) {
-                    if (v.shpAny[REVOICE]) {
-                        float a = v.shp[REVOICE].v[n - 1], b = v.rvB.v[n - 1];
-                        if (scale > 0 && (a != 0 || b != 0)) {
-                            const double from = 12 * std::log2(noteHz * std::exp2((double)lr + cents / 1200.0) / 440.0) + 69;
-                            a = snapMove(from, a, key, scale); b = snapMove(from, b, key, scale);
-                        }
-                        // (22a: REVOICE's RANGE, at the harmonic's pitch before the move)
-                        const float rw = rngOn_[3 + REVOICE] ? rangeW(3 + REVOICE, base[en.layer] * std::exp2((double)lr + cents / 1200.0)) : 1.f;
-                        rvC = 100 * (a + (b - a) * v.rvT) * rw;
-                        cents += rvC;
-                    }
-                }
+        Lay& Y = v.lay;
+        const float pf = pitchS_ + v.gst != 0 ? (float)std::exp2((pitchS_ + v.gst) / 12.0) : 1.f;
+        // which entry sits in which oscillator (again when the plan came anew or the oscillators moved)
+        if (!Y.ok || Y.p != &p || Y.planVer != planVersion_) {
+            layTones(v, p);
+            Y.ma = mp.a; Y.mb = mp.b; Y.aa = ap.a; Y.ab = ap.b;
+        } else if (!(Y.ma == mp.a && Y.mb == mp.b && Y.aa == ap.a && Y.ab == ap.b)) { Y.ma = mp.a; Y.mb = mp.b; Y.aa = ap.a; Y.ab = ap.b; Y.moveOk = false; }
+        double dts[Lay::N];   // (the time each tone's wobble moves on: since the targets were last worked out)
+        for (int x = 0; x < Y.n; x++) dts[x] = dt;
+        // a tone's own cents, without REVOICE (its DRIFT: every tone the same, so the whole note moves), its octaves over
+        // the note (the stretch: harmonics, and the noise follows), and REVOICE's cents (12h: harmonic n, never the
+        // fundamental, moved by its semitones; with a SCALE, each end of the way snapped to a note of the KEY / SCALE, then glided)
+        auto centsOf = [&](const Entry& en) { return en.centsA + (en.centsB - en.centsA) * t + noteDrift; };
+        auto lrOf = [&](const Entry& en) { return en.layer == INH ? en.lr : en.lr * stretch; };
+        auto revoice = [&](const Entry& en, float cents) {
+            if (!v.shpAny[REVOICE] || en.layer != HARM || en.key == 1) return 0.f;
+            const int n = harmOf(en);
+            if (n < 2) return 0.f;
+            float a = v.shp[REVOICE].v[n - 1], b = v.rvB.v[n - 1];
+            const double oc = (double)lrOf(en) + cents / 1200.0;
+            if (scale > 0 && (a != 0 || b != 0)) {
+                const double from = 12 * std::log2(noteHz * exp2Fast(oc) / 440.0) + 69;
+                a = snapMove(from, a, key, scale); b = snapMove(from, b, key, scale);
             }
-            // its oscillator (the hint first: plans change rarely)
-            int s = -1;
-            const int h = ei < MAXE ? v.hint[ei] : -1;
-            if (h >= 0 && (isN ? h < v.nn && v.nkey[h] == en.key : h < v.ns && v.skey[h] == en.key)) s = h;
-            else if (h == -2 && (isN ? v.nn >= MAXN : v.ns >= MAXS)) { starved = true; continue; }   // (none free yet)
-            else s = isN ? findN(v, en.key) : findS(v, en.key);
-            double dtw = dt;   // (the time its wobble moves on: since the targets were last worked out)
-            if (s < 0) {
-                dtw = BLOCK / sr_;   // (12a: a tone born now has sounded one block, not the blocks since the last working-out)
-                const double hz0 = base[en.layer] * std::exp2((double)lr + cents / 1200.0);
-                const bool audible0 = hz0 < 0.45 * sr_ && hz0 > 10;
-                if (!audible0 || gain < 1e-6f || (isN ? v.nn >= MAXN : v.ns >= MAXS)) {
-                    if (ei < MAXE) v.hint[ei] = -2;
-                    if (audible0 && gain >= 1e-6f) starved = true;   // (it waits for an oscillator to fade out and free)
-                    continue;
+            // (22a: REVOICE's RANGE, at the harmonic's pitch before the move)
+            const float rw = rngOn_[3 + REVOICE] ? rangeW(3 + REVOICE, base[HARM] * exp2Fast(oc)) : 1.f;
+            return 100 * (a + (b - a) * v.rvT) * rw;
+        };
+        if (Y.nw) {   // the entries without an oscillator: born once they can be heard
+            int left = 0;
+            for (int i = 0; i < Y.nw; i++) {
+                const Entry& en = p.e[Y.wait[i]];
+                const bool isN = en.layer == NOISE;
+                float cents = 0, rvC = 0;
+                const float lr = lrOf(en);
+                bool born = entryGain(en, t) >= 1e-6f;
+                double hz0 = 0;
+                if (born) {
+                    cents = centsOf(en); rvC = revoice(en, cents); cents += rvC;
+                    hz0 = base[en.layer] * std::exp2((double)lr + cents / 1200.0);
+                    born = hz0 < 0.45 * sr_ && hz0 > 10;
                 }
-                const int twin = memOn_ && !v.memFresh ? ringingAt(v, isN, en.layer, hz0) : -1;
-                if (twin >= 0) {   // (25a: a tone at this very pitch still rings: it is this one again)
-                    s = twin;
+                if (born && (isN ? v.nn >= MAXN : v.ns >= MAXS)) { starved = true; born = false; }   // (it waits for an oscillator to fade out and free)
+                if (!born) { Y.wait[left++] = Y.wait[i]; continue; }
+                int s = memOn_ && !v.memFresh ? ringingAt(v, isN, en.layer, hz0) : -1;
+                if (s >= 0) {   // (25a: a tone at this very pitch still rings: it is this one again)
                     if (isN) { v.nkey[s] = en.key; v.nseen[s] = true; } else { v.skey[s] = en.key; v.sseen[s] = true; v.slay[s] = en.layer; v.srest[s] = rvC; v.sstill[s] = 0; }
                 } else {
-                const double ph0 = hash01(en.key, (uint32_t)(v.age * 2654435761u)) * 1000;   // each voice its own place
-                if (isN) { s = v.nn++; initN(v, s, en.key, cents, lr); v.nph[s] = ph0; }
-                else { s = v.ns++; initS(v, s, en.key, cents, lr); v.sph[s] = ph0; v.slay[s] = en.layer; }
-                if (pitchS_ + v.gst != 0) {   // (12h: a tone born under PITCH starts there, not at the key's pitch; 22a: GLIDE too)
-                    const float pf = (float)std::exp2((pitchS_ + v.gst) / 12.0);
+                    const double ph0 = hash01(en.key, (uint32_t)(v.age * 2654435761u)) * 1000;   // each voice its own place
+                    if (isN) { s = v.nn++; initN(v, s, en.key, cents, lr); v.nph[s] = ph0; }
+                    else { s = v.ns++; initS(v, s, en.key, cents, lr); v.sph[s] = ph0; v.slay[s] = en.layer; }
+                    // (12h: a tone born under PITCH starts there, not at the key's pitch; 22a: GLIDE too)
                     if (isN) { v.nratio[s] *= pf; v.ncur[s] *= pf; } else { v.sratio[s] *= pf; v.scur[s] *= pf; }
+                    if (!isN) v.srest[s] = rvC;
                 }
-                if (!isN) v.srest[s] = rvC;
-                }
+                dts[Y.n] = BLOCK / sr_;   // (12a: a tone born now has sounded one block, not the blocks since the last working-out)
+                layTone(Y, en, s);
+                if (Y.moveOk) moveOfTone(Y, Y.n - 1);
+                Y.ownOk = Y.rateOk = false;
             }
-            if (ei < MAXE) v.hint[ei] = (int16_t)s;
-            // the wobble (a glide between two paired tones carries both tones' wobbles across)
-            double& ph = isN ? v.nph[s] : v.sph[s];
-            float wc = 0, wd = 0, wa = 0;   // (22a: PITCH MOD's cents and dB, AMP's dB apart, for their RANGEs)
-            WobCache* wk = isN ? v.nwc[s] : v.swc[s];
-            WobCache* dk = isN ? v.ndc[s] : v.sdc[s];
-            // (10a: each end's movement comes from its own TIMBRE point: A's from the way's start, B's from its end)
-            if (en.idA && en.idB && en.idA != en.idB) {
-                double ph2 = ph;
-                wobbled |= wobble(mp.a, mt, en.idA, ph, dtw, 1 - t, wc, wd, wk[0], glue, v.gC, v.gD);
-                wobbled |= wobble(mp.b, mt, en.idB, ph2, dtw, t, wc, wd, wk[1], glue, v.gC, v.gD);
-                wobbled |= drift(ap.a, at, en.idA, 1 - t, wa, dk[0], glue, v.np);
-                wobbled |= drift(ap.b, at, en.idB, t, wa, dk[1], glue, v.np);
-                if (t >= 0.5f) ph = ph2;
-            } else if (en.idA && en.idB) {   // one tone at both points: its movement glides from the one point's to the other's
-                wobbled |= wobbleBoth(mp, mt, en.idA, ph, dtw, t, wc, wd, wk, glue, v.gC, v.gD);
-                wobbled |= driftBoth(ap, at, en.idA, t, wa, dk, glue, v.np);
-            } else if (en.idA) {
-                wobbled |= wobble(mp.a, mt, en.idA, ph, dtw, 1, wc, wd, wk[0], glue, v.gC, v.gD);
-                wobbled |= drift(ap.a, at, en.idA, 1, wa, dk[0], glue, v.np);
-            } else {
-                wobbled |= wobble(mp.b, mt, en.idB, ph, dtw, 1, wc, wd, wk[0], glue, v.gC, v.gD);
-                wobbled |= drift(ap.b, at, en.idB, 1, wa, dk[0], glue, v.np);
-            }
-            if (rngOn_[1] || rngOn_[2]) {   // 22a: PITCH MOD's and AMP's RANGE, at the tone's pitch before they move it
-                const double hz0 = base[en.layer] * std::exp2((double)lr + cents / 1200.0);
-                const float r1 = rangeW(1, hz0); wc *= r1; wd *= r1; wa *= rangeW(2, hz0);
-            }
-            wd += wa;
-            cents += wc;
-            (isN ? v.nmv : v.smv)[s] = wc != 0 || wd != 0;
-            // (CPU, 25b) the rest of its maths is the same for every tone: kept here, worked out for all at once below
-            const int x = nt++;
-            T.e[x] = &en; T.s[x] = s; T.l[x] = en.layer; T.rv[x] = rvC;
-            T.gain[x] = gain; T.lane[x] = db; T.wd[x] = wd;
-            T.oct[x] = (double)lr + cents / 1200.0;
-            T.o[x] = off[en.layer] + lr + cents / 1200.f + eqShift;   // (its pitch measured from the note: the EQ, the filter)
+            Y.nw = left;
         }
-        tonesMaths(v, T, nt, base, fc, filterOn, iq2, two, hpOn, hpO, hp2, vowK, cLo, cLoS, cHi, cHiS);
+        const int nt = Y.n;
+        if (!Y.moveOk) { Y.two = Y.dtwo = false; for (int x = 0; x < nt; x++) moveOfTone(Y, x); Y.moveOk = true; Y.rateOk = false; }
+        if (!Y.rateOk || Y.rateT != t || Y.rateM != mt || Y.rateA != at) { moveRates(Y, t, mt, at); Y.rateOk = true; Y.rateT = t; Y.rateM = mt; Y.rateA = at; }
+        if (!Y.ownOk || Y.ownT != t || Y.ownTone != toneVersion_ || Y.ownHz != noteHz || v.shpDirty) {   // each tone's own level and pitch
+            for (int x = 0; x < nt; x++) {
+                const Entry& en = *Y.e[x];
+                const float cents = centsOf(en), rvC = revoice(en, cents);
+                Y.gain[x] = entryGain(en, t); Y.rv[x] = rvC;
+                Y.db[x] = en.dbA + (en.dbB - en.dbA) * t; Y.wid[x] = en.wA + (en.wB - en.wA) * t;
+                Y.oct[x] = (double)lrOf(en) + (cents + rvC) / 1200.0;
+            }
+            Y.ownOk = true; Y.ownT = t; Y.ownTone = toneVersion_; Y.ownHz = noteHz;
+        }
+        float wc[Lay::N], wa[Lay::N];   // (22a: VIBRATO's cents and dB, AMP's dB apart, for their RANGEs)
+        wobbled = moveTones(v, t, glue, dts, wc, T.wd, wa);
+        if (rngOn_[1] || rngOn_[2]) for (int x = 0; x < nt; x++) {   // 22a: at the tone's pitch before they move it
+            const double hz0 = base[Y.l[x]] * exp2Fast(Y.oct[x]);
+            const float r1 = rangeW(1, hz0); wc[x] *= r1; T.wd[x] *= r1; wa[x] *= rangeW(2, hz0);
+        }
+        for (int x = 0; x < nt; x++) {
+            T.wd[x] += wa[x];
+            T.lane[x] = Y.db[x];   // (what the lanes make of its level, MEMORY's; the movement comes on top)
+            T.oct[x] = Y.oct[x] + wc[x] * (1.0 / 1200.0);
+        }
+        for (int x = 0; x < nt; x++) T.o[x] = off[Y.l[x]] + (float)T.oct[x] + eqShift;   // (its pitch measured from the note: the EQ, the filter)
+        tonesMaths(v, T, base, fc, filterOn, iq2, two, hpOn, hpO, hp2, vowK, cLo, cLoS, cHi, cHiS);
         const float topHz = (float)(0.45 * sr_);
         for (int x = 0; x < nt; x++) {
-            const Entry& en = *T.e[x];
-            const int s = T.s[x];
-            const bool isN = en.layer == NOISE;
+            const int s = Y.s[x], layer = Y.l[x];
+            const bool isN = layer == NOISE;
             const float vdb = T.vdb[x], lane = T.lane[x];
-            const float ext = T.ext[x] * (en.layer == NOISE ? noiseG : en.layer == INH ? inhG : 1.f), amp = lane * ext;
-            if (memOn_) { (isN ? laneN_ : laneS_)[s] = lane; (isN ? extN_ : extS_)[s] = ext; if (!isN) rvS_[s] = T.rv[x]; }
+            const float ext = T.ext[x] * (isN ? noiseG : layer == INH ? inhG : 1.f), amp = lane * ext;
+            if (memOn_) { (isN ? laneN_ : laneS_)[s] = lane; (isN ? extN_ : extS_)[s] = ext; if (!isN) rvS_[s] = Y.rv[x]; }
             const bool audible = T.hz[x] < topHz && T.hz[x] > 10;
             const float now = audible ? amp : 0;
             const double a2 = (double)now * now;
             vowW += a2; vowN += vdb < 0 ? a2 * exp2Fast(-vdb * 0.33219281f) : a2;
             // the layer's cuts (08c): applied with the layer envelope, after the dominance cap and the level keeper, so a
             // cut fundamental does not pull the harmonics down with it and the keeper does not turn a cut back up
-            const float lvG = en.layer != HARM ? 1.f : en.key == 1 ? fundG : harmG;   // (12d: HARMONIC; 25a: FUND's mute)
+            const float lvG = layer != HARM ? 1.f : Y.kind[x] == 1 ? fundG : harmG;   // (12d: HARMONIC; 25a: FUND's mute)
+            const bool moving = wc[x] != 0 || T.wd[x] != 0;
             if (isN) {
+                v.nmv[s] = moving;
                 v.ncut[s] = T.cut[x] * lvG;
                 v.nseen[s] = true; v.nratio[s] = T.ratio[x];
-                v.nampT[s] = now; v.nwidth[s] = en.wA + (en.wB - en.wA) * t;
+                v.nampT[s] = now; v.nwidth[s] = Y.wid[x];
                 v.ncents[s] = 0;
             } else {
+                v.smv[s] = moving;
                 v.scut[s] = T.cut[x] * lvG; v.shg[s] = lvG;
                 // (15b: FM finds its tones by harmonic number; a depth follows its modulator's movement)
-                v.sharm[s] = (int16_t)(en.layer == HARM ? std::max(0, std::min(SH_N, (int)(en.ratio + 0.5f))) : 0);
+                v.sharm[s] = (int16_t)Y.harm[x];
                 v.sfmg[s] = T.mv[x];
                 v.sseen[s] = true; v.sratio[s] = T.ratio[x];
                 v.sampT[s] = now;
                 v.scents[s] = 0;
-                if (en.key == 1) { fundAmp = now; fundOwn = fundAmp * std::exp2(-vdb * 0.16609640f); }
-                else if (en.layer == HARM && en.ratio > 1.5f && en.ratio < 4.5f) h234 += a2;
+                if (Y.kind[x] == 1) { fundAmp = now; fundOwn = fundAmp * std::exp2(-vdb * 0.16609640f); }
+                else if (Y.kind[x] == 2) h234 += a2;
             }
         }
         // 13d (user 12-15 04:25: "make-up gain for vowel"): VOWEL only cuts (its peaks 0 dB, the rest down to -VOW_DB),
@@ -1976,13 +2009,11 @@ private:
             v.ngain[i] = (float)std::sqrt(sr_ / (4 * width)) * 1.732f;   // HAND-PICKED: a band as loud (rms) as a sine at its level
         }
     }
-    int findS(const Voice& v, uint32_t key) const { for (int i = 0; i < v.ns; i++) if (v.skey[i] == key) return i; return -1; }
-    int findN(const Voice& v, uint32_t key) const { for (int i = 0; i < v.nn; i++) if (v.nkey[i] == key) return i; return -1; }
     void initS(Voice& v, int s, uint32_t key, float, float lr) {
         v.skey[s] = key; v.sre[s] = 1; v.sim[s] = 0; v.samp[s] = 0; v.sampT[s] = 0; v.scents[s] = 0; v.scut[s] = 1; v.sBR[s] = -1; v.sSR[s] = v.sSA[s] = v.sBA[s] = 0; v.sw[s] = -1;
         v.sratio[s] = v.scur[s] = std::exp2(lr);
         v.sre2[s] = 1; v.sim2[s] = 0; v.sc2[s] = 1; v.ss2[s] = 0; v.sw2[s] = -1; v.sgl2[s] = -1;   // (12h: the second copy starts in step with the first)
-        v.scurUsed[s] = -1; v.swc[s][0] = WobCache(); v.swc[s][1] = WobCache(); v.sdc[s][0] = WobCache(); v.sdc[s][1] = WobCache();
+        v.scurUsed[s] = -1;
         v.slay[s] = HARM; v.sharm[s] = 0; v.sfmg[s] = 1; v.shg[s] = 1; v.sfm[s] = false; v.sM[s] = 0; v.srest[s] = 0; v.sstill[s] = 0; v.smv[s] = v.sring[s] = false;
         v.span[s] = panOf(key, lr); v.sgl[s] = -1; v.sgr[s] = 1;   // (11a: its gains are made at the next render)
         v.lastPlan = nullptr;   // (a new tone: work everything out again)
@@ -1992,7 +2023,7 @@ private:
         v.nkey[s] = key; v.namp[s] = 0; v.nampT[s] = 0; v.ncut[s] = 1; v.nBR[s] = -1; v.nSR[s] = v.nSA[s] = v.nBA[s] = 0; v.ncents[s] = 0; v.nratio[s] = v.ncur[s] = std::exp2(lr); v.nwidth[s] = 0.5f;
         for (int j = 0; j < 4; j++) v.nic[s][j] = v.nic2[s][j] = 0;
         v.ngl2[s] = -1;
-        v.ncurUsed[s] = -1; v.nwPrev[s] = -1; v.nwc[s][0] = WobCache(); v.nwc[s][1] = WobCache(); v.ndc[s][0] = WobCache(); v.ndc[s][1] = WobCache();
+        v.ncurUsed[s] = -1; v.nwPrev[s] = -1;
         v.npan[s] = panOf(key, lr); v.ngl[s] = -1; v.ngr[s] = 1;
         v.lastPlan = nullptr;
     }
@@ -2008,10 +2039,10 @@ private:
                     v.skey[i] = v.skey[l]; v.sre[i] = v.sre[l]; v.sim[i] = v.sim[l]; v.sc[i] = v.sc[l]; v.ss[i] = v.ss[l];
                     v.samp[i] = v.samp[l]; v.sampT[i] = v.sampT[l]; v.scents[i] = v.scents[l]; v.sratio[i] = v.sratio[l];
                     v.scur[i] = v.scur[l]; v.sph[i] = v.sph[l]; v.scut[i] = v.scut[l]; v.sseen[i] = v.sseen[l];
-                    v.scurUsed[i] = v.scurUsed[l]; v.swc[i][0] = v.swc[l][0]; v.swc[i][1] = v.swc[l][1];
+                    v.scurUsed[i] = v.scurUsed[l];
                     v.sBR[i] = v.sBR[l]; v.sSR[i] = v.sSR[l]; v.sBA[i] = v.sBA[l]; v.sSA[i] = v.sSA[l];
                     v.sw[i] = v.sw[l]; v.swc_[i] = v.swc_[l]; v.sws_[i] = v.sws_[l];
-                    v.sdc[i][0] = v.sdc[l][0]; v.sdc[i][1] = v.sdc[l][1]; v.slay[i] = v.slay[l];
+                    v.slay[i] = v.slay[l];
                     v.span[i] = v.span[l]; v.sgl[i] = v.sgl[l]; v.sgr[i] = v.sgr[l];
                     v.sre2[i] = v.sre2[l]; v.sim2[i] = v.sim2[l]; v.sc2[i] = v.sc2[l]; v.ss2[i] = v.ss2[l]; v.sgl2[i] = v.sgl2[l]; v.sgr2[i] = v.sgr2[l];
                     v.sw2[i] = v.sw2[l]; v.swc2_[i] = v.swc2_[l]; v.sws2_[i] = v.sws2_[l];
@@ -2032,9 +2063,8 @@ private:
                     v.ncur[i] = v.ncur[l]; v.nph[i] = v.nph[l]; v.ncut[i] = v.ncut[l];
                     v.nwidth[i] = v.nwidth[l]; for (int j = 0; j < 4; j++) v.nic[i][j] = v.nic[l][j];
                     v.na1[i] = v.na1[l]; v.na2[i] = v.na2[l]; v.na3[i] = v.na3[l]; v.nk[i] = v.nk[l]; v.ngain[i] = v.ngain[l]; v.nseen[i] = v.nseen[l];
-                    v.ncurUsed[i] = v.ncurUsed[l]; v.nwPrev[i] = v.nwPrev[l]; v.nwc[i][0] = v.nwc[l][0]; v.nwc[i][1] = v.nwc[l][1];
+                    v.ncurUsed[i] = v.ncurUsed[l]; v.nwPrev[i] = v.nwPrev[l];
                     v.nBR[i] = v.nBR[l]; v.nSR[i] = v.nSR[l]; v.nBA[i] = v.nBA[l]; v.nSA[i] = v.nSA[l];
-                    v.ndc[i][0] = v.ndc[l][0]; v.ndc[i][1] = v.ndc[l][1];
                     v.npan[i] = v.npan[l]; v.ngl[i] = v.ngl[l]; v.ngr[i] = v.ngr[l];
                     for (int j = 0; j < 4; j++) v.nic2[i][j] = v.nic2[l][j];
                     v.ngl2[i] = v.ngl2[l]; v.ngr2[i] = v.ngr2[l];
@@ -2046,7 +2076,7 @@ private:
             power += (double)v.nampT[i] * v.nampT[i];
             i++;
         }
-        (void)moved;   // (the hints are checked against the key on use)
+        if (moved) v.lay.ok = false;   // (its oscillators have other places now)
         // HAND-PICKED level keeper: past the fundamental's own power, the voice is turned down so adds change colour,
         // not loudness (the limiter only catches what is left)
         const float normT = (float)(1 / std::sqrt(std::max(1.0, power)));
