@@ -896,6 +896,13 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   crossing so it can't click. AMP rhythms and PITCH MOD seconds: closed, no change.
 
 ## Next step
+- **READY FOR THE NEXT BUILD, not pushed (user 12-25, on the PAD's dim TIMBRE line: "yes, fix dimmed line"; no "build" yet):** one commit on top of
+  25b (fc9dd56), `/mnt/project-files/sshaper/handoff/sshaper-pad-lines-after-25b.bundle` (branch `pad-lines`: `git fetch <bundle> pad-lines`, then
+  cherry-pick its first commit, "Sshaper: the PAD's flat and upright lines..."; the second is this note). Only `sshaper.pad.js`: `thin` / `onPixel`.
+  A line exactly flat or upright on a pixel's edge was smeared over two pixels at about a quarter strength each (read from his screenshot): the thin
+  blue lines to TIMBRE's and FM's places, those lanes' own lines, their dashed halves most. Now each is moved by at most a quarter of a unit onto a
+  pixel; the dashes there are 0.42 wide instead of 0.35, so as strong as the slanted ones. Slanted lines unchanged. check_view and build_device pass.
+  NOT seen in Max: add to INSTALL.md's checks "PAD: TIMBRE's and FM's lines as bright as the others, also while the dot is dragged".
 The user's Live test of 2026-12-25b (INSTALL.md "This build", points 1 .. 5 first). Then what is left of 25a's:
 The user's Live test of 2026-12-25a (INSTALL.md "This build", points 1 .. 5 first). User 12-25 03:02 local: an optimisation run of the whole
 device in its own thread, starting from the released 25a. The notes below (12-24, 12-25) are built unless they say otherwise. Older:
