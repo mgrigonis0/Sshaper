@@ -249,7 +249,7 @@ inline bool decodeState(const std::vector<double>& v, Brain& b, LaneMarks* lanes
         pl.clear();
         pl.resize(cnt(1e6));
         for (Pull& p : pl) {
-            p.kind = (uint8_t)std::max(0, std::min(2, (int)std::lround(num())));
+            p.kind = (uint8_t)std::max(0, std::min(4, (int)std::lround(num())));
             p.o0 = (float)num(); p.o1 = (float)num(); p.s = (float)num();
             p.t.resize(cnt(1e5));
             for (PullTone& t : p.t) {

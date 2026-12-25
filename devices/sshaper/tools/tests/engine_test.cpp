@@ -3001,7 +3001,209 @@ static void testPacked() {
 }
 static void test25a() { testPacked(); test25aState(); test25aShown(); test25aLevels(); test25aFmCuts(); test25aPad(); test25aVelocity(); test25aMemory(); }
 
+// 25b (user 12-25): with a SCALE every overtone in key; REVOICE follows the stand-in rule; RE-BLEND on the six lanes
+static void testReblendKey() {
+    int seen = 0, off = 0, bent = 0; double wide = 0;
+    auto look = [&](Run& r, int note, int key, int scale, double frac, const char* what) {   // (frac: how far the whole note sits off its keys)
+        const Timbre tb = r.c.brain.at(r.c.brain.cursor());
+        const int off0 = off;
+        const Voice* v = nullptr;
+        for (int i = 0; i < VOICES; i++) if (r.c.engine.voice(i).note == note && r.c.engine.voice(i).ns > 1) v = &r.c.engine.voice(i);
+        if (!v) { off++; return; }
+        for (int i = 0; i < v->ns; i++) {
+            const Block* b = tb.find(v->skey[i]);
+            if (!b || b->layer != HARM || !v->sseen[i]) continue;
+            const double m = note + 12 * std::log2((double)v->sratio[i]) - frac;
+            if (b->slot == 1) { if (std::fabs(m - std::round(m)) > 1e-3) bent++; continue; }
+            double d = 9; for (int p = (int)m - 8; p < m + 9; p++) if (inScale(p - key, scale)) d = std::min(d, std::fabs(m - p));
+            seen++; wide = std::max(wide, d); if (d > OFFSET_CENTS / 100 + 0.01) off++;
+        }
+        CHECK(off == off0, "25b: %s: every overtone on a note of the scale (%d off)", what, off - off0);
+    };
+    Run r(77); Controller& c = r.c; richSound(c, false);
+    c.setKey(9); c.setScale(2);
+    c.engine.noteOn(45, 100); r.play(0.3);
+    look(r, 45, 9, 2, 0, "REVOICE empty");
+    c.shapePull(0, REVOICE, 0.5, 0, 1, 1); c.shapeRelease(); r.play(0.1);
+    look(r, 45, 9, 2, 0, "REVOICE moved");
+    c.setRange(3, 400, 1500, 12, 12); r.play(0.1); look(r, 45, 9, 2, 0, "REVOICE's RANGE");
+    c.setMute(3, true); r.play(0.1); look(r, 45, 9, 2, 0, "REVOICE muted"); c.setMute(3, false);
+    c.setPitch(3); r.play(0.6); look(r, 45, 9, 2, 0, "PITCH +3");
+    c.setPitch(3.3); r.play(0.6); look(r, 45, 9, 2, 0.3, "PITCH +3.3: the note 30 cents up as a whole");
+    c.setPitch(0); r.play(0.6);
+    for (int s = 1; s < NSCALES; s++) { c.setKey(s); c.setScale(s); r.play(0.05); look(r, 45, s, s, 0, scaleName(s)); }
+    CHECK(seen > 500 && bent == 0, "25b: the fundamental stays (%d overtones looked at)", seen);
+    std::printf("  25b SCALE: %d overtones looked at, at most %.1f cents off their note (a tone's own detune is up to %d)\n", seen, wide * 100, (int)OFFSET_CENTS);
+    CHECK(g_allocs == 0 && finite(r.out), "25b: nothing allocated while playing");
+    // off again: as before
+    Run a(77), b(77); richSound(a.c, false); richSound(b.c, false);
+    b.c.setScale(3); b.c.engine.noteOn(45, 100); b.play(0.2); b.c.setScale(0); b.play(0.2); a.c.engine.noteOn(45, 100); a.play(0.4);
+    const Voice &va = a.c.engine.voice(0), &vb = b.c.engine.voice(0);
+    bool same = true; for (int i = 0; i < va.ns; i++) for (int j = 0; j < vb.ns; j++) if (va.skey[i] == vb.skey[j] && va.sseen[i] && vb.sseen[j] && std::fabs(va.sratio[i] / vb.sratio[j] - 1) > 1e-5f) same = false;
+    CHECK(same, "25b: SCALE off: the natural overtones again");
+}
+static void test25bStandIns() {
+    {   // the rule itself
+        float v[SH_N] = {}, o[SH_N]; bool p[SH_N] = {};
+        for (int n : {1, 2, 3, 4, 7, 8, 12, 40}) p[n - 1] = true;
+        v[2] = 5; v[4] = 7; v[5] = -3; v[99] = 2;   // h3 there; h5, h6, h100 not
+        standIns(v, p, o);
+        CHECK(o[2] == 5 && o[3] == 7 && o[6] == -3 && o[7] == 0 && o[0] == 0, "25b: h5's move on h4, h6's on h7, h3 its own");
+        int k = 0; for (float x : o) if (x != 0) k++;
+        CHECK(k == 3, "25b: h100 has nothing within an octave: it rests (%d)", k);
+    }
+    // played: TIMBRE's next point is PRUNEd of every tone REVOICE moved; as many tones are still moved there
+    int none = 0, runs = 0;
+    for (int seed = 1; seed <= 6; seed++) {
+        Run r(seed); Controller& c = r.c; richSound(c, false);
+        c.shapePull(0, REVOICE, 0.5, 0.1, 0.6, 0.6); c.shapeRelease();
+        const ShapeTable T = c.brain.shapes(REVOICE).back();
+        std::vector<Timbre> ts = c.brain.timbres();
+        Timbre cut = ts.back(); int want = 0;
+        for (float x : T.v) if (x != 0) want++;
+        cut.blocks.erase(std::remove_if(cut.blocks.begin(), cut.blocks.end(), [&](const Block& b) { return b.layer == HARM && b.slot > 1 && b.slot <= SH_N && T.v[b.slot - 1] != 0; }), cut.blocks.end());
+        bool has[SH_N] = {}; { const Plan pl = buildPlan(ts.back(), cut, ROAD, 0.4, 1); std::copy(pl.harm[1], pl.harm[1] + SH_N, has); }   // (those that play)
+        float on[SH_N]; standIns(T.v, has, on);
+        int can = 0; for (float x : on) if (x != 0) can++;
+        ts.push_back(cut);
+        std::vector<ShapeTable> L[NSHAPE]; for (int l = 0; l < NSHAPE; l++) L[l] = c.brain.shapes(l);
+        const double cs[NSHAPE] = {1, 0, 0};
+        c.brain.restore(ts, c.brain.pulls(), c.brain.moves(), c.brain.amps(), c.brain.history(), c.brain.idsNext(), (double)ts.size() - 1, 0, 0);
+        c.brain.restoreShapes(L, cs); c.restored();
+        auto moved = [&]() {
+            std::set<int> s; const Voice& v = c.engine.voice(0);
+            const Timbre tb = c.brain.at(c.brain.cursor());
+            for (int i = 0; i < v.ns; i++) if (v.sseen[i]) if (const Block* b = tb.find(v.skey[i])) if (b->layer == HARM && std::fabs(1200 * std::log2(v.sratio[i] / b->ratio) - b->cents) > 50) s.insert(b->slot);
+            return (int)s.size();
+        };
+        c.engine.noteOn(45, 100); r.play(0.2);
+        const int m = moved(); runs++;
+        CHECK(m == can, "25b: REVOICE on a point without its tones: %d moved (want %d of %d)", m, can, want);
+        if (!m) none++;
+        // the way between the two TIMBRE points: no tone jumps
+        double jump = 0; std::map<uint32_t, float> last;
+        for (int k = 0; k <= 100; k++) {
+            c.setCursor(TIMBRE, (double)ts.size() - 1 - k / 100.0); r.play(0.02);
+            const Voice& v = c.engine.voice(0);
+            for (int i = 0; i < v.ns; i++) if (v.sseen[i]) { auto it = last.find(v.skey[i]); if (it != last.end()) jump = std::max(jump, std::fabs(12 * std::log2((double)v.sratio[i] / it->second))); last[v.skey[i]] = v.sratio[i]; }
+        }
+        CHECK(jump < 0.6, "25b: between two TIMBRE points the stand-ins glide (%.2f st in a hundredth of the way)", jump);
+    }
+    CHECK(none == 0 && runs == 6 && g_allocs == 0, "25b: REVOICE never goes silent on a pruned point");
+}
+static void test25bReblend() {
+    // TIMBRE: as many tones as before, the share it says new; Undo; the pull slides
+    for (int seed = 1; seed <= 5; seed++) for (double u : {0.0, 0.5, 1.0}) {
+        Brain b(seed); for (int k = 0; k < 3; k++) { b.pull(SOUND, ADD, k / 2.0, 1); b.release(); }
+        const Timbre t0 = b.at(b.cursor()); const int n0 = t0.count(), c0 = b.count();
+        b.sweep(REBLEND, 0, 1, 0, u); b.sweep(REBLEND, 0, 1, 1, u);
+        const Timbre t1 = b.previewTarget(); int fresh = 0, kinds[2][3] = {};
+        for (const Block& x : t1.blocks) { if (!t0.find(x.id)) fresh++; kinds[1][x.layer]++; }
+        for (const Block& x : t0.blocks) kinds[0][x.layer]++;
+        int in = 0; for (size_t i = 1; i < t0.blocks.size(); i++) if (std::log2(std::max(1.0, t0.blocks[i].ratio)) <= SWEEP_TOP) in++;
+        const int want = std::max(1, (int)std::lround(thickShare(u) * in));
+        CHECK(t1.count() == n0 && std::abs(fresh - want) <= 0, "25b: TIMBRE RE-BLEND %.1f: %d tones, %d before; %d new (want %d)", u, t1.count(), n0, fresh, want);
+        CHECK((int)b.sweepCandidates()->size() == fresh && b.sweepLeaving() && (int)b.sweepLeaving()->size() == fresh, "25b: the SPECTRUM is told which");
+        if (u < 1) CHECK(kinds[0][0] == kinds[1][0] && kinds[0][2] == kinds[1][2], "25b: harmonics for harmonics, noise for noise (%d to %d, %d to %d; %d tones)", kinds[0][0], kinds[1][0], kinds[0][2], kinds[1][2], n0);
+        CHECK(b.release() && b.count() == c0 + 1 && b.undo() && b.count() == c0, "25b: one commit, one Undo");
+    }
+    { Brain b(3); b.sweep(REBLEND, 0, 1, 1, 1); CHECK(!b.release(), "25b: a plain sine has nothing to re-blend"); }
+    // VIBRATO and AMP
+    for (int amp = 0; amp < 2; amp++) {
+        Brain b(11 + amp); for (int k = 0; k < 4; k++) { b.pull(SOUND, ADD, k / 3.0, 1); b.release(); }
+        const int arc = amp ? REBLEND_AMP : REBLEND;
+        b.msweep(arc, 0, 1, 0, 1, 1); CHECK(!b.release(), "25b: nothing moves: nothing to re-blend");
+        b.msweep(amp ? ARC2 : ADD, 0.1, 0.7, amp ? 0.5 : 0.2, 0.8); b.release();
+        auto st = [&]() { return amp ? b.amp(b.acount() - 1) : b.move(b.mcount() - 1); };
+        auto depth = [&](const Wob& w) { return amp ? w.db + w.db2 : w.cents; };
+        const MoveState s0 = st(); const int other = amp ? b.mcount() : b.acount();
+        double mean0 = 0; for (const Wob& w : s0.w) mean0 += depth(w);
+        for (double u : {0.0, 1.0}) {
+            b.msweep(arc, 0, 1, 0, 0.5, u); b.msweep(arc, 0, 1, 0, 1, u); CHECK(b.release(), "25b: movement RE-BLEND commits");
+            const MoveState s1 = st(); int ch = 0; double mean1 = 0;
+            for (const Wob& w : s0.w) { const Wob* q = s1.find(w.id); if (!q || !q->moving() || std::fabs(depth(*q) - depth(w)) > 1e-3 * depth(w) || (amp && q->db < 1e-6)) ch++; }
+            for (const Wob& w : s1.w) mean1 += depth(w);
+            const int want = std::max(1, (int)std::lround(takeShare(u) * s0.w.size()));
+            CHECK(s1.w.size() == s0.w.size() && std::abs(ch - want) <= 1, "25b: %s RE-BLEND %.0f: %d moving (%d before), %d changed (want %d)", amp ? "AMP" : "VIBRATO", u, (int)s1.w.size(), (int)s0.w.size(), ch, want);
+            CHECK(mean1 > 0.6 * mean0 && mean1 < 1.6 * mean0, "25b: about as deep (%.2f of before)", mean1 / mean0);
+            CHECK((amp ? b.mcount() : b.acount()) == other, "25b: only its own line gets a point");
+            if (amp && u == 1) {   // (the plan plays the new rate, also after a second RE-BLEND)
+                b.msweep(arc, 0, 1, 0, 1, 1); b.release();
+                const MoveState s2 = st(); const auto L = b.makeAmpLine(); const MovePlan& P = L->base.back(); int bad = 0;
+                for (const Wob& w : s2.w) { const MEntry* e = findMove(P, w.id); if (!e || (w.db > 1e-6 && (std::fabs(e->swell - w.swell) > 1e-5 || e->seed != w.seed)) || (w.db2 > 1e-6 && (std::fabs(e->swell2 - w.swell2) > 1e-5 || e->seed2 != w.seed2))) bad++; }
+                CHECK(bad == 0 && P.e.size() >= s2.w.size(), "25b: AMP's new rhythm is what plays (%d not)", bad);
+                b.undo();
+            }
+            CHECK(b.undo(), "25b: Undo"); const MoveState s3 = st();
+            bool back = s3.w.size() == s0.w.size(); for (size_t i = 0; back && i < s0.w.size(); i++) back = s3.w[i].cents == s0.w[i].cents && s3.w[i].db == s0.w[i].db && s3.w[i].db2 == s0.w[i].db2;
+            CHECK(back, "25b: and all is as it was");
+        }
+        // on another TIMBRE point (other tones) as many are changed; and saving keeps it
+        b.msweep(arc, 0, 1, 0, 1, 0.3); b.release();
+        const size_t was = b.pulls().back().t.size();
+        b.sweep(REBLEND, 0, 1, 1, 1); b.release();
+        const Timbre T = b.commit(b.count() - 1); const std::vector<MovePoint>& P = amp ? b.amps() : b.moves();
+        const MoveState x0 = b.res(P[P.size() - 2], T, amp), x1 = b.res(P.back(), T, amp); size_t ch = 0;
+        for (const Wob& w : x1.w) { const Wob* q = x0.find(w.id); if (!q || q->cents != w.cents || q->db != w.db || q->db2 != w.db2) ch++; }
+        CHECK(x0.w.size() == x1.w.size() && ch == std::min(was, x0.w.size()), "25b: on other tones: %d of %d changed (the pull picked %d)", (int)ch, (int)x0.w.size(), (int)was);
+        LaneMarks L[NLANES], M[NLANES]; Brain d(5);
+        CHECK(decodeState(encodeState(b, L), d, M) && d.pulls().back().kind == (amp ? PULL_RE_AMP : PULL_RE), "25b: saved and back");
+        const std::vector<double> e0 = encodeState(b, L), e1 = encodeState(d, M); size_t df = 6;   // (after the next free ids and random state: a deal took some)
+         while (df < e0.size() && df < e1.size() && e0[df] == e1[df]) df++; CHECK(df == e0.size() && e0.size() == e1.size(), "25b: the same again (from %d of %d)", (int)df, (int)e0.size());
+    }
+    // REVOICE: as many moved as before, one by one as the pull goes; with a SCALE each jump is heard
+    for (int scale : {0, 2}) for (int seed = 1; seed <= 6; seed++) {
+        Controller c(seed); for (int k = 0; k < 5; k++) { c.pull(SOUND, ADD, k / 4.0, 1); c.release(); }
+        c.setKey(9); c.setScale(scale);
+        c.shapePull(0, REVOICE, 0.6, 0, 1, 0.75); c.shapeRelease();
+        const ShapeTable o = c.brain.shapes(REVOICE).back(); int n0 = 0; for (float x : o.v) if (x != 0) n0++;
+        ShapeTable prev = o; int steps = 0; bool one = true, count = true;
+        for (int k = 0; k <= 100; k++) {
+            c.shapePull(2, REVOICE, 1, 0, 1, k / 100.0, 45); const ShapeTable& t = c.brain.shapeHeld();
+            int d = 0, n = 0; for (int i = 0; i < SH_N; i++) { if (t.v[i] != prev.v[i]) d++; if (t.v[i] != 0) n++; }
+            if (d) steps++;
+            if (d > 2) one = false;
+            if (n != n0) count = false;
+            prev = t;
+        }
+        int kept = 0; for (int i = 0; i < SH_N; i++) if (o.v[i] != 0 && prev.v[i] == o.v[i]) kept++;
+        CHECK(one && count && steps == n0 && kept == 0, "25b: REVOICE RE-BLEND: %d jumps for %d tones, %d as they were, %s, %s", steps, n0, kept, one ? "one at a time" : "TOGETHER", count ? "as many" : "NOT AS MANY");
+        if (scale) for (int i = 1; i < SH_N; i++) if (prev.v[i] != 0) { const double h = 45 + 12 * std::log2(i + 1.0); CHECK(std::fabs(revoiceTo(h, h, prev.v[i], 9, 2) - snapHome(h, 9, 2)) > 0.5, "25b: a jump to the note it is on"); }
+        CHECK(c.shapeRelease() && c.brain.scount(REVOICE) == 3 && c.undo() && c.brain.scount(REVOICE) == 2, "25b: REVOICE: one commit, one Undo");
+    }
+    // VOWEL: as deep, slides; FM: never more than two modulators, no jump on the way, the carriers the same
+    for (int seed = 1; seed <= 8; seed++) {
+        Controller c(seed); for (int k = 0; k < 5; k++) { c.pull(SOUND, ADD, k / 4.0, 1); c.release(); }
+        c.shapePull(2, VOWEL, 1, 0, 1, 1); CHECK(!c.shapeRelease(), "25b: no vowel: nothing to re-blend");
+        c.shapePull(0, VOWEL, 0.3, 0.4, 0.5, 0.8); c.shapeRelease();
+        const ShapeTable o = c.brain.shapes(VOWEL).back(); ShapeTable prev = o; double jump = 0, lo0 = 0, lo1 = 0, dif = 0, hi = -99;
+        for (int k = 0; k <= 50; k++) { c.shapePull(2, VOWEL, 1, 0, 1, k / 50.0); const ShapeTable& t = c.brain.shapeHeld(); for (int i = 0; i < SH_N; i++) jump = std::max(jump, (double)std::fabs(t.v[i] - prev.v[i])); prev = t; }
+        for (int i = 0; i < SH_N; i++) { lo0 = std::min(lo0, (double)o.v[i]); lo1 = std::min(lo1, (double)prev.v[i]); hi = std::max(hi, (double)prev.v[i]); dif = std::max(dif, (double)std::fabs(o.v[i] - prev.v[i])); }
+        CHECK(jump < 1.5 && std::fabs(lo0 - lo1) < 4 && hi <= 1e-3 && dif > 6, "25b: VOWEL RE-BLEND: %.1f dB deep, %.1f before; %.1f apart; %.2f a step", lo1, lo0, dif, jump);
+        CHECK(c.shapeRelease() && c.undo(), "25b: VOWEL: one commit, one Undo");
+        for (int k = 0; k < 3; k++) { c.shapePull(0, FM, 0.2 + 0.3 * k, 0, 1, 0.8); c.shapeRelease(); }
+        const ShapeTable f = c.brain.shapes(FM).back(); prev = f; double fj = 0; int over = 0, cars = 0, same = 0;
+        auto dep = [](const ShapeTable& t, int i, int m) { for (int q = 0; q < FM_GLIDE; q++) if (t.fm[i][q] == m) return (double)t.fd[i][q]; return 0.0; };
+        for (int k = 0; k <= 400; k++) {
+            c.shapePull(2, FM, 1, 0, 1, k / 400.0); const ShapeTable& t = c.brain.shapeHeld();
+            for (int i = 0; i < SH_N; i++) { int n = 0; for (int q = 0; q < FM_GLIDE; q++) if (t.fm[i][q]) n++; if (n > FM_SLOTS) over++; for (int m = 1; m <= FM_MOD_MAX; m++) fj = std::max(fj, std::fabs(dep(t, i, m) - dep(prev, i, m))); }
+            prev = t;
+        }
+        for (int i = 0; i < SH_N; i++) { if ((f.fm[i][0] != 0) != (prev.fm[i][0] != 0)) over++; if (f.fm[i][0]) { cars++; for (int m = 1; m <= FM_MOD_MAX; m++) if (dep(f, i, m) > 0 && dep(prev, i, m) > 0) same++; } }
+        CHECK(over == 0 && cars > 0 && same == 0 && fj < 0.6, "25b: FM RE-BLEND: %d carriers, %d old modulators left, %.2f a step", cars, same, fj);
+        CHECK(c.shapeRelease() && c.undo(), "25b: FM: one commit, one Undo");
+    }
+    // held and let go while a note sounds, every lane at once: no clicks to infinity, nothing allocated by the audio
+    Run r(9); richSound(r.c, true); Controller& c = r.c; c.setScale(2); c.randomCommits(63, 3); c.engine.noteOn(40, 100); r.play(0.2); g_allocs = 0;
+    for (int l = 0; l < 6; l++) {
+        for (int k = 0; k <= 20; k++) { if (l == 0) c.sweep(REBLEND, 0.1, 0.8, k / 20.0, 0.6); else if (l < 3) c.msweep(l + 2, 0.1, 0.8, 0, k / 20.0, 0.6); else c.shapePull(2, l - 3, 0.6, 0.1, 0.8, k / 20.0, 40); r.play(0.02); }
+        if (l < 3) c.release(); else c.shapeRelease();
+        r.play(0.1);
+    }
+    CHECK(finite(r.out) && peakOf(r.out) <= 1.0 && g_allocs == 0, "25b: RE-BLEND while a note sounds (peak %.2f)", peakOf(r.out));
+}
 int main(int argc, char** argv) {
+    if (argc > 1 && std::string(argv[1]) == "26") { testReblendKey(); test25bStandIns(); test25bReblend(); std::printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails ? 1 : 0; }   // (engine_test 26: the newest)
     if (argc > 1 && std::string(argv[1]) == "save") { testPacked(); std::printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails ? 1 : 0; }
     if (argc > 1 && std::string(argv[1]) == "shown") { test25aShown(); return fails ? 1 : 0; }
     if (argc > 1 && std::string(argv[1]) == "25") { testCutHz(); test22a(); test24b(); test25a(); std::printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails ? 1 : 0; }   // (engine_test 25: the newest)
@@ -3049,6 +3251,7 @@ int main(int argc, char** argv) {
     test22a();
     test24b();
     test25a();
+    testReblendKey(); test25bStandIns(); test25bReblend();
     if (argc > 1) render(argv[1]);
     std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
     return fails ? 1 : 0;

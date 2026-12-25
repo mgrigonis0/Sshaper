@@ -886,8 +886,8 @@ int main(int argc, char** argv) {
             for (int k = 0; k <= 40; k++) {
                 const double u = k / 40.0;
                 auto pc = [](double x) { return std::to_string((int)std::lround(x * 100)) + " %"; };
-                ok = ok && shd::amountWord(0, 0, u) == pc(sh::thickShare(u)) && shd::amountWord(0, 2, u) == pc(sh::thickShare(u)) && shd::amountWord(0, 1, u) == pc(u);
-                for (int l = 1; l < 6; l++) ok = ok && shd::amountWord(l, 1, u) == pc(sh::takeShare(u));
+                ok = ok && shd::amountWord(0, 0, u) == pc(sh::thickShare(u)) && shd::amountWord(0, 2, u) == pc(sh::thickShare(u)) && shd::amountWord(0, 1, u) == pc(sh::thickShare(u));
+                for (int l = 1; l < 6; l++) for (int a : {1, 2}) ok = ok && shd::amountWord(l, a, u) == pc(sh::takeShare(u));
                 ok = ok && shd::amountWord(3, 0, u) == std::to_string(sh::revoiceSt(u)) + " st" && shd::amountWord(4, 0, u) == std::to_string(sh::vowelPeaks(u)) + " peaks" && shd::amountWord(5, 0, u) == "h" + std::to_string(sh::fmMod(u));
             }
             CHECK(ok, "24a: every tool's amount reads what the engine takes");
@@ -912,11 +912,17 @@ int main(int argc, char** argv) {
         v.setTool(2, 0, 0.5); v.mouseDown(200, 20); v.mouseUp();
         CHECK(sk.log[sk.log.size() - 2].rfind("msweep 1 ", 0) == 0, "AMP: a movement sweep at the amount's speed (%s)", sk.log[sk.log.size() - 2].c_str());
         for (int l : {1, 2}) {   // CALM: its amount goes along (few .. all)
-            v.setTool(l, 1, 0.3); v.mouseDown(200, 20); v.mouseUp();
+            v.setTool(l, 2, 0.3); v.mouseDown(200, 20); v.mouseUp();
             const std::string& m = sk.log[sk.log.size() - 2];
             CHECK(m.rfind("msweep 2 ", 0) == 0 && m.size() > 5 && m.substr(m.size() - 5) == " 0.30", "CALM: a movement sweep with its amount (%s)", m.c_str());
         }
-        v.setTool(5, 1, 0.5); v.mouseDown(200, 20); v.mouseUp();
+        for (int l = 0; l < 6; l++) {   // 25b: RE-BLEND, the middle tool of every lane
+            v.setTool(l, 1, 0.3); v.mouseDown(200, 20); v.mouseUp();
+            const std::string& m = sk.log[sk.log.size() - 2];
+            const char* want[] = {"sweep 3 ", "msweep 3 ", "msweep 4 ", "ssweep 2 0 ", "ssweep 2 1 ", "ssweep 2 2 "};
+            CHECK(m.rfind(want[l], 0) == 0 && m.substr(m.size() - 5) == " 0.30" && v.readout().find("re-blend") != std::string::npos, "RE-BLEND on lane %d: its own sweep with its amount (%s; %s)", l, m.c_str(), v.readout().c_str());
+        }
+        v.setTool(5, 2, 0.5); v.mouseDown(200, 20); v.mouseUp();
         CHECK(sk.log[sk.log.size() - 2].rfind("ssweep 1 2 ", 0) == 0, "FM LESS: a SHAPE take-away sweep (%s)", sk.log[sk.log.size() - 2].c_str());
         const double tn[] = {0.0, 0, 0, 0, 8, 0, 1.0 / 7, -6, 0, 0, 2, 1.4, 0.4, -20, 2, 0.3, 4, 2.8, -1, -12, 0, 0, 16, -1.2};
         v.setTones(tn, 24);

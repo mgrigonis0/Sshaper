@@ -7,10 +7,30 @@
 4. Quit Live completely if an older Sshaper was loaded (Live keeps loaded externals in memory), then drag
    `Sshaper.amxd` onto a MIDI track. Use a fresh copy: a copy saved inside an older set keeps the old layout.
 
-The Max window should print `sshaper~ 2026-12-25a`, `sshaper.line: 2026-12-25a`, `sshaper.eq: 2026-12-25a`,
-`sshaper.show: 2026-12-25a` and `patch 2026-12-25a`.
+The Max window should print `sshaper~ 2026-12-25b`, `sshaper.line: 2026-12-25b`, `sshaper.eq: 2026-12-25b`,
+`sshaper.show: 2026-12-25b` and `patch 2026-12-25b`.
 
-## This build (2026-12-25a): what to check
+## This build (2026-12-25b): what to check
+RE-BLEND, overtones in key, REVOICE's stand-ins, the two console errors of 25a, and the lighter sound engine. Use a fresh copy of
+Sshaper.amxd. A set saved with this build does not open in 25a, so keep a copy of the sets you care about.
+Only Live can show these, please try them first:
+1. **CPU**: it should be clearly lower than 25a with the same set.
+2. **Saving**: a set with many commits: save, close, open: every point is there, and the Max window has no "memory lines are too long" any
+   more. Open one of your older sets too.
+3. **PAD**: point at the lanes: no "text_measure" error in the Max window.
+4. **SPECTRUM** and the lane display while notes play: they draw as before.
+5. **RE-BLEND's picture** on each lane: drag its amount: the ring makes half a turn and fills blue.
+
+The rest:
+6. **RE-BLEND** (the middle tool of every lane; on TIMBRE in BLEND's place): as much as before, rolled anew. First put something on the lane with
+   ADD, then press RE-BLEND on the SPECTRUM. The amount: how much of what is there changes. Higher on the SPECTRUM: further from the old to the
+   new. On REVOICE the tones jump to their new notes one by one instead. It has nothing to do on a plain sine or an empty lane.
+7. **SCALE** (EDIT): with a scale chosen every overtone is in key, also where REVOICE does nothing or is muted. INHARMONIC, NOISE and FM's side
+   tones stay free. SCALE off sounds as before.
+8. **REVOICE over TIMBRE points**: PRUNE the sound after a REVOICE commit: the moves now go to the nearest tones that are left (before, they went silent).
+9. **CALM** under 100 %: on another TIMBRE point it now calms the nearest moving tone. An old set with such a CALM can sound a little different there.
+
+## 2026-12-25a: what to check
 Everything agreed on 2026-12-24 and 25. Use a fresh copy of Sshaper.amxd: the device is now 950 wide.
 Only Live can show these, please try them first:
 1. **Undo** (Sshaper's button): turn a few knobs, drag a point, commit, move the PAD's dot, Reset lines, GLOBAL, RANDOM ACTION. Each

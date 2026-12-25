@@ -28,6 +28,8 @@ const banned = [[/\blet\s/, "let"], [/\bconst\s/, "const"], [/=>/, "arrow functi
 const found = banned.filter(b => b[0].test(code)).map(b => b[1]);
 expect(found.length === 0, "ES5 only (no " + (found.join(", ") || "later syntax") + ")");
 expect(!/[^\x00-\x7f]/.test(src), "plain ASCII");
+const fnames = (src.match(/^function\s+\w+/gm) || []).map(f => f.replace(/^function\s+/, "")), twice = fnames.filter((f, k) => fnames.indexOf(f) !== k);
+expect(twice.length === 0, "no function defined twice (" + (twice.join(", ") || "the later one would win") + ")");
 const LANE_IN = ["mode", "mmode", "amode", "rvmode", "vwmode", "svmode", "order", "morder", "aorder", "rvorder", "vworder", "svorder",
     "tpos", "mpos", "apos", "rvpos", "vwpos", "svpos"];
 const INS = {header: ["page", "canundo"],
@@ -286,41 +288,55 @@ if (kind === "list") {
     send("page", 0);
     const words = () => texts().map(e => e[0]).join("");
     const t = words();
-    expect(["TIMBRE", "REVOICE", "VOWEL", "FM", "VIBRATO", "AMP", "ADD", "BLEND", "PRUNE", "64 %", "50 %", "46 %", "Drag"].every(w => t.indexOf(w) >= 0) && !/PITCH|sparse|thick|POS|point/.test(t),
+    expect(["TIMBRE", "REVOICE", "VOWEL", "FM", "VIBRATO", "AMP", "ADD", "RE-BLEND", "PRUNE", "64 %", "55 %", "46 %", "Drag"].every(w => t.indexOf(w) >= 0) && !/PITCH|sparse|thick|POS|point/.test(t),
         "the lanes, TIMBRE's tools and their amounts (" + t + ")");
     const cyRow = l => ctx.rowY(ctx.ROW_LANE.indexOf(l)) + ctx.RH / 2;
     const at = (l, dx) => ctx.onclick(ctx.LIST_X0 + dx, cyRow(l));
     const row = l => at(l, 10);
     sent.length = 0; row(5);
     expect(sent.join(", ") === "focus 5, tool 5 0 0.226", "FM opened: focus 5, its ADD ready (" + sent.join(", ") + ")");
-    expect(words().indexOf("LESS") >= 0 && words().indexOf("h8") >= 0, "FM's tools");
+    expect(words().indexOf("LESS") >= 0 && words().indexOf("RE-BLEND") >= 0 && words().indexOf("h8") >= 0, "FM's tools");
     // a tool: a press on its word picks it, a press on its picture sets the amount there, a drag goes on, a double-click its usual one
-    const q = ctx.toolRect(5, 1), amtX = a => q[0] + ctx.PIC_DX + ctx.PIC_W * a;
+    const q = ctx.toolRect(5, 2), amtX = a => q[0] + ctx.PIC_DX + ctx.PIC_W * a;
     sent.length = 0; ctx.onclick(amtX(0.9), q[1] + 8);
-    expect(sent.join(", ") === "tool 5 1 0.5" && ctx.drag === null, "a press on LESS's word picks it at its amount (" + sent.join(", ") + ")");
+    expect(sent.join(", ") === "tool 5 2 0.5" && ctx.drag === null, "a press on LESS's word picks it at its amount (" + sent.join(", ") + ")");
     ctx.onclick(amtX(0.25), q[1] + 40);
-    expect(Math.abs(ctx.amt[5][1] - 0.25) < 1e-9, "a press on its picture, a quarter along: 0.25 at once (" + sent[sent.length - 1] + ")");
+    expect(Math.abs(ctx.amt[5][2] - 0.25) < 1e-9, "a press on its picture, a quarter along: 0.25 at once (" + sent[sent.length - 1] + ")");
     ctx.ondrag(amtX(0.75), q[1] + 40, 1);
-    expect(Math.abs(ctx.amt[5][1] - 0.75) < 1e-9 && words().indexOf("79 %") >= 0, "dragged to three quarters: 0.75, reads 79 %");
-    ctx.ondrag(q[0] + 900, q[1], 1); expect(ctx.amt[5][1] === 1, "past the end: all");
+    expect(Math.abs(ctx.amt[5][2] - 0.75) < 1e-9 && words().indexOf("79 %") >= 0, "dragged to three quarters: 0.75, reads 79 %");
+    ctx.ondrag(q[0] + 900, q[1], 1); expect(ctx.amt[5][2] === 1, "past the end: all");
     ctx.ondrag(q[0] + 900, q[1], 0); const n0 = sent.length; ctx.ondrag(q[0], q[1], 1);
     expect(sent.length === n0, "let go: no more dragging");
-    ctx.ondblclick(q[0] + 50, q[1] + 30); expect(ctx.amt[5][1] === 0.5, "a double-click: its usual amount");
+    ctx.ondblclick(q[0] + 50, q[1] + 30); expect(ctx.amt[5][2] === 0.5, "a double-click: its usual amount");
     row(0); sent.length = 0; row(5);
-    expect(sent.join(", ") === "focus 5, tool 5 1 0.5", "each lane keeps its picked tool");
+    expect(sent.join(", ") === "focus 5, tool 5 2 0.5", "each lane keeps its picked tool");
     sent.length = 0; send("reset"); expect(sent.join(", ") === "tool 5 0 0.226", "Reset: the tools as at first");
     // every picture: nine bars exactly, inside its cell, at every amount
     let nineOk = true, inside = true;
     for (let l = 0; l < 6; l++) for (let i = 0; i < ctx.TOOLS[l].length; i++) for (let a = 0; a <= 1.0001; a += 0.05) {
         const c = ctx.toolRect(l, i), h = c[3] < 60 ? 24 : 42, y = c[1] + c[3] - 7.5 - h;
         ops.length = 0; ctx.nine(l, i, Math.min(1, a), [1, 1, 1], c[0] + 8.4, y, 83.2, h);
-        if (ops.filter(o => o[0] === "fill").length !== 9) nineOk = false;
+        if (i !== 1 && ops.filter(o => o[0] === "fill").length !== 9) nineOk = false;
+        if (i === 1 && ops.filter(o => o[0] === "arc").length < 2) nineOk = false;
+        for (const o of ops) if (o[0] === "arc" && (o[1] - o[3] < c[0] + 3 || o[1] + o[3] > c[0] + c[2] - 3 || o[2] - o[3] - 0.75 < c[1] + ctx.WORD_H - 4 || o[2] + o[3] + 0.75 > c[1] + c[3] - 3)) inside = false;
         for (const o of ops) {
             const pts = o[0] === "rectangle" ? [[o[1], o[2]], [o[1] + o[3], o[2] + o[4]]] : /_to$/.test(o[0]) ? [[o[1], o[2]]] : [];
-            for (const p of pts) if (p[0] < c[0] + 3 || p[0] > c[0] + c[2] - 3 || p[1] < y - 1e-6 || p[1] > y + h + 1e-6 || p.some(isNaN)) inside = false;
+            for (const p of pts) if (p[0] < c[0] + 3 || p[0] > c[0] + c[2] - 3 || p[1] < (i === 1 ? c[1] + 14 : y - 1e-6) || p[1] > (i === 1 ? c[1] + c[3] - 3 : y + h + 1e-6) || p.some(isNaN)) inside = false;
         }
     }
-    expect(nineOk && inside, "24a: every tool's picture is nine bars, inside its cell, at every amount");
+    expect(nineOk && inside, "24a, 25b: every tool's picture is nine bars, RE-BLEND's a ring, inside its cell, at every amount");
+    {   // 25b: RE-BLEND the middle tool of every lane; its mark goes from white to blue; each lane has its own; its amount's words
+        expect(ctx.TOOLS.every(t => t.length === 3 && t[1] === "RE-BLEND"), "25b: RE-BLEND in the middle of every lane");
+        const N = [0, 0, 1], seen = {}, cols = f => { ops.length = 0; ctx.reMark(l, 50, 50, 14.4, 10.4, f, N); return ops.filter(o => o[0] === "set_source_rgba").map(o => o.slice(1, 4).join()); };
+        let l, go = true;
+        for (l = 0; l < 6; l++) {
+            const w = ctx.C.text.join(), a = cols(0), b = cols(1);
+            if (!a.every(c => c === w) || b.filter(c => c === "0,0,1").length < b.length - 1) go = false;
+            seen[JSON.stringify(ops)] = 1;
+        }
+        expect(go && Object.keys(seen).length === 6, "25b: the mark in the ring is white at nothing, blue at all, another on each lane");
+        expect(ctx.amountT(0, 1, 0) === "10 %" && ctx.amountT(3, 1, 0) === "15 %" && ctx.amountT(3, 1, 1) === "100 %", "25b: RE-BLEND's amount in words");
+    }
     let cells = true;
     for (let l = 0; l < 6; l++) { const n = ctx.TOOLS[l].length; for (let i = 0; i < n; i++) { const c = ctx.toolRect(l, i); if (i && c[1] <= ctx.toolRect(l, i - 1)[1] + ctx.toolRect(l, i - 1)[3]) cells = false; if (i === n - 1 && Math.abs(c[1] + c[3] - ctx.Y1) > 1e-6) cells = false; } }
     expect(cells, "the cells level with the shelves, down to the content's foot");

@@ -7,12 +7,14 @@
 //     nothing), the mode's word (a click: the next of Drag, Path, Seq), the ORDER arrow (a click: the next of up, down,
 //     random; dim on Drag, where it does nothing). A click anywhere else on a shelf opens the lane's page; its shelf has
 //     the blue bar and runs on into its tools;
-//   the tools (x 100.6 .. 200.6): each a cell with its word, its amount in its own unit and a picture of exactly nine
-//     bars that redraws with the amount. A press on the picture sets the amount to that place (the picture's left edge the
-//     least, its right edge the most) and a drag goes on from there; a press on the word's row only picks the tool; a
-//     double-click: its usual amount. The blue fill and the white mark end at the amount's place. Blue: what the
-//     picked tool does; light grey: the same in the others; dark grey: what it leaves alone. One tool is always picked
-//     (each lane keeps its own, and its amounts, until the device is loaded again or Reset); a press on the SPECTRUM uses it.
+//   the tools (x 100.6 .. 200.6), three a lane: ADD, RE-BLEND (25b: as much as before, rolled anew; the amount: how much of
+//     it changes) and the lane's take-away. Each is a cell with its word, its amount in its own unit and a picture that
+//     redraws with the amount: exactly nine bars; RE-BLEND's is a ring of two arrows with a small mark in it. A press on
+//     the picture sets the amount to that place (the picture's left edge the least, its right edge the most) and a drag
+//     goes on from there; a press on the word's row only picks the tool; a double-click: its usual amount. The blue fill
+//     and the white mark end at the amount's place. Blue: what the picked tool does; light grey: the same in the others;
+//     dark grey: what it leaves alone. One tool is always picked (each lane keeps its own, and its amounts, until the
+//     device is loaded again or Reset); a press on the SPECTRUM uses it.
 //
 // in:  page <0..4> (a lane, FILTER, AMP, EDIT, PAD), mode, mmode, amode, rvmode, vwmode, svmode <0..2>, order, morder,
 //      aorder, rvorder, vworder, svorder <0..2>, tpos, mpos, apos, rvpos, vwpos, svpos <0..100>, mmute, amute, rvmute,
@@ -50,8 +52,9 @@ var POS_R = 7.5, POS_W = 15, POS_H = 15;                           // the POS kn
 // the rows top to bottom: the engine's lane numbers (0 TIMBRE, 1 VIBRATO, 2 AMP, 3 REVOICE, 4 VOWEL, 5 FM)
 var ROW_LANE = [0, 3, 4, 5, 1, 2];
 var NAME = ["TIMBRE", "VIBRATO", "AMP", "REVOICE", "VOWEL", "FM"];
-var TOOLS = [["ADD", "BLEND", "PRUNE"], ["ADD", "CALM"], ["ADD", "CALM"], ["ADD", "RETURN"], ["ADD", "FLATTEN"], ["ADD", "LESS"]];
-var USUAL = [[0.6, 0.5, 0.4], [0.6, 0.5], [0.667, 0.5], [0.55, 0.5], [0.375, 0.5], [0.226, 0.5]];   // each tool's amount at first (mockup tools_v13)
+var RE = "RE-BLEND";
+var TOOLS = [["ADD", RE, "PRUNE"], ["ADD", RE, "CALM"], ["ADD", RE, "CALM"], ["ADD", RE, "RETURN"], ["ADD", RE, "FLATTEN"], ["ADD", RE, "LESS"]];
+var USUAL = [[0.6, 0.5, 0.4], [0.6, 0.5, 0.5], [0.667, 0.5, 0.5], [0.55, 0.5, 0.5], [0.375, 0.5, 0.5], [0.226, 0.5, 0.5]];   // each tool's amount at first (mockup tools_v13)
 var PIC_DX = 8.4, PIC_W = 83.2, WORD_H = 17;                       // a cell's picture, from its left edge: the whole amount over its width; the word's row
 var MODE_M = ["mode", "mmode", "amode", "rvmode", "vwmode", "svmode"];
 var ORDER_M = ["order", "morder", "aorder", "rvorder", "vworder", "svorder"];
@@ -137,8 +140,7 @@ function drawShelves() {
 function share(l, a) { var lo = l === 0 ? 0.1 : 0.15; return lo + (1 - lo) * a; }
 var BARS = [[2, "2 bars"], [1, "1 bar"], [0.5, "1/2"], [0.25, "1/4"], [0.125, "1/8"], [0.0625, "1/16"], [0.03125, "1/32"]];
 function amountT(l, i, a) {   // as show.h amountWord (tools/tests/display_test.cpp checks that one against the engine)
-    if (l === 0 && i === 1) return Math.round(a * 100) + " %";
-    if (l === 0 || i === 1) return Math.round(share(l, a) * 100) + " %";
+    if (l === 0 || i) return Math.round(share(l, a) * 100) + " %";
     if (l === 1) return (0.4 * Math.pow(0.125, a)).toFixed(2) + " s";
     if (l === 3) return (1 + Math.round(11 * a)) + " st";
     if (l === 4) return (2 + Math.round(8 * a)) + " peaks";
@@ -156,15 +158,15 @@ function soft(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
 var HILLS = [[0.15, 0.55, 1, 0.55, 0.15, 0.55, 1, 0.55, 0.15], [0.15, 1, 0.15, 0.15, 1, 0.15, 0.15, 1, 0.15], [0.15, 1, 0.15, 1, 0.15, 1, 0.15, 1, 0.15]];
 var SWELL = [[0.12, 0.3, 0.56, 0.86, 1, 0.86, 0.56, 0.3, 0.12]].concat(HILLS);
 var STUB = 0.07, BAR_W = 3.2;                                      // a tone that is not there: a stub, so there are always nine
-var T_ADD = [1, 3, 0, 2], T_BLEND = [2, 0, 3, 1], T_PRUNE = [0, 3, 6, 1, 4, 7, 2, 5, 0], FAN = [1, 0.72, 0.5, 0.32, 0.18];
+var T_ADD = [1, 3, 0, 2], T_PRUNE = [0, 3, 6, 1, 4, 7, 2, 5, 0], FAN = [1, 0.72, 0.5, 0.32, 0.18];
 // the picture: nine bars in x .. x + w, y .. y + h; what the tool changes it changes bar by bar, in the colour N
 function nine(l, i, a, N, x, y, w, h) {
+    if (i === 1) { reRing(l, share(l, a), N, x + w / 2, y + h / 2); return; }
     var S = C.same, turn = function (j, n) { return soft(share(l, a) * n - j); };
     var bar = function (cx, k, c, lift) { rect(cx - BAR_W / 2, y + h - (lift || 0) - h * k, BAR_W, h * k, c); };
     for (var k = 0; k < 9; k++) {
         var cx = x + 1.6 + k * (w - 3.2) / 8, odd = k % 2, j = k >> 1, g, t, b, e, z;
         if (l === 0 && i === 0) { g = odd ? turn(T_ADD[j], 4) : 1; bar(cx, lerp(STUB, 1 - 0.075 * k, g), odd && g > 0.02 ? N : S); }
-        else if (l === 0 && i === 1) { g = odd ? soft((0.4 + 0.6 * a) * 4 - T_BLEND[j]) : 1; bar(cx, odd ? lerp(STUB, 0.25 + 0.1 * k, g) : 1 - 0.1 * k, odd ? N : S); }
         else if (l === 0) { g = k ? turn(T_PRUNE[k], 8) : 0; bar(cx, lerp(1 - 0.075 * k, STUB, g), g > 0.5 ? N : S); }
         else if (l === 3) {   // every other bar lifted by the semitones
             g = odd ? (i ? 1 - turn(j, 4) : 1) : 0; t = i ? 9 : 1 + Math.round(11 * a);
@@ -189,6 +191,63 @@ function bend(cx, y, h, amp, n, c) {   // a bar bent n times to and fro
     for (k = 0; k <= m; k++) { t = k / m; if (k) mgraphics.line_to(cx - BAR_W / 2 + amp * Math.sin(2 * Math.PI * n * t), y + h * t); else mgraphics.move_to(cx - BAR_W / 2, y); }
     for (k = m; k >= 0; k--) { t = k / m; mgraphics.line_to(cx + BAR_W / 2 + amp * Math.sin(2 * Math.PI * n * t), y + h * t); }
     mgraphics.close_path(); mgraphics.fill();
+}
+// RE-BLEND (user 12-25: mockup recast_v7), the middle tool of every lane: a ring of two arrows that makes half a turn and fills
+// with the amount, and in it one small mark in the lane's own manner that goes from an old one to a new one; f: 0 .. 1
+function reRing(l, f, N, cx, cy) {
+    var r = 12.4, P = Math.PI, k, g, a0, a1;
+    for (k = 0; k < 2; k++) {
+        a0 = -P * 0.9 + (k + f) * P; a1 = a0 + P * 0.68; g = clamp(f * 2 - k, 0, 1);
+        arcTo(cx, cy, r, a0, a1, C.same);
+        if (g > 0.02) arcTo(cx, cy, r, a0, lerp(a0, a1, g), N);
+        head(cx + r * Math.cos(a1), cy + r * Math.sin(a1), a1 + P / 2 + 0.1, 3.4, g > 0.97 ? N : C.same);
+    }
+    reMark(l, cx, cy, 14.4, 10.4, f, N);
+}
+function arcTo(cx, cy, r, a0, a1, c) { col(c); mgraphics.set_line_width(1.5); mgraphics.new_path(); mgraphics.arc(cx, cy, r, a0, a1); mgraphics.stroke(); }
+function head(px, py, ang, z, c) {
+    col(c); mgraphics.new_path(); mgraphics.move_to(px + z * Math.cos(ang), py + z * Math.sin(ang));
+    mgraphics.line_to(px + z * 0.9 * Math.cos(ang + 2.3), py + z * 0.9 * Math.sin(ang + 2.3)); mgraphics.line_to(px + z * 0.9 * Math.cos(ang - 2.3), py + z * 0.9 * Math.sin(ang - 2.3)); mgraphics.close_path(); mgraphics.fill();
+}
+function mix(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
+var RE_MARK = [   // five parts each: the old one, the new one
+    [[1, 0.72, 0.5, 0.34, 0.22], [0.36, 1, 0.5, 0.86, 0.62]], null,
+    [[0.28, 0.64, 1, 0.64, 0.28], [1, 0.36, 0.72, 0.24, 0.86]],
+    [[0, 0.25, 0.5, 0.75, 1], [0.75, 0.25, 1, 0, 0.5]]
+];
+// the mark in the ring: the change goes through it from left to right, white the old, N the new
+function reMark(l, cx, cy, w, h, f, N) {
+    var A = C.text, x0 = cx - w / 2, y1 = cy + h / 2, b = 2, k, q, u, v, g, z, py, px, ox, oy, ph = 0, m = 72;
+    var at = function (u, wd) { return soft((f * (1 + wd) - u) / wd); };
+    if (l === 1 || l === 4) {
+        mgraphics.set_line_width(1.6);
+        for (q = 0; q <= m; q++) {
+            u = q / m; g = at(u, 0.3); px = x0 + w * u;
+            if (l === 1) { py = cy - h * lerp(0.3, 0.46, g) * Math.sin(2 * Math.PI * ph); ph += lerp(1.5, 3.5, g) / m; }
+            else {
+                v = 0.45 * Math.exp(-Math.pow((u - 0.2) / 0.12, 2)) + Math.exp(-Math.pow((u - 0.7) / 0.15, 2));
+                z = Math.exp(-Math.pow((u - 0.28) / 0.13, 2)) + 0.6 * Math.exp(-Math.pow((u - 0.82) / 0.1, 2));
+                py = y1 - 0.8 - (h - 1.6) * Math.min(1, lerp(v, z, g));
+            }
+            if (q) { col(mix(A, N, g)); mgraphics.new_path(); mgraphics.move_to(ox, oy); mgraphics.line_to(px + 0.12, py); mgraphics.stroke(); }
+            ox = px; oy = py;
+        }
+        return;
+    }
+    if (l === 5) {   // FM: the tone stays, its side tones go out, the outer pair first
+        rect(cx - 1, y1 - h, 2, h, A);
+        for (q = 1; q < 3; q++) {
+            g = at((2 - q) * 0.45 + 0.2, 0.35); z = q === 1 ? lerp(2.6, 3.9, g) : lerp(5.2, w / 2 - 0.7, g); v = h * (q === 1 ? lerp(0.62, 0.3, g) : lerp(0.26, 0.72, g));
+            for (k = -1; k < 2; k += 2) rect(cx + k * z - 0.75, y1 - v, 1.5, v, mix(A, N, g));
+        }
+        return;
+    }
+    for (k = 0; k < 5; k++) {
+        g = at(k / 5 + 0.1, l === 3 ? 0.06 : 0.3); v = lerp(RE_MARK[l][0][k], RE_MARK[l][1][k], g); px = x0 + k * (w - b) / 4;
+        if (l === 3) rect(px - 0.45, y1 - 2 - (h - 2) * v, b + 0.9, 2, mix(A, N, g));
+        else if (l === 2) rect(px, cy - h * v / 2, b, h * v, mix(A, N, g));
+        else rect(px, y1 - h * v, b, h * v, mix(A, N, g));
+    }
 }
 // where the amount is (user 12-24: B of mockup tool_mark_v1): a blue fill behind the picture up to it, as the sliders on
 // EDIT, and a white mark at the foot

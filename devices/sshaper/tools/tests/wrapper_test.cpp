@@ -149,7 +149,32 @@ static void testCmdZ() {
     M.wait(12000); M.press("undo"); CHECK(M.points() == 3, "and its Undo goes on (%d)", M.points());
 }
 
+// 25b: RE-BLEND on every lane, by the messages the SPECTRUM sends: a point like any tool's, one Undo, and saved
+static void testReblendTool() {
+    Live L;
+    L.wait(2000);
+    for (int k = 0; k < 3; k++) L.commit();
+    for (int l = 0; l < 6; l++) {
+        auto at = [&](bool re, double strength) {
+            if (l == 0) L.say("sweep", {0, re ? 3. : 0., 0, 1, strength, .5});
+            else if (l < 3) L.say("msweep", {1, re ? 2. + l : l - 1., 0, 1, .5, strength, .5});
+            else L.say("ssweep", {re ? 2. : 0., l - 3., 0, 1, strength, .5});
+        };
+        auto points = [&] { const Brain& b = L.x->c->brain; return l == 0 ? b.count() : l == 1 ? (int)b.moves().size() : l == 2 ? (int)b.amps().size() : b.scount(l - 3); };
+        at(false, 1); fake::now += 50; L.say("release", {0}); L.wait(100);
+        const int n = points();
+        for (double s : {.1, .5, 1.}) { at(true, s); fake::now += 50; }
+        CHECK(L.x->pulling == 1 << l, "RE-BLEND, lane %d: its own line shows the new point (%d)", l, L.x->pulling);
+        L.say("release", {0}); L.wait(100);
+        CHECK(points() == n + 1, "RE-BLEND, lane %d: a point (%d, %d)", l, n, points());
+        L.press("undo"); CHECK(points() == n, "RE-BLEND, lane %d: gone in one Undo (%d, %d)", l, n, points());
+        for (double s : {.3, 1.}) at(true, s);
+        L.say("cancel", {}); L.wait(100); CHECK(points() == n, "RE-BLEND, lane %d: let go in the strip, nothing kept", l);
+    }
+}
+
 int main() {
+    testReblendTool();
     testHand();
     testReset();
     testCmdZ();

@@ -1,17 +1,30 @@
 # Sshaper — Handoff
 
-_Last updated: 2026-12-25 local (released: 2026-12-25a)_
+_Last updated: 2026-12-25 local (released: 2026-12-25b)_
 
 ## Current state (2026-12-25, read this first in a new chat)
-- **INCLUDE IN THE NEXT BUILD: the optimisation run on 25a** (user 12-25 13:18 local: "if optimisation is done and tested note the optiimsation for
-  the next build"). Finished, all offline checks passed, NOT released; this is not a "build" by itself. The sound engine takes about 36 % less time; sound and look
-  meant to be the same (`DSP_OPTIMISATION.md` section 1 on the branch: rounds, numbers, the one small difference).
-  - Where: branch `optimise-25a` (8 local commits on top of 25a, `8f1d07e`; not on GitHub), kept in
-    `/mnt/project-files/sshaper/handoff/sshaper-optimise-25a.bundle`. Get it: `git fetch <bundle> optimise-25a:optimise-25a`, then start the next build's
-    work from that branch, or merge it into work already begun from 25a.
-  - At the build: bump `source/engine/version.h`, INSTALL.md, this file.
-  - Still to try: the Mac build (Intel and Apple; only CI can make it) and Live: the CPU meter against 25a; SPECTRUM (now three stored / live
-    layers) and the lane display while notes play. The displays' rate is unchanged (up to 25 a second).
+- **Released:** 2026-12-25b (user 12-25 19:14 local: "1. let's try. 2. yes. this logic is very necessary all throughout. 3. yes. if nothing else
+  open - build"). NOT tested in Live yet: INSTALL.md "This build".
+  - **RE-BLEND**, the middle tool of all six lanes (on TIMBRE in BLEND's place; the old BLEND, arc ARC2, is still in the engine, no button). As much as
+    before, rolled anew; the AMOUNT = how much of what is there changes (15 .. 100 %, TIMBRE 10 .. 100 %; BLEND's "richness" is gone); the strength
+    slides from the old to the new; on REVOICE the strength = how many tones have jumped, one by one (a jump to where the tone already sounds is
+    skipped). Engine: arcs `REBLEND` 3, `REBLEND_AMP` 4 (brain.h), SHAPE wheel 2 (shape.h `shapeTarget`), pulls `PULL_RE`, `PULL_RE_AMP`
+    (pulls.h, saved in the set). Look: mockup `/mnt/project-files/sshaper/mockups/recast_v7/`, `reRing` / `reMark` in sshaper.list.js.
+    Nothing to re-blend (a plain sine, a lane with nothing on it): it does nothing. RANDOM COMMIT does not roll it (it was not asked).
+  - **In key:** with a SCALE set every overtone lands on a note of KEY / SCALE, moved by REVOICE or not, also with REVOICE muted or empty. A tone
+    REVOICE does not move snaps by its harmonic's own pitch and keeps its detune. Counted from the key played plus PITCH's whole semitones, so GLIDE and
+    fine PITCH move all tones alike. INHARMONIC, NOISE and FM's side tones stay free. SCALE off: bit-identical to before (null test, 9 scenes).
+  - **REVOICE's stand-ins** (shape.h `standIns`): a moved harmonic that does not play on a TIMBRE point is played by the nearest free one within an octave,
+    one to one, nearest pairs first; between two TIMBRE points it glides. `Plan::harm` says which harmonics play at each end.
+  - Changed on the way: CALM at a partial amount finds the nearest MOVING tone on another TIMBRE point (`movers` in pulls.h; before, a still one could take
+    its place and nothing calmed).
+  - SPECTRUM: `soundNow` does the same stand-ins and snapping (engine_test `shown`); while RE-BLEND is held the tones it takes out are flag 32.
+  - The memory lines: every commit saved all its tones again and the 8 stores ran full (the user's console, 25a). `source/engine/pack.h` packs the list
+    without loss; 32 stores. Old sets open; a set saved with 25b does not open in 25a. Test: `engine_test save`.
+  - `sshaper.pad.js` "text_measure(...) is null": names are measured only while painting. check_view.js checks every view for it, and for a function
+    defined twice.
+  - The optimisation of 25a (`DSP_OPTIMISATION.md` section 1): the sound engine takes about 36 % less time. SPECTRUM draws in three stored / live layers.
+  - New tests: engine_test `testReblendKey`, `test25bStandIns`, `test25bReblend` (`engine_test 26` runs just these), wrapper_test `testReblendTool`.
 - **Released:** 2026-12-25a (user 12-25 02:41 local: "I think we can build for now. remember to check for errors, bugs"): everything in
   "Next step"'s notes of 12-24 / 12-25 (mockup next_v5). NOT tested in Live yet: INSTALL.md "This build".
   - Engine: cuts at exact Hz and on FM's side tones (`CutFilter`, `fmCut_`); levels to `LEVEL_OFF`, `fundMute`; CURVE on Drag; Loop (`padLoop`, a
@@ -883,7 +896,7 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   crossing so it can't click. AMP rhythms and PITCH MOD seconds: closed, no change.
 
 ## Next step
-First: take in the finished optimisation (branch `optimise-25a`, see "Current state" at the top).
+The user's Live test of 2026-12-25b (INSTALL.md "This build", points 1 .. 5 first). Then what is left of 25a's:
 The user's Live test of 2026-12-25a (INSTALL.md "This build", points 1 .. 5 first). User 12-25 03:02 local: an optimisation run of the whole
 device in its own thread, starting from the released 25a. The notes below (12-24, 12-25) are built unless they say otherwise. Older:
 The user's Live test of 2026-12-22a (INSTALL.md "This build"). Then what is left of 2026-12-21a's. Then the user's Live test of 2026-12-15e (INSTALL.md: Live's CPU meter with SHIMMER on, and the 15e UI items). Then the

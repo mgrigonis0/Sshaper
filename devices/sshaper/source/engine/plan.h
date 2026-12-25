@@ -37,6 +37,7 @@ struct Entry {
 struct Plan {
     std::vector<Entry> e;
     double sA = 0, sB = 0;          // the timbres' inharmonic exponents (for a commit made from the plan)
+    bool harm[2][HARM_SLOT_MAX] = {};   // 25b: which harmonics play at A and at B (index n - 1): what REVOICE finds its stand-ins among
 };
 
 inline float lerpf(float a, float b, float t) { return a + (b - a) * t; }
@@ -80,6 +81,12 @@ inline void keepLoudest(Plan& p) {
     };
     keep(sines, MAX_SINES);
     keep(bands, MAX_BANDS);
+    for (const Entry& en : p.e) {
+        const int n = en.layer == HARM && en.keep ? (int)std::lround(en.ratio) : 0;
+        if (n < 1 || n > HARM_SLOT_MAX) continue;
+        if (en.idA) p.harm[0][n - 1] = true;
+        if (en.idB) p.harm[1][n - 1] = true;
+    }
 }
 
 inline Plan buildPlan(const Timbre& A, const Timbre& B, PlanKind kind, double fadeLen, uint32_t seed) {
@@ -196,13 +203,15 @@ inline MovePlan buildMovePlan(const MoveState& A, const MoveState& B) {
         MEntry m;
         const Wob* any = a ? a : b;
         // a tone that starts (stops) wobbling has the speed and the curve of its moving side: only its depth glides
-        const Wob* look = (a && a->moving()) || !b ? a : b;
+        // (25b: of the side its first drift is on: after a RE-BLEND a tone may drift on the second alone)
+        auto first = [](const Wob* w) { return w && (w->cents > 1e-6 || w->db > 1e-6); };
+        const Wob* look = first(a) || !b || !a ? (a ? a : b) : (first(b) ? b : a);
         m.id = any->id; m.seed = look->seed; m.swell = (float)look->swell;
         m.cA = a ? (float)a->cents : 0; m.dA = a ? (float)a->db : 0;
         m.cB = b ? (float)b->cents : 0; m.dB = b ? (float)b->db : 0;
         m.tA = (float)((a && a->moving()) ? a->turn : look->turn);
         m.tB = (float)((b && b->moving()) ? b->turn : look->turn);
-        if (a && b && a->moving() && b->moving() && a->seed != b->seed) m.seed = t0Seed(a, b);
+        if (first(a) && first(b) && a->seed != b->seed) m.seed = t0Seed(a, b);
         {   // 09a: the second drift, the same way (the rate and curve of the side where it drifts)
             const Wob* l2 = (a && a->db2 > 1e-6) || !b || b->db2 <= 1e-6 ? (a ? a : b) : b;
             m.d2A = a ? (float)a->db2 : 0; m.d2B = b ? (float)b->db2 : 0;

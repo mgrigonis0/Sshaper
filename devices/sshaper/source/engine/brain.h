@@ -50,6 +50,7 @@
 
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <unordered_set>
 #include <vector>
@@ -73,7 +74,9 @@ struct MoveLineData {
 };
 
 enum Circle { SOUND = 0, MOVE = 1 };
-enum Arc { ADD = 0, ARC2 = 1, PRUNE = 2 };   // ARC2: blend (sound), AMP (movement, 08a); clockwise from the top
+// 25b (user 12-25, RE-BLEND, the middle tool of every lane: "each affected tone starts to get the rerolled value depending on
+// strength"; as much as before, a share of it rolled anew): a TIMBRE sweep's arc and VIBRATO's (REBLEND), AMP's (REBLEND_AMP)
+enum Arc { ADD = 0, ARC2 = 1, PRUNE = 2, REBLEND = 3, REBLEND_AMP = 4 };   // ARC2: blend (sound), AMP (movement, 08a); clockwise from the top
 enum LineId { TIMBRE = 0, MOTION = 1, AMPL = 2, CLEARED = 3 };   // CLEARED: an undo brought a lane's cleared road or steps back
 constexpr int NLINES = 3;       // the memory lines (08a: timbre, movement, AMP)
 constexpr int HIST_CLEAR = 3;   // in the undo order: a lane's road or steps cleared by a double-click (the wrapper keeps them)
@@ -95,6 +98,7 @@ constexpr int BLEND_LO = 60, BLEND_HI = 160;     // HAND-PICKED (12-03, round 2:
 // press on BLEND rolls its new sound there, BLEND_C_LO rolls at the arc's left end .. BLEND_C_HI at its right (log)
 constexpr double BLEND_C_LO = 12, BLEND_C_HI = 320;   // HAND-PICKED: the middle (~62) as the old 60 .. 160's low end
 inline int blendRolls(double along) { along = std::max(0.0, std::min(1.0, along)); return (int)std::lround(BLEND_C_LO * std::pow(BLEND_C_HI / BLEND_C_LO, along)); }
+constexpr double RE_MOVE = 1.8;                  // HAND-PICKED (25b): RE-BLEND's new depths of movement, 1/1.8 .. 1.8 of the old ones
 constexpr int START_LO = 0, START_HI = 0;        // user 12-09: the first timbre is a plain sine (the fundamental alone; was 3 .. 8 rolls)
 constexpr double COMMIT_MIN = 0.02;              // a release under 2 % strength changes nothing: no commit
 constexpr double THICK_LO = 0.1;                  // HAND-PICKED (15c): TIMBRE ADD / PRUNE at "sparse" / "few": 10 % of the band's
@@ -172,12 +176,12 @@ public:
     ShapeTable shapeHere(int l) const { ShapeTable t; shapeAt(shapes_[l], (float)cursorS_[l], t); return t; }
     // a SHAPE wheel held: wheel 0 add, 1 take away; arc = the line; along where the press was (dealt then); f0 .. f1
     // where the puck aims; s its strength. True when what is heard changed (the preview: shapeHeld())
-    bool shapePull(int wheel, int arc, double along, double f0, double f1, double s) {
+    bool shapePull(int wheel, int arc, double along, double f0, double f1, double s, const KeyCtx& kc = KeyCtx()) {
         if (arc < 0 || arc >= NSHAPE) return false;
         if (!sHold_ || wheel != sWheel_ || arc != sArc_) { sdeal_.deal(r_); sHold_ = true; sWheel_ = wheel; sArc_ = arc; sBase_ = shapeHere(arc); }
         bool present[SH_N] = {};
         for (const Block& x : at(cursorT_).blocks) if (x.layer == HARM && x.slot >= 1 && x.slot <= SH_N) present[x.slot - 1] = true;
-        sK_ = shapeTarget(wheel, arc, along, f0, f1, s, sdeal_, sBase_, sTarget_, present);
+        sK_ = shapeTarget(wheel, arc, along, f0, f1, s, sdeal_, sBase_, sTarget_, present, kc);
         sS_ = s;
         return true;
     }
@@ -408,6 +412,14 @@ public:
         return h;
     }
 
+    // 25b: which harmonics play at the two TIMBRE points round p (Plan::harm), and how far p is from the first to the second: as
+    // the engine finds its way there (synth.h segOf)
+    double harmonicsRound(double p, bool (&there)[2][SH_N]) const {
+        const int n = count(), i = std::max(0, std::min(n - 2, (int)std::floor(p)));
+        const Plan pl = n == 1 ? buildPlan(commits_[0], commits_[0], ROAD, fadeLen_, 1) : buildPlan(commits_[i], commits_[i + 1], ROAD, fadeLen_, (uint32_t)i + 1);
+        for (int s = 0; s < 2; s++) std::copy(pl.harm[s], pl.harm[s] + SH_N, there[s]);
+        return n == 1 ? 0 : std::max(0.0, std::min(1.0, p - i));
+    }
     // the timbre / the movement at a position on its line (the shaping bases)
     Timbre at(double p) const {
         const int n = count();
@@ -527,6 +539,30 @@ public:
                 t.blocks.erase(std::remove_if(t.blocks.begin(), t.blocks.end(), [&](const Block& b) { return b.id == id; }), t.blocks.end());
             }
             t_ = k > 0 ? strength : 0.0;
+        } else if (arc == REBLEND) {   // 25b: a share of the band's tones go, as many new ones come (of the same kind where the band has them)
+            std::vector<const Block*> out;
+            for (uint32_t id : sweepPrune_) if (const Block* b = baseT_.find(id)) if (inBand(*b)) out.push_back(b);
+            out.resize((size_t)most((int)out.size()));
+            std::vector<const Block*> in;
+            for (const Block& b : sweepAdd_) if (inBand(b)) in.push_back(&b);
+            sweepOut_.clear(); sweepIn_.clear();
+            std::unordered_set<uint32_t> gone;
+            for (const Block* o : out) {
+                size_t best = in.size(); int bw = 9;   // (same kind on a new place, same kind, any)
+                for (size_t i = 0; i < in.size() && bw; i++) {
+                    if (!in[i]) continue;
+                    const int w = (in[i]->layer != o->layer ? 2 : 0) + (sweepOld_.count({(int)in[i]->layer, in[i]->slot}) ? 1 : 0);
+                    if (w < bw) { bw = w; best = i; }
+                }
+                if (best == in.size()) break;   // (no new tone left here: the rest stay)
+                sweepIn_.push_back(*in[best]); in[best] = nullptr;
+                sweepOut_.push_back(o->id); gone.insert(o->id);
+                k++; mix(o->id); mix(sweepIn_.back().id);
+            }
+            t.blocks.erase(std::remove_if(t.blocks.begin(), t.blocks.end(), [&](const Block& b) { return gone.count(b.id) > 0; }), t.blocks.end());
+            t.blocks.insert(t.blocks.end(), sweepIn_.begin(), sweepIn_.end());
+            if (k) t.s = sweepS_;
+            t_ = strength * strength;   // (as BLEND)
         } else {   // blend: the band's tones toward the band of a newly rolled sound
             const uint32_t fund = baseT_.blocks.empty() ? 0 : baseT_.blocks[0].id;
             t.blocks.erase(std::remove_if(t.blocks.begin(), t.blocks.end(), [&](const Block& b) {
@@ -540,7 +576,7 @@ public:
         if (havePlan_ && pc_ == SOUND && pa_ == arc && pk_ == k && pq_ == q) return false;
         pc_ = SOUND; pa_ = arc; pk_ = k; pq_ = q;
         target_ = t;
-        plan_ = buildPlan(baseT_, target_, arc == ARC2 ? ROAD : LINEAR, fadeLen_, 0x5EED);
+        plan_ = buildPlan(baseT_, target_, arc == ARC2 || arc == REBLEND ? ROAD : LINEAR, fadeLen_, 0x5EED);
         havePlan_ = true;
         return true;
     }
@@ -568,10 +604,11 @@ public:
             const double o = std::log2(std::max(1.0, (double)b.ratio));
             if (o < o0 || o > o1) continue;
             if (arc == PRUNE) { const Wob* w = baseM_.find(b.id); const Wob* a = baseA_.find(b.id); if (!(w && w->moving()) && !(a && a->moving())) continue; }
+            if (arc == REBLEND || arc == REBLEND_AMP) { const Wob* w = (arc == REBLEND ? baseM_ : baseA_).find(b.id); if (!w || !w->moving()) continue; }
             in.push_back(b.id);
         }
         bool part = false;   // CALM on a share of the place's moving tones
-        if (arc == PRUNE && along >= 0 && !in.empty()) {
+        if (arc >= PRUNE && along >= 0 && !in.empty()) {
             const size_t few = (size_t)std::max(1, (int)std::lround(takeShare(along) * in.size()));
             if (few < in.size()) {
                 part = true;
@@ -602,6 +639,22 @@ public:
             p.kind = PULL_AMP;
             const double sw = std::max(SWELL_MIN, std::min(SWELL_MAX, speed));
             for (uint32_t id : in) p.t.push_back(toneOf(id, s * DRIFT_TOP, 0, 0.2, sw, (uint32_t)(hash01(id, mseed_) * 4294967295.0) | 1u));
+        } else if (arc == REBLEND || arc == REBLEND_AMP) {   // 25b: the picked moving tones toward values rolled anew: about as deep, at another speed
+            const bool amp = arc == REBLEND_AMP;
+            p.kind = amp ? PULL_RE_AMP : PULL_RE; p.s = (float)s;
+            auto roll = [&](uint32_t id, uint32_t n) { return hash01(id * 8 + n, mseed_ ^ 0x26A0u); };
+            auto deep = [&](double x, uint32_t id, uint32_t n, double ceil) { return std::min(ceil, x * std::pow(RE_MOVE, 2 * roll(id, n) - 1)); };
+            for (uint32_t id : in) {
+                const Wob& w = *(amp ? baseA_ : baseM_).find(id);
+                if (!amp) {
+                    p.t.push_back(toneOf(id, deep(w.cents, id, 0, PITCH_CEIL), deep(w.db, id, 1, AMP_CEIL), farFrom(w.turn, TURN_LO, TURN_HI, roll(id, 2)), w.swell, w.seed));
+                    continue;
+                }
+                const bool one = w.db > 1e-6, two = w.db2 > 1e-6;
+                const double sw = farFrom(one ? w.swell : w.swell2, SWELL_MIN, SWELL_MAX, roll(id, 2));
+                p.t.push_back(toneOf(id, deep(one ? w.db : w.db2, id, 0, DRIFT_CEIL), deep(two ? w.db2 : w.db, id, 1, DRIFT_CEIL), 0.2, sw,
+                                     (uint32_t)(roll(id, 3) * 4294967295.0) | 1u));
+            }
         } else {   // CALM: the place's moving tones toward still (all: none listed, so it holds on every TIMBRE point)
             p.kind = PULL_CALM; p.s = (float)s;
             if (part) for (uint32_t id : in) p.t.push_back(toneOf(id, 0, 0, 0.2, 1, 1));
@@ -617,14 +670,19 @@ public:
     const std::vector<Block>* sweepCandidates() const {
         if (sweepArc_ == ADD) return &sweepAdd_;
         if (sweepArc_ == ARC2) return &blend_.blocks;
+        if (sweepArc_ == REBLEND) return &sweepIn_;   // (25b: the ones that come in)
         return nullptr;
     }
+    // 25b: the sound's tones a held RE-BLEND takes out
+    const std::vector<uint32_t>* sweepLeaving() const { return holding_ && pc_ == SOUND && sweepArc_ == REBLEND ? &sweepOut_ : nullptr; }
     int pullCircle() const { return pc_; }
     const Timbre& previewTarget() const { return target_; }   // (the tests: what a sound pull goes toward)
     const Plan& previewPlan() const { return plan_; }
     // what a movement pull previews (08a): + the movement, AMP the drift, CALM both
-    bool previewsMove() const { return pc_ == MOVE && pa_ != ARC2; }
-    bool previewsAmp() const { return pc_ == MOVE && pa_ != ADD; }
+    bool previewsMove() const { return pc_ == MOVE && onMove(pa_); }
+    bool previewsAmp() const { return pc_ == MOVE && onAmp(pa_); }
+    static bool onMove(int arc) { return arc != ARC2 && arc != REBLEND_AMP; }   // the lines a movement pull goes on (CALM: both)
+    static bool onAmp(int arc) { return arc != ADD && arc != REBLEND; }
     double strength() const { return t_; }
     int pullK() const { return havePlan_ ? pk_ : 0; }
     bool holding() const { return holding_; }
@@ -642,9 +700,9 @@ public:
         if (pc_ == SOUND) { commits_.push_back(materialise(plan_, t_, baseT_, target_)); cursorT_ = count() - 1; lastLine_ = TIMBRE; }
         else {   // (10a: the pull joins the pool; the new points hold it)
             pulls_.push_back(pending_);
-            if (pa_ != ARC2) { moves_.push_back(mtargetP_); cursorM_ = mcount() - 1; }
-            if (pa_ != ADD) { amps_.push_back(atargetP_); cursorA_ = acount() - 1; }
-            lastLine_ = pa_ == ADD ? MOTION : pa_ == ARC2 ? AMPL : HIST_CALM;
+            if (onMove(pa_)) { moves_.push_back(mtargetP_); cursorM_ = mcount() - 1; }
+            if (onAmp(pa_)) { amps_.push_back(atargetP_); cursorA_ = acount() - 1; }
+            lastLine_ = !onAmp(pa_) ? MOTION : !onMove(pa_) ? AMPL : HIST_CALM;
         }
         hist_.push_back(lastLine_);
         before_.reset();
@@ -794,18 +852,27 @@ public:
         sweepArc_ = arc;
         sweepAmt_ = arc == ARC2 ? -1 : along;   // (15c: ADD / PRUNE's amount; BLEND's along is its complexity)
         sweepAlong_ = along;
-        sweepAdd_.clear(); sweepPrune_.clear();
+        sweepAdd_.clear(); sweepPrune_.clear(); sweepIn_.clear(); sweepOut_.clear(); sweepOld_.clear();
         Rng rr(r_.next());
-        if (arc == ADD) {
+        if (arc == ADD || arc == REBLEND) {
+            const int pool = arc == ADD ? SWEEP_POOL : std::max(SWEEP_POOL, 3 * baseT_.count());   // (25b: enough of each kind)
             Timbre t = baseT_;
             Roller ro(t, rr, ids_, false);
-            for (int tries = 0; tries < ADD_TRIES_MAX && (int)(t.blocks.size() - baseT_.blocks.size()) < SWEEP_POOL; tries++) ro.roll();
+            for (int tries = 0; tries < ADD_TRIES_MAX && (int)(t.blocks.size() - baseT_.blocks.size()) < pool; tries++) ro.roll();
             sweepAdd_.assign(t.blocks.begin() + baseT_.blocks.size(), t.blocks.end());
             sweepS_ = t.s;
-        } else if (arc == PRUNE) {
+        }
+        if (arc == REBLEND) {   // (in a full sound the harmonics' places are taken: more rolled apart from it, for the places that come free)
+            Timbre t; t.blocks.push_back(fundamental()); t.s = sweepS_;
+            Roller ro(t, rr, ids_, false);
+            for (int k = 0; k < 2 * baseT_.count(); k++) ro.roll();
+            for (size_t i = 1; i < t.blocks.size(); i++) sweepAdd_.push_back(t.blocks[i]);
+        }
+        if (arc == REBLEND) for (const Block& b : baseT_.blocks) sweepOld_.insert({(int)b.layer, b.slot});
+        if (arc == PRUNE || arc == REBLEND) {
             for (size_t i = 1; i < baseT_.blocks.size(); i++) sweepPrune_.push_back(baseT_.blocks[i].id);
             for (size_t i = sweepPrune_.size(); i > 1; i--) std::swap(sweepPrune_[i - 1], sweepPrune_[(size_t)rr.irange(0, (int)i - 1)]);
-        } else if (along >= 0) blend_ = rollTimbre(rr, ids_, blendRolls(along));   // (11b: the press's place, its complexity)
+        } else if (arc == ARC2 && along >= 0) blend_ = rollTimbre(rr, ids_, blendRolls(along));   // (11b: the press's place, its complexity)
     }
     int sweepPoolSize() const { return sweepArc_ == ADD ? (int)sweepAdd_.size() : sweepArc_ == PRUNE ? (int)sweepPrune_.size() : (int)blend_.blocks.size() - 1; }
 
@@ -1076,6 +1143,15 @@ private:
     std::vector<Block> sweepAdd_;
     double sweepS_ = 0;
     std::vector<uint32_t> sweepPrune_;
+    std::vector<Block> sweepIn_;               // (25b) RE-BLEND: the new tones that come in and the old ones that go, as aimed now
+    std::vector<uint32_t> sweepOut_;
+    std::set<std::pair<int, int>> sweepOld_;   // (layer, slot) the sound has
+    // a speed rolled anew, at least half an octave from the old one (a new rhythm, not the same again)
+    static double farFrom(double old, double lo, double hi, double u) {
+        const double a = std::log2(lo), b = std::log2(hi), o = std::log2(std::max(lo, std::min(hi, old))), cut0 = std::max(a, o - 0.5), cut1 = std::min(b, o + 0.5);
+        const double x = a + u * ((b - a) - (cut1 - cut0));
+        return std::exp2(x < cut0 ? x : x + (cut1 - cut0));
+    }
     uint32_t mseed_ = 1;   // 09a: this MOVEMENT press's curves (each tone its own place on them)
 
     template <typename T> void shuffle(std::vector<T>& v) {
@@ -1100,8 +1176,8 @@ private:
         pending_ = std::move(p); havePending_ = true;
         const uint32_t k = (uint32_t)pulls_.size();
         mtargetP_ = basePM_; atargetP_ = basePA_;
-        if (arc != ARC2) mtargetP_.refs.push_back({k, 1.f});   // (11a: SYNC is global and live; a point's glue stays as it was)
-        if (arc != ADD) atargetP_.refs.push_back({k, 1.f});
+        if (onMove(arc)) mtargetP_.refs.push_back({k, 1.f});   // (11a: SYNC is global and live; a point's glue stays as it was)
+        if (onAmp(arc)) atargetP_.refs.push_back({k, 1.f});
     }
 };
 

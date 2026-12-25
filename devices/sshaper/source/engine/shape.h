@@ -17,6 +17,8 @@
 //   add (left)          REVOICE how far (1 .. 12 st) / which tones / how many tones
 //                       VOWEL peaks (2 .. 10) / where the main peak sits / how strong
 //                       FM the modulator (h1 .. h32) / which harmonics / depth and how many (1 .. 8 carriers)
+//   re-blend (25b)      as much as before, rolled anew: along = how much of what is there changes; the pull = how far from the
+//                       old values to the new ones (shapeTarget, wheel 2)
 //   take away (right)   RETURN, FLATTEN, LESS (FM: how much of the depth goes, a full pull takes FM off): how much (few .. many) / where / how strong; each picks at random
 //                       (user 13:20: "variation by taking something away not the same way that it was added")
 // Every gesture's picks are dealt once at the press (as the sound circle's), so moving the puck only slides along them.
@@ -49,6 +51,7 @@ constexpr int REV_PICK_MAX = 8;              // HAND-PICKED (lab: 1 .. 8 tones):
 constexpr double REV_LIMIT = 24;             // HAND-PICKED: a harmonic is never moved further than 2 octaves
 constexpr double TAKE_LO = 0.15;             // HAND-PICKED: RETURN / FLATTEN / FILL at "few": 15 % of what is there
 constexpr int FLAT_BUMPS_MAX = 6;            // HAND-PICKED: FLATTEN at "many" softens this many places
+constexpr double RE_DEPTH = 1.6;              // HAND-PICKED (25b): RE-BLEND's new depths, 1/1.6 .. 1.6 of the old ones
 constexpr double FLAT_W = 0.5;               // HAND-PICKED: each FLATTEN place is half an octave wide
 
 // fm[n - 1][k]: carrier n's k-th modulator (harmonic number, 0: none), fd its depth (the FM index); a point holds at most
@@ -127,6 +130,57 @@ inline float snapMove(double midiFrom, float st, int key, int scale) {
     return (float)(best - midiFrom);
 }
 
+// 25b (user 12-25: "Can't have overtones out of key"): a harmonic REVOICE does not move goes to the nearest note too, by the
+// harmonic's own pitch (midi, fractional), so its detuned copies keep their detune: the way there in semitones
+inline float snapHome(double midi, int key, int scale) {
+    if (scale <= 0) return 0;
+    double best = 0, bd = 1e9;
+    for (int p = (int)std::floor(midi) - 7; p <= (int)std::ceil(midi) + 7; p++) {
+        if (!inScale(p - key, scale)) continue;
+        const double d = std::fabs(p - midi);
+        if (d < bd) { bd = d; best = p - midi; }
+    }
+    return (float)best;
+}
+constexpr float REV_STILL = 0.01f;           // HAND-PICKED: under a cent of REVOICE a tone is at home
+// where a tone of harmonic pitch `home` (midi) that sits at `at` (its cents too) goes for REVOICE's st, in semitones
+inline float revoiceTo(double home, double at, float st, int key, int scale) {
+    if (scale <= 0) return st;
+    return std::fabs(st) < REV_STILL ? snapHome(home, key, scale) : snapMove(at, st, key, scale);
+}
+// 25b, CONVENTIONS' stand-in rule for REVOICE (user 12-15 04:57, 12-25: "very necessary all throughout"): a point's moves
+// (v, by harmonic) on a timbre that has the harmonics in present: a moved one that is not there is played by the nearest
+// free one there within an octave (one to one, nearest pairs first; never one that is moved itself, nor the fundamental)
+inline void standIns(const float* v, const bool* present, float* out) {
+    int miss[SH_N], at[SH_N], nm = 0;
+    float dist[SH_N];
+    bool taken[SH_N] = {};
+    for (int i = 0; i < SH_N; i++) {
+        const bool moved = std::fabs(v[i]) >= REV_STILL;
+        out[i] = present[i] ? v[i] : 0;
+        taken[i] = i == 0 || !present[i] || moved;
+        if (moved && !present[i] && i > 0) miss[nm++] = i;
+    }
+    if (!nm) return;
+    auto nearest = [&](int k) {
+        const int n = miss[k] + 1;
+        int lo = n - 1, hi = n + 1;
+        while (lo >= 2 && taken[lo - 1]) lo--;
+        while (hi <= SH_N && taken[hi - 1]) hi++;
+        const float a = lo >= 2 && 2 * lo >= n ? std::log2((float)n / lo) : 1e9f, b = hi <= SH_N && hi <= 2 * n ? std::log2((float)hi / n) : 1e9f;
+        at[k] = a <= b ? lo - 1 : hi - 1; dist[k] = std::min(a, b);
+    };
+    for (int k = 0; k < nm; k++) nearest(k);
+    for (;;) {
+        int b = -1;
+        for (int k = 0; k < nm; k++) if (dist[k] < 1e8f && (b < 0 || dist[k] < dist[b])) b = k;
+        if (b < 0) return;
+        const int t = at[b];
+        out[t] = v[miss[b]]; taken[t] = true; dist[b] = 1e9f;
+        for (int k = 0; k < nm; k++) if (dist[k] < 1e8f && at[k] == t) nearest(k);
+    }
+}
+
 // ------------------------------------------------------------------------------------------------ the gestures
 // a band (0 .. 1, as the SWEEP's: SWEEP_TOP octaves over the note) as harmonics: n with log2(n) inside
 inline bool inBand(int n, double f0, double f1, double top) {
@@ -143,6 +197,10 @@ struct ShapeDeal {
     std::vector<double> peakHz;    // VOWEL: 9 more peaks' places (Hz), the main one goes where the puck aims
     std::vector<double> peakW, peakA;   // their widths (octaves) and heights (0 .. 1)
     std::vector<double> bumps;     // FLATTEN: places (0 .. 1 over the band)
+    // 25b, RE-BLEND: a few new moves per harmonic (REVOICE, semitones), new modulators and how much their depth changes (FM)
+    int8_t newSt[SH_N][4] = {};
+    uint8_t newMod[SH_N][4] = {};
+    float newK[SH_N][2] = {};
     void deal(Rng& r) {
         order.clear();
         for (int n = 2; n <= SH_N; n++) order.push_back(n);
@@ -153,6 +211,14 @@ struct ShapeDeal {
         for (int i = 0; i < 10; i++) { peakHz.push_back(r.logRange(VOW_PEAK_LO, VOW_PEAK_HI)); peakW.push_back(r.range(0.1, 0.45)); peakA.push_back(r.range(0.4, 1.0)); }
         bumps.clear();
         for (int i = 0; i < FLAT_BUMPS_MAX; i++) bumps.push_back(r.uni());
+        Rng q(r.s ^ 0x26A0B1E4Dull);   // (its own numbers: the draws above stay what they were)
+        for (int i = 0; i < SH_N; i++) {
+            for (int k = 0; k < 4; k++) {
+                newSt[i][k] = (int8_t)(q.irange(1, REV_ST_MAX) * (q.uni() < 0.5 ? -1 : 1));
+                newMod[i][k] = (uint8_t)std::min(FM_MOD_MAX, (int)std::floor(q.logRange(1, FM_MOD_MAX + 1)));
+            }
+            for (int k = 0; k < 2; k++) newK[i][k] = (float)q.logRange(1 / RE_DEPTH, RE_DEPTH);
+        }
     }
 };
 
@@ -200,11 +266,14 @@ inline int revoiceSt(double along) { return 1 + (int)std::lround(std::max(0.0, s
 inline int vowelPeaks(double along) { return 2 + (int)std::lround(std::max(0.0, std::min(1.0, along)) * 8); }
 inline double takeShare(double along) { return TAKE_LO + (1 - TAKE_LO) * std::max(0.0, std::min(1.0, along)); }
 
-// the target a pull makes from the base (the line at the cursor). wheel 0 = add, 1 = take away; arc = line;
+// the note the REVOICE picks are heard on (25b, RE-BLEND: a jump to where the tone already sounds is no jump)
+struct KeyCtx { int note = 60, key = 0, scale = 0; };
+
+// the target a pull makes from the base (the line at the cursor). wheel 0 = add, 1 = take away, 2 = re-blend (25b); arc = line;
 // f0 .. f1 the aim's band; s the pull's strength (0 .. 1); present: the harmonics the sound at the TIMBRE cursor has
 // (REVOICE and FM pick among those; null: any). Returns how many things it changed (0: nothing to do)
 inline int shapeTarget(int wheel, int arc, double along, double f0, double f1, double s, const ShapeDeal& d,
-                       const ShapeTable& base, ShapeTable& out, const bool* present = nullptr) {
+                       const ShapeTable& base, ShapeTable& out, const bool* present = nullptr, const KeyCtx& kc = KeyCtx()) {
     out = base;
     s = std::max(0.0, std::min(1.0, s));
     const double top = 7;   // (SWEEP_TOP, brain.h)
@@ -273,6 +342,82 @@ inline int shapeTarget(int wheel, int arc, double along, double f0, double f1, d
         bool any = false;
         for (float x : base.v) if (x < -0.5f) { any = true; break; }
         changed = any && s >= 0.02 ? nb : 0;
+    } else if (wheel == 2 && arc == REVOICE) {   // RE-BLEND: a share of the moved tones go home, as many others move, one by one
+        std::vector<int> was, fresh;             // (the pull: how many have jumped)
+        for (int n : d.order) if (inBand(n, f0, f1, top)) {
+            if (std::fabs(base.v[n - 1]) > 0.01) was.push_back(n); else if (n >= 2 && (!present || present[n - 1])) fresh.push_back(n);
+        }
+        const int all = was.empty() ? 0 : std::max(1, (int)std::lround(takeShare(along) * was.size()));
+        const int k = s < 0.02 || !all ? 0 : std::max(1, (int)std::lround(s * all));
+        auto heard = [&](int n, float st) { const double h = kc.note + 12 * std::log2((double)n); return h + revoiceTo(h, h, st, kc.key, kc.scale); };
+        size_t at = 0;
+        for (int j = 0; j < k; j++) {
+            const int o = was[j];
+            out.v[o - 1] = 0;
+            int to = 0, st = 0;
+            for (; at < fresh.size() && !to; at++) for (int q = 0; q < 4 && !to; q++) {
+                const int n = fresh[at], x = d.newSt[n - 1][q];
+                if (std::fabs(heard(n, (float)x) - heard(n, 0)) > 0.5) { to = n; st = x; }
+            }
+            for (int q = 0; q < 4 && !to; q++) {   // (no other tone left: this one, somewhere else)
+                const int x = d.newSt[o - 1][q];
+                if (std::fabs(heard(o, (float)x) - heard(o, base.v[o - 1])) > 0.5 && std::fabs(heard(o, (float)x) - heard(o, 0)) > 0.5) { to = o; st = x; }
+            }
+            if (!to) { out.v[o - 1] = base.v[o - 1]; continue; }
+            out.v[to - 1] = (float)st;
+            changed++;
+        }
+    } else if (wheel == 2 && arc == VOWEL) {     // RE-BLEND: toward another vowel with as many peaks, as deep; along: how much of the band
+        double lo = 0, hi = -1e9;
+        for (float x : base.v) { lo = std::min(lo, (double)x); hi = std::max(hi, (double)x); }
+        if (lo > -0.5 || s < 0.02) return 0;
+        int np = 0; double floor_ = 1e9;   // (a peak: higher than the lowest place since the last one, and than what follows)
+        bool up = true; double best = -1e9;
+        for (int i = 0; i < SH_N; i++) {
+            const double x = base.v[i];
+            if (up) { if (x > best) best = x; else if (best - x > 0.1 * (hi - lo)) { np++; up = false; floor_ = x; } }
+            else if (x < floor_) floor_ = x; else if (x - floor_ > 0.1 * (hi - lo)) { up = true; best = x; }
+        }
+        np = std::max(2, std::min(10, np + (up ? 1 : 0)));
+        const double share = takeShare(along), h0 = std::log2(bandHz(std::min(f0, f1))), h1 = std::log2(bandHz(std::max(f0, f1)));
+        const int nb = std::max(1, (int)std::lround(share * FLAT_BUMPS_MAX));
+        for (int i = 0; i < SH_N; i++) {
+            const double hz = vowelHz(i), o = std::log2(hz);
+            double g = 0, m = 0;
+            for (int k = 0; k < np; k++) { const double x = std::log2(hz / d.peakHz[k]) / (d.peakW[k] * (np > 5 ? 0.5 : 1)); g += (k ? d.peakA[k] : 1.0) * std::exp(-x * x); }
+            if (nb >= FLAT_BUMPS_MAX) { const double x = (o < h0 ? h0 - o : (o > h1 ? o - h1 : 0)) / FLAT_W; m = std::exp(-x * x); }   // (all of the band)
+            else for (int k = 0; k < nb; k++) { const double x = (o - (h0 + (h1 - h0) * d.bumps[k])) / FLAT_W; m = std::max(m, std::exp(-x * x)); }
+            out.v[i] = base.v[i] + (float)(s * m * (-lo * (std::min(1.0, g) - 1) - base.v[i]));
+        }
+        changed = np;
+    } else if (wheel == 2 && arc == FM) {        // RE-BLEND: a share of the FM'd carriers get other modulators, about as deep
+        if (s < 0.02) return 0;
+        fmCap(out);
+        std::vector<int> c;
+        for (int n : d.order) if (inBand(n, f0, f1, top) && out.fm[n - 1][0]) c.push_back(n);
+        const int k = c.empty() ? 0 : std::max(1, (int)std::lround(takeShare(along) * c.size()));
+        for (int j = 0; j < k; j++) {
+            auto& M = out.fm[c[j] - 1]; auto& D = out.fd[c[j] - 1];
+            int om[2] = {M[0], M[1]}, nm[2] = {0, 0}; float od[2] = {D[0], D[1]}, nd[2] = {0, 0};
+            const int np = om[1] ? 2 : 1;
+            if (np == 2 && od[1] > od[0]) { std::swap(om[0], om[1]); std::swap(od[0], od[1]); }   // (the deeper first)
+            for (int q = 0; q < np; q++) {
+                for (int t = 0; t < 4 && !nm[q]; t++) { const int m = d.newMod[c[j] - 1][t]; if (m != om[0] && m != om[1] && m != nm[0]) nm[q] = m; }
+                for (int m = 1; !nm[q]; m++) if (m != om[0] && m != om[1] && m != nm[0]) nm[q] = m;
+                nd[q] = std::min((float)FM_DEPTH_MAX, od[q] * d.newK[c[j] - 1][q]);
+            }
+            // (one pair: the old one goes as the new one comes. Two: a carrier holds FM_SLOTS, so the shallower goes first, the
+            // deeper turns into its new one, then the second new one comes: never more than two, nothing jumps)
+            auto in01 = [](double x) { return (float)std::max(0.0, std::min(1.0, x)); };
+            const float a = np == 1 ? (float)s : in01(3 * s - 1);
+            for (int q = 0; q < FM_GLIDE; q++) { M[q] = 0; D[q] = 0; }
+            int w = 0;
+            auto put = [&](int m, float I) { if (m && I >= (float)FM_DEPTH_MIN && w < FM_GLIDE) { M[w] = (uint8_t)m; D[w] = I; w++; } };
+            put(om[0], od[0] * (1 - a)); put(nm[0], nd[0] * a);
+            if (np == 2) { put(om[1], od[1] * (1 - in01(3 * s))); put(nm[1], nd[1] * in01(3 * s - 2)); }
+            changed++;
+        }
+        fmCap(out);
     }
     return changed;
 }

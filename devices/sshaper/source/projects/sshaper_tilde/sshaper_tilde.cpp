@@ -215,7 +215,7 @@ static void sendCanUndo(t_shaper* x) {
 static void sendPress(t_shaper* x, bool candidates) {
     const Brain& b = x->c->brain;
     std::vector<double> v;
-    x->c->soundNow(x->lastNote, v);
+    x->c->soundNow(x->lastNote, v, candidates ? b.sweepLeaving() : nullptr);
     if (candidates) if (const std::vector<Block>* cand = b.sweepCandidates())
         for (const Block& k : *cand) if (k.id != 1 && !b.base().find(k.id) && (int)v.size() < 2 * Controller::SHOWN_MAX * Controller::SHOWN) {
             const double hz = REF_HZ * k.ratio, o = std::log2(std::max(1.0, k.ratio));
@@ -669,7 +669,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     if (is(n, "ssweep")) {   // 12h: a SHAPE wheel: wheel, arc, the band from .. to, strength, the press's along
         const bool was = c.brain.shapeHolding();
         const int arc = std::max(0, std::min(NSHAPE - 1, (int)f(1)));
-        c.shapePull((int)f(0), arc, f(5), f(2), f(3), f(4));
+        c.shapePull((int)f(0), arc, f(5), f(2), f(3), f(4), x->lastNote);
         if (!was) sendPress(x, false);
         const int mask = 8 << arc;   // (the ghost point on the SHAPE lane a release would commit to)
         if (mask != x->pulling) { x->pulling = mask; t_atom a; atom_setlong(&a, mask); outlet_anything(x->out[2], gensym("pulling"), 1, &a); }
@@ -705,8 +705,8 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
     }
     if (is(n, "sweep")) {   // 08b: SOUND's SWEEP: arc, the band from .. to, strength
         const bool was = c.brain.holding();
-        c.sweep((int)f(1), f(2), f(3), f(4), argc > 5 ? f(5) : -1);   // (11b: the press's place along the arc)
-        if (!was) sendPress(x, true);
+        const bool other = c.sweep((int)f(1), f(2), f(3), f(4), argc > 5 ? f(5) : -1);   // (11b: the press's place along the arc)
+        if (!was || (other && (int)f(1) == REBLEND)) sendPress(x, true);   // (25b: RE-BLEND shows the tones it takes and brings, as aimed)
         if (x->pulling != 1) { x->pulling = 1; t_atom a; atom_setlong(&a, 1); outlet_anything(x->out[2], gensym("pulling"), 1, &a); }
         return;
     }
@@ -715,7 +715,7 @@ static void sh_anything(t_shaper* x, t_symbol* s, long argc, t_atom* argv) {
         const int arc = (int)f(1);
         c.msweep(arc, f(2), f(3), f(4), f(5), argc > 6 ? f(6) : -1);   // (CALM's amount)
         if (!was) sendPress(x, false);
-        const int mask = arc == ADD ? 2 : arc == ARC2 ? 4 : 6;   // (the ghost point on the line(s) a release would commit to)
+        const int mask = !Brain::onAmp(arc) ? 2 : !Brain::onMove(arc) ? 4 : 6;   // (the ghost point on the line(s) a release would commit to)
         if (mask != x->pulling) { x->pulling = mask; t_atom a; atom_setlong(&a, mask); outlet_anything(x->out[2], gensym("pulling"), 1, &a); }
         return;
     }

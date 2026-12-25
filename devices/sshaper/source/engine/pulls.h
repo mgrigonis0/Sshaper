@@ -31,13 +31,16 @@
 
 namespace sh {
 
-enum PullKind : uint8_t { PULL_PITCH = 0, PULL_AMP = 1, PULL_CALM = 2 };
+enum PullKind : uint8_t { PULL_PITCH = 0, PULL_AMP = 1, PULL_CALM = 2,
+                         PULL_RE = 3, PULL_RE_AMP = 4 };   // 25b, RE-BLEND: tones that move, toward values rolled anew (PITCH MOD's, AMP's)
+inline bool ampKind(uint8_t k) { return k == PULL_AMP || k == PULL_RE_AMP; }
 
 struct PullTone {        // one tone a pull picked, as it was when picked
     uint32_t id = 0;
     float oct = 0, db = 0;   // where it sat (octaves over the note) and its level: what a stand-in is matched by
     bool noise = false;
-    float a = 0, b = 0;      // PITCH MOD: cents and dB added; AMP: the drift's depth (b unused)
+    float a = 0, b = 0;      // PITCH MOD: cents and dB added; AMP: the drift's depth (b unused); RE-BLEND: the new cents and
+                             // dB; on AMP the new depth, and the second drift's
     float turn = 0.2f;       // PITCH MOD: the turn it goes toward (s)
     float swell = 1;         // PITCH MOD: bars per swell of the depth; AMP: bars per rise and fall (the rate)
     uint32_t seed = 1;       // its own curve
@@ -50,7 +53,7 @@ struct Pull {
     std::vector<PullTone> t;   // the tones (CALM: none = every moving tone in its place; else only these, the amount's share)
 };
 // does a pull act through its own tones on this line (CALM: only when it holds a share of them)
-inline bool usesTones(const Pull& p, bool amp) { return p.kind == PULL_CALM ? !p.t.empty() : (p.kind == PULL_AMP) == amp; }
+inline bool usesTones(const Pull& p, bool amp) { return p.kind == PULL_CALM ? !p.t.empty() : ampKind(p.kind) == amp; }
 // a movement point: the pulls it holds (indexes into the brain's pool), each at a share (1 = as committed; a point
 // made between two points holds both sides' pulls at their shares), and its glue
 struct MovePoint {
@@ -189,6 +192,28 @@ inline const std::vector<int>& matchOn(uint32_t k, const Pull& p, const TimbreVi
     V.cache.push_back({k, matchIdx(p, V)});
     return V.cache.back().second;
 }
+// 25b (user 12-25: the stand-in rule "all throughout"): a pull that acts on moving tones (CALM's share, RE-BLEND) on a state: its
+// own tones that move here, and for each that does not the nearest free moving one inside its place
+inline std::vector<int> movers(const MoveDense& D, const Pull& p, const TimbreView& V, const std::vector<int>& who) {
+    std::vector<int> m = who;
+    std::vector<char> taken(V.oct.size(), 0);
+    bool miss = false;
+    for (int& i : m) { if (i >= 0 && D.on[i] && D.d[i].moving() && V.in(i, p) && !taken[i]) taken[i] = 1; else { i = -1; miss = true; } }
+    if (!miss) return m;
+    std::vector<int> free;
+    for (int i : V.byOct) if (D.on[i] && D.d[i].moving() && V.in(i, p) && !taken[i]) free.push_back(i);
+    for (size_t k = 0; k < m.size() && k < p.t.size() && !free.empty(); k++) {
+        if (m[k] >= 0) continue;
+        size_t b = 0; double bd = 1e300;
+        for (size_t c = 0; c < free.size(); c++) {
+            const Block& x = V.T->blocks[free[c]];
+            const double d = std::fabs(V.oct[free[c]] - p.t[k].oct) + std::fabs(x.db - p.t[k].db) / STANDIN_DB_PER_OCT + ((x.layer == NOISE) != p.t[k].noise ? 1e6 : 0);
+            if (d < bd) { bd = d; b = c; }
+        }
+        m[k] = free[b]; free.erase(free.begin() + (long)b);
+    }
+    return m;
+}
 // one pull played on top (at share g): amp, the AMP line's drift; else PITCH MOD's wobble (pitch and level)
 inline void applyPull(MoveDense& D, const Pull& p, double g, const TimbreView& V, bool amp, const std::vector<int>* who) {
     const int n = (int)V.oct.size();
@@ -200,10 +225,26 @@ inline void applyPull(MoveDense& D, const Pull& p, double g, const TimbreView& V
             if (amp) { w.db *= k; w.db2 *= k; } else { w.cents *= k; w.db *= k; }
         };
         if (p.t.empty()) for (int i = 0; i < n; i++) calm(i);
-        else if (who) for (int i : *who) calm(i);
+        else if (who) for (int i : movers(D, p, V, *who)) calm(i);
         return;
     }
-    if ((p.kind == PULL_AMP) != amp || !who) return;
+    if (ampKind(p.kind) != amp || !who) return;
+    if (p.kind == PULL_RE || p.kind == PULL_RE_AMP) {   // 25b: from what is there toward the new, as far as the pull went
+        const double k = std::max(0.0, std::min(1.0, p.s * g));
+        const std::vector<int> m = movers(D, p, V, *who);
+        for (size_t i = 0; i < m.size(); i++) {
+            if (m[i] < 0) continue;
+            const PullTone& pt = p.t[i];
+            Wob& w = D.d[m[i]];
+            auto to = [&](double x, double y) { return x + (y - x) * k; };
+            if (!amp) { w.cents = to(w.cents, pt.a); w.db = to(w.db, pt.b); w.turn = w.turn * std::pow(pt.turn / w.turn, k); continue; }
+            // (AMP: a tone on one rate goes over to a new one, the old drift down as the new comes up; on two, both depths are new)
+            if (w.db > 1e-6 && w.db2 > 1e-6) { w.db = to(w.db, pt.a); w.db2 = to(w.db2, pt.b); }
+            else if (w.db > 1e-6) { w.db *= 1 - k; w.db2 = pt.a * k; w.swell2 = pt.swell; w.seed2 = pt.seed; }
+            else { w.db2 *= 1 - k; w.db = pt.a * k; w.swell = pt.swell; w.seed = pt.seed; }
+        }
+        return;
+    }
     for (size_t i = 0; i < who->size(); i++) {
         const int b = (*who)[i];
         if (b < 0) continue;

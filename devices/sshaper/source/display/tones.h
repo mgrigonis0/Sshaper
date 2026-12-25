@@ -26,6 +26,7 @@ struct ToneDot {
     bool wob() const { return flags & 2; }
     bool drift() const { return flags & 4; }
     bool fund() const { return flags & 8; }
+    bool leaves() const { return flags & 32; }   // (25b: a held RE-BLEND takes it out)
     bool noise() const { return layer == 2; }
 };
 
@@ -86,9 +87,10 @@ struct Gesture {
     // a tone this pull changes
     bool picks(const ToneDot& t) const {
         if (!out || !inBand(t)) return false;
+        if (kind == 0 && arc == 3) return t.cand() || t.leaves();   // (25b, RE-BLEND: sshaper~ says which)
         if (kind == 0) return arc == 0 ? t.cand() : arc == 2 ? !t.cand() && !t.fund() : !t.fund();
         if (kind >= 2) return !t.cand() && !t.fund();   // (12h: the SHAPE wheels: the band's tones)
-        return !t.cand() && (arc != 2 || t.wob() || t.drift());
+        return !t.cand() && (arc < 2 || t.wob() || t.drift());   // (CALM, RE-BLEND: what moves)
     }
     // a tone's level share while held (1: as it is; a candidate: how far it has come in)
     double share(const ToneDot& t) const {
@@ -96,6 +98,7 @@ struct Gesture {
         const bool in = out && inBand(t) && !t.fund();
         if (t.cand()) return in && arc != 2 ? str * str : 0;
         if (!in) return 1;
+        if (arc == 3) return t.leaves() ? 1 - str * str : 1;
         if (arc == 2) return 1 - str;
         if (arc == 1) return 1 - str * str;
         return 1;

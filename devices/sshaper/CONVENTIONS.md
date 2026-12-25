@@ -23,7 +23,8 @@ pick one silently). `HANDOFF.md` holds the state; this file holds how to work.
    - `g++ -std=c++17 -O2 -Wall -Wextra -o et tools/tests/engine_test.cpp && ./et`
    - `g++ -std=c++17 -O2 -o dt tools/tests/display_test.cpp && ./dt /tmp`
    - `python3 tools/build_device.py` (writes the `.amxd` / `.maxpat`; never hand-edit them; its asserts check layout)
-   - `node tools/ui/check_view.js Sshaper/sshaper.<v>.js` for header, tone, follow, adsr, anchor, lanes, rcol
+   - `node tools/ui/check_view.js Sshaper/sshaper.<v>.js` for header, sound, list, edit, follow, adsr, anchor, pad, keymenu
+   - `g++ -std=c++17 -O2 -w -Itools/tests/fakemax -o wt tools/tests/wrapper_test.cpp && ./wt`
    - the Max wrappers: a syntax check against the Max SDK headers (`-fsyntax-only -DMAC_VERSION -DC74_X64`); CI builds them
    - an engine change that should not change the sound: `tools/tests/null_test.cpp` `write` with the old engine,
      `compare` with the new one
@@ -69,8 +70,8 @@ This rule is Sshaper's own (not a RULEBOOK rule). Check every change to a lane a
   (in pitch and level) inside its place, one to one (two missing tones never share a stand-in; a tone the pull already
   moves is not a stand-in); sines for sines, noise for noise; the fundamental only where the place covers it and the
   lane allows it. Between two TIMBRE points the result glides.
-- Lanes this covers: PITCH MOD and AMP (done, 10a); **REVOICE (not yet: as of 13c it stores moves by harmonic number,
-  so a TIMBRE point without that harmonic plays nothing of it)**. VOWEL is exempt (fixed Hz over whatever tones are
+- Lanes this covers: PITCH MOD and AMP (done, 10a); REVOICE (done, 25b, at play time: shape.h `standIns`; pitch only,
+  within an octave, one to one; user 12-25: "this logic is very necessary all throughout"); RE-BLEND on every lane (25b). VOWEL is exempt (fixed Hz over whatever tones are
   there). SIEVE is by harmonic number by design; whether it should follow this rule is to be decided with the user. Any
   new tone-picking lane (e.g. a selective FM) follows this rule from its first build.
 - FM (15b) follows it at play time (synth.h fmResolve): a carrier missing on this TIMBRE point is played by the

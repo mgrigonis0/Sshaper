@@ -33,9 +33,12 @@ public:
         engine.previewT = (float)brain.strength();
     }
     // a SWEEP pull (08b): the sound circle, arc, the band f0 .. f1 (0 low .. 1 high), the strength
-    void sweep(int arc, double f0, double f1, double strength, double along = -1) {
-        if (brain.sweep(arc, f0, f1, strength, along)) soundPreview();
+    // (true: what the band picks changed)
+    bool sweep(int arc, double f0, double f1, double strength, double along = -1) {
+        const bool other = brain.sweep(arc, f0, f1, strength, along);
+        if (other) soundPreview();
         engine.previewT = (float)brain.strength();
+        return other;
     }
     // a MOVEMENT sweep (09a): arc, the band f0 .. f1, the speed the press set (WOBBLE: turn s; AMP: bars), the strength;
     // along: CALM's amount (few .. all; < 0: all)
@@ -50,10 +53,11 @@ public:
         dropPreviews();
         return made;
     }
-    // 12h: a SHAPE wheel held (shape.h): wheel 0 add, 1 take away; arc = the line (REVOICE, VOWEL, FM); along
+    // 12h: a SHAPE wheel held (shape.h): wheel 0 add, 1 take away, 2 re-blend (25b; note: the one it is heard on); arc = the line (REVOICE, VOWEL, FM); along
     // where the press was; f0 .. f1 the puck's band; s its strength
-    void shapePull(int wheel, int arc, double along, double f0, double f1, double s) {
-        if (!brain.shapePull(wheel, arc, along, f0, f1, s)) return;
+    void shapePull(int wheel, int arc, double along, double f0, double f1, double s, int note = 60) {
+        KeyCtx kc; kc.note = note + (int)std::lround(engine.pitchSt.load()); kc.key = engine.keyRoot; kc.scale = engine.scaleIdx;
+        if (!brain.shapePull(wheel, arc, along, f0, f1, s, kc)) return;
         ShapePreview* p = new ShapePreview();
         p->line = brain.shapeArc(); p->t = brain.shapeHeld();
         engine.send(SET_SPREVIEW, p);
@@ -266,7 +270,8 @@ public:
     // EQ, the high-pass, the filter where its envelope rests at a key's usual velocity, STRENGTHs, RANGEs, mutes, the PAD.
     // Per tone 6 numbers: its place on the axis the tools aim at (0 .. 1, SWEEP_TOP octaves; the tone as committed), dB against
     // the fundamental, layer, a band's width (octaves), flags (4 moving, 8 the fundamental, 16 an FM side tone: nothing to
-    // pick), octaves over the note as played. extra: the held pull's candidates are the wrapper's to add
+    // pick; 25b: 32 a tone a held RE-BLEND takes out), octaves over the note as played. extra: the held pull's candidates are
+    // the wrapper's to add
     static constexpr int SHOWN = 6, SHOWN_MAX = 900;
     static constexpr float SHOW_VEL = 100 / 127.f;   // HAND-PICKED: the velocity the picture stands for
     double playedPlace(int l) const {   // where the lane's own Drag place plays (its CURVE, the PAD); a Path's or Seq's own: its cursor
@@ -281,7 +286,7 @@ public:
         double q = p + push * n; q -= std::floor(q / n) * n;
         return q > n - 1 ? (q - (n - 1) < 0.5 ? n - 1 : 0) : q;   // (on the ring's closing way: the nearer end)
     }
-    void soundNow(int note, std::vector<double>& out) const {
+    void soundNow(int note, std::vector<double>& out, const std::vector<uint32_t>* leaving = nullptr) const {
         out.clear();
         const Engine& e = engine;
         const Timbre t = brain.at(playedPlace(TIMBRE));
@@ -289,10 +294,18 @@ public:
         ShapeTable sh[NSHAPE];
         for (int l = 0; l < NSHAPE; l++) if (!(mute >> (3 + l) & 1)) shapeAt(brain.shapes(l), (float)playedPlace(3 + l), sh[l]);
         // (REVOICE between two points: each end snapped, then glided, as the engine)
+        // (25b: and between two TIMBRE points each one's own stand-ins, shape.h standIns, then glided)
         ShapeTable ra, rb; float rt = 0;
+        std::vector<float> rv[2][2];   // (TIMBRE's point before, after; REVOICE's)
+        bool there[2][SH_N] = {};
+        float tt = 0;
         if (!(mute >> (3 + REVOICE) & 1)) {
             const auto& R = brain.shapes(REVOICE);
             if (!R.empty()) { const double p = playedPlace(3 + REVOICE); const int a = std::max(0, std::min((int)R.size() - 1, (int)p)), b = std::min((int)R.size() - 1, a + 1); ra = R[(size_t)a]; rb = R[(size_t)b]; rt = (float)(p - a); }
+        }
+        if (!zeroTable(ra) || !zeroTable(rb)) tt = (float)brain.harmonicsRound(playedPlace(TIMBRE), there);
+        for (int s = 0; s < 2; s++) {
+            for (int q = 0; q < 2; q++) { rv[s][q].resize(SH_N); standIns(q ? rb.v : ra.v, there[s], rv[s][q].data()); }
         }
         const std::vector<uint32_t> mv = brain.movingIds(t, playedPlace(MOTION), playedPlace(AMPL), !(mute >> 1 & 1) && e.moveAmount.load() > 0, !(mute >> 2 & 1) && e.moveAmount.load() > 0);
         auto range = [&](int l, double hz) { return cutGain(hz, e.rangeLo[l].load(), e.rangeLoS[l].load(), e.rangeHi[l].load(), e.rangeHiS[l].load()); };
@@ -319,11 +332,17 @@ public:
             if (b.id != 1 && b.db <= least[b.layer == NOISE]) continue;
             double hz = base[b.layer] * b.ratio * std::exp2(b.cents / 1200.0);
             const int n = (int)std::lround(b.ratio);
-            if (b.layer == HARM && b.id != 1 && n >= 2 && n <= SH_N && (ra.v[n - 1] != 0 || rb.v[n - 1] != 0)) {
-                float x = ra.v[n - 1], y = rb.v[n - 1];
-                const double from = 12 * std::log2(hz / 440.0) + 69;
-                if (scale > 0) { x = snapMove(from, x, key, scale); y = snapMove(from, y, key, scale); }
-                hz *= std::exp2((x + (y - x) * rt) * range(3 + REVOICE, hz) / 12.0);
+            if (b.layer == HARM && b.id != 1 && n >= 2 && n <= SH_N) {   // (as the engine's revoice)
+                const double home = note + std::round(e.pitchSt.load()) + 12 * std::log2((double)n), at = home + b.cents / 100;
+                const float rw = (float)range(3 + REVOICE, hz);
+                auto side = [&](int s) {
+                    float x = rv[s][0][(size_t)n - 1] * rw, y = rv[s][1][(size_t)n - 1] * rw;
+                    if (scale > 0) { x = revoiceTo(home, at, x, key, scale); y = revoiceTo(home, at, y, key, scale); }
+                    return x + (y - x) * rt;
+                };
+                const bool A = there[0][n - 1], B = there[1][n - 1];
+                const float st = A && B ? side(0) + (side(1) - side(0)) * tt : side(A ? 0 : 1);
+                if (st != 0) hz *= std::exp2(st / 12.0);
             }
             if (hz >= top || hz < 10) continue;
             const double o = std::log2(hz / noteHz) + eqShift;
@@ -384,7 +403,7 @@ public:
             double w = 0;
             if (x.b->layer == NOISE) { const double bw = std::max(1.0, x.b->width * noiseMaxWidth(x.hz)); w = std::log2((x.hz + bw / 2) / std::max(1.0, x.hz - bw / 2)); }
             const bool moves = std::find(mv.begin(), mv.end(), x.b->id) != mv.end();
-            put(std::log2(std::max(1.0, x.b->ratio)) / SWEEP_TOP, dbOf(x.amp * x.cut * own), x.b->layer, w, (moves ? 4 : 0) | (x.b->id == 1 ? 8 : 0), std::log2(x.hz / refHz));
+            put(std::log2(std::max(1.0, x.b->ratio)) / SWEEP_TOP, dbOf(x.amp * x.cut * own), x.b->layer, w, (moves ? 4 : 0) | (x.b->id == 1 ? 8 : 0) | (leaving && std::find(leaving->begin(), leaving->end(), x.b->id) != leaving->end() ? 32 : 0), std::log2(x.hz / refHz));
         }
         e.sideTones(sp, refHz, side, &info);
         for (size_t i = 0; i + 1 < side.size(); i += 2) put(0, side[i + 1], HARM, 0, 16, side[i]);

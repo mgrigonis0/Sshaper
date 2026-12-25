@@ -359,6 +359,14 @@ struct Voice {
     // (each end snapped to the scale on its own, then glided, as the lab)
     ShapeTable shp[NSHAPE], rvB;
     float rvT = 0;
+    // 25b: REVOICE's two points on the two TIMBRE points this note is between, the stand-ins worked out (shape.h standIns):
+    // [0, 1] at the one before, [2, 3] at the one after; which harmonics each has; made again when the points change (rvFresh)
+    float rvOn[4][SH_N] = {};
+    bool rvHas[2][SH_N] = {};
+    int rvA = -1;
+    bool rvFresh = true;
+    // with a SCALE: each harmonic's way to the nearest note, for the key, scale, note and stretch in homeSig
+    float home[SH_N] = {}, homeSig[4] = {-1, -1, -1, -1};
     float shpPos[NSHAPE] = {-1, -1, -1};
     unsigned shpVer = 0;
     bool shpAny[NSHAPE] = {false, false, false};
@@ -1249,6 +1257,7 @@ private:
     void shapeVoice(Voice& v, const ShapePreview* sp) {
         const ShapeLines* S = shape_;
         if (v.shpVer == shapeVersion_ && v.shpPos[0] == v.pos[3] && v.shpPos[1] == v.pos[4] && v.shpPos[2] == v.pos[5]) return;
+        if (v.shpVer != shapeVersion_) v.rvFresh = true;
         v.shpVer = shapeVersion_;
         for (int l = 0; l < NSHAPE; l++) {
             float& p = v.pos[3 + l];
@@ -1260,6 +1269,7 @@ private:
                 const bool ring = ringOn(3 + l);
                 p = std::max(0.f, std::min(p, (float)(ring ? n : n - 1)));
                 const int a = std::min(n - 1, (int)p), b = a + 1 < n ? a + 1 : (ring ? 0 : n - 1);
+                if (a != v.rvA) { v.rvA = a; v.rvFresh = true; }
                 v.shp[l] = S->line[l][a]; v.rvB = S->line[l][b]; v.rvT = p - a;   // (15d: CURVE; 21a: positionOf curves every lane's way)
             } else shapeAt(S->line[l], p, v.shp[l], ringOn(3 + l));
             v.shpAny[l] = !zeroTable(v.shp[l]) || (l == REVOICE && !zeroTable(v.rvB));
@@ -1630,6 +1640,7 @@ private:
         // which entry sits in which oscillator (again when the plan came anew or the oscillators moved)
         if (!Y.ok || Y.p != &p || Y.planVer != planVersion_) {
             layTones(v, p);
+            v.rvFresh = true;
             Y.ma = mp.a; Y.mb = mp.b; Y.aa = ap.a; Y.ab = ap.b;
         } else if (!(Y.ma == mp.a && Y.mb == mp.b && Y.aa == ap.a && Y.ab == ap.b)) { Y.ma = mp.a; Y.mb = mp.b; Y.aa = ap.a; Y.ab = ap.b; Y.moveOk = false; }
         double dts[Lay::N];   // (the time each tone's wobble moves on: since the targets were last worked out)
@@ -1639,19 +1650,39 @@ private:
         // fundamental, moved by its semitones; with a SCALE, each end of the way snapped to a note of the KEY / SCALE, then glided)
         auto centsOf = [&](const Entry& en) { return en.centsA + (en.centsB - en.centsA) * t + noteDrift; };
         auto lrOf = [&](const Entry& en) { return en.layer == INH ? en.lr : en.lr * stretch; };
+        // 25b: with a SCALE every harmonic lands on a note, moved or not, REVOICE muted or not (the fundamental and the INHARMONIC
+        // stay); a moved one that a TIMBRE point does not have is played by the nearest there. The notes are found for the key
+        // played with PITCH's whole semitones, so GLIDE and a PITCH between two semitones carry all of the note's tones alike
+        const bool revoiced = v.shpAny[REVOICE], rvAll = revoiced || scale > 0;
+        const double keyMidi = v.note + std::round((double)pitchS_);
+        if (rvAll && v.rvFresh) {
+            v.rvFresh = false;
+            for (int s = 0; s < 2; s++) { std::copy(p.harm[s], p.harm[s] + SH_N, v.rvHas[s]); standIns(v.shp[REVOICE].v, v.rvHas[s], v.rvOn[2 * s]); standIns(v.rvB.v, v.rvHas[s], v.rvOn[2 * s + 1]); }
+        }
+        if (scale > 0) {
+            const float sig[4] = {(float)key, (float)scale, (float)keyMidi, stretch};
+            if (!std::equal(sig, sig + 4, v.homeSig)) {
+                std::copy(sig, sig + 4, v.homeSig);
+                for (int n = 2; n <= SH_N; n++) v.home[n - 1] = snapHome(keyMidi + 12 * std::log2((double)n) * stretch, key, scale);
+            }
+        }
         auto revoice = [&](const Entry& en, float cents) {
-            if (!v.shpAny[REVOICE] || en.layer != HARM || en.key == 1) return 0.f;
+            if (!rvAll || en.layer != HARM || en.key == 1) return 0.f;
             const int n = harmOf(en);
             if (n < 2) return 0.f;
-            float a = v.shp[REVOICE].v[n - 1], b = v.rvB.v[n - 1];
             const double oc = (double)lrOf(en) + cents / 1200.0;
-            if (scale > 0 && (a != 0 || b != 0)) {
-                const double from = 12 * std::log2(noteHz * exp2Fast(oc) / 440.0) + 69;
-                a = snapMove(from, a, key, scale); b = snapMove(from, b, key, scale);
-            }
-            // (22a: REVOICE's RANGE, at the harmonic's pitch before the move)
-            const float rw = rngOn_[3 + REVOICE] ? rangeW(3 + REVOICE, base[HARM] * exp2Fast(oc)) : 1.f;
-            return 100 * (a + (b - a) * v.rvT) * rw;
+            // (22a: REVOICE's RANGE, at the harmonic's pitch before the move; 25b: before the snap, so it stays in key)
+            const float rw = revoiced && rngOn_[3 + REVOICE] ? rangeW(3 + REVOICE, base[HARM] * exp2Fast(oc)) : 1.f;
+            auto place = [&](float st) {
+                if (scale <= 0) return st;
+                st *= rw;
+                return std::fabs(st) < REV_STILL ? v.home[n - 1] : snapMove(keyMidi + 12 * oc, st, key, scale);
+            };
+            auto side = [&](int s) { const float a = place(v.rvOn[2 * s][n - 1]), b = place(v.rvOn[2 * s + 1][n - 1]); return a + (b - a) * v.rvT; };
+            const bool A = v.rvHas[0][n - 1], B = v.rvHas[1][n - 1];
+            float st = side(A ? 0 : 1);
+            if (A && B && (v.rvOn[0][n - 1] != v.rvOn[2][n - 1] || v.rvOn[1][n - 1] != v.rvOn[3][n - 1])) st += (side(1) - st) * t;
+            return 100 * st * (scale > 0 ? 1.f : rw);
         };
         if (Y.nw) {   // the entries without an oscillator: born once they can be heard
             int left = 0;
@@ -1702,7 +1733,7 @@ private:
                 sinCosTurn(u * 0.25f, si, co);
                 Y.gain[x] = Y.ep[x] == 1 ? co : Y.ep[x] == 2 ? si : Y.gain[x];
             }
-            if (v.shpAny[REVOICE]) for (int x = 0; x < nt; x++) if (Y.harm[x] >= 2) Y.rv[x] = revoice(*Y.e[x], cents[x]);
+            if (rvAll) for (int x = 0; x < nt; x++) if (Y.harm[x] >= 2) Y.rv[x] = revoice(*Y.e[x], cents[x]);
             for (int x = 0; x < nt; x++) Y.oct[x] = (double)(Y.l[x] == INH ? Y.lr[x] : Y.lr[x] * stretch) + (cents[x] + Y.rv[x]) * (1.0 / 1200.0);
             Y.ownOk = true; Y.ownT = t; Y.ownTone = toneVersion_; Y.ownHz = noteHz;
         }

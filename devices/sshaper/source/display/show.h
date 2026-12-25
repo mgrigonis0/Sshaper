@@ -41,21 +41,21 @@ struct ShowSink {
     virtual void redeal(int circle) = 0;
 };
 
-// the lanes and their tools (sshaper.list.js TOOLS): lane 0 TIMBRE ADD BLEND PRUNE; 1 VIBRATO (24a, user 12-23: was
-// PITCH MOD) ADD CALM; 2 AMP ADD CALM; 3 REVOICE ADD RETURN; 4 VOWEL ADD FLATTEN; 5 FM ADD LESS
+// the lanes and their tools (sshaper.list.js TOOLS), three a lane (25b, user 12-25: RE-BLEND in the middle of each; on TIMBRE
+// in BLEND's place): 0 TIMBRE ADD RE-BLEND PRUNE; 1 VIBRATO, 2 AMP .. CALM; 3 REVOICE .. RETURN; 4 VOWEL .. FLATTEN; 5 FM .. LESS
 inline const char* laneWord(int l) { static const char* N[6] = {"timbre", "vibrato", "amp", "revoice", "vowel", "fm"}; return N[l < 0 ? 0 : l > 5 ? 5 : l]; }
 inline const char* toolWord(int l, int a) {
-    static const char* T[6][3] = {{"add", "blend", "prune"}, {"add", "calm", ""}, {"add", "calm", ""}, {"add", "return", ""}, {"add", "flatten", ""}, {"add", "less", ""}};
+    static const char* T[6][3] = {{"add", "re-blend", "prune"}, {"add", "re-blend", "calm"}, {"add", "re-blend", "calm"}, {"add", "re-blend", "return"}, {"add", "re-blend", "flatten"}, {"add", "re-blend", "less"}};
     return T[l < 0 ? 0 : l > 5 ? 5 : l][a < 0 ? 0 : a > 2 ? 2 : a];
 }
 
 // a tool's amount in its own unit, as the tool's cell reads it (sshaper.list.js amountT; the test checks both sides of it
-// against the engine): TIMBRE ADD / PRUNE and the take-away tools the share they take, BLEND its place, VIBRATO the turn,
+// against the engine): TIMBRE's tools, RE-BLEND and the take-away tools the share they take, VIBRATO the turn,
 // AMP the nearest note length, REVOICE semitones, VOWEL peaks, FM the modulator
 inline std::string amountWord(int l, int a, double u) {
     char b[24];
     u = u < 0 ? 0 : (u > 1 ? 1 : u);
-    if (l == 0 || a == 1) { const double lo = l == 0 ? (a == 1 ? 0 : 0.1) : 0.15; std::snprintf(b, sizeof b, "%d %%", (int)std::lround((lo + (1 - lo) * u) * 100)); }
+    if (l == 0 || a >= 1) { const double lo = l == 0 ? 0.1 : 0.15; std::snprintf(b, sizeof b, "%d %%", (int)std::lround((lo + (1 - lo) * u) * 100)); }
     else if (l == 1) std::snprintf(b, sizeof b, "%.2f s", speedAt(0, u));
     else if (l == 2) return speedWord(1, speedAt(1, u));
     else if (l == 3) std::snprintf(b, sizeof b, "%d st", 1 + (int)std::lround(11 * u));
@@ -131,14 +131,14 @@ public:
     void send() {
         const double f0 = lo(), f1 = hi(), s = str;
         g.on = true; g.aimed = true; g.out = s > 0; g.lo = f0; g.hi = f1; g.str = s;
-        if (lane == 0) { g.kind = 0; g.arc = act; g.speed = 0; if (s_) s_->sweep(act, f0, f1, s, amount); }
-        else if (lane <= 2) {   // VIBRATO (WOBBLE: arc 0) / AMP (arc 1); CALM arc 2. The amount: the speed (slow .. fast); CALM: how many (few .. all)
-            const int arc = act == 1 ? 2 : lane - 1;
-            g.kind = 1; g.arc = arc; g.speed = arc == 2 ? 0 : speedAt(arc, amount);
-            if (s_) s_->msweep(arc, f0, f1, g.speed, s, arc == 2 ? amount : -1);
+        if (lane == 0) { g.kind = 0; g.arc = act == 1 ? 3 : act; g.speed = 0; if (s_) s_->sweep(g.arc, f0, f1, s, amount); }   // (brain.h: 3 RE-BLEND)
+        else if (lane <= 2) {   // VIBRATO (WOBBLE: arc 0) / AMP (arc 1); CALM arc 2, RE-BLEND 3 / 4. The amount: the speed (slow .. fast); CALM, RE-BLEND: how many (few .. all)
+            const int arc = act == 1 ? 2 + lane : act == 2 ? 2 : lane - 1;
+            g.kind = 1; g.arc = arc; g.speed = arc >= 2 ? 0 : speedAt(arc, amount);
+            if (s_) s_->msweep(arc, f0, f1, g.speed, s, arc >= 2 ? amount : -1);
         } else {
-            g.kind = act == 0 ? 2 : 3; g.arc = lane - 3; g.speed = 0;
-            if (s_) s_->ssweep(act == 0 ? 0 : 1, lane - 3, f0, f1, s, amount);
+            g.kind = act == 2 ? 3 : 2; g.arc = lane - 3; g.speed = 0;
+            if (s_) s_->ssweep(act == 0 ? 0 : 3 - act, lane - 3, f0, f1, s, amount);
         }
     }
     // the readout (top right): what is armed, and while held the roll and the strength
