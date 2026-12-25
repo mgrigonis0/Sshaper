@@ -3,6 +3,15 @@
 _Last updated: 2026-12-25 local (released: 2026-12-25a)_
 
 ## Current state (2026-12-25, read this first in a new chat)
+- **INCLUDE IN THE NEXT BUILD: the optimisation run on 25a** (user 12-25 13:18 local: "if optimisation is done and tested note the optiimsation for
+  the next build"). Finished, all offline checks passed, NOT released; this is not a "build" by itself. The sound engine takes about 36 % less time; sound and look
+  meant to be the same (`DSP_OPTIMISATION.md` section 1 on the branch: rounds, numbers, the one small difference).
+  - Where: branch `optimise-25a` (8 local commits on top of 25a, `8f1d07e`; not on GitHub), kept in
+    `/mnt/project-files/sshaper/handoff/sshaper-optimise-25a.bundle`. Get it: `git fetch <bundle> optimise-25a:optimise-25a`, then start the next build's
+    work from that branch, or merge it into work already begun from 25a.
+  - At the build: bump `source/engine/version.h`, INSTALL.md, this file.
+  - Still to try: the Mac build (Intel and Apple; only CI can make it) and Live: the CPU meter against 25a; SPECTRUM (now three stored / live
+    layers) and the lane display while notes play. The displays' rate is unchanged (up to 25 a second).
 - **Released:** 2026-12-25a (user 12-25 02:41 local: "I think we can build for now. remember to check for errors, bugs"): everything in
   "Next step"'s notes of 12-24 / 12-25 (mockup next_v5). NOT tested in Live yet: INSTALL.md "This build".
   - Engine: cuts at exact Hz and on FM's side tones (`CutFilter`, `fmCut_`); levels to `LEVEL_OFF`, `fundMute`; CURVE on Drag; Loop (`padLoop`, a
@@ -874,9 +883,7 @@ envelope at 5 / 600 ms / 0.85 / 200 ms with AMOUNT 0 (Reset uses these). Plus 8 
   crossing so it can't click. AMP rhythms and PITCH MOD seconds: closed, no change.
 
 ## Next step
-**Optimised 25a, waiting for the user's "build"** (branch `optimise-25a`, bundle in `/mnt/project-files/sshaper/handoff/`; 12-25): the sound engine
-takes a good third less time, the sound and look the same; what and how much: `DSP_OPTIMISATION.md` section 1. Not bumped (`version.h`), not run on a Mac or in Live.
-To watch in Live: SPECTRUM (now three layers) and the lane display while notes play.
+First: take in the finished optimisation (branch `optimise-25a`, see "Current state" at the top).
 The user's Live test of 2026-12-25a (INSTALL.md "This build", points 1 .. 5 first). User 12-25 03:02 local: an optimisation run of the whole
 device in its own thread, starting from the released 25a. The notes below (12-24, 12-25) are built unless they say otherwise. Older:
 The user's Live test of 2026-12-22a (INSTALL.md "This build"). Then what is left of 2026-12-21a's. Then the user's Live test of 2026-12-15e (INSTALL.md: Live's CPU meter with SHIMMER on, and the 15e UI items). Then the
