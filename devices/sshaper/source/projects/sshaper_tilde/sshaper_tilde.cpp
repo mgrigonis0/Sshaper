@@ -301,11 +301,11 @@ static void sendParams(t_shaper* x, const std::map<std::string, double>& v, bool
 // ---------------------------------------------------------------------------------------------------------- saving
 static void save(t_shaper* x) {
     x->dirty = false;
-    size_t span[2] = {0, 0};
-    std::vector<double> v = encodeState(x->c->brain, x->lanes, span);
+    PackSpans spans;
+    std::vector<double> v = encodeState(x->c->brain, x->lanes, nullptr, &spans);
     if (v == *x->lastSaved && !x->torn) return;
     x->torn = false;
-    const std::vector<std::vector<double>> parts = splitState2(v, span[0], span[1], (int)x->saveId);   // (12h: few stores a save)
+    const std::vector<std::vector<double>> parts = splitState3(packState(v, spans), (int)x->saveId);   // (12h: few stores a save; after 25a: packed)
     if (parts.empty()) { object_warn((t_object*)x, "the memory lines are too long to save (%ld numbers); the last save stays", (long)v.size()); return; }
     *x->lastSaved = v;
     for (size_t k = 0; k < parts.size(); k++) {

@@ -27,6 +27,7 @@
 // Numbers may come back as 32-bit floats: whole numbers above 2^24 are split in two (hi * 4096 + lo).
 #pragma once
 #include "brain.h"
+#include "pack.h"
 
 #include <algorithm>
 #include <cmath>
@@ -37,7 +38,8 @@ namespace sh {
 
 constexpr double STATE_MAGIC = 5150, CHUNK_MAGIC = 5151;
 constexpr int STATE_FORMAT = 8;
-constexpr int STORES = 8;          // pattrs in the device
+constexpr int STORES = 32;         // pattrs in the device (8 until 25a: the sets saved then used 0 .. 7)
+constexpr int STORES_25A = 8;
 constexpr int STORE_MAX = 29000;   // numbers each (RULEBOOK: under 30000)
 
 struct LaneMarks { std::vector<int> marks, legs; std::vector<int> steps; };   // steps: a, b, t triples (b = -1: a point)
@@ -91,7 +93,8 @@ inline bool stateIntact(const std::vector<double>& v) {
 }
 
 // span (12h): where the timbre commits sit in the list ([0] first number of the first commit, [1] one past the last)
-inline std::vector<double> encodeState(const Brain& b, const LaneMarks* lanes, size_t* span = nullptr) {
+// spans: the same, and where the pulls and the points' lists of pulls sit (pack.h)
+inline std::vector<double> encodeState(const Brain& b, const LaneMarks* lanes, size_t* span = nullptr, PackSpans* spans = nullptr) {
     std::vector<double> v;
     v.push_back(STATE_MAGIC); v.push_back(STATE_FORMAT);
     put32(v, 0);   // (the sum, at the end)
@@ -103,6 +106,7 @@ inline std::vector<double> encodeState(const Brain& b, const LaneMarks* lanes, s
     for (int h : hist) v.push_back(h);
     v.push_back((double)b.timbres().size());
     if (span) span[0] = v.size();
+    if (spans) spans->t0 = v.size();
     for (const Timbre& t : b.timbres()) {
         v.push_back(f32(t.s)); v.push_back((double)t.blocks.size());
         for (const Block& x : t.blocks) {
@@ -111,6 +115,7 @@ inline std::vector<double> encodeState(const Brain& b, const LaneMarks* lanes, s
         }
     }
     if (span) span[1] = v.size();
+    if (spans) spans->t1 = v.size();
     v.push_back((double)b.moves().size());
     for (size_t k = 0; k < b.moves().size(); k++) v.push_back(0);   // (10a: the points' pulls come at the end)
     auto lane = [&](const LaneMarks& L) {
@@ -132,6 +137,7 @@ inline std::vector<double> encodeState(const Brain& b, const LaneMarks* lanes, s
     std::sort(used.begin(), used.end());
     for (size_t k = 0; k < used.size(); k++) map[used[k]] = (int)k;
     v.push_back((double)used.size());
+    if (spans) spans->p0 = v.size();
     for (uint32_t k : used) {
         const Pull& p = b.pulls()[k];
         v.push_back(p.kind); v.push_back(f32(p.o0)); v.push_back(f32(std::min(p.o1, 1e6f))); v.push_back(f32(p.s));
@@ -141,6 +147,7 @@ inline std::vector<double> encodeState(const Brain& b, const LaneMarks* lanes, s
             v.push_back(f32(t.a)); v.push_back(f32(t.b)); v.push_back(f32(t.turn)); v.push_back(f32(t.swell)); put32(v, t.seed);
         }
     }
+    if (spans) spans->p1 = v.size();
     for (const std::vector<MovePoint>* L : {&b.moves(), &b.amps()})
         for (const MovePoint& P : *L) {
             int n = 0;
@@ -148,6 +155,7 @@ inline std::vector<double> encodeState(const Brain& b, const LaneMarks* lanes, s
             v.push_back(n);
             for (const auto& r : P.refs) if (r.first < map.size()) { v.push_back(map[r.first]); v.push_back(f32(r.second)); }
         }
+    if (spans) spans->r1 = v.size();
     // format 6 (12h): the SHAPE lines, their cursors and lanes
     for (int l = 0; l < NSHAPE; l++) {
         v.push_back((double)b.shapes(l).size());
@@ -296,7 +304,7 @@ inline std::vector<std::vector<double>> splitState(const std::vector<double>& v,
     std::vector<std::vector<double>> out;
     const int per = STORE_MAX - 4;
     const int n = std::max(1, (int)((v.size() + per - 1) / per));
-    if (n > STORES) return out;
+    if (n > STORES_25A) return out;
     for (int k = 0; k < n; k++) {
         std::vector<double> c = {CHUNK_MAGIC, (double)saveId, (double)k, (double)n};
         const size_t a = (size_t)k * per, e = std::min(v.size(), a + per);
@@ -314,13 +322,13 @@ inline std::vector<std::vector<double>> splitState(const std::vector<double>& v,
 // (STORES-1 down): CHUNK_MAGIC2, save id, k, and in the first (STORES-1) also nT, nR, where the timbres go back in.
 constexpr double CHUNK_MAGIC2 = 5152;
 inline std::vector<std::vector<double>> splitState2(const std::vector<double>& v, size_t t0, size_t t1, int saveId) {
-    std::vector<std::vector<double>> out(STORES);
+    std::vector<std::vector<double>> out(STORES_25A);
     const size_t per = STORE_MAX - 6;
     t0 = std::min(t0, v.size()); t1 = std::max(t0, std::min(t1, v.size()));
     std::vector<double> R(v.begin(), v.begin() + t0);
     R.insert(R.end(), v.begin() + t1, v.end());
     const int nT = (int)((t1 - t0 + per - 1) / per), nR = std::max(1, (int)((R.size() + per - 1) / per));
-    if (nT + nR > STORES) return std::vector<std::vector<double>>();
+    if (nT + nR > STORES_25A) return std::vector<std::vector<double>>();
     for (int k = 0; k < nT; k++) {
         std::vector<double> c = {CHUNK_MAGIC2, (double)saveId, (double)k};
         const size_t a = t0 + (size_t)k * per, e = std::min(t1, a + per);
@@ -328,12 +336,42 @@ inline std::vector<std::vector<double>> splitState2(const std::vector<double>& v
         out[k] = c;
     }
     for (int j = 0; j < nR; j++) {
-        const int k = STORES - 1 - j;
+        const int k = STORES_25A - 1 - j;
         std::vector<double> c = {CHUNK_MAGIC2, (double)saveId, (double)k};
         if (j == 0) { c.push_back(nT); c.push_back(nR); c.push_back((double)t0); }
         const size_t a = (size_t)j * per, e = std::min(R.size(), a + per);
         c.insert(c.end(), R.begin() + a, R.begin() + e);
         out[k] = c;
+    }
+    return out;
+}
+
+// after 25a: the list packed (pack.h: about a tenth for TIMBRE's commits), in three streams that grow at their end, over the stores.
+// The commits take stores 0, 2, 4 .., the pulls 1, 3, 5 .., the rest from the last one down: a point added rewrites the last
+// store of its stream and the rest's, so Live's undo gets as few steps as before. A stream out of its own stores takes what is
+// free. Each store: CHUNK_MAGIC3, save id, k, its part; the last store (the head) before its part: per stream (commits, pulls,
+// rest) how many stores and which. Sets of 25a and before (stores 0 .. 7) still open, and are written this way at the next save.
+constexpr double CHUNK_MAGIC3 = 5153;
+constexpr int HEAD_MAX = STORES + 6;   // the head's own numbers at most
+inline std::vector<std::vector<double>> splitState3(const Packed& p, int saveId) {
+    const size_t per = STORE_MAX - 3 - HEAD_MAX;
+    const Nums* S[3] = {&p.T, &p.P, &p.R};
+    size_t need[3], all = 0;
+    for (int q = 0; q < 3; q++) all += need[q] = std::max<size_t>(1, (S[q]->size() + per - 1) / per);
+    if (all > (size_t)STORES) return std::vector<std::vector<double>>();
+    std::vector<int> at[3];
+    bool used[STORES] = {};
+    auto take = [&](int q, int k) { if (at[q].size() < need[q] && !used[k]) { used[k] = true; at[q].push_back(k); } };
+    for (int k = STORES - 1; k >= 0; k--) take(2, k);
+    for (int k = 0; k < STORES; k++) take(k % 2, k);
+    for (int k = 0; k < STORES; k++) { take(0, k); take(1, k); }
+    std::vector<std::vector<double>> out(STORES);
+    for (int q = 0; q < 3; q++) for (size_t j = 0; j < need[q]; j++) {
+        std::vector<double>& c = out[(size_t)at[q][j]];
+        c = {CHUNK_MAGIC3, (double)saveId, (double)at[q][j]};
+        if (q == 2 && j == 0) for (const std::vector<int>& a : at) { c.push_back((double)a.size()); for (int k : a) c.push_back(k); }
+        const size_t a = std::min(S[q]->size(), j * per), e = std::min(S[q]->size(), a + per);
+        c.insert(c.end(), S[q]->begin() + (long)a, S[q]->begin() + (long)e);
     }
     return out;
 }
@@ -344,11 +382,11 @@ struct Gather {
     bool take(int k, const std::vector<double>& c, std::vector<double>& whole) {
         if (k < 0 || k >= STORES) return false;
         part[k] = c;
-        if (two(whole)) return true;
+        if (three(whole) || two(whole)) return true;
         if (c.size() < 4 || c[0] != CHUNK_MAGIC) return false;
         const double id = c[1];
         const int n = (int)std::lround(c[3]);
-        if (n < 1 || n > STORES) return false;
+        if (n < 1 || n > STORES_25A) return false;
         whole.clear();
         for (int j = 0; j < n; j++) {
             const std::vector<double>& p = part[j];
@@ -357,17 +395,42 @@ struct Gather {
         }
         return true;
     }
+    // after 25a: the split of splitState3, once its first rest store and every part it names are here
+    bool three(std::vector<double>& whole) const {
+        const std::vector<double>& h = part[STORES - 1];
+        if (h.size() < 5 || h[0] != CHUNK_MAGIC3 || (int)std::lround(h[2]) != STORES - 1) return false;
+        size_t at = 3;
+        Packed p;
+        bool used[STORES] = {};
+        for (Nums* S : {&p.T, &p.P, &p.R}) {
+            if (at >= h.size()) return false;
+            const int n = (int)std::lround(h[at++]);
+            if (n < 0 || n > STORES || at + (size_t)n > h.size()) return false;
+            for (int j = 0; j < n; j++) {
+                const int k = (int)std::lround(h[at++]);
+                if (k < 0 || k >= STORES || used[k]) return false;
+                used[k] = true;
+                if (S == &p.R && j == 0) { if (k != STORES - 1) return false; continue; }   // (the head's own numbers: below)
+                const std::vector<double>& c = part[k];
+                if (c.size() < 3 || c[0] != CHUNK_MAGIC3 || c[1] != h[1] || (int)std::lround(c[2]) != k) return false;
+                S->insert(S->end(), c.begin() + 3, c.end());
+            }
+        }
+        if (!used[STORES - 1]) return false;
+        p.R.insert(p.R.begin(), h.begin() + (long)at, h.end());
+        return unpackState(p, whole);
+    }
     // 12h: the split of splitState2, once its first rest store and every part it names are here
     bool two(std::vector<double>& whole) const {
-        const std::vector<double>& h = part[STORES - 1];
-        if (h.size() < 6 || h[0] != CHUNK_MAGIC2 || (int)std::lround(h[2]) != STORES - 1) return false;
+        const std::vector<double>& h = part[STORES_25A - 1];
+        if (h.size() < 6 || h[0] != CHUNK_MAGIC2 || (int)std::lround(h[2]) != STORES_25A - 1) return false;
         const double id = h[1];
         const int nT = (int)std::lround(h[3]), nR = (int)std::lround(h[4]);
-        if (nT < 0 || nR < 1 || nT + nR > STORES) return false;
+        if (nT < 0 || nR < 1 || nT + nR > STORES_25A) return false;
         std::vector<double> T, R(h.begin() + 6, h.end());
         for (int j = 1; j < nR; j++) {
-            const std::vector<double>& p = part[STORES - 1 - j];
-            if (p.size() < 3 || p[0] != CHUNK_MAGIC2 || p[1] != id || (int)std::lround(p[2]) != STORES - 1 - j) return false;
+            const std::vector<double>& p = part[STORES_25A - 1 - j];
+            if (p.size() < 3 || p[0] != CHUNK_MAGIC2 || p[1] != id || (int)std::lround(p[2]) != STORES_25A - 1 - j) return false;
             R.insert(R.end(), p.begin() + 3, p.end());
         }
         for (int k = 0; k < nT; k++) {

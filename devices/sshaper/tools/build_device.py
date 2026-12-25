@@ -114,7 +114,7 @@ FENV_R = (517, 0, 139, 135)         # FILTER: sshaper.eq kind 1 (the FILTER enve
 FSTRIP_R = (517, 135, 139, 34)      # FILTER: its A / D / S / R strip (sshaper.adsr.js)
 AMP_R = (126, 0, 530, 135)          # AMP: sshaper.eq kind 2
 ASTRIP_R = (126, 135, 530, 34)      # AMP: their A / D / S / R strip
-STORES = 8                          # source/engine/state.h STORES
+STORES = 32                         # source/engine/state.h STORES
 
 
 def jsconst(src, k):

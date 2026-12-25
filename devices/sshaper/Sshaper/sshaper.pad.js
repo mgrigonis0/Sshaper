@@ -120,10 +120,11 @@ function onLine(l) {   // the dot's place along a lane's line, px from the middl
 }
 // where each lane's name goes: past its line's end; lines at (nearly) the same TURN: the later names move up or down, clear
 // of the others
+var NAME_W = [0, 0, 0, 0, 0, 0], measured = false;                  // the names' widths, measured while painting: Max has no text_measure outside paint() (the hover asks too)
 function labels() {
     var L = [], TRY = [0, -6.5, 6.5, -13, 13, -19.5, 19.5, -26, 26, -32.5, 32.5, -39, 39, -45.5, 45.5];
     for (var r = 0; r < 6; r++) {
-        var l = ROW_LANE[r], d = dirOf(l), w = measure(NAME[l], 4.8, SANS), x = PCX + d[0] * (PR + LAB), y = PCY + d[1] * (PR + LAB) + (Math.abs(d[0]) > 0.3 ? 1.7 : d[1] > 0 ? 3.4 : 0);
+        var l = ROW_LANE[r], d = dirOf(l), w = NAME_W[l], x = PCX + d[0] * (PR + LAB), y = PCY + d[1] * (PR + LAB) + (Math.abs(d[0]) > 0.3 ? 1.7 : d[1] > 0 ? 3.4 : 0);
         x = d[0] > 0.3 ? x : (d[0] < -0.3 ? x - w : x - w / 2);
         for (var t = 0; t < TRY.length; t++) {
             var yy = y + TRY[t], ok = yy >= Y0 + 7 && yy <= BY - 3;
@@ -176,6 +177,8 @@ function drawPad() {
 }
 function paint() {
     var r, y;
+    for (r = 0; r < 6; r++) NAME_W[r] = measure(NAME[r], 4.8, SANS);
+    measured = true;
     rect(0, 0, W, H, C.bg);
     rect(0, 4, W, 161, C.panel);
     rect(X0, Y0, X1 - X0, Y1 - Y0, C.well);
@@ -239,6 +242,7 @@ ondblclick.local = 1;
 function laneAt(x, y) {   // a row (its bar or its cells), or on the pad the line or name under the mouse
     var r, l, i, best = -1, near = 4;
     if (x < PX0 || x > PX1) { for (r = 0; r < 6; r++) if (y >= rowY(r) && y < rowY(r) + RH) return ROW_LANE[r]; return -1; }
+    if (!measured) return -1;
     var L = labels();
     for (i = 0; i < 6; i++) if (x >= L[i][1] - 1 && x <= L[i][1] + L[i][3] + 1 && y >= L[i][2] - 5 && y <= L[i][2] + 1.5) return L[i][0];
     for (l = 0; l < 6; l++) {

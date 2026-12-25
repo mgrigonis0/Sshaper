@@ -48,7 +48,8 @@ for (const f of ["init", "set_source_rgba", "rectangle", "rectangle_rounded", "f
     "show_text", "select_font_face", "set_font_size", "redraw", "new_path", "close_path"]) mg[f] = (...a) => ops.push([f, ...a]);
 let fontSize = 7;   // (the measure: 0.6 em a character)
 mg.set_font_size = z => { fontSize = z; ops.push(["set_font_size", z]); };
-mg.text_measure = s => [String(s).length * fontSize * 0.6, 8];
+let painting = false;   // (as Max: outside paint() there is no graphics context, and text_measure gives null)
+mg.text_measure = s => painting ? [String(s).length * fontSize * 0.6, 8] : null;
 mg.size = [100, 100];
 const tasks = [];   // Max's Task: scheduled by hand here (fire() = the time ran out)
 function Task(fn, self) { this.fn = fn; this.on = false; tasks.push(this); }
@@ -59,6 +60,9 @@ const ctx = { mgraphics: mg, outlet: (...a) => sent.push(a.slice(1).join(" ")), 
 vm.createContext(ctx);
 vm.runInContext(src, ctx);
 expect(typeof ctx.paint === "function", "loads and has paint()");
+const paint0 = ctx.paint;
+if (ctx.onidle) { let ok = true; try { ctx.onidle(200, 80, 0, 0, 0, 0, 0, 0); } catch (e) { ok = false; } expect(ok, "the mouse over it before its first paint"); }
+ctx.paint = () => { painting = true; try { paint0(); } finally { painting = false; } };
 function send(k, v) { ctx.messagename = k; ctx.anything(v); }
 function paints() { ops.length = 0; ctx.paint(); return ops.filter(o => o[0] === "show_text").length; }
 // the drawn texts with where they start: [text, x, y, size]
@@ -147,6 +151,7 @@ if (kind === "pad") {   // 24b
         }
         return "";
     };
+    ctx.paint();   // (the widths are measured while painting)
     let bad = clear(), n = 0, seed = 7;
     const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
     for (let a = 0; a < 360 && !bad; a += 3) { for (const t of TURN) send2(t, a); bad = clear(); if (bad) bad += " (all at " + a + ")"; n++; }
@@ -324,15 +329,15 @@ if (kind === "list") {
     const amber = () => { ops.length = 0; ctx.paint(); let n = 0, c = null; for (const o of ops) { if (o[0] === "set_source_rgba") c = o.slice(1, 4).map(v => Math.round(v * 255)).join(); if (o[0] === "fill" && c === "226,168,58") n++; } return n; };
     const a0 = amber(); send("vwmute", 1); const a1 = amber();
     expect(a0 === 0 && a1 === 1, "VOWEL muted: its M lit (" + a0 + " -> " + a1 + ")");
-    sent.length = 0; at(4, ctx.muteDx() + 4); send("vwmute", 0); at(4, ctx.muteDx() + 4);
+    sent.length = 0; at(4, ctx.mDx + 4); send("vwmute", 0); at(4, ctx.mDx + 4);
     expect(sent.join(", ") === "p vwmute 0, p vwmute 1", "a click on the M flips its mute (" + sent.join(", ") + ")");
     sent.length = 0; at(4, ctx.POS_DX); expect(sent.length === 0, "the POS knob is the Live dial's");
     sent.length = 0; for (const m of [1, 2, 0]) { at(4, ctx.MODE_DX + 5); send("vwmode", m); }
     expect(sent.join(", ") === "p vwmode 1, p vwmode 2, p vwmode 0", "the mode's word steps Drag, Path, Seq (" + sent.join(", ") + ")");
     sent.length = 0; for (const m of [1, 2, 0]) { at(1, ctx.ORDER_DX); send("morder", m); }
     expect(sent.join(", ") === "p morder 1, p morder 2, p morder 0" && ctx.lane === 5, "the arrow steps up, down, random; the open lane stays (" + sent.join(", ") + ")");
-    sent.length = 0; at(0, ctx.muteDx() + 4); expect(sent.indexOf("focus 0") >= 0, "TIMBRE has no M: a click there opens it");
-    expect(ctx.muteDx() + ctx.MUTE_S + 1.5 <= ctx.POS_DX - ctx.POS_R - 1 + 0.01 && ctx.POS_DX + ctx.POS_R + 1 <= ctx.MODE_X0 && ctx.LIST_X0 + ctx.ORDER_DX + 4.7 < ctx.LIST_X1 - 1.5, "a shelf's parts apart");
+    sent.length = 0; at(0, ctx.mDx + 4); expect(sent.indexOf("focus 0") >= 0, "TIMBRE has no M: a click there opens it");
+    expect(ctx.mDx + ctx.MUTE_S + 1.5 <= ctx.POS_DX - ctx.POS_R - 1 + 0.01 && ctx.POS_DX + ctx.POS_R + 1 <= ctx.MODE_X0 && ctx.LIST_X0 + ctx.ORDER_DX + 4.7 < ctx.LIST_X1 - 1.5, "a shelf's parts apart");
     for (const pg of [1, 2, 3]) {   // on another page a lane's click opens its page; a mode's click stays
         send("page", pg); sent.length = 0; row(4);
         expect(sent.indexOf("p page 0") >= 0 && sent.indexOf("focus 4") >= 0 && ctx.lane === 4, `page ${pg}: a lane's click opens its page (${sent.join(", ")})`);

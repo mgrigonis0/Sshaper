@@ -809,7 +809,7 @@ static void testState() {
         const std::vector<double> w0 = split2(e, s0);
         auto back = [&](const std::vector<std::vector<double>>& st, const std::vector<std::vector<double>>* stale) {
             Gather g2; std::vector<double> wh; bool ok2 = false;
-            for (int k = 0; k < STORES; k++) {
+            for (int k = 0; k < STORES_25A; k++) {
                 const std::vector<double>& c2 = !st[k].empty() ? st[k] : stale ? (*stale)[k] : st[k];
                 if (!c2.empty()) ok2 = g2.take(k, c2, wh) || ok2;
             }
@@ -821,7 +821,7 @@ static void testState() {
         for (int k = 0; k < 6; k++) {
             e.pull(k == 1 ? MOVE : SOUND, ADD, 0.6, 1); e.release();
             const std::vector<double> w1 = split2(e, s1);
-            int changed = 0; for (int j = 0; j < STORES; j++) if (!s1[j].empty() && s1[j] != s0[j]) changed++;
+            int changed = 0; for (int j = 0; j < STORES_25A; j++) if (!s1[j].empty() && s1[j] != s0[j]) changed++;
             most2 = std::max(most2, changed);
             if (changed > 2) over++;   // (only where the timbres fill a store and start the next)
             // the stores a save leaves alone still hold the last save's parts: they must not get in the way
@@ -2954,7 +2954,7 @@ static void test25aState() {   // format 8: the sum, a batch's marks, a set of t
     CHECK(v[sp[0] - 1] == c.brain.count(), "the span starts at the first TIMBRE commit");
     const std::vector<std::vector<double>> parts = splitState2(v, sp[0], sp[1], 9);
     Gather g; std::vector<double> back; bool whole = false;
-    for (int k = 0; k < STORES; k++) whole = g.take(k, parts[(size_t)k], back);
+    for (int k = 0; k < STORES_25A; k++) whole = g.take(k, parts[(size_t)k], back);
     CHECK(whole && stateIntact(back), "and after the stores");
     const int n = c.brain.count();
     Brain b(5);
@@ -2963,9 +2963,46 @@ static void test25aState() {   // format 8: the sum, a batch's marks, a set of t
     Brain o(6); CHECK(decodeState(old, o, M) && o.count() == n && !stateIntact(old), "a format 7 set opens");
     CHECK(c.brain.undoWhat() == HIST_PARAM && c.brain.undo() && c.brain.count() == n && c.brain.undo() && c.brain.count() == 1 && !c.brain.canUndo(), "a hand's move, then the batch");
 }
-static void test25a() { test25aState(); test25aShown(); test25aLevels(); test25aFmCuts(); test25aPad(); test25aVelocity(); test25aMemory(); }
+// after 25a (user 12-25: "the memory lines are too long to save (1107297 numbers)"): the list packed over the stores
+static void testPacked() {
+    LaneMarks L[NLANES];
+    L[0].marks = {0, 3, 1}; L[0].legs = {4, 2}; L[1].steps = {0, -1, 2, 1, 2, 3}; L[4].steps = {1, -1, 0};
+    typedef std::vector<std::vector<double>> Parts;
+    auto save = [&](Controller& c, Nums& v, Packed& p) { PackSpans s; v = encodeState(c.brain, L, nullptr, &s); p = packState(v, s); return splitState3(p, 9); };
+    auto put = [](const Parts& a, Parts& st) { int n = 0; for (int k = 0; k < STORES; k++) if (!a[(size_t)k].empty() && a[(size_t)k] != st[(size_t)k]) { st[(size_t)k] = a[(size_t)k]; n++; } return n; };
+    auto open = [](const Parts& st) { Gather g; Nums w, got; for (int k = 0; k < STORES; k++) { Nums f; for (double x : st[(size_t)k]) f.push_back((float)x); if (!f.empty() && g.take(k, f, w)) got = w; } return got; };
+    Controller c(78); Nums v; Packed p; Parts st((size_t)STORES);
+    put(save(c, v, p), st); CHECK(open(st) == v && p.T[0] == PACK_SMALL && p.P[0] == PACK_SMALL && p.R[0] == PACK_SMALL, "a new device packs and reads back");
+    int most = 0, big = 0;
+    for (int k = 0; k < 18; k++) {   // every kind of commit, one at a time: few stores rewritten, the stale ones never in the way
+        c.randomCommits(1 << (k % 6), 1);
+        const Parts a = save(c, v, p); const int n = put(a, st);
+        most = std::max(most, n); if (n > 2) big++;
+        CHECK(!a.empty() && open(st) == v, "commit %d reads back exactly", k);
+    }
+    CHECK(most <= 3 && big <= 1, "a commit rewrites two stores at most, three where one fills (%d, %d)", most, big);
+    c.brain.undo(); put(save(c, v, p), st); CHECK(open(st) == v, "after an undo too");
+    // more than any build before could save
+    for (int k = 0; k < 4; k++) c.randomCommits(63, 16);
+    const Parts a = save(c, v, p); put(a, st);
+    int used = 0; size_t longest = 0; for (const Nums& x : a) { if (!x.empty()) used++; longest = std::max(longest, x.size()); }
+    std::printf("  saving: %d numbers packed to %d + %d + %d, in %d of %d stores\n", (int)v.size(), (int)p.T.size(), (int)p.P.size(), (int)p.R.size(), used, STORES);
+    CHECK(v.size() > 700000 && used > 0 && used <= STORES / 2 && longest <= (size_t)STORE_MAX, "a very long line saves (%d numbers, %d stores)", (int)v.size(), used);
+    CHECK(open(st) == v && stateIntact(v), "and comes back number for number");
+    bool exact = true; for (const Nums& x : a) for (double y : x) exact = exact && (double)(float)y == y; CHECK(exact, "every number is one a 32-bit float holds");
+    Brain b(5); LaneMarks M[NLANES]; CHECK(decodeState(open(st), b, M) && b.count() == c.brain.count() && b.pulls().size() > 0, "and opens");
+    Parts half = st; for (int k = 0; k < STORES; k++) if (!a[(size_t)k].empty() && k != STORES - 1) { half[(size_t)k][1] += 1; break; }
+    CHECK(open(half).empty(), "parts of two saves are not taken for one");
+    // a 25a set opened, then saved this way over it; and a list no commit makes is kept as it is
+    { Controller o(79); o.randomCommits(63, 2); size_t sp[2]; const Nums w = encodeState(o.brain, L, sp); const Parts q = splitState2(w, sp[0], sp[1], 9);
+      Parts s2((size_t)STORES); for (int k = 0; k < STORES_25A; k++) s2[(size_t)k] = q[(size_t)k];
+      CHECK(open(s2) == w, "a 25a set opens"); o.randomCommits(63, 1); Nums w2; Packed p2; put(save(o, w2, p2), s2); CHECK(open(s2) == w2, "and is saved the new way over it"); }
+    { Nums odd = {1, 2, 3, 9, 9, 9, 7, 7, 5, 5, 5, 8}; PackSpans s; s.t0 = 2; s.t1 = 6; s.p0 = 7; s.p1 = 9; s.r1 = 11; const Packed q = packState(odd, s); Nums back; CHECK(unpackState(q, back) && back == odd, "a list it does not know stays as it is"); }
+}
+static void test25a() { testPacked(); test25aState(); test25aShown(); test25aLevels(); test25aFmCuts(); test25aPad(); test25aVelocity(); test25aMemory(); }
 
 int main(int argc, char** argv) {
+    if (argc > 1 && std::string(argv[1]) == "save") { testPacked(); std::printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails ? 1 : 0; }
     if (argc > 1 && std::string(argv[1]) == "shown") { test25aShown(); return fails ? 1 : 0; }
     if (argc > 1 && std::string(argv[1]) == "25") { testCutHz(); test22a(); test24b(); test25a(); std::printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails ? 1 : 0; }   // (engine_test 25: the newest)
     if (argc > 1 && std::string(argv[1]) == "fm") { test15bFm(); test15c(); test15d(); test15e(); test21a(); test22a(); test24b(); std::printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails ? 1 : 0; }   // (one test: engine_test fm)
