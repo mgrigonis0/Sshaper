@@ -42,12 +42,16 @@ public:
             }
             for (int t = 0; t < TP_TAPS; t++) h_[p - 1][t] = (float)(h_[p - 1][t] / sum);   // unity at DC
         }
+        // (CPU, 25b) the same taps turned round: tap t's four points (the sample itself, then the three between), left and right
+        for (int t = 0; t < TP_TAPS; t++) for (int c = 0; c < 2; c++) {
+            tap_[t][4 * c] = t == TP_TAPS / 2 - 1 ? 1.f : 0.f;
+            for (int p = 0; p < 3; p++) tap_[t][4 * c + 1 + p] = h_[p][t];
+        }
         reset();
     }
     void reset() {
-        for (float& v : hist_) v = 0;
+        for (F8& v : hist_) v = F8{};
         for (float& v : delay_) v = 0;
-        for (float& v : histR_) v = 0;
         for (float& v : delayR_) v = 0;
         for (int i = 0; i < LIMIT_Q; i++) { minQv_[i] = 1; minQi_[i] = 0; }
         for (float& v : box1_) v = 1;
@@ -56,21 +60,32 @@ public:
         hp_ = dp_ = bp_ = 0; n_ = 0; qh_ = qt_ = qn_ = 0;
     }
     // one sample in, one sample out (LIMIT_LATENCY samples later)
-    float process(float x) {
-        // the true peak around x[n - TP_DELAY]
-        hist_[hp_] = x; hp_ = (hp_ + 1) % TP_TAPS;
-        float pk = std::fabs(hist_[(hp_ + TP_TAPS / 2 - 1) % TP_TAPS]);   // x[n - 6] itself
-        for (int p = 0; p < 3; p++) {
-            float s = 0;
-            for (int t = 0; t < TP_TAPS; t++) s += h_[p][t] * hist_[(hp_ + t) % TP_TAPS];
-            pk = std::max(pk, std::fabs(s));
+    float process(float x) { float r; return process2(x, x, r); }
+    // 11a (WIDTH): two sides, one gain, made from the louder side's true peak; the same left as process() while the
+    // two sides are equal
+    float process2(float x, float xr, float& yr) {
+        // the true peak around x[n - TP_DELAY], both sides at once. (CPU, 25b: the history is kept twice, one copy after the
+        // other, so that the last TP_TAPS samples always lie in a row)
+        for (int k = 0; k < 4; k++) {
+            hist_[hp_][k] = hist_[hp_ + TP_TAPS][k] = x;
+            hist_[hp_][4 + k] = hist_[hp_ + TP_TAPS][4 + k] = xr;
         }
-        pk = std::max(pk, extra_);   // (process2: the right side's peak)
+        if (++hp_ == TP_TAPS) hp_ = 0;
+        const F8* h = hist_ + hp_;
+        F8 s = tap_[0] * h[0];
+        for (int t = 1; t < TP_TAPS; t++) s += tap_[t] * h[t];
+        float pk = 0;
+        for (int k = 0; k < 8; k++) pk = std::max(pk, std::fabs(s[k]));
         const float need = pk > ceil_ ? ceil_ / pk : 1.f;
         // the running minimum of the needed gain over the window (a monotonic queue: O(1) a sample)
-        while (qn_ > 0 && minQv_[(qt_ + LIMIT_Q - 1) % LIMIT_Q] >= need) { qt_ = (qt_ + LIMIT_Q - 1) % LIMIT_Q; qn_--; }
-        minQv_[qt_] = need; minQi_[qt_] = n_; qt_ = (qt_ + 1) % LIMIT_Q; qn_++;
-        while (minQi_[qh_] + LIMIT_WIN <= n_) { qh_ = (qh_ + 1) % LIMIT_Q; qn_--; }
+        while (qn_ > 0) {
+            const int l = qt_ ? qt_ - 1 : LIMIT_Q - 1;
+            if (!(minQv_[l] >= need)) break;
+            qt_ = l; qn_--;
+        }
+        minQv_[qt_] = need; minQi_[qt_] = n_; if (++qt_ == LIMIT_Q) qt_ = 0;
+        qn_++;
+        while (minQi_[qh_] + LIMIT_WIN <= n_) { if (++qh_ == LIMIT_Q) qh_ = 0; qn_--; }
         const float mn = minQv_[qh_];
         n_++;
         // the release: down at once to the minimum (the means below make it S-shaped), up by one pole
@@ -80,28 +95,12 @@ public:
         const float m1 = (float)(sum1_ / LIMIT_BOX);
         sum2_ += m1 - box2_[bp_]; box2_[bp_] = m1;
         gain_ = (float)(sum2_ / LIMIT_BOX);
-        bp_ = (bp_ + 1) % LIMIT_BOX;
+        if (++bp_ == LIMIT_BOX) bp_ = 0;
         // the audio, delayed to meet its gain
-        const float y = delay_[dp_];
-        delay_[dp_] = x; dp_ = (dp_ + 1) % LIMIT_LATENCY;
-        return y * gain_;
-    }
-    // 11a (WIDTH): two sides, one gain, made from the louder side's true peak; the same left as process() while the
-    // two sides are equal (the right side's history and delay run alongside)
-    float process2(float x, float xr, float& yr) {
-        histR_[hp_] = xr;
-        float pkR = std::fabs(histR_[(hp_ + 1 + TP_TAPS / 2 - 1) % TP_TAPS]);
-        for (int p = 0; p < 3; p++) {
-            float s = 0;
-            for (int t = 0; t < TP_TAPS; t++) s += h_[p][t] * histR_[(hp_ + 1 + t) % TP_TAPS];
-            pkR = std::max(pkR, std::fabs(s));
-        }
-        extra_ = pkR;
-        const int dp = dp_;
-        const float y = process(x);
-        yr = delayR_[dp] * gain_;
-        delayR_[dp] = xr;
-        extra_ = 0;
+        const float y = delay_[dp_] * gain_;
+        yr = delayR_[dp_] * gain_;
+        delay_[dp_] = x; delayR_[dp_] = xr;
+        if (++dp_ == LIMIT_LATENCY) dp_ = 0;
         return y;
     }
     float gain() const { return gain_; }
@@ -109,8 +108,9 @@ public:
 private:
     static double bessel0(double x) { double s = 1, t = 1; for (int k = 1; k < 30; k++) { t *= (x / (2 * k)) * (x / (2 * k)); s += t; } return s; }
     float h_[3][TP_TAPS] = {};
-    float hist_[TP_TAPS] = {}, delay_[LIMIT_LATENCY] = {};
-    float histR_[TP_TAPS] = {}, delayR_[LIMIT_LATENCY] = {}, extra_ = 0;
+    typedef float F8 __attribute__((vector_size(32), aligned(16)));   // (left's four points, right's four; aligned as any new() gives)
+    F8 tap_[TP_TAPS] = {}, hist_[2 * TP_TAPS] = {};
+    float delay_[LIMIT_LATENCY] = {}, delayR_[LIMIT_LATENCY] = {};
     float minQv_[LIMIT_Q] = {}; long long minQi_[LIMIT_Q] = {};
     float box1_[LIMIT_BOX] = {}, box2_[LIMIT_BOX] = {};
     double sum1_ = LIMIT_BOX, sum2_ = LIMIT_BOX;
