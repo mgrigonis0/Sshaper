@@ -33,6 +33,7 @@
 #include "plan.h"
 #include "ring.h"
 #include "fpmode.h"
+#include "vmath.h"
 
 #include <atomic>
 #include <cmath>
@@ -1470,6 +1471,65 @@ private:
         v.lastPlan = &p; v.lastMPlan = mp.a.over; v.lastMPlanB = mp.b.over; v.lastAPlanB = ap.b.over; v.lastMBase = mp.a.base; v.lastABase = ap.a.base; v.lastT = t; v.lastMT = mt; v.lastAPlan = ap.a.over; v.lastAT = at; v.lastTone = toneVersion_; v.lastFc = fc;
         finish(v, refHz_);
     }
+    // CPU (25b): what targets() works out for every tone alike, as arrays (vmath.h): from each tone's pitch (oct, o), its own
+    // level (gain, lane in dB) and its movement (wd, dB) to its frequency, ratio, level and cuts. The EQ's and VOWEL's curves are
+    // look-ups, one tone at a time
+    struct Tones {
+        static constexpr int N = MAXS + MAXN;
+        const Entry* e[N]; int s[N], l[N];
+        double oct[N];
+        alignas(32) float rv[N], gain[N], lane[N], wd[N], o[N], hz[N], ratio[N], eqD[N], vdb[N], mv[N], ext[N], cut[N], lo[N], hi[N], loN[N], hiN[N];
+    };
+    Tones tones_;
+    void tonesMaths(const Voice& v, Tones& T, int n, const double* base, float fc, bool filterOn, float iq2, int two, bool hpOn, float hpO,
+                    int hp2, float vowK, const float* cLo, const float* cLoS, const float* cHi, const float* cHiS) const {
+        const double ir = 1 / refHz_;
+        double bs[Tones::N];
+        const bool vow = v.shpAny[VOWEL];
+        const EqTable* eq = eq_;
+        bool cuts = false;
+        float lo[3], ih[3], ln[3], hn[3];   // (a cut that is off: 0, so its part below is 1)
+        for (int l = 0; l < 3; l++) {
+            lo[l] = cLo[l] > (float)CUT_LO_OFF ? cLo[l] : 0.f; ih[l] = cHi[l] < (float)CUT_HI_OFF ? 1 / cHi[l] : 0.f;
+            ln[l] = (float)slopeStages(cLoS[l]); hn[l] = (float)slopeStages(cHiS[l]);
+            cuts |= lo[l] > 0 || ih[l] > 0;
+        }
+        for (int i = 0; i < n; i++) bs[i] = base[T.l[i]];
+        for (int i = 0; i < n; i++) {
+            const double h = bs[i] * exp2Fast(T.oct[i]);
+            T.hz[i] = (float)h; T.ratio[i] = (float)(h * ir);
+        }
+        if (vow) for (int i = 0; i < n; i++) {
+            float d = vowelDb(v.shp[VOWEL], T.hz[i]) * rangeW(3 + VOWEL, T.hz[i]);   // (22a: its RANGE)
+            if (vowK != 1.f) d = vowK >= 0 ? d * vowK : ((float)-VOW_DB - d) * -vowK;   // (15c: VOWEL STRENGTH; below 0 turned over)
+            T.vdb[i] = d;   // 12h: VOWEL, in fixed Hz over every tone
+        } else for (int i = 0; i < n; i++) T.vdb[i] = 0;
+        if (eq) for (int i = 0; i < n; i++) {
+            const float x = (T.o[i] - (float)EQ_LO) * 32;
+            const int i0 = std::max(0, std::min(EQ_N - 2, (int)x));
+            const float f = std::max(0.f, std::min(1.f, x - i0));
+            T.eqD[i] = eq->db[i0] + (eq->db[i0 + 1] - eq->db[i0]) * f;
+        } else for (int i = 0; i < n; i++) T.eqD[i] = 0;
+        constexpr float K = 0.16609640f;   // (10^(dB/20))
+        for (int i = 0; i < n; i++) {
+            T.ext[i] = exp2Fast((T.wd[i] + T.eqD[i]) * K);
+            T.lane[i] = T.gain[i] * exp2Fast((T.lane[i] + T.vdb[i]) * K);
+            T.mv[i] = exp2Fast(std::max(-60.f, std::min(24.f, T.wd[i])) * K);
+        }
+        if (filterOn) for (int i = 0; i < n; i++) {   // (filterGain)
+            const float x = T.o[i] - fc, r2 = exp2Fast(2 * std::min(x, 14.f)), m = (1 - r2) * (1 - r2) + r2 * iq2;
+            T.ext[i] *= x < -8 ? 1.f : stagesGain(m, two);
+        }
+        if (hpOn) for (int i = 0; i < n; i++) {       // (hpGain)
+            const float x = T.o[i] - hpO, m = 1 + exp2Fast(-4 * std::max(-14.f, x));
+            T.ext[i] *= x > 8 ? 1.f : stagesGain(m, hp2);
+        }
+        if (cuts) {                                   // (cutGain)
+            for (int i = 0; i < n; i++) { T.lo[i] = lo[T.l[i]]; T.hi[i] = ih[T.l[i]]; T.loN[i] = ln[T.l[i]]; T.hiN[i] = hn[T.l[i]]; }
+            auto pw = [](float r, float st) { const float r2 = r * r, r4 = r2 * r2, r8 = r4 * r4, r16 = r8 * r8; return st > 3 ? r16 : (st > 1 ? r8 : r4); };
+            for (int i = 0; i < n; i++) T.cut[i] = 1 / std::sqrt((1 + pw(T.lo[i] / T.hz[i], T.loN[i])) * (1 + pw(T.hz[i] * T.hi[i], T.hiN[i])));
+        } else for (int i = 0; i < n; i++) T.cut[i] = 1;
+    }
     void targets(Voice& v, const Plan& p, float t, const MovePair& mp, float mt, const MovePair& ap, float at, double dt, double noteHz, const double* base,
                  const float* off, float fc, bool filterOn, float fRes, float eqShift) {
         for (int i = 0; i < v.ns; i++) v.sseen[i] = false;
@@ -1503,6 +1563,8 @@ private:
         for (int l = 0; l < 3; l++) { cLo[l] = cutLo[l].load(); cLoS[l] = cutLoS[l].load(); cHi[l] = cutHi[l].load(); cHiS[l] = cutHiS[l].load(); }
         bool wobbled = false, starved = false;
         const int ne = (int)p.e.size();
+        Tones& T = tones_;
+        int nt = 0;
         for (int ei = 0; ei < ne; ei++) {
             const Entry& en = p.e[ei];
             if (!en.keep) continue;   // (beyond the loudest a voice plays: plan.h keepLoudest)
@@ -1510,7 +1572,6 @@ private:
             float cents = en.centsA + (en.centsB - en.centsA) * t;
             float db = en.dbA + (en.dbB - en.dbA) * t;
             const float lr = en.layer == INH ? en.lr : en.lr * stretch;   // the stretch: harmonics, and the noise follows
-            const float layG = en.layer == NOISE ? noiseG : en.layer == INH ? inhG : 1.f;
             // (12d, user 12-12: "the harmonic layer level not to raise the fundamental ... its own separate level"):
             // HARMONIC is no longer in the tone's level; it is an output level on harmonics 2 and up, below with the cuts
             const bool isN = en.layer == NOISE;
@@ -1595,47 +1656,45 @@ private:
             }
             wd += wa;
             cents += wc;
-            const float laneDb = db; db += wd;   // (25a: laneDb: what the lanes make of its level, MEMORY's)
             (isN ? v.nmv : v.smv)[s] = wc != 0 || wd != 0;
-            if (!isN) {   // (15b: FM finds its tones by harmonic number; a depth follows its modulator's movement)
-                v.sharm[s] = (int16_t)(en.layer == HARM ? std::max(0, std::min(SH_N, (int)std::lround(en.ratio))) : 0);
-                v.sfmg[s] = std::exp2(std::max(-60.f, std::min(24.f, wd)) * 0.16609640f);
-            }
-            // the EQ curve and the filter, at the tone's pitch measured from the note
-            const float o = off[en.layer] + lr + cents / 1200.f + eqShift;
-            if (eq) {
-                const float x = (o - (float)EQ_LO) * 32;
-                const int i0 = std::max(0, std::min(EQ_N - 2, (int)x));
-                const float f = std::max(0.f, std::min(1.f, x - i0));
-                db += eq->db[i0] + (eq->db[i0 + 1] - eq->db[i0]) * f;
-            }
-            const double hz = base[en.layer] * std::exp2((double)lr + cents / 1200.0);
-            float vdb = v.shpAny[VOWEL] ? vowelDb(v.shp[VOWEL], hz) * rangeW(3 + VOWEL, hz) : 0.f;   // (22a: its RANGE)
-            if (v.shpAny[VOWEL] && vowK != 1.f) vdb = vowK >= 0 ? vdb * vowK : ((float)-VOW_DB - vdb) * -vowK;   // (15c: VOWEL STRENGTH; below 0 turned over)
-            db += vdb;   // 12h: VOWEL, in fixed Hz over every tone
-            const float ext = std::exp2((db - laneDb - vdb) * 0.16609640f) * layG * (filterOn ? filterGain(o - fc, iq2, two) : 1.f) *
-                              (hpOn ? hpGain(o - hpO, hp2) : 1.f);   // (10^(dB/20); 11a: the high-pass)
-            const float lane = gain * std::exp2((laneDb + vdb) * 0.16609640f);
-            const float amp = lane * ext;
-            if (memOn_) { (isN ? laneN_ : laneS_)[s] = lane; (isN ? extN_ : extS_)[s] = ext; if (!isN) rvS_[s] = rvC; }
-            const bool audible = hz < 0.45 * sr_ && hz > 10;
-            if (audible && vdb < 0) { const double a2 = (double)amp * amp; vowW += a2; vowN += a2 * std::exp2(-vdb * 0.33219281f); }
-            else if (audible) { const double a2 = (double)amp * amp; vowW += a2; vowN += a2; }
+            // (CPU, 25b) the rest of its maths is the same for every tone: kept here, worked out for all at once below
+            const int x = nt++;
+            T.e[x] = &en; T.s[x] = s; T.l[x] = en.layer; T.rv[x] = rvC;
+            T.gain[x] = gain; T.lane[x] = db; T.wd[x] = wd;
+            T.oct[x] = (double)lr + cents / 1200.0;
+            T.o[x] = off[en.layer] + lr + cents / 1200.f + eqShift;   // (its pitch measured from the note: the EQ, the filter)
+        }
+        tonesMaths(v, T, nt, base, fc, filterOn, iq2, two, hpOn, hpO, hp2, vowK, cLo, cLoS, cHi, cHiS);
+        const float topHz = (float)(0.45 * sr_);
+        for (int x = 0; x < nt; x++) {
+            const Entry& en = *T.e[x];
+            const int s = T.s[x];
+            const bool isN = en.layer == NOISE;
+            const float vdb = T.vdb[x], lane = T.lane[x];
+            const float ext = T.ext[x] * (en.layer == NOISE ? noiseG : en.layer == INH ? inhG : 1.f), amp = lane * ext;
+            if (memOn_) { (isN ? laneN_ : laneS_)[s] = lane; (isN ? extN_ : extS_)[s] = ext; if (!isN) rvS_[s] = T.rv[x]; }
+            const bool audible = T.hz[x] < topHz && T.hz[x] > 10;
+            const float now = audible ? amp : 0;
+            const double a2 = (double)now * now;
+            vowW += a2; vowN += vdb < 0 ? a2 * exp2Fast(-vdb * 0.33219281f) : a2;
             // the layer's cuts (08c): applied with the layer envelope, after the dominance cap and the level keeper, so a
             // cut fundamental does not pull the harmonics down with it and the keeper does not turn a cut back up
             const float lvG = en.layer != HARM ? 1.f : en.key == 1 ? fundG : harmG;   // (12d: HARMONIC; 25a: FUND's mute)
-            (isN ? v.ncut : v.scut)[s] = cutGain(hz, cLo[en.layer], cLoS[en.layer], cHi[en.layer], cHiS[en.layer]) * lvG;
-            if (!isN) v.shg[s] = lvG;
             if (isN) {
-                v.nseen[s] = true; v.nratio[s] = (float)(hz / refHz_);
-                v.nampT[s] = audible ? amp : 0; v.nwidth[s] = en.wA + (en.wB - en.wA) * t;
+                v.ncut[s] = T.cut[x] * lvG;
+                v.nseen[s] = true; v.nratio[s] = T.ratio[x];
+                v.nampT[s] = now; v.nwidth[s] = en.wA + (en.wB - en.wA) * t;
                 v.ncents[s] = 0;
             } else {
-                v.sseen[s] = true; v.sratio[s] = (float)(hz / refHz_);
-                v.sampT[s] = audible ? amp : 0;
+                v.scut[s] = T.cut[x] * lvG; v.shg[s] = lvG;
+                // (15b: FM finds its tones by harmonic number; a depth follows its modulator's movement)
+                v.sharm[s] = (int16_t)(en.layer == HARM ? std::max(0, std::min(SH_N, (int)(en.ratio + 0.5f))) : 0);
+                v.sfmg[s] = T.mv[x];
+                v.sseen[s] = true; v.sratio[s] = T.ratio[x];
+                v.sampT[s] = now;
                 v.scents[s] = 0;
-                if (en.key == 1) { fundAmp = v.sampT[s]; fundOwn = fundAmp * std::exp2(-vdb * 0.16609640f); }
-                else if (en.layer == HARM && en.ratio > 1.5f && en.ratio < 4.5f) h234 += (double)v.sampT[s] * v.sampT[s];
+                if (en.key == 1) { fundAmp = now; fundOwn = fundAmp * std::exp2(-vdb * 0.16609640f); }
+                else if (en.layer == HARM && en.ratio > 1.5f && en.ratio < 4.5f) h234 += a2;
             }
         }
         // 13d (user 12-15 04:25: "make-up gain for vowel"): VOWEL only cuts (its peaks 0 dB, the rest down to -VOW_DB),
@@ -1871,25 +1930,36 @@ private:
         const double rA = cp ? std::exp2(v.shA / 1200.0) : 1, rB = cp ? std::exp2(v.shB / 1200.0) : 1;
         // CPU (08c): a small change turns last block's (cos, sin) by the difference (its series, exact in double far past
         // float); a big one (a new tone, a jump) works them out afresh
-        auto turn = [](double w, double& sw, double& c_, double& s_) {
-            const double dw = w - sw;
-            if (std::fabs(dw) < 1e-3) {
-                const double d2 = dw * dw, cd = 1 - d2 * (0.5 - d2 * (1.0 / 24)), sd = dw * (1 - d2 * (1.0 / 6 - d2 * (1.0 / 120)));
-                const double c = c_ * cd - s_ * sd, s = s_ * cd + c_ * sd;
-                c_ = c; s_ = s;
-            } else { c_ = std::cos(w); s_ = std::sin(w); }
-            sw = w;
-        };
         // coefficients: the ratio glides (its own 5 ms), so a jump of the plan or the wobble is no click
-        for (int i = 0; i < v.ns; i++) {
-            if (!v.sseen[i]) continue;
-            v.scur[i] += (v.sratio[i] - v.scur[i]) * kSmooth_;
-            if (!cp && v.scur[i] == v.scurUsed[i]) continue;   // (settled: the same coefficients; SHIMMER's copies move)
-            v.scurUsed[i] = v.scur[i];
-            const double w = 2 * kPi * noteHz * v.scur[i] / sr_;   // (double: a float pitch drifts the phase)
-            turn(w * rA, v.sw[i], v.swc_[i], v.sws_[i]);
-            v.sc[i] = (float)v.swc_[i]; v.ss[i] = (float)v.sws_[i];
-            if (cp) { turn(w * rB, v.sw2[i], v.swc2_[i], v.sws2_[i]); v.sc2[i] = (float)v.swc2_[i]; v.ss2[i] = (float)v.sws2_[i]; }
+        // (CPU, 25b: worked out packed, the small turns 4 at a time; the rare big ones one by one)
+        {
+            int id[MAXS], n = 0;
+            double w[MAXS], c0[MAXS], s0[MAXS], dw[MAXS];
+            const double wk = 2 * kPi * noteHz / sr_;   // (double: a float pitch drifts the phase)
+            for (int i = 0; i < v.ns; i++) {
+                if (!v.sseen[i]) continue;
+                v.scur[i] += (v.sratio[i] - v.scur[i]) * kSmooth_;
+                if (!cp && v.scur[i] == v.scurUsed[i]) continue;   // (settled: the same coefficients; SHIMMER's copies move)
+                v.scurUsed[i] = v.scur[i];
+                id[n++] = i;
+            }
+            for (int side = 0; side < (cp ? 2 : 1); side++) {
+                double* sw = side ? v.sw2 : v.sw; double* sc = side ? v.swc2_ : v.swc_; double* ss = side ? v.sws2_ : v.sws_;
+                float* oc = side ? v.sc2 : v.sc; float* os = side ? v.ss2 : v.ss;
+                const double r = wk * (side ? rB : rA);
+                for (int j = 0; j < n; j++) { const int i = id[j]; w[j] = r * v.scur[i]; dw[j] = w[j] - sw[i]; c0[j] = sc[i]; s0[j] = ss[i]; }
+                double cn[MAXS], sn[MAXS];
+                for (int j = 0; j < n; j++) {
+                    const double d2 = dw[j] * dw[j], cd = 1 - d2 * (0.5 - d2 * (1.0 / 24)), sd = dw[j] * (1 - d2 * (1.0 / 6 - d2 * (1.0 / 120)));
+                    cn[j] = c0[j] * cd - s0[j] * sd; sn[j] = s0[j] * cd + c0[j] * sd;
+                }
+                for (int j = 0; j < n; j++) {
+                    const int i = id[j];
+                    if (!(std::fabs(dw[j]) < 1e-3)) { cn[j] = std::cos(w[j]); sn[j] = std::sin(w[j]); }
+                    sw[i] = w[j]; sc[i] = cn[j]; ss[i] = sn[j];
+                    oc[i] = (float)cn[j]; os[i] = (float)sn[j];
+                }
+            }
         }
         for (int i = 0; i < v.nn; i++) {
             if (!v.nseen[i]) continue;
